@@ -57,6 +57,7 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 ## Git
 - Every asset or `.cs` is committed with its `.meta`.
 - Large binaries (models, textures, audio) go through Git LFS. LFS may not be installed yet: check before adding any.
+- Work directly on `main`. Don't create or switch branches unless the user asks.
 - Never rewrite history, force-push or change remotes. Commit only when asked.
 
 ## Workflow & Communication
