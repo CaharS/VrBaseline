@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1 gözlükte kabul edildi. Dilim 2 yazıldı, Mac'te simülatörle doğrulandı, gözlük testi bekliyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1 ve dilim 2 gözlükte kabul edildi. Dilim 2 düzeltmesi (tutarken somut el) gözlük testi bekliyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -219,7 +219,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 
 **Kontroller:**
 - Sol çubuk: akıcı yürüme. Sağ çubuk: sağa/sola dönüş, ileri itince teleport hedefi. Deneyim ayarı bir hareket türünü kapatırsa o görev boşta kalır.
-- Grip: tutma. El boştayken grip basılıysa el somutlaşır (yumruk), nesneyi iter ve devirir. Grip nesneye yaklaşmadan önce basılıysa nesne tutulmaz; tutmak için nesnenin yanında grip yeniden basılır.
+- Grip: tutma. Grip basılıyken el somuttur (yumruk), nesneyi iter ve devirir. Nesne tutarken de el somuttur, etrafa çarpar; tuttuğu nesneye çarpmaz. Grip nesneye yaklaşmadan önce basılıysa nesne tutulmaz; tutmak için nesnenin yanında grip yeniden basılır.
 - Trigger: tutulan nesneyi kullanma (örneğin silah).
 - Sol Y tuşu 1 saniye basılı: oyuncuyu başlangıç noktasına döndürür (karartmalı). Sol menü tuşu Quest/Steam Link'te sistem tarafından alındığı için kullanılmıyor.
 
@@ -246,13 +246,15 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 **Dilim 2 kararları ve durumu:**
 - Reset sol Y tuşuna (1 sn basılı) taşındı: sol menü tuşu Quest/Steam Link'te ekran görüntüsü alıyor.
 - Eller kontrolcü modeli olarak kalıyor. Sağ model artık aynalı (önceden ikisi de sol modeldi). Basılan parçalar turuncu yanar ve hareket eder: trigger, grip, çubuk, A/B (X/Y), menü.
-- El modu (`handMode`): `Ghost` (hep içinden geçer), `SolidWhileGrip` (varsayılan, el boşken grip basılıysa somut), `AlwaysSolid`. Hayalet el yarı saydam çizilir.
-- Somut el bir fizik gövdesiyle kontrolcüyü takip eder, duvarda durur; görüntü duvarın dışında kalır. 0,5 m'den fazla ayrılırsa ele ışınlanır. Oyuncunun gövdesine ve tuttuğu nesneye çarpmaz.
+- El modu (`handMode`): `Ghost` (hep içinden geçer), `SolidWhileGrip` (varsayılan, grip basılıyken ve nesne tutarken somut), `AlwaysSolid`. Hayalet el yarı saydam çizilir.
+- Somut el bir fizik gövdesiyle kontrolcüyü takip eder, duvarda durur; görüntü duvarın dışında kalır. 0,5 m'den fazla ayrılırsa ele ışınlanır. Oyuncunun gövdesine ve tuttuğu nesneye çarpmaz. Bırakılan nesneyle çarpışma, nesne elden ve gövdeden ayrılınca geri açılır (iç içeyken açılsa nesneyi fırlatırdı).
 - Tutma XRI Near-Far Interactor ile: grip yakındaki nesneyi tutar, titreşim verir. Uzaktan tutma (`remoteGrab`) yazıldı, varsayılan kapalı. `grab` ayarı tutmayı tümden kapatır.
 - Tutulabilir nesne: `Behaviours/Objects/Grabbable` (XRGrabInteractable + Rigidbody). Fiziksel tutuş (tutarken çarpar) veya kinematik tutuş (ucuz, içinden geçer). Tutma noktası verilmezse tutulan yerden tutulur, verilirse o noktadan (silah sapı gibi). Hızlı nesnelerde sürekli çarpışma algılama. Fırlatma Steam Link titremesine karşı 0,25 sn yumuşatılır.
 - Deneyim fizik ayarları: `objectPhysics` (nesne fiziği aç/kapa), `objectGravity` (yerçekimsiz deneyimler için).
 - Test sahnesine `Props` eklendi: masa, küçük küpler, zıplayan top, kinematik şişe, tutma noktalı silah, devrilecek kutu yığını, 20 kg sandık.
 - Mac'te doğrulanan: somut el duvarda duruyor, hayalet el içinden geçiyor, nesne tutuluyor, el ile taşınıyor, bırakınca fiziğe dönüyor, reset bağlantısı simülatörde bulunuyor. Testler 5/5.
+
+**Dilim 2 Windows testi:** kontrolcü modelleri, tuş görselleri, Y ile reset, tutma ve fırlatma, somut/hayalet el, silah sapı, yerçekimsiz nesneler sorunsuz. Tek istek: tutarken el hayalet kalıyordu; artık somut, tuttuğu nesneye çarpmıyor.
 
 
 
