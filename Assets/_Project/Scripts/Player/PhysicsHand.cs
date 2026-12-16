@@ -255,7 +255,8 @@ namespace VrBaseline.Player
                     SetHandIgnore(colliders, false);
                     entry.handRestored = true;
                 }
-                if (!entry.bodyRestored && !OverlapsBody(colliders))
+                // Still selected (other hand, socket on the rig): whoever holds it keeps the body ignore.
+                if (!entry.bodyRestored && !IsSelected(entry.interactable) && !OverlapsBody(colliders))
                 {
                     SetBodyIgnore(colliders, false);
                     entry.bodyRestored = true;
@@ -267,6 +268,9 @@ namespace VrBaseline.Player
                     _released[r] = entry;
             }
         }
+
+        static bool IsSelected(IXRInteractable interactable) =>
+            interactable is IXRSelectInteractable selectable && selectable.isSelected;
 
         bool OverlapsHand(List<Collider> colliders)
         {

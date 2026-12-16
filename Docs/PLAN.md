@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi. Dilim 3 düzeltmesi (taşırken yürüme salınımı) gözlük testi bekliyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -265,6 +265,19 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Her nesne iki elle tutulabilir. Nesne iki elin arasındaki çizgiye hizalanır, ilk el tutuş yerini belirler.
 - Test sahnesine eklendi: 4 kg kalas (masanın üstünde, iki el), 9 kg kutu.
 - Mac'te ölçülen: hafif küp eli birebir izliyor ve tek karelik 40 cm sıçramada elde kalıyor. 20 kg sandık tek elle kalkmıyor, kayıyor; yanlamasına sürükleniyor; iki elle kalkıyor. 9 kg kutu yavaş kalkıyor, hızlı kaldırılınca elden kayıyor. Kalas iki elin eğimine göre dönüyor (14,8°, beklenen 14,0°).
+
+**Dilim 3 sonrası düzeltmeler ve eklemeler:**
+- Hareket ederken kontrolcü titremesi: somut el, yürürken fizik gövdesinin bir adım geride kalmasını "duvara takıldı" sanıyordu. Artık sadece gerçekten takılınca devreye giriyor, geçiş yumuşak. Gözlükte düzeldi.
+- VR içi ayar paneli: deneyim ayarlarından kendiliğinden oluşur, yeni ayar alanı panelde de çıkar. Sol ön kolun iç yüzünde durur; bileği yüze çevirince ya da sol X ile açılır, sağ ışınla kullanılır.
+
+**Dilim 4 kararları ve durumu:**
+- Yuva (`Socket`) XRI'nin yuvasını genişletir. Nesne tutulurken yuvaya yaklaşınca oturacağı yerde yarı saydam önizlemesi çıkar, bırakınca oturur. Dolu yuvaya yaklaşan nesne kırmızı önizleme gösterir.
+- Hangi nesnenin oturacağı etiketle belirlenir. Etiketler `ObjectTags` bileşeninde (Core), büyük/küçük harf fark etmez. Yuvanın etiket listesinde `all` varsa her nesneyi alır; boş liste hiçbir şeyi almaz.
+- Yuvanın her özelliği ayrı açılır/kapanır: kilit (oturan nesne çıkmaz), çekme direnci (`holdKg`, çıkarmak o kadar kg kaldırmak gibi güç ister; tek elin gücünü aşarsa iki el gerekir), zayıf eli kaydırma. Direnç el gücüyle ölçülür; deneyimde ağırlık kapalı olsa bile geçerlidir. Kinematik tutuşlu nesneler dirençten etkilenmez.
+- Nesne yuvadan 5 cm çekilince çıkmış sayılır. Daha önce bırakılırsa ya da el kayarsa yuvaya geri oturur.
+- Vücuda özel yuva yok: yuva rig'in herhangi bir yerine (gövde, kafa, kontrolcü) konursa oyuncuyla birlikte gider, içindeki nesne oyuncunun gövdesine çarpmaz. Test sahnesinde rig'in sağ belinde bir test yuvası var (prefab'da değil).
+- Test sahnesine eklendi: yuva sehpası (genel yuva, pil yuvası, kilitli anahtar yuvası, içinde sap sıkışmış 18 kg yuva), pil, anahtar, sap.
+- Mac'te ölçülen: pil anahtar yuvasında önizleme göstermiyor, pil yuvasında gösteriyor ve tam yerine oturuyor. Pil elle serbestçe çıkıyor. Kilitli yuvadaki anahtarı el alamıyor. 18 kg sapı tek el kımıldatamıyor, el kayıyor, sap yerinde kalıyor; iki el 40 cm çekip çıkarıyor. Beldeki tabanca yürüme ve 90° dönüşte yerinde kalıyor, gövdeyi engellemiyor.
 
 
 

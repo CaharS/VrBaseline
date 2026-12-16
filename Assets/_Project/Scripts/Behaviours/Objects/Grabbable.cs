@@ -3,6 +3,7 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Transformers;
 
 namespace VrBaseline.Behaviours.Objects
@@ -23,6 +24,8 @@ namespace VrBaseline.Behaviours.Objects
         const float UnlimitedThrowSpeed = 50f;
         // A light object catches up within this time; a tracking glitch must not make it slip.
         const float SlipTime = 0.15f;
+        // Pulled this far from its socket, the object is out.
+        const float SocketBreakDistance = 0.05f;
 
         static readonly List<Grabbable> s_All = new List<Grabbable>();
 
@@ -50,6 +53,12 @@ namespace VrBaseline.Behaviours.Objects
         Transform _carryFrame;
         Vector3 _lastFramePosition;
         Quaternion _lastFrameRotation;
+        // Set while a hand pulls the object out of a socket that resists.
+        Transform _anchor;
+        Vector3 _anchorLocalPosition;
+        Quaternion _anchorLocalRotation;
+        float _anchorHold;
+        bool _anchorSlip;
 
         public static IReadOnlyList<Grabbable> All => s_All;
 
@@ -98,6 +107,17 @@ namespace VrBaseline.Behaviours.Objects
             UpdateThrowLimit();
         }
 
+        // The socket keeps pulling the object back with holdForce until it is SocketBreakDistance away.
+        internal void Anchor(Transform socket, float holdForce, bool slip)
+        {
+            Transform self = transform;
+            _anchor = socket;
+            _anchorLocalPosition = socket.InverseTransformPoint(self.position);
+            _anchorLocalRotation = Quaternion.Inverse(socket.rotation) * self.rotation;
+            _anchorHold = holdForce;
+            _anchorSlip = slip;
+        }
+
         void Configure()
         {
             bool physical = _style == GrabStyle.Physical;
@@ -132,7 +152,7 @@ namespace VrBaseline.Behaviours.Objects
             // XRI turns gravity off while held; the hand force below carries the weight instead.
             if (_style == GrabStyle.Physical)
                 _body.useGravity = _gravity;
-            _maxHands = Mathf.Max(_maxHands, _grab.interactorsSelecting.Count);
+            _maxHands = Mathf.Max(_maxHands, HandCount());
             UpdateThrowLimit();
             if (_carryFrame == null)
             {
@@ -148,12 +168,15 @@ namespace VrBaseline.Behaviours.Objects
 
         void OnReleased(SelectExitEventArgs args)
         {
+            // A socket letting go re-runs XRI's rigidbody setup, which turns gravity off again.
+            if (_style == GrabStyle.Physical || !_grab.isSelected)
+                _body.useGravity = _gravity;
             if (_grab.isSelected)
                 return;
-            _body.useGravity = _gravity;
             _maxHands = 0;
             _stretchTime = 0f;
             _carryFrame = null;
+            _anchor = null;
         }
 
         void Update()
@@ -174,13 +197,27 @@ namespace VrBaseline.Behaviours.Objects
             Carry();
 
             float dt = Time.fixedDeltaTime;
-            int hands = _grab.interactorsSelecting.Count;
-            float lift = _weight ? _liftForcePerHand * hands : float.PositiveInfinity;
+            int hands = HandCount();
+            // Socket resistance is measured against hand strength even when the experience turns weight off.
+            bool limited = _weight || _anchor != null;
+            float lift = limited ? _liftForcePerHand * hands : float.PositiveInfinity;
+            float drag = _anchor != null ? 1f : DragStrengthFactor;
             Pose target = _grab.GetTargetPose();
             Vector3 gravity = _body.useGravity ? Physics.gravity : Vector3.zero;
 
+            bool stretched;
+            if (_anchor != null && PullAgainstSocket(ref target, ref lift, out stretched))
+            {
+                // Hands too weak: the socket keeps the object; the hand may slip off.
+                stretched &= _anchorSlip;
+            }
+            else
+            {
+                stretched = _weight && target.position.y - _body.position.y > _slipHeight;
+            }
+
             Vector3 offset = target.position - _body.position;
-            _stretchTime = _weight && offset.y > _slipHeight ? _stretchTime + dt : 0f;
+            _stretchTime = stretched ? _stretchTime + dt : 0f;
             if (_stretchTime > SlipTime)
             {
                 Slip();
@@ -190,7 +227,7 @@ namespace VrBaseline.Behaviours.Objects
             // Force that would reach the target this step, then capped by what the hands can do.
             Vector3 force = _body.mass * ((offset / dt - _body.linearVelocity) / dt - gravity);
             Vector3 horizontal = new Vector3(force.x, 0f, force.z);
-            horizontal = Vector3.ClampMagnitude(horizontal, lift * DragStrengthFactor);
+            horizontal = Vector3.ClampMagnitude(horizontal, lift * drag);
             force = new Vector3(horizontal.x, Mathf.Clamp(force.y, -lift, lift), horizontal.z);
             _body.AddForce(force, ForceMode.Force);
 
@@ -204,6 +241,39 @@ namespace VrBaseline.Behaviours.Objects
             Vector3 torque = InertiaTimes((wanted - _body.angularVelocity) / dt);
             torque = Vector3.ClampMagnitude(torque, lift * TorqueArm);
             _body.AddTorque(torque, ForceMode.Force);
+        }
+
+        // Returns true when the socket wins; target becomes the socket pose and the hands' gap is reported.
+        bool PullAgainstSocket(ref Pose target, ref float lift, out bool stretched)
+        {
+            stretched = false;
+            Vector3 seat = _anchor.TransformPoint(_anchorLocalPosition);
+            if ((_body.position - seat).sqrMagnitude > SocketBreakDistance * SocketBreakDistance)
+            {
+                _anchor = null;
+                return false;
+            }
+
+            lift -= _anchorHold;
+            if (lift > 0f)
+                return false;
+
+            stretched = (target.position - _body.position).sqrMagnitude > _slipHeight * _slipHeight;
+            target = new Pose(seat, _anchor.rotation * _anchorLocalRotation);
+            lift = float.PositiveInfinity;
+            return true;
+        }
+
+        int HandCount()
+        {
+            var selecting = _grab.interactorsSelecting;
+            int hands = 0;
+            for (int i = 0; i < selecting.Count; i++)
+            {
+                if (!(selecting[i] is XRSocketInteractor))
+                    hands++;
+            }
+            return hands;
         }
 
         void Carry()
@@ -243,6 +313,7 @@ namespace VrBaseline.Behaviours.Objects
         {
             _grab.throwOnDetach = false;
             _restoreThrowAfterFrame = Time.frameCount;
+            _anchor = null;
             _grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)_grab);
         }
     }
