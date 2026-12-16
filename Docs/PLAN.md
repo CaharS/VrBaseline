@@ -1,0 +1,246 @@
+# VrBaseline — Proje Planı
+
+> Durum: Plan kilitlendi, Faz 0 bekleniyor.
+> Son güncelleme: 2026-12-16
+
+## 1. Amaç
+
+Herkes için bir VR deneyim platformu. Farklı deneyimler hızlıca hazırlanıp denenebilmeli. VR'da oynayabilen biri, ortamı ve deneyimi **gözlüğün içinde** kurabilmeli. İleri seviye deneyimler ve davranışlar C# ile geliştirici tarafında yazılır ve platforma eklenir.
+
+Platform olabildiğince hafif ve sade olmalı: temel el ve ortam etkileşimleri, fizik sadece gereken yerde.
+
+## 2. Hedef platformlar ve donanım
+
+| Konu | Karar |
+|---|---|
+| Birincil test yolu | Windows'ta Unity, SteamVR, Steam Link ve Quest 2 |
+| Sonraki hedef | Quest 2'de doğrudan çalışan APK. Proje belli bir olgunluğa gelince alınacak |
+| Geliştirme makinesi | Mac (Apple M1). Kod burada yazılır ve GitHub'a push edilir |
+| Test makinesi | Windows, RTX 3070 |
+| Performans hedefi | GTX 1050 seviyesinde de çalışmalı. Bütçe olarak Quest 2 native baz alınır (72 Hz, kare başına kabaca 100–200 çizim çağrısı) |
+| Giriş | **Sadece kontrolcü.** El takibi kapsam dışı |
+
+Not: SteamVR'ın önerdiği en düşük kart kabaca GTX 1060/970 seviyesi. 1050'de Steam Link akışı düşük çözünürlükte çalışır, bunun için bir kalite ayarı öngörülecek.
+
+## 3. Teknoloji yığını
+
+| Katman | Seçim | Neden |
+|---|---|---|
+| Motor | Unity 6.3 LTS (`6000.3.27f2`) | İki makinede birebir aynı sürüm kullanılacak |
+| Render | URP | Quest ayarları: single-pass, foveated rendering, MSAA 4x, post-processing yok, önceden hesaplanmış ışık |
+| XR katmanı | OpenXR | Windows'ta SteamVR, Android'de Meta Quest desteği. Tek kod, iki platform |
+| Etkileşim | XR Interaction Toolkit 3 | Sade, kendi rig'imiz. Hazır örnek varlıklar (Starter Assets) olduğu gibi kullanılmaz |
+| Giriş | Input System | |
+| Kullanılmayacaklar | Meta Interaction SDK, XR Hands, el takibi | SteamVR tarafını bozar ve ağırlık getirir. Kontrolcü yeterli |
+
+Değerlendirilip elenen alternatifler:
+- **Godot 4:** hafif ve git dostu, ama ekosistemi ve Quest araçları zayıf.
+- **WebXR:** en hızlı deneme döngüsü, ama SteamVR uygulaması hedefine uymuyor.
+
+## 4. Geliştirme ve test akışı
+
+1. **Mac editörü:** XRI simülatörüyle klavye ve fareyle mantık testi. İsteğe bağlı.
+2. **Ana döngü:** Mac'te geliştir, GitHub'a push et, Windows'ta pull et, Unity'de Play mode, SteamVR ve Steam Link ile Quest 2'de dene.
+3. **Sonra:** Mac'ten (veya Windows'tan) APK alıp Quest 2'ye yüklemek.
+
+Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeniden içe aktarma yaşanmaz. APK aşamasına kadar Mac'te de Windows/Standalone hedefi kullanılır.
+
+### Bilinen tuzaklar
+
+- Mac'te gözlükle Play mode yok, çünkü Quest Link Mac'te çalışmıyor.
+- Windows'ta varsayılan OpenXR çalışma ortamı **SteamVR** olmalı. Meta Quest Link uygulaması bu ayarı kapabilir.
+- Steam Link için PC kabloyla modeme bağlı olmalı, Quest 5 GHz veya Wi‑Fi 6'ya bağlanmalı.
+- Steam Link gecikmesi fırlatma ve kafa vuruşu hissini etkiler. Erken test edilmeli, kontrolcü hızı yumuşatılmalı.
+- Windows'ta ilk açılış uzun sürer çünkü `Library/` sıfırdan oluşur.
+- Mac'te şu an **git-lfs** ve **Android Build Support** kurulu değil. LFS Faz 0'da kurulacak, Android modülü APK aşamasında.
+
+### Git kuralları
+
+- Unity'ye uygun `.gitignore`: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `obj/`, `Build/`, `*.csproj`, `*.sln*` repoya girmez.
+- `.gitattributes`: Mac/Windows satır sonu farkı ve Unity YAML dosyaları için birleştirme (UnityYAMLMerge).
+- Büyük dosyalar (model, doku, ses) için Git LFS, ilk commit'ten itibaren. GitHub'ın ücretsiz LFS kotası küçük olduğu için büyük dosyalar idareli kullanılır.
+- Her `.cs` ve asset dosyası kendi `.meta` dosyasıyla birlikte commit edilir.
+- Repo GitHub'da tutulacak, public olabilir. Lisans önerisi: MIT. Kararı Faz 0'da verilecek.
+
+## 5. Platform mimarisi
+
+### 5.1 Core ve Hub
+
+- **Core (hep açık kalan sahne):** XR rig, giriş, ekran karartma, deneyim yükleyici, sıfırlama, titreşim, yönlü ses, gözlük içi debug paneli (FPS, log).
+- **Hub:** deneyim seçme ekranı. Cilası aşama aşama artırılacak.
+- Deneyimler çalışma anında yüklenir ve kaldırılır. Addressables gibi ek sistemler gerekene kadar kullanılmaz.
+
+### 5.2 Deneyim = veri
+
+Deneyim bir Unity sahnesi değil, çalışırken kaydedilip yüklenebilen bir **veri dosyası (JSON)**:
+- nesneler: şekil, konum, dönüş, boyut, malzeme ve renk
+- her nesnenin davranışları ve ayarları
+- etiketler
+- algılayıcı → etki bağlantıları
+- deneyim ayarları (bkz. 5.4)
+
+Unity sahnesi sadece platformun iskeleti (Core) için kullanılır.
+
+### 5.3 Davranış kataloğu ve üç katmanlı üretim
+
+| Katman | Kim | Ne yapılır |
+|---|---|---|
+| Kurmak | VR kullanıcısı | Şekil yerleştirme, taşıma, döndürme, boyutlandırma, renk, kopyalama, silme |
+| Özellik vermek | VR kullanıcısı | Nesneye katalogdan davranış eklemek ve ayarlarını değiştirmek: tutulabilir, fizikli, somut, yuva, alan, atıcı... |
+| İleri seviye | Geliştirici + Claude | Yeni davranışı C# ile yazmak. Yazılan davranış VR'daki kataloğa kendiliğinden eklenir |
+
+### 5.4 Deneyim ayarları
+
+Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
+
+| Ayar | Seçenekler | Platform varsayılanı |
+|---|---|---|
+| Hareket | Odada yürüme, teleport, joystick (her biri ayrı açılır/kapanır) | Hepsi açık |
+| Dönüş | Adım adım / akıcı / kapalı | Adım adım |
+| Duruş | Oturarak / ayakta | Ayakta |
+| El modu | Hep içinden geçer / tuşa basılıyken somut / hep somut | **Tuşa basılıyken somut** (normalde içinden geçer) |
+| Tutma | Açık / kapalı | Açık |
+| Uzaktan tutma | Açık / kapalı | Kapalı |
+| Fizik | Açık / kapalı | Açık |
+| Yönetim paneli müdahalesi | Açık / kapalı | Açık |
+
+### 5.5 Hazır etkileşimli nesneler (kodsuz kural kurma)
+
+VR kullanıcısına doğrudan programlama yaptırılmaz. Bunun yerine **hazır etkileşimli nesneler** sunulur. Bunlar doğrudan veya dolaylı etkileşimli olabilir ve VR içinde değiştirilebilir. Hazır nesneler üç tür parçadan oluşur:
+
+- **Algılayıcı:** alan (collider), buton, kol, ağırlık plakası...
+- **Filtre:** hangi nesnenin sayılacağı, etiketle belirlenir (`top`, `ok`, `oyuncu`...)
+- **Etki:** konfeti, ses, ışık, hareket ettirme, nesne çıkarma, sıfırlama...
+
+Bağlantılar VR'da işaret edilerek kurulur ("bu alan şu efekti tetiklesin").
+
+**Örnek:** Futbol kalesi = kale alanı + `top` filtresi + konfeti.
+- Alanı basket potasına taşıyınca basket hedefi olur.
+- Alanı hedef tahtasına taşıyıp filtreyi `ok` yapınca okçuluk hedefi olur.
+
+### 5.6 Düzenleme ve oynama modu
+
+- Gözlükte bir tuşla anında geçiş yapılır.
+- Oynamaya başlarken sahnenin bir kopyası alınır. Oynamadan çıkınca her şey bu kurulu hâline döner.
+
+### 5.7 Deneyim paketi
+
+- Bir deneyim tek bir paket hâlinde taşınabilir: deneyim dosyası (JSON), tanım dosyası (platform sürümü, kullanılan davranışlar ve sürümleri), ileride modeller ve sesler.
+- Paket başkasının platformuna konulduğunda açılıp oynanabilmeli.
+- **Sınır:** paketin içinde C# kodu olamaz. Unity, özellikle Quest'te, çalışırken dışarıdan kod yükleyemez. Paketler sadece veri içerir. Paket karşı tarafta olmayan bir davranış kullanıyorsa, açılırken "bu deneyim platformun daha yeni bir sürümünü istiyor" uyarısı verilir.
+- Paylaşma, yükleme ve indirme şimdilik kapsam dışı.
+
+### 5.8 Yönetim paneli (master control) — sadece Windows
+
+Aynı uygulamanın monitörde gösterdiği, fareyle kullanılan yönetim paneli. Ağ veya çok oyunculu yapı gerektirmez.
+
+- **Oyuncunun gözünden görüntü:** SteamVR'ın zaten çizdiği sol göz görüntüsü monitöre aktarılır. Ek çizim yapılmaz, yük neredeyse sıfırdır.
+- **Serbest kamera:** ikinci bir çizim gerektirir. Düşük çözünürlük ve düşük kare hızıyla çalışır, kapatılınca sıfır maliyet.
+- **Yetkiler:**
+  - Takılan oyuncuyu başlangıç noktasına ışınlamak
+  - Deneyimi sıfırlamak
+  - Nesneleri listelemek, seçmek, taşımak, açıp kapatmak
+  - Deneyim ayarlarını canlı değiştirmek
+  - Düzenleme komutlarını masaüstünden kullanmak
+- **Performans göstergesi:** FPS, kare süresi, aktif fizik nesnesi sayısı.
+- Quest'te bilgisayarsız (APK) çalışırken bu panel yoktur.
+
+## 6. Etkileşim ve fizik kuralları
+
+- **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
+- Fizik adımı gözlüğün yenileme hızına eşitlenir, yoksa tutulan nesne titrer.
+- **Tutma:** nesne tutulduğu yerden tutulur. Silah gibi nesnelerin kendi tutma noktası ve el pozu olur.
+- **Tutma türü** nesne bazında seçilir:
+  - fizikli (çarpar, içinden geçmez)
+  - kinematik (ucuz, içinden geçer)
+- **Fırlatma:** kontrolcünün son karelerdeki hızı yumuşatılarak nesneye aktarılır. Steam Link titremesine karşı ayarlanır.
+- **Ağırlık:** kütle tutuşu etkiler. Ağır nesne elin gerisinden gelir, tek elle zor kalkar. İki elle tutma ancak ağırlık deneyimi tasarlanmışsa anlam kazanır.
+- **Yerleştirme:** yuva varsa nesne yuvaya oturur, yoksa havada da bırakılabilir.
+- **Hızlı nesneler** (top gibi) için sürekli çarpışma algılama kullanılır.
+- **Fiziksel vücut parçaları** (el, kafa) ortak bir bileşendir. Gözlük veya kontrolcü takip edilir, çarpma hızı aktarılır.
+
+## 7. Kabul deneyimleri
+
+Bu üç deneyim, platformun ve VR içindeki düzenleyicinin gerçekten işe yarayıp yaramadığını ölçen testlerdir. Nihai hedef: üçünün de gözlüğün içinde katalogdaki parçalarla kurulabilmesi.
+
+### 7.1 Kalasta yürümek
+
+- Çok temel: gökdelenin tepesinde ince bir yol var, yürüyorsun, düşersen aşağı iniyorsun. Asansör, skor veya ek görev yok.
+- Odada gerçekten yürüyerek oynanır.
+- **Deney:** düşmeyi algılamanın üç yöntemi yazılır, yönetim panelinden değiştirilerek karşılaştırılır:
+  - a) kafadan aşağı dikey ışın
+  - b) kafa ve gövde yönünden ayak konumu tahmini
+  - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
+- Yükseklik hissi için aşağıda basit bir şehir, sis, rüzgâr sesi.
+- Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
+
+### 7.2 Eşyalarla fizik
+
+- Etraftaki eşyaları tutmak, kaldırmak, bir yere koymak, fırlatmak, devirmek.
+- Olabildiğince gerçekçi ama hafif.
+- Bölüm 6'daki tutma, ağırlık, yuva ve fırlatma kurallarının tamamı burada test edilir.
+- Nesne sayısı performans göstergesine bakılarak belirlenir.
+
+### 7.3 Ortaya kafa vurmak
+
+- Sadece o an: orta açılıyor ve bir kale var.
+- Atıcı topu her seferinde farklı bir noktaya düşecek şekilde gönderir.
+- Kafa, gözlüğü takip eden fiziksel bir gövdedir ve topa hızıyla vurur.
+- Kale, "kale alanı + `top` + konfeti" hazır nesnesiyle kurulur. Top kaleye girince belli olur.
+- Skor yok. Deneysel ve sade.
+
+## 8. Görseller ve içerik
+
+- Temel, basit Unity şekilleriyle (küp, küre, silindir, düzlem) kurulur.
+- Model ve ses daha sonra gelecek. Paket formatı bunlara yer bırakacak.
+
+## 9. Aşamalar
+
+| Faz | İçerik | Bitti sayılması için |
+|---|---|---|
+| **0 — Altyapı** | git + LFS + `.gitattributes` + `.gitignore`, GitHub reposu, lisans, OpenXR/XRI ayarları (Windows: SteamVR, Oculus Touch kontrolcü profili), Windows kurulum kontrol listesi | Windows'ta pull edilen proje Play mode'da Steam Link üzerinden Quest 2'de bir küp gösteriyor, kontrolcüler görünüyor |
+| **1 — Oyuncu çekirdeği** | Sade rig, hareket seçenekleri, el modları, tutma, fırlatma, iki elle tutma ve ağırlık, yuvalar, deneyim ayarları, karartma ve sıfırlama | Bölüm 6'daki kurallar bir test sahnesinde çalışıyor |
+| **1b — Deneysel testler** | Kalas ve kafa deneyimleri, his denemesi olarak önce elle kurulmuş Unity sahneleriyle | Steam Link gecikmesi ve düşme algılama yöntemleri gözlükte denenmiş |
+| **2 — Veri modeli** | Deneyim dosyası, davranış kataloğu, etiketler, algılayıcı → etki bağlantıları, düzenleme/oynama geçişi, paket formatı. 1b sahneleri bu formata taşınır | Üç deneyim dosyadan yüklenip oynanabiliyor |
+| **3 — Yönetim paneli** | Oyuncu gözü görüntüsü, serbest kamera, oyuncuyu kurtarma, sıfırlama, nesne kontrolü, canlı ayarlar, performans göstergesi | Bölüm 5.8'deki yetkiler çalışıyor |
+| **4 — VR içinde düzenleyici** | Şekil yerleştirme, taşıma/döndürme/boyutlandırma, özellik paneli, bağlantı aracı, kaydetme/yükleme | Bölüm 5.3–5.6 gözlüğün içinde kullanılabiliyor |
+| **Kabul** | Üç deneyimi tamamen gözlüğün içinde baştan kurmak | Bölüm 7'deki üç deneyim VR'da sıfırdan kurulup oynanıyor |
+| **Sonra** | Quest APK, model ve ses, Hub cilası, paket paylaşımı | — |
+
+## 10. Unity sıfır noktası (2026-12-16 temizliği sonrası)
+
+Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizlik öncesi hâlin yedeği: `~/Documents/GitHub/VrBaseline-yedek-2026-12-16.zip` (`Assets`, `Packages`, `ProjectSettings`).
+
+**Paketler:**
+- URP 17.3, Input System 1.20
+- OpenXR 1.17.1, XR Management 4.6.1, XR Core Utils 2.6.0
+- XR Interaction Toolkit 3.5.1
+- Editör araçları: AI Assistant (Unity MCP bağlantısını bu paket sağlıyor, kalmalı), Development feature (IDE + test), Multiplayer Center (zararsız editör penceresi)
+
+**Assets:**
+- `Scenes/BasicScene`: zemin, ışık, Starter Assets rig'i. Tek build sahnesi.
+- `Samples/XR Interaction Toolkit/3.5.1/Starter Assets`: rig prefab'ı, kontrolcü modelleri, teleport, input action'lar. Referans ve geçici rig olarak kalıyor.
+- `Settings` (URP Performance/Quality ayarları), `XR`, `XRI`, `TextMesh Pro`.
+
+**OpenXR:**
+- Windows (Standalone): Oculus Touch ve Meta Quest Touch Plus kontrolcü profilleri, Single Pass Instanced.
+- Android: Meta Quest desteği, Touch/Touch Plus/Touch Pro profilleri, Single Pass Instanced.
+
+**Kaldırılanlar ve nedenleri:**
+
+| Kaldırılan | Neden |
+|---|---|
+| XR Hands paketi, Hands Interaction Demo ve HandVisualizer örnekleri | Sadece kontrolcü kullanılacak. El takibi özellikleri Windows'ta ve Android'de açıktı |
+| Android XR OpenXR | Android'de Meta Quest desteğiyle aynı anda açıktı, çakışıyordu |
+| Meta OpenXR, AR Foundation, Composition Layers | Karma gerçeklik paketleri, gerekmiyor. Composition Layers Windows'ta da boşuna açıktı. Quest desteği OpenXR paketinin içinde zaten var |
+| Learn (IET) framework ve tutorial | Şablon eğitim penceresi |
+| `VRTemplateAssets` (~61 MB), `SampleScene`, `SampleScene.scenetemplate` | Şablon demo içeriği. Gerekenler (kontrolcü modeli, rig, teleport) Starter Assets'te zaten var |
+| XR Simulation ve Composition Layers ayar dosyaları, Android XR ve Learn ProjectSettings kalıntıları | Kaldırılan paketlerden sahipsiz kalan dosyalar |
+
+**Düzeltilen ayar:** Windows OpenXR render modu Multi Pass → Single Pass Instanced. Multi Pass her göz için sahneyi ayrı çizdiği için çizim maliyetini kabaca iki katına çıkarıyordu.
+
+**Faz 0/1'e kalan ayar notları:**
+- Fizik adımı 0.02 s (50 Hz). Gözlük yenileme hızına eşitlenecek (Faz 1).
+- Quality seviyelerinden Medium/High/Very High'ın URP asset'i boş, varsayılana düşüyor. GTX 1050 kalite ayarıyla birlikte düzenlenecek.
+- Mac editörünün aktif platformu macOS Standalone. Windows/macOS aynı Standalone XR ayarlarını kullanıyor.
+- Şirket adı `DefaultCompany`, Faz 0'da düzeltilecek.

@@ -1,0 +1,64 @@
+# Unity (generated)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+.utmp/
+*.log
+
+# Android build cache
+.gradle/
+
+# Local package backup
+/_PackageBackup/
+
+# IDE / solution files (Unity regenerates them)
+.vs/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.suo
+*.userprefs
+*.opendb
+*.VC.db
+*.tmp
+
+# Debug symbols
+*.pdb
+*.pdb.meta
+*.pidb.meta
+
+# JetBrains Rider plugin (auto-generated)
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# Build outputs and crash files
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+sysinfo.txt
+crashlytics-build.properties
+
+# Signing keys (never commit)
+*.keystore
+*.jks
+
+# Addressables build output
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/
+
+# Local environment overrides
+*.local.env
+
+# OS
+.DS_Store
