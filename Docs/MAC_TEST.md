@@ -34,5 +34,6 @@ Simülatör ekranın köşesinde kendi tuş panelini de gösterir.
 5. **Tutma:** masaya yürü, sağ kontrolcüyü (`Y`) fareyle bir küpe yaklaştır, `G` ile tut, bırakmak için `G`'yi bırak. Grip nesneye yaklaşmadan önce basılıysa tutmaz.
 6. **Somut el:** el boşken `G` basılı tut, kutu yığınına it. Kontrolcü parçaları basınca turuncu yanar.
 7. **Ayarlar:** Play sırasında Hierarchy'de `Experience Settings` nesnesini seç, Inspector'dan değiştir. Hemen uygulanır.
+8. **VR ayar paneli:** `T`, sonra `B` (sol X) sol bilekteki paneli açar/kapatır. `Y` ile sağ kontrolcüyü seç, fareyle ışını panele çevir, sol fare tuşu (trigger) ile tıkla. Gözlükte panel, sol bilek yüze çevrilince kendiliğinden de açılır.
 
 Simülatör his testinin yerini tutmaz: hız, konfor, tutma hissi ve gecikme yine Windows'ta gözlükle denenir.

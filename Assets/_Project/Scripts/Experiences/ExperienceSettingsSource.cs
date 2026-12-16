@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Objects;
@@ -10,6 +11,10 @@ namespace VrBaseline.Experiences
     {
         [SerializeField] PlayerRig _rig;
         [SerializeField] ExperienceSettings _settings = new ExperienceSettings();
+
+        public event Action SettingsApplied;
+
+        public ExperienceSettings Settings => _settings;
 
         void Start()
         {
@@ -24,7 +29,8 @@ namespace VrBaseline.Experiences
                 Apply();
         }
 
-        void Apply()
+        // Call after changing Settings in place.
+        public void Apply()
         {
             if (_rig != null)
                 _rig.Apply(_settings.player);
@@ -35,6 +41,8 @@ namespace VrBaseline.Experiences
                 grabbables[i].SetPhysics(_settings.objectPhysics, _settings.objectGravity);
                 grabbables[i].SetWeight(_settings.objectWeight, _settings.oneHandLiftKg);
             }
+
+            SettingsApplied?.Invoke();
         }
     }
 }

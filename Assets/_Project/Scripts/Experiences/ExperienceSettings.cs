@@ -11,7 +11,7 @@ namespace VrBaseline.Experiences
         public bool objectPhysics = true;
         public bool objectGravity = true;
         public bool objectWeight = true;
-        public float oneHandLiftKg = 12f;
+        [Range(1f, 50f)] public float oneHandLiftKg = 12f;
 
         // Overwrites a default instance so fields missing from older files keep their defaults.
         public static ExperienceSettings FromJson(string json)
