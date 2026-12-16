@@ -1,0 +1,52 @@
+using NUnit.Framework;
+using VrBaseline.Experiences;
+using VrBaseline.Player;
+
+namespace VrBaseline.Tests.Experiences
+{
+    public class ExperienceSettingsTests
+    {
+        [Test]
+        public void RoundTripKeepsValues()
+        {
+            var settings = new ExperienceSettings();
+            settings.player.smoothMove = false;
+            settings.player.teleport = false;
+            settings.player.turn = TurnMode.Smooth;
+            settings.player.stance = Stance.Seated;
+            settings.player.moveSpeed = 3.5f;
+
+            ExperienceSettings loaded = ExperienceSettings.FromJson(settings.ToJson());
+
+            Assert.IsFalse(loaded.player.smoothMove);
+            Assert.IsFalse(loaded.player.teleport);
+            Assert.AreEqual(TurnMode.Smooth, loaded.player.turn);
+            Assert.AreEqual(Stance.Seated, loaded.player.stance);
+            Assert.AreEqual(3.5f, loaded.player.moveSpeed);
+        }
+
+        [Test]
+        public void MissingFieldsKeepDefaults()
+        {
+            ExperienceSettings loaded = ExperienceSettings.FromJson("{\"player\":{\"teleport\":false}}");
+
+            var defaults = new PlayerSettings();
+            Assert.IsFalse(loaded.player.teleport);
+            Assert.AreEqual(defaults.smoothMove, loaded.player.smoothMove);
+            Assert.AreEqual(defaults.turn, loaded.player.turn);
+            Assert.AreEqual(defaults.moveSpeed, loaded.player.moveSpeed);
+            Assert.AreEqual(defaults.snapTurnAngle, loaded.player.snapTurnAngle);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("{}")]
+        public void EmptyInputGivesDefaults(string json)
+        {
+            ExperienceSettings loaded = ExperienceSettings.FromJson(json);
+
+            Assert.IsNotNull(loaded.player);
+            Assert.AreEqual(new PlayerSettings().turn, loaded.player.turn);
+        }
+    }
+}

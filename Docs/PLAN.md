@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 — Mac tarafı hazır, Windows kabul testi bekleniyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1 Mac'te hazır, Windows'ta gözlük testi bekleniyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -208,6 +208,31 @@ Bu üç deneyim, platformun ve VR içindeki düzenleyicinin gerçekten işe yara
 | **Kabul** | Üç deneyimi tamamen gözlüğün içinde baştan kurmak | Bölüm 7'deki üç deneyim VR'da sıfırdan kurulup oynanıyor |
 | **Sonra** | Quest APK, model ve ses, Hub cilası, paket paylaşımı | — |
 
+### Faz 1 çalışma şekli ve kararları
+
+Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta gözlükle denenir.
+
+1. Sade rig, deneyim ayarları, karartma ve sıfırlama, hareket ve dönüş
+2. El modları, tutma, fırlatma
+3. Ağırlık ve iki elle tutma
+4. Yuvalar
+
+**Kontroller:**
+- Sol çubuk: akıcı yürüme. Sağ çubuk: sağa/sola dönüş, ileri itince teleport hedefi. Deneyim ayarı bir hareket türünü kapatırsa o görev boşta kalır.
+- Grip: tutma. El boştayken grip basılıysa el somutlaşır (yumruk), nesneyi iter ve devirir. Grip nesneye yaklaşmadan önce basılıysa nesne tutulmaz; tutmak için nesnenin yanında grip yeniden basılır.
+- Trigger: tutulan nesneyi kullanma (örneğin silah).
+- Sol menü tuşu 1 saniye basılı: oyuncuyu başlangıç noktasına döndürür (karartmalı).
+
+**Dilim 1 durumu (Mac'te hazır, gözlükte denenmedi):**
+- Rig: `_Project/Prefabs/Rig/PlayerRig.prefab`. Starter Assets'e bağımlılığı yok. Kontrolcü modeli `Art/Models`'a kopyalandı, input action'lar `Input/PlayerControls` (Starter'ın kopyası, dokunmatik ve Android fare haritaları çıkarıldı).
+- Test sahnesi: `_Project/Scenes/Sandbox/PlayerSandbox.unity`. Merdiven, rampa, iki platform, duvar, kutular. Zeminin kenarından düşünce oyuncu -20 m'de başlangıca döner.
+- Deneyim ayarları sahnedeki `Experience Settings` nesnesinden okunur. Play sırasında Inspector'dan değiştirilince hemen uygulanır.
+- Fizik adımı çalışma anında gözlüğün yenileme hızına eşitlenir.
+- Oturarak modu şimdilik sabit 0,5 m yükseklik ekler, kişiye göre kalibrasyon yok.
+- "Odada yürüme kapalı" seçeneği henüz yok: başın gerçek hareketini engellemek ayrı bir tasarım konusu.
+- Ayarlar şimdilik Unity'nin JSON'uyla yazılıyor, enum'lar sayı olarak. Faz 2'de veri formatı kararıyla birlikte netleşecek.
+
+
 ## 10. Unity sıfır noktası (2026-12-16 temizliği sonrası)
 
 Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizlik öncesi hâlin yedeği: `~/Documents/GitHub/VrBaseline-yedek-2026-12-16.zip` (`Assets`, `Packages`, `ProjectSettings`).
@@ -244,4 +269,5 @@ Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizli
 - Fizik adımı 0.02 s (50 Hz). Gözlük yenileme hızına eşitlenecek (Faz 1).
 - Quality seviyelerinden Medium/High/Very High'ın URP asset'i boş, varsayılana düşüyor. GTX 1050 kalite ayarıyla birlikte düzenlenecek.
 - Mac editörünün aktif platformu macOS Standalone. Windows/macOS aynı Standalone XR ayarlarını kullanıyor.
+- OpenXR ayar dosyasında kaldırılan paketlerden kalan 55 sahipsiz özellik kaydı temizlendi (Play'e girerken "missing script" uyarısı veriyorlardı). Etkin özellikler ve render modu değişmedi.
 - Şirket adı `CaharS`, uygulama kimliği `com.CaharS.VrBaseline` (Standalone + Android). Kayıt klasörü bu isimlerden türediği için değiştirilmemeli.
