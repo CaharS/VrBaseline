@@ -12,6 +12,8 @@ namespace VrBaseline.Tests.Experiences
             var settings = new ExperienceSettings();
             settings.player.smoothMove = false;
             settings.player.teleport = false;
+            settings.player.gravity = false;
+            settings.player.fly = true;
             settings.player.turn = TurnMode.Smooth;
             settings.player.stance = Stance.Seated;
             settings.player.moveSpeed = 3.5f;
@@ -20,6 +22,8 @@ namespace VrBaseline.Tests.Experiences
 
             Assert.IsFalse(loaded.player.smoothMove);
             Assert.IsFalse(loaded.player.teleport);
+            Assert.IsFalse(loaded.player.gravity);
+            Assert.IsTrue(loaded.player.fly);
             Assert.AreEqual(TurnMode.Smooth, loaded.player.turn);
             Assert.AreEqual(Stance.Seated, loaded.player.stance);
             Assert.AreEqual(3.5f, loaded.player.moveSpeed);
@@ -36,6 +40,8 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(defaults.turn, loaded.player.turn);
             Assert.AreEqual(defaults.moveSpeed, loaded.player.moveSpeed);
             Assert.AreEqual(defaults.snapTurnAngle, loaded.player.snapTurnAngle);
+            Assert.AreEqual(defaults.gravity, loaded.player.gravity);
+            Assert.AreEqual(defaults.fly, loaded.player.fly);
         }
 
         [TestCase(null)]

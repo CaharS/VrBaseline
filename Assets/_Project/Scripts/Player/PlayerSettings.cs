@@ -8,6 +8,8 @@ namespace VrBaseline.Player
     {
         public bool smoothMove = true;
         public bool teleport = true;
+        public bool gravity = true;
+        public bool fly;
         public TurnMode turn = TurnMode.Snap;
         public Stance stance = Stance.Standing;
         public float moveSpeed = 2f;

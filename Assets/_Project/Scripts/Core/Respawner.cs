@@ -78,7 +78,11 @@ namespace VrBaseline.Core
                 _routine = StartCoroutine(RespawnRoutine());
         }
 
-        void OnResetPerformed(InputAction.CallbackContext context) => Respawn();
+        void OnResetPerformed(InputAction.CallbackContext context)
+        {
+            Debug.Log("Respawn requested by " + context.control.path);
+            Respawn();
+        }
 
         IEnumerator RespawnRoutine()
         {

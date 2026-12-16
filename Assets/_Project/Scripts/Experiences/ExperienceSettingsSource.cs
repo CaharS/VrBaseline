@@ -11,14 +11,14 @@ namespace VrBaseline.Experiences
 
         void Start()
         {
-            if (_rig == null)
+            if (_rig == null || !_rig.gameObject.scene.IsValid())
                 _rig = FindAnyObjectByType<PlayerRig>();
             Apply();
         }
 
         void OnValidate()
         {
-            if (Application.isPlaying && _rig != null)
+            if (Application.isPlaying && _rig != null && _rig.gameObject.scene.IsValid())
                 Apply();
         }
 

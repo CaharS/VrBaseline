@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1 Mac'te hazır, Windows'ta gözlük testi bekleniyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1 Windows'ta denendi, bulunan hatalar düzeltildi, ikinci gözlük testi bekleniyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -223,7 +223,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Trigger: tutulan nesneyi kullanma (örneğin silah).
 - Sol menü tuşu 1 saniye basılı: oyuncuyu başlangıç noktasına döndürür (karartmalı).
 
-**Dilim 1 durumu (Mac'te hazır, gözlükte denenmedi):**
+**Dilim 1 durumu:**
 - Rig: `_Project/Prefabs/Rig/PlayerRig.prefab`. Starter Assets'e bağımlılığı yok. Kontrolcü modeli `Art/Models`'a kopyalandı, input action'lar `Input/PlayerControls` (Starter'ın kopyası, dokunmatik ve Android fare haritaları çıkarıldı).
 - Test sahnesi: `_Project/Scenes/Sandbox/PlayerSandbox.unity`. Merdiven, rampa, iki platform, duvar, kutular. Zeminin kenarından düşünce oyuncu -20 m'de başlangıca döner.
 - Deneyim ayarları sahnedeki `Experience Settings` nesnesinden okunur. Play sırasında Inspector'dan değiştirilince hemen uygulanır.
@@ -231,6 +231,16 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Oturarak modu şimdilik sabit 0,5 m yükseklik ekler, kişiye göre kalibrasyon yok.
 - "Odada yürüme kapalı" seçeneği henüz yok: başın gerçek hareketini engellemek ayrı bir tasarım konusu.
 - Ayarlar şimdilik Unity'nin JSON'uyla yazılıyor, enum'lar sayı olarak. Faz 2'de veri formatı kararıyla birlikte netleşecek.
+- Yerçekimi ve uçma oyuncu ayarı: `gravity` (varsayılan açık), `fly` (çubukla baktığın yöne, yukarı/aşağı dahil gider; yerçekimini kapatır). Uzay gibi yerçekimsiz deneyimler için. Nesnelerin yerçekimi fizik ayarlarıyla (dilim 2) gelecek.
+- Oyuncu rig'i `Player` fizik katmanında (katman 8). XRI'nin yere basma kontrolü oyuncunun kendi gövdesine çarpıp yerçekimini hiç çalıştırmıyordu; bu katman o kontrolden hariç tutuluyor.
+- Mac'te gözlüksüz test: `Docs/MAC_TEST.md`. XRI'nin XR Device Simulator örneği (klasik, 1,3 MB) çalışma ortamı yokken Play'de kendiliğinden açılır. Yeni XR Interaction Simulator 33 MB el kaydı içerdiği için alınmadı.
+
+**İlk Windows testinin sonucu (2026-12-16):** görüntü, boy, yürüme, dönüş ve konfor sorunsuz. Bulunan hatalar ve düzeltmeleri:
+- Rampa ve basamaklara teleport olmuyordu: teleport alanı eklenmemişti.
+- Yerçekimi yoktu: yukarıdaki katman sorunu.
+- Ayarlar Play'de etki etmiyordu: sahnedeki ayar nesnesi sahnedeki rig yerine prefab dosyasına bağlanmıştı. Düzeltildi ve ayar nesnesi artık prefab dosyasına bağlıysa sahnedeki rig'i kendisi buluyor.
+- Sol menü tuşuyla reset çalışmadı: bağlantı Oculus profilinde doğru, simülatörde tuş bulunuyor. Windows'ta tekrar denenecek; tetiklenirse konsola "Respawn requested by ..." yazılıyor.
+
 
 
 ## 10. Unity sıfır noktası (2026-12-16 temizliği sonrası)
@@ -270,4 +280,5 @@ Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizli
 - Quality seviyelerinden Medium/High/Very High'ın URP asset'i boş, varsayılana düşüyor. GTX 1050 kalite ayarıyla birlikte düzenlenecek.
 - Mac editörünün aktif platformu macOS Standalone. Windows/macOS aynı Standalone XR ayarlarını kullanıyor.
 - OpenXR ayar dosyasında kaldırılan paketlerden kalan 55 sahipsiz özellik kaydı temizlendi (Play'e girerken "missing script" uyarısı veriyorlardı). Etkin özellikler ve render modu değişmedi.
+- OpenXR ayarlarında Composition Layers özelliğinin 2 kaydı kaldı (script OpenXR paketinin içinde ama derlenmiyor). Kod derlendikten sonraki ilk Play'de 2 zararsız "missing script" uyarısı verir. Unity API'siyle silinemiyor, dosyayı elle düzenlemek gerekir; şimdilik bırakıldı.
 - Şirket adı `CaharS`, uygulama kimliği `com.CaharS.VrBaseline` (Standalone + Android). Kayıt klasörü bu isimlerden türediği için değiştirilmemeli.

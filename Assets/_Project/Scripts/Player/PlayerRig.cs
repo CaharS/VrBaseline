@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
 
@@ -11,6 +12,7 @@ namespace VrBaseline.Player
         [SerializeField] SnapTurnProvider _snapTurn;
         [SerializeField] ContinuousTurnProvider _smoothTurn;
         [SerializeField] TeleportRayToggle _teleport;
+        [SerializeField] GravityProvider _gravity;
         [SerializeField] float _seatedHeightOffset = 0.5f;
 
         PlayerSettings _settings;
@@ -29,6 +31,8 @@ namespace VrBaseline.Player
 
             _move.enabled = settings.smoothMove;
             _move.moveSpeed = settings.moveSpeed;
+            _move.enableFly = settings.fly;
+            _gravity.useGravity = settings.gravity;
 
             _snapTurn.enabled = settings.turn == TurnMode.Snap;
             _snapTurn.turnAmount = settings.snapTurnAngle;

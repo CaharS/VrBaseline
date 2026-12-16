@@ -2,7 +2,8 @@
     "name": "VrBaseline.Editor",
     "rootNamespace": "VrBaseline.Editor",
     "references": [
-        "VrBaseline.Runtime"
+        "VrBaseline.Runtime",
+        "Unity.XR.CoreUtils"
     ],
     "includePlatforms": [
         "Editor"
