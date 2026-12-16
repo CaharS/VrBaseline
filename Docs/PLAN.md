@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1 Windows'ta denendi, bulunan hatalar düzeltildi, ikinci gözlük testi bekleniyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1 gözlükte kabul edildi. Dilim 2 yazıldı, Mac'te simülatörle doğrulandı, gözlük testi bekliyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -221,7 +221,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Sol çubuk: akıcı yürüme. Sağ çubuk: sağa/sola dönüş, ileri itince teleport hedefi. Deneyim ayarı bir hareket türünü kapatırsa o görev boşta kalır.
 - Grip: tutma. El boştayken grip basılıysa el somutlaşır (yumruk), nesneyi iter ve devirir. Grip nesneye yaklaşmadan önce basılıysa nesne tutulmaz; tutmak için nesnenin yanında grip yeniden basılır.
 - Trigger: tutulan nesneyi kullanma (örneğin silah).
-- Sol menü tuşu 1 saniye basılı: oyuncuyu başlangıç noktasına döndürür (karartmalı).
+- Sol Y tuşu 1 saniye basılı: oyuncuyu başlangıç noktasına döndürür (karartmalı). Sol menü tuşu Quest/Steam Link'te sistem tarafından alındığı için kullanılmıyor.
 
 **Dilim 1 durumu:**
 - Rig: `_Project/Prefabs/Rig/PlayerRig.prefab`. Starter Assets'e bağımlılığı yok. Kontrolcü modeli `Art/Models`'a kopyalandı, input action'lar `Input/PlayerControls` (Starter'ın kopyası, dokunmatik ve Android fare haritaları çıkarıldı).
@@ -240,6 +240,19 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Yerçekimi yoktu: yukarıdaki katman sorunu.
 - Ayarlar Play'de etki etmiyordu: sahnedeki ayar nesnesi sahnedeki rig yerine prefab dosyasına bağlanmıştı. Düzeltildi ve ayar nesnesi artık prefab dosyasına bağlıysa sahnedeki rig'i kendisi buluyor.
 - Sol menü tuşuyla reset çalışmadı: bağlantı Oculus profilinde doğru, simülatörde tuş bulunuyor. Windows'ta tekrar denenecek; tetiklenirse konsola "Respawn requested by ..." yazılıyor.
+
+**İkinci Windows testi:** teleport (rampa, basamak), düşme, zeminden düşünce dönme ve canlı ayarlar çalışıyor. Dilim 1 kabul edildi.
+
+**Dilim 2 kararları ve durumu:**
+- Reset sol Y tuşuna (1 sn basılı) taşındı: sol menü tuşu Quest/Steam Link'te ekran görüntüsü alıyor.
+- Eller kontrolcü modeli olarak kalıyor. Sağ model artık aynalı (önceden ikisi de sol modeldi). Basılan parçalar turuncu yanar ve hareket eder: trigger, grip, çubuk, A/B (X/Y), menü.
+- El modu (`handMode`): `Ghost` (hep içinden geçer), `SolidWhileGrip` (varsayılan, el boşken grip basılıysa somut), `AlwaysSolid`. Hayalet el yarı saydam çizilir.
+- Somut el bir fizik gövdesiyle kontrolcüyü takip eder, duvarda durur; görüntü duvarın dışında kalır. 0,5 m'den fazla ayrılırsa ele ışınlanır. Oyuncunun gövdesine ve tuttuğu nesneye çarpmaz.
+- Tutma XRI Near-Far Interactor ile: grip yakındaki nesneyi tutar, titreşim verir. Uzaktan tutma (`remoteGrab`) yazıldı, varsayılan kapalı. `grab` ayarı tutmayı tümden kapatır.
+- Tutulabilir nesne: `Behaviours/Objects/Grabbable` (XRGrabInteractable + Rigidbody). Fiziksel tutuş (tutarken çarpar) veya kinematik tutuş (ucuz, içinden geçer). Tutma noktası verilmezse tutulan yerden tutulur, verilirse o noktadan (silah sapı gibi). Hızlı nesnelerde sürekli çarpışma algılama. Fırlatma Steam Link titremesine karşı 0,25 sn yumuşatılır.
+- Deneyim fizik ayarları: `objectPhysics` (nesne fiziği aç/kapa), `objectGravity` (yerçekimsiz deneyimler için).
+- Test sahnesine `Props` eklendi: masa, küçük küpler, zıplayan top, kinematik şişe, tutma noktalı silah, devrilecek kutu yığını, 20 kg sandık.
+- Mac'te doğrulanan: somut el duvarda duruyor, hayalet el içinden geçiyor, nesne tutuluyor, el ile taşınıyor, bırakınca fiziğe dönüyor, reset bağlantısı simülatörde bulunuyor. Testler 5/5.
 
 
 

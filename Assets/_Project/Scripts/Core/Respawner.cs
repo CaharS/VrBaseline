@@ -17,7 +17,7 @@ namespace VrBaseline.Core
         [SerializeField] float _fadeOutTime = 0.15f;
         [SerializeField] float _fadeInTime = 0.3f;
         [SerializeField] InputAction _resetAction = new InputAction("Reset", InputActionType.Button,
-            "<XRController>{LeftHand}/{MenuButton}", "hold(duration=1)");
+            "<XRController>{LeftHand}/{SecondaryButton}", "hold(duration=1)");
 
         Transform _originTransform;
         Transform _camera;

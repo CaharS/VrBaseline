@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
@@ -26,6 +28,10 @@ namespace VrBaseline.Experiences
         {
             if (_rig != null)
                 _rig.Apply(_settings.player);
+
+            IReadOnlyList<Grabbable> grabbables = Grabbable.All;
+            for (int i = 0; i < grabbables.Count; i++)
+                grabbables[i].SetPhysics(_settings.objectPhysics, _settings.objectGravity);
         }
     }
 }

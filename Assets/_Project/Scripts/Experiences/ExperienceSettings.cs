@@ -8,6 +8,8 @@ namespace VrBaseline.Experiences
     public class ExperienceSettings
     {
         public PlayerSettings player = new PlayerSettings();
+        public bool objectPhysics = true;
+        public bool objectGravity = true;
 
         // Overwrites a default instance so fields missing from older files keep their defaults.
         public static ExperienceSettings FromJson(string json)

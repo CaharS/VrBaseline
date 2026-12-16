@@ -14,6 +14,9 @@ namespace VrBaseline.Tests.Experiences
             settings.player.teleport = false;
             settings.player.gravity = false;
             settings.player.fly = true;
+            settings.player.handMode = HandMode.AlwaysSolid;
+            settings.player.remoteGrab = true;
+            settings.objectGravity = false;
             settings.player.turn = TurnMode.Smooth;
             settings.player.stance = Stance.Seated;
             settings.player.moveSpeed = 3.5f;
@@ -24,6 +27,9 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsFalse(loaded.player.teleport);
             Assert.IsFalse(loaded.player.gravity);
             Assert.IsTrue(loaded.player.fly);
+            Assert.AreEqual(HandMode.AlwaysSolid, loaded.player.handMode);
+            Assert.IsTrue(loaded.player.remoteGrab);
+            Assert.IsFalse(loaded.objectGravity);
             Assert.AreEqual(TurnMode.Smooth, loaded.player.turn);
             Assert.AreEqual(Stance.Seated, loaded.player.stance);
             Assert.AreEqual(3.5f, loaded.player.moveSpeed);
@@ -42,6 +48,11 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(defaults.snapTurnAngle, loaded.player.snapTurnAngle);
             Assert.AreEqual(defaults.gravity, loaded.player.gravity);
             Assert.AreEqual(defaults.fly, loaded.player.fly);
+            Assert.AreEqual(defaults.handMode, loaded.player.handMode);
+            Assert.AreEqual(defaults.grab, loaded.player.grab);
+            Assert.AreEqual(defaults.remoteGrab, loaded.player.remoteGrab);
+            Assert.IsTrue(loaded.objectPhysics);
+            Assert.IsTrue(loaded.objectGravity);
         }
 
         [TestCase(null)]

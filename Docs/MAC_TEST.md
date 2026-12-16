@@ -17,7 +17,9 @@ Play'e basıldığında çalışan bir XR çalışma ortamı (SteamVR) yoksa XRI
 | Seçili kontrolcünün çubuğunu kullanmak | `1` ile çubuk moduna geç, sonra `W A S D` |
 | Grip (tutma) | `G` |
 | Trigger | Sol fare tuşu |
-| Menü tuşu (sol kontrolcüde 1 sn basılı = başlangıca dön) | `M` |
+| Primary / Secondary tuşu (A-B, X-Y) | `B` / `N` |
+| Sol kontrolcüde `N` 1 sn basılı = başlangıca dön | `T`, sonra `N` |
+| Menü tuşu | `M` |
 | Tüm seçimi bırak | `Esc` |
 | Simülatörü sıfırla | `V` |
 
@@ -29,6 +31,8 @@ Simülatör ekranın köşesinde kendi tuş panelini de gösterir.
 2. **Dönüş:** `Y` (sağ kontrolcü), `1`, `A` / `D` ile adım adım dön.
 3. **Teleport:** sağ kontrolcü seçili ve çubuk modundayken `W` basılı tut, ışın çıkar. Işın kontrolcünün baktığı yöne gider; çubuk modundan çıkmadan fareyle kontrolcüyü çevirebilirsin. `W`'yi bırakınca ışınlanırsın.
 4. **Düşme:** yüksek platformdan veya zeminin kenarından yürüyerek düş. Zeminden düşünce karartmayla başlangıca dönersin.
-5. **Ayarlar:** Play sırasında Hierarchy'de `Experience Settings` nesnesini seç, Inspector'dan değiştir. Hemen uygulanır.
+5. **Tutma:** masaya yürü, sağ kontrolcüyü (`Y`) fareyle bir küpe yaklaştır, `G` ile tut, bırakmak için `G`'yi bırak. Grip nesneye yaklaşmadan önce basılıysa tutmaz.
+6. **Somut el:** el boşken `G` basılı tut, kutu yığınına it. Kontrolcü parçaları basınca turuncu yanar.
+7. **Ayarlar:** Play sırasında Hierarchy'de `Experience Settings` nesnesini seç, Inspector'dan değiştir. Hemen uygulanır.
 
 Simülatör his testinin yerini tutmaz: hız, konfor, tutma hissi ve gecikme yine Windows'ta gözlükle denenir.

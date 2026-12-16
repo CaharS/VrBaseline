@@ -12,6 +12,9 @@ namespace VrBaseline.Player
         public bool fly;
         public TurnMode turn = TurnMode.Snap;
         public Stance stance = Stance.Standing;
+        public HandMode handMode = HandMode.SolidWhileGrip;
+        public bool grab = true;
+        public bool remoteGrab;
         public float moveSpeed = 2f;
         public float snapTurnAngle = 45f;
         public float smoothTurnSpeed = 90f;

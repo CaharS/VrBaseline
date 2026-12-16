@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
@@ -13,6 +14,8 @@ namespace VrBaseline.Player
         [SerializeField] ContinuousTurnProvider _smoothTurn;
         [SerializeField] TeleportRayToggle _teleport;
         [SerializeField] GravityProvider _gravity;
+        [SerializeField] PhysicsHand[] _hands;
+        [SerializeField] NearFarInteractor[] _interactors;
         [SerializeField] float _seatedHeightOffset = 0.5f;
 
         PlayerSettings _settings;
@@ -40,6 +43,14 @@ namespace VrBaseline.Player
             _smoothTurn.turnSpeed = settings.smoothTurnSpeed;
 
             _teleport.SetAllowed(settings.teleport);
+
+            for (int i = 0; i < _hands.Length; i++)
+                _hands[i].SetMode(settings.handMode);
+            for (int i = 0; i < _interactors.Length; i++)
+            {
+                _interactors[i].enabled = settings.grab;
+                _interactors[i].enableFarCasting = settings.remoteGrab;
+            }
 
             float height = settings.stance == Stance.Seated ? _seatedHeightOffset : 0f;
             _stanceOffset.localPosition = new Vector3(0f, height, 0f);
