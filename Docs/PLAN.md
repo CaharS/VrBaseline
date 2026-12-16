@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Plan kilitlendi, Faz 0 bekleniyor.
+> Durum: Faz 0 — Mac tarafı hazır, Windows kabul testi bekleniyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -52,15 +52,16 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 - Steam Link için PC kabloyla modeme bağlı olmalı, Quest 5 GHz veya Wi‑Fi 6'ya bağlanmalı.
 - Steam Link gecikmesi fırlatma ve kafa vuruşu hissini etkiler. Erken test edilmeli, kontrolcü hızı yumuşatılmalı.
 - Windows'ta ilk açılış uzun sürer çünkü `Library/` sıfırdan oluşur.
-- Mac'te şu an **git-lfs** ve **Android Build Support** kurulu değil. LFS Faz 0'da kurulacak, Android modülü APK aşamasında.
+- Mac'te **Android Build Support** kurulu değil, APK aşamasında kurulacak. Git LFS 3.8.1 `~/.local/bin` altına kuruldu (PATH: `~/.zshrc`, `~/.zprofile`).
+- Windows kurulumu ve test döngüsü: `Docs/WINDOWS_SETUP.md`.
 
 ### Git kuralları
 
 - Unity'ye uygun `.gitignore`: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `obj/`, `Build/`, `*.csproj`, `*.sln*` repoya girmez.
-- `.gitattributes`: Mac/Windows satır sonu farkı ve Unity YAML dosyaları için birleştirme (UnityYAMLMerge).
-- Büyük dosyalar (model, doku, ses) için Git LFS, ilk commit'ten itibaren. GitHub'ın ücretsiz LFS kotası küçük olduğu için büyük dosyalar idareli kullanılır.
+- Büyük dosyalar (model, doku, ses) Git LFS'te. GitHub'ın ücretsiz LFS kotası sınırlı olduğu için idareli kullanılır.
 - Her `.cs` ve asset dosyası kendi `.meta` dosyasıyla birlikte commit edilir.
-- Repo GitHub'da tutulacak, public olabilir. Lisans önerisi: MIT. Kararı Faz 0'da verilecek.
+- `.gitattributes`: metin dosyaları her iki makinede LF; Unity YAML dosyaları için `unityyamlmerge` birleştirme sürücüsü (tanımlı değilse normal birleştirme); görsel, model, ses, video, font ve arşivler LFS'te.
+- Repo: `github.com/CaharS/VrBaseline`, açık kaynak, **MIT lisansı**. `Samples/` (XRI Starter Assets) ve `TextMesh Pro` kendi Unity lisanslarıyla gelir; MIT bizim yazdığımız içeriği kapsar.
 
 ## 5. Platform mimarisi
 
@@ -243,4 +244,4 @@ Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizli
 - Fizik adımı 0.02 s (50 Hz). Gözlük yenileme hızına eşitlenecek (Faz 1).
 - Quality seviyelerinden Medium/High/Very High'ın URP asset'i boş, varsayılana düşüyor. GTX 1050 kalite ayarıyla birlikte düzenlenecek.
 - Mac editörünün aktif platformu macOS Standalone. Windows/macOS aynı Standalone XR ayarlarını kullanıyor.
-- Şirket adı `DefaultCompany`, Faz 0'da düzeltilecek.
+- Şirket adı `CaharS`, uygulama kimliği `com.CaharS.VrBaseline` (Standalone + Android). Kayıt klasörü bu isimlerden türediği için değiştirilmemeli.
