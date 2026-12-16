@@ -19,16 +19,21 @@ namespace VrBaseline.Player
         [SerializeField] CharacterController _playerBody;
         [SerializeField] float _snapDistance = 0.5f;
         [SerializeField] float _blockedDistance = 0.02f;
+        [SerializeField] float _visualBlendTime = 0.08f;
         [SerializeField] float _maxSpeed = 20f;
 
         readonly List<Released> _released = new List<Released>(4);
         HandMode _mode = HandMode.SolidWhileGrip;
         Collider[] _colliders;
         Transform _bodyTransform;
+        Transform _visualParent;
         Vector3 _visualLocalPosition;
         Quaternion _visualLocalRotation;
+        Vector3 _commandedPosition;
         bool _wantsSolid;
         bool _solid = true;
+        bool _blocked;
+        float _visualBlend;
         bool _visualDetached;
 
         public HandMode Mode => _mode;
@@ -40,6 +45,7 @@ namespace VrBaseline.Player
         {
             _bodyTransform = _body.transform;
             _colliders = _body.GetComponentsInChildren<Collider>(true);
+            _visualParent = _visual.parent;
             _visualLocalPosition = _visual.localPosition;
             _visualLocalRotation = _visual.localRotation;
 
@@ -90,15 +96,27 @@ namespace VrBaseline.Player
             if (!_solid)
                 return;
 
-            Vector3 toTarget = _target.position - _body.position;
+            Vector3 bodyPosition = _body.position;
+            Vector3 toTarget = _target.position - bodyPosition;
             if (toTarget.sqrMagnitude > _snapDistance * _snapDistance)
             {
                 Snap();
                 return;
             }
 
+            // Blocked = the last step did not reach where it was sent. Comparing with the controller
+            // instead would count locomotion and interpolation lag as blocking and make the visual flicker.
+            float missed = (bodyPosition - _commandedPosition).sqrMagnitude;
+            float release = _blockedDistance * 0.5f;
+            if (missed > _blockedDistance * _blockedDistance)
+                _blocked = true;
+            else if (missed < release * release)
+                _blocked = false;
+
             float step = Time.fixedDeltaTime;
-            _body.linearVelocity = Vector3.ClampMagnitude(toTarget / step, _maxSpeed);
+            Vector3 velocity = Vector3.ClampMagnitude(toTarget / step, _maxSpeed);
+            _body.linearVelocity = velocity;
+            _commandedPosition = bodyPosition + velocity * step;
 
             Quaternion delta = _target.rotation * Quaternion.Inverse(_body.rotation);
             delta.ToAngleAxis(out float angle, out Vector3 axis);
@@ -109,22 +127,29 @@ namespace VrBaseline.Player
                 : Vector3.zero;
         }
 
+        // Blocked: the visual shows the body, which stays outside walls. Blending hides the step between
+        // the controller and the body, which trails it by up to two physics steps while moving.
         void LateUpdate()
         {
-            bool blocked = _solid &&
-                (_bodyTransform.position - _target.position).sqrMagnitude > _blockedDistance * _blockedDistance;
-            if (blocked)
+            float goal = _solid && _blocked ? 1f : 0f;
+            _visualBlend = Mathf.MoveTowards(_visualBlend, goal, Time.deltaTime / _visualBlendTime);
+            if (_visualBlend <= 0f)
             {
-                Quaternion rotation = _bodyTransform.rotation;
-                _visual.SetPositionAndRotation(
-                    _bodyTransform.position + rotation * _visualLocalPosition,
-                    rotation * _visualLocalRotation);
-                _visualDetached = true;
+                if (_visualDetached)
+                    AttachVisual();
+                return;
             }
-            else if (_visualDetached)
+
+            Quaternion bodyRotation = _bodyTransform.rotation;
+            Vector3 position = _bodyTransform.position + bodyRotation * _visualLocalPosition;
+            Quaternion rotation = bodyRotation * _visualLocalRotation;
+            if (_visualBlend < 1f)
             {
-                AttachVisual();
+                position = Vector3.Lerp(_visualParent.TransformPoint(_visualLocalPosition), position, _visualBlend);
+                rotation = Quaternion.Slerp(_visualParent.rotation * _visualLocalRotation, rotation, _visualBlend);
             }
+            _visual.SetPositionAndRotation(position, rotation);
+            _visualDetached = true;
         }
 
         void SetSolid(bool solid)
@@ -132,6 +157,11 @@ namespace VrBaseline.Player
             _solid = solid;
             if (solid)
                 Snap();
+            else
+            {
+                _blocked = false;
+                _visualBlend = 0f;
+            }
             _body.isKinematic = !solid;
             for (int i = 0; i < _colliders.Length; i++)
             {
@@ -164,6 +194,8 @@ namespace VrBaseline.Player
         {
             _body.position = _target.position;
             _body.rotation = _target.rotation;
+            _commandedPosition = _target.position;
+            _blocked = false;
             _bodyTransform.SetPositionAndRotation(_target.position, _target.rotation);
             if (!_body.isKinematic)
             {
