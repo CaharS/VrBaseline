@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1 ve dilim 2 gözlükte kabul edildi. Dilim 2 düzeltmesi (tutarken somut el) gözlük testi bekliyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1 ve 2 gözlükte kabul edildi. Dilim 3 (ağırlık, iki elle tutma) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -255,6 +255,15 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Mac'te doğrulanan: somut el duvarda duruyor, hayalet el içinden geçiyor, nesne tutuluyor, el ile taşınıyor, bırakınca fiziğe dönüyor, reset bağlantısı simülatörde bulunuyor. Testler 5/5.
 
 **Dilim 2 Windows testi:** kontrolcü modelleri, tuş görselleri, Y ile reset, tutma ve fırlatma, somut/hayalet el, silah sapı, yerçekimsiz nesneler sorunsuz. Tek istek: tutarken el hayalet kalıyordu; artık somut, tuttuğu nesneye çarpmıyor.
+
+**Dilim 3 kararları ve durumu:**
+- Fizikli tutuşta nesneyi XRI değil, gücü sınırlı bir el taşır. Hedef pozu (tutma noktası, iki el dönüşü) XRI hesaplar, nesne hedefe kuvvetle çekilir; kuvvet sınırı ağırlığı hissettirir. Kinematik tutuş ağırlıktan etkilenmez.
+- Tek elin kaldırma sınırı deneyim ayarı: `oneHandLiftKg` (varsayılan 12 kg). İki el gücü toplar. Yatay çekme kaldırmanın 2 katı güçlüdür, ağır nesne yerde sürüklenebilir. `objectWeight` kapatılırsa her nesne hafif gibi davranır.
+- Kayma: el, nesnenin 25 cm'den fazla üstünde 0,15 sn kalırsa nesne elden kayar (ağır nesneyi zorla kaldırmaya çalışınca). Kısa süre şartı, takip sıçramalarında hafif nesnelerin düşmesini önler. Kayan nesne fırlatılmaz.
+- Fırlatma hızı kütleye göre sınırlanır: eller 0,2 sn içinde nesneye ancak kuvvetleri kadar hız verebilir.
+- Her nesne iki elle tutulabilir. Nesne iki elin arasındaki çizgiye hizalanır, ilk el tutuş yerini belirler.
+- Test sahnesine eklendi: 4 kg kalas (masanın üstünde, iki el), 9 kg kutu.
+- Mac'te ölçülen: hafif küp eli birebir izliyor ve tek karelik 40 cm sıçramada elde kalıyor. 20 kg sandık tek elle kalkmıyor, kayıyor; yanlamasına sürükleniyor; iki elle kalkıyor. 9 kg kutu yavaş kalkıyor, hızlı kaldırılınca elden kayıyor. Kalas iki elin eğimine göre dönüyor (14,8°, beklenen 14,0°).
 
 
 

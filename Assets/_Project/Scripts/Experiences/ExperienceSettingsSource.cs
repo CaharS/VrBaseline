@@ -31,7 +31,10 @@ namespace VrBaseline.Experiences
 
             IReadOnlyList<Grabbable> grabbables = Grabbable.All;
             for (int i = 0; i < grabbables.Count; i++)
+            {
                 grabbables[i].SetPhysics(_settings.objectPhysics, _settings.objectGravity);
+                grabbables[i].SetWeight(_settings.objectWeight, _settings.oneHandLiftKg);
+            }
         }
     }
 }

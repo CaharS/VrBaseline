@@ -1,13 +1,28 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Transformers;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // Physical: collides while held (velocity tracking). Kinematic: cheap, passes through while held.
+    // Physical: collides while held and is pulled by a force-limited hand, so mass matters.
+    // Kinematic: cheap, passes through while held, ignores weight.
+    // XRI still computes the target pose (dynamic attach, grip point, two-hand rotation); this drives the body.
     [RequireComponent(typeof(Rigidbody), typeof(XRGrabInteractable))]
     public class Grabbable : MonoBehaviour
     {
+        const float DefaultOneHandLiftKg = 12f;
+        // Dragging along a surface takes less effort than lifting.
+        const float DragStrengthFactor = 2f;
+        // Lever arm used to turn hand force into twisting strength.
+        const float TorqueArm = 0.2f;
+        // A throw can add at most the velocity the hands could give the mass in this time.
+        const float ThrowImpulseTime = 0.2f;
+        const float UnlimitedThrowSpeed = 50f;
+        // A light object catches up within this time; a tracking glitch must not make it slip.
+        const float SlipTime = 0.15f;
+
         static readonly List<Grabbable> s_All = new List<Grabbable>();
 
         [SerializeField] GrabStyle _style = GrabStyle.Physical;
@@ -17,10 +32,18 @@ namespace VrBaseline.Behaviours.Objects
         [Tooltip("Continuous collision for fast objects such as balls.")]
         [SerializeField] bool _fast;
         [SerializeField] float _throwSmoothing = 0.25f;
+        [Tooltip("When the hand stays this far above a too-heavy object, the object slips out of the hand.")]
+        [SerializeField] float _slipHeight = 0.25f;
 
         Rigidbody _body;
         XRGrabInteractable _grab;
         bool _simulate = true;
+        bool _gravity = true;
+        bool _weight = true;
+        float _liftForcePerHand = DefaultOneHandLiftKg * 9.81f;
+        int _maxHands;
+        int _restoreThrowAfterFrame = -1;
+        float _stretchTime;
 
         public static IReadOnlyList<Grabbable> All => s_All;
 
@@ -28,37 +51,162 @@ namespace VrBaseline.Behaviours.Objects
         {
             _body = GetComponent<Rigidbody>();
             _grab = GetComponent<XRGrabInteractable>();
+            if (!TryGetComponent(out XRGeneralGrabTransformer transformer))
+                transformer = gameObject.AddComponent<XRGeneralGrabTransformer>();
+            transformer.allowTwoHandedRotation = XRGeneralGrabTransformer.TwoHandedRotationMode.FirstHandDirectedTowardsSecondHand;
+            transformer.allowTwoHandedScaling = false;
+            _gravity = _body.useGravity;
             Configure();
         }
 
-        void OnEnable() => s_All.Add(this);
+        void OnEnable()
+        {
+            s_All.Add(this);
+            _grab.selectEntered.AddListener(OnGrabbed);
+            _grab.selectExited.AddListener(OnReleased);
+        }
 
-        void OnDisable() => s_All.Remove(this);
+        void OnDisable()
+        {
+            s_All.Remove(this);
+            _grab.selectEntered.RemoveListener(OnGrabbed);
+            _grab.selectExited.RemoveListener(OnReleased);
+        }
 
         public void SetPhysics(bool simulate, bool gravity)
         {
             _simulate = simulate;
-            _body.useGravity = gravity;
+            _gravity = gravity;
             if (!_grab.isSelected)
+            {
+                _body.useGravity = gravity;
                 _body.isKinematic = !simulate;
+            }
             _grab.throwOnDetach = simulate && _throwable;
+        }
+
+        public void SetWeight(bool enabled, float oneHandLiftKg)
+        {
+            _weight = enabled;
+            _liftForcePerHand = Mathf.Max(0.1f, oneHandLiftKg) * Physics.gravity.magnitude;
+            UpdateThrowLimit();
         }
 
         void Configure()
         {
-            _grab.movementType = _style == GrabStyle.Physical
+            bool physical = _style == GrabStyle.Physical;
+            _grab.selectMode = InteractableSelectMode.Multiple;
+            _grab.movementType = physical
                 ? XRBaseInteractable.MovementType.VelocityTracking
                 : XRBaseInteractable.MovementType.Instantaneous;
+            // Tracking stays on so XRI computes the full target pose, but with zero gain it leaves the
+            // velocity alone and FixedUpdate below moves the body.
+            if (physical)
+            {
+                _grab.velocityDamping = 0f;
+                _grab.velocityScale = 0f;
+                _grab.angularVelocityDamping = 0f;
+                _grab.angularVelocityScale = 0f;
+            }
             _grab.useDynamicAttach = _gripPoint == null;
             if (_gripPoint != null)
                 _grab.attachTransform = _gripPoint;
             _grab.throwOnDetach = _simulate && _throwable;
             _grab.throwSmoothingDuration = _throwSmoothing;
+            _grab.limitLinearVelocity = physical;
 
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = _fast
                 ? CollisionDetectionMode.ContinuousDynamic
                 : CollisionDetectionMode.Discrete;
+        }
+
+        void OnGrabbed(SelectEnterEventArgs args)
+        {
+            // XRI turns gravity off while held; the hand force below carries the weight instead.
+            if (_style == GrabStyle.Physical)
+                _body.useGravity = _gravity;
+            _maxHands = Mathf.Max(_maxHands, _grab.interactorsSelecting.Count);
+            UpdateThrowLimit();
+        }
+
+        void OnReleased(SelectExitEventArgs args)
+        {
+            if (_grab.isSelected)
+                return;
+            _body.useGravity = _gravity;
+            _maxHands = 0;
+            _stretchTime = 0f;
+        }
+
+        void Update()
+        {
+            // XRI applies the throw in its late update, after the frame a slip happened in.
+            if (_restoreThrowAfterFrame >= 0 && Time.frameCount > _restoreThrowAfterFrame)
+            {
+                _restoreThrowAfterFrame = -1;
+                _grab.throwOnDetach = _simulate && _throwable;
+            }
+        }
+
+        void FixedUpdate()
+        {
+            if (_style != GrabStyle.Physical || !_grab.isSelected || _body.isKinematic)
+                return;
+
+            float dt = Time.fixedDeltaTime;
+            int hands = _grab.interactorsSelecting.Count;
+            float lift = _weight ? _liftForcePerHand * hands : float.PositiveInfinity;
+            Pose target = _grab.GetTargetPose();
+            Vector3 gravity = _body.useGravity ? Physics.gravity : Vector3.zero;
+
+            Vector3 offset = target.position - _body.position;
+            _stretchTime = _weight && offset.y > _slipHeight ? _stretchTime + dt : 0f;
+            if (_stretchTime > SlipTime)
+            {
+                Slip();
+                return;
+            }
+
+            // Force that would reach the target this step, then capped by what the hands can do.
+            Vector3 force = _body.mass * ((offset / dt - _body.linearVelocity) / dt - gravity);
+            Vector3 horizontal = new Vector3(force.x, 0f, force.z);
+            horizontal = Vector3.ClampMagnitude(horizontal, lift * DragStrengthFactor);
+            force = new Vector3(horizontal.x, Mathf.Clamp(force.y, -lift, lift), horizontal.z);
+            _body.AddForce(force, ForceMode.Force);
+
+            Quaternion delta = target.rotation * Quaternion.Inverse(_body.rotation);
+            delta.ToAngleAxis(out float angle, out Vector3 axis);
+            if (angle > 180f)
+                angle -= 360f;
+            Vector3 wanted = Mathf.Abs(angle) > 0.01f && !float.IsInfinity(axis.x)
+                ? axis.normalized * (angle * Mathf.Deg2Rad / dt)
+                : Vector3.zero;
+            Vector3 torque = InertiaTimes((wanted - _body.angularVelocity) / dt);
+            torque = Vector3.ClampMagnitude(torque, lift * TorqueArm);
+            _body.AddTorque(torque, ForceMode.Force);
+        }
+
+        Vector3 InertiaTimes(Vector3 angularAcceleration)
+        {
+            Quaternion frame = _body.rotation * _body.inertiaTensorRotation;
+            Vector3 local = Quaternion.Inverse(frame) * angularAcceleration;
+            return frame * Vector3.Scale(local, _body.inertiaTensor);
+        }
+
+        void UpdateThrowLimit()
+        {
+            float hands = Mathf.Max(1, _maxHands);
+            _grab.maxLinearVelocityDelta = _weight
+                ? Mathf.Min(UnlimitedThrowSpeed, _liftForcePerHand * hands * ThrowImpulseTime / _body.mass)
+                : UnlimitedThrowSpeed;
+        }
+
+        void Slip()
+        {
+            _grab.throwOnDetach = false;
+            _restoreThrowAfterFrame = Time.frameCount;
+            _grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)_grab);
         }
     }
 }
