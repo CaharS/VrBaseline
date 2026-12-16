@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1 ve 2 gözlükte kabul edildi. Dilim 3 (ağırlık, iki elle tutma) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi. Dilim 3 düzeltmesi (taşırken yürüme salınımı) gözlük testi bekliyor.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -261,6 +261,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Tek elin kaldırma sınırı deneyim ayarı: `oneHandLiftKg` (varsayılan 12 kg). İki el gücü toplar. Yatay çekme kaldırmanın 2 katı güçlüdür, ağır nesne yerde sürüklenebilir. `objectWeight` kapatılırsa her nesne hafif gibi davranır.
 - Kayma: el, nesnenin 25 cm'den fazla üstünde 0,15 sn kalırsa nesne elden kayar (ağır nesneyi zorla kaldırmaya çalışınca). Kısa süre şartı, takip sıçramalarında hafif nesnelerin düşmesini önler. Kayan nesne fırlatılmaz.
 - Fırlatma hızı kütleye göre sınırlanır: eller 0,2 sn içinde nesneye ancak kuvvetleri kadar hız verebilir.
+- Tutulan fizikli nesne oyuncunun hareketiyle (yürüme, dönüş, ışınlanma) doğrudan taşınır, elin kuvvet sınırı sadece kol hareketine uygulanır. Hareket hızlanmasız kalır (konfor). Windows testinde ağır nesneyi iki elle taşırken çubukla yürüyünce ileri-geri salınım vardı; düzeldi (5 m/s ani başla/dur: salınım yok).
 - Her nesne iki elle tutulabilir. Nesne iki elin arasındaki çizgiye hizalanır, ilk el tutuş yerini belirler.
 - Test sahnesine eklendi: 4 kg kalas (masanın üstünde, iki el), 9 kg kutu.
 - Mac'te ölçülen: hafif küp eli birebir izliyor ve tek karelik 40 cm sıçramada elde kalıyor. 20 kg sandık tek elle kalkmıyor, kayıyor; yanlamasına sürükleniyor; iki elle kalkıyor. 9 kg kutu yavaş kalkıyor, hızlı kaldırılınca elden kayıyor. Kalas iki elin eğimine göre dönüyor (14,8°, beklenen 14,0°).

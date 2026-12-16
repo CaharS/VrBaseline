@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -44,6 +45,11 @@ namespace VrBaseline.Behaviours.Objects
         int _maxHands;
         int _restoreThrowAfterFrame = -1;
         float _stretchTime;
+        // Locomotion moves the whole rig; a held object rides along with it instead of being pulled by
+        // the hand, so walking, turning and teleporting never fight the weight limit.
+        Transform _carryFrame;
+        Vector3 _lastFramePosition;
+        Quaternion _lastFrameRotation;
 
         public static IReadOnlyList<Grabbable> All => s_All;
 
@@ -128,6 +134,16 @@ namespace VrBaseline.Behaviours.Objects
                 _body.useGravity = _gravity;
             _maxHands = Mathf.Max(_maxHands, _grab.interactorsSelecting.Count);
             UpdateThrowLimit();
+            if (_carryFrame == null)
+            {
+                var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
+                if (origin != null)
+                {
+                    _carryFrame = origin.transform;
+                    _lastFramePosition = _carryFrame.position;
+                    _lastFrameRotation = _carryFrame.rotation;
+                }
+            }
         }
 
         void OnReleased(SelectExitEventArgs args)
@@ -137,6 +153,7 @@ namespace VrBaseline.Behaviours.Objects
             _body.useGravity = _gravity;
             _maxHands = 0;
             _stretchTime = 0f;
+            _carryFrame = null;
         }
 
         void Update()
@@ -153,6 +170,8 @@ namespace VrBaseline.Behaviours.Objects
         {
             if (_style != GrabStyle.Physical || !_grab.isSelected || _body.isKinematic)
                 return;
+
+            Carry();
 
             float dt = Time.fixedDeltaTime;
             int hands = _grab.interactorsSelecting.Count;
@@ -185,6 +204,24 @@ namespace VrBaseline.Behaviours.Objects
             Vector3 torque = InertiaTimes((wanted - _body.angularVelocity) / dt);
             torque = Vector3.ClampMagnitude(torque, lift * TorqueArm);
             _body.AddTorque(torque, ForceMode.Force);
+        }
+
+        void Carry()
+        {
+            if (_carryFrame == null)
+                return;
+            Vector3 framePosition = _carryFrame.position;
+            Quaternion frameRotation = _carryFrame.rotation;
+            if (framePosition == _lastFramePosition && frameRotation == _lastFrameRotation)
+                return;
+
+            Quaternion turn = frameRotation * Quaternion.Inverse(_lastFrameRotation);
+            _body.position = framePosition + turn * (_body.position - _lastFramePosition);
+            _body.rotation = turn * _body.rotation;
+            _body.linearVelocity = turn * _body.linearVelocity;
+            _body.angularVelocity = turn * _body.angularVelocity;
+            _lastFramePosition = framePosition;
+            _lastFrameRotation = frameRotation;
         }
 
         Vector3 InertiaTimes(Vector3 angularAcceleration)
