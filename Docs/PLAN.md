@@ -274,9 +274,11 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Yuva (`Socket`) XRI'nin yuvasını genişletir. Nesne tutulurken yuvaya yaklaşınca oturacağı yerde yarı saydam önizlemesi çıkar, bırakınca oturur. Dolu yuvaya yaklaşan nesne kırmızı önizleme gösterir.
 - Hangi nesnenin oturacağı etiketle belirlenir. Etiketler `ObjectTags` bileşeninde (Core), büyük/küçük harf fark etmez. Yuvanın etiket listesinde `all` varsa her nesneyi alır; boş liste hiçbir şeyi almaz.
 - Yuvanın her özelliği ayrı açılır/kapanır: kilit (oturan nesne çıkmaz), çekme direnci (`holdKg`, çıkarmak o kadar kg kaldırmak gibi güç ister; tek elin gücünü aşarsa iki el gerekir), zayıf eli kaydırma. Direnç el gücüyle ölçülür; deneyimde ağırlık kapalı olsa bile geçerlidir. Kinematik tutuşlu nesneler dirençten etkilenmez.
+- Bırakıldığı gibi kalsın (`keepPlacedPose`, açılır/kapanır): açıkken nesne yuvaya hizalanmaz, yakalama alanına nasıl bırakıldıysa (konum ve açı) öyle kalır. Önizleme nesnenin kendi yerinde renk verir. Mac'te: 40° eğik, merkezden 9 cm kaymış pil bırakıldığı yerde kaldı (0,1 mm, 0°).
 - Nesne yuvadan 5 cm çekilince çıkmış sayılır. Daha önce bırakılırsa ya da el kayarsa yuvaya geri oturur.
+- Bel yuvasından yürürken nesne alınınca nesne yürüme yönünde gidip geliyordu: taşıma, yuvaya konduğu andaki oyuncu konumunu hatırlıyor, aradaki bütün yürüyüşü tek adımda ekliyordu. Artık taşıma, nesne elle fiziksel olarak sürülmeye başladığı anda başlıyor; yuvadan alınan nesne masadan alınan gibi davranıyor.
 - Vücuda özel yuva yok: yuva rig'in herhangi bir yerine (gövde, kafa, kontrolcü) konursa oyuncuyla birlikte gider, içindeki nesne oyuncunun gövdesine çarpmaz. Test sahnesinde rig'in sağ belinde bir test yuvası var (prefab'da değil).
-- Test sahnesine eklendi: yuva sehpası (genel yuva, pil yuvası, kilitli anahtar yuvası, içinde sap sıkışmış 18 kg yuva), pil, anahtar, sap.
+- Test sahnesine eklendi: yuva sehpası (genel yuva, bırakıldığı gibi tutan yuva, pil yuvası, kilitli anahtar yuvası, içinde sap sıkışmış 18 kg yuva), pil, anahtar, sap.
 - Mac'te ölçülen: pil anahtar yuvasında önizleme göstermiyor, pil yuvasında gösteriyor ve tam yerine oturuyor. Pil elle serbestçe çıkıyor. Kilitli yuvadaki anahtarı el alamıyor. 18 kg sapı tek el kımıldatamıyor, el kayıyor, sap yerinde kalıyor; iki el 40 cm çekip çıkarıyor. Beldeki tabanca yürüme ve 90° dönüşte yerinde kalıyor, gövdeyi engellemiyor.
 
 

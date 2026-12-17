@@ -24,14 +24,19 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] float _holdKg = 8f;
         [Tooltip("A hand too weak to pull the object out slips off it.")]
         [SerializeField] bool _slipWhenTooWeak = true;
+        [Tooltip("The object stays exactly as it was put in, instead of being centred and aligned to the socket.")]
+        [SerializeField] bool _keepPlacedPose;
 
         readonly Dictionary<IXRInteractable, bool> _accepts = new Dictionary<IXRInteractable, bool>();
         bool _acceptsAny;
+        Transform _defaultAttach;
+        Transform _placedAttach;
 
         public bool Locked { get => _locked; set => _locked = value; }
         public bool PullResistance { get => _pullResistance; set => _pullResistance = value; }
         public float HoldKg { get => _holdKg; set => _holdKg = Mathf.Max(0f, value); }
         public bool SlipWhenTooWeak { get => _slipWhenTooWeak; set => _slipWhenTooWeak = value; }
+        public bool KeepPlacedPose { get => _keepPlacedPose; set => _keepPlacedPose = value; }
         public string[] AcceptTags => _acceptTags;
 
         bool IXRSelectFilter.canProcess => isActiveAndEnabled;
@@ -40,6 +45,39 @@ namespace VrBaseline.Behaviours.Objects
         {
             base.Awake();
             CacheAcceptTags();
+            _defaultAttach = attachTransform;
+            _placedAttach = new GameObject("[Placed] Attach").transform;
+            _placedAttach.SetParent(transform, false);
+        }
+
+        // Keeping the placed pose: the socket's attach point moves to the object instead of the other way round.
+        // While hovering it follows the held object, so the preview tints the object where it will stay.
+        public override void ProcessInteractor(XRInteractionUpdateOrder.UpdatePhase updatePhase)
+        {
+            if (updatePhase == XRInteractionUpdateOrder.UpdatePhase.Dynamic && !hasSelection)
+            {
+                if (_keepPlacedPose && interactablesHovered.Count > 0)
+                    FollowPlaced(interactablesHovered[0]);
+                else
+                    attachTransform = _defaultAttach;
+            }
+            base.ProcessInteractor(updatePhase);
+        }
+
+        protected override void OnSelectEntering(SelectEnterEventArgs args)
+        {
+            if (_keepPlacedPose)
+                FollowPlaced(args.interactableObject);
+            else
+                attachTransform = _defaultAttach;
+            base.OnSelectEntering(args);
+        }
+
+        void FollowPlaced(IXRInteractable interactable)
+        {
+            Transform placed = interactable.GetAttachTransform(this);
+            _placedAttach.SetPositionAndRotation(placed.position, placed.rotation);
+            attachTransform = _placedAttach;
         }
 
         public void SetAcceptTags(string[] tags)

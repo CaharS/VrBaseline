@@ -53,6 +53,7 @@ namespace VrBaseline.Behaviours.Objects
         Transform _carryFrame;
         Vector3 _lastFramePosition;
         Quaternion _lastFrameRotation;
+        bool _carrying;
         // Set while a hand pulls the object out of a socket that resists.
         Transform _anchor;
         Vector3 _anchorLocalPosition;
@@ -158,11 +159,7 @@ namespace VrBaseline.Behaviours.Objects
             {
                 var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
                 if (origin != null)
-                {
                     _carryFrame = origin.transform;
-                    _lastFramePosition = _carryFrame.position;
-                    _lastFrameRotation = _carryFrame.rotation;
-                }
             }
         }
 
@@ -192,9 +189,17 @@ namespace VrBaseline.Behaviours.Objects
         void FixedUpdate()
         {
             if (_style != GrabStyle.Physical || !_grab.isSelected || _body.isKinematic)
+            {
+                _carrying = false;
                 return;
+            }
 
-            Carry();
+            // A socket on the rig already moved the object with the player; carrying starts from now,
+            // not from when it was put in the socket.
+            if (_carrying)
+                Carry();
+            else
+                StartCarry();
 
             float dt = Time.fixedDeltaTime;
             int hands = HandCount();
@@ -274,6 +279,15 @@ namespace VrBaseline.Behaviours.Objects
                     hands++;
             }
             return hands;
+        }
+
+        void StartCarry()
+        {
+            _carrying = true;
+            if (_carryFrame == null)
+                return;
+            _lastFramePosition = _carryFrame.position;
+            _lastFrameRotation = _carryFrame.rotation;
         }
 
         void Carry()
