@@ -281,6 +281,29 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Test sahnesine eklendi: yuva sehpası (genel yuva, bırakıldığı gibi tutan yuva, pil yuvası, kilitli anahtar yuvası, içinde sap sıkışmış 18 kg yuva), pil, anahtar, sap.
 - Mac'te ölçülen: pil anahtar yuvasında önizleme göstermiyor, pil yuvasında gösteriyor ve tam yerine oturuyor. Pil elle serbestçe çıkıyor. Kilitli yuvadaki anahtarı el alamıyor. 18 kg sapı tek el kımıldatamıyor, el kayıyor, sap yerinde kalıyor; iki el 40 cm çekip çıkarıyor. Beldeki tabanca yürüme ve 90° dönüşte yerinde kalıyor, gövdeyi engellemiyor.
 
+### Faz 1b çalışma şekli ve kararları
+
+İki deney sahnesi elle kuruldu, `_Project/Scenes/Sandbox/` altında (build'e eklenmedi). Faz 2'de veri formatına taşınacaklar.
+
+**Kalasta yürümek (`PlankWalk.unity`):**
+- Gökdelen çatısı y = 0'da. 2 × 1,5 m başlangıç platformu, 2,4 m × 25 cm kalas, ucunda 1 × 0,6 m çıkıntı. Başlangıç noktasından çıkıntının ucuna 3 m var, 3 m'lik odaya sığsın diye. Aşağıda y = -100'de 52 binalık sabit şehir, sis (20–220 m), skybox yerine sis renginde arka plan, prosedürel rüzgâr sesi (`Behaviours/Effects/WindSound`, ses dosyası yok).
+- Deneyim ayarları: joystick ve teleport kapalı, oyuncu yerçekimi kapalı. Düşmeye sadece `FallDetector` karar verir. Adım adım dönüş açık. Y ile reset kafayı kalasın başına hizalar.
+- Düşme algılama (`Player/FallDetector`, sahne bileşeni): a) `HeadRay`: kafadan aşağı ışın. b) `FootEstimate`: göz → boyun ofsetinden iki ayak noktası. Gövde yönü kafayı ancak 45°'yi aşınca izler. Bir ayak zemindeyse düşülmez. c) `Combined`: a ve b ikisi birden 0,25 sn boyunca zemin bulamazsa düşülür (varsayılan). a ve b anında tetikler.
+- Yöntem Play'de Inspector'dan ya da gözlükte sağ B ile değişir, başlangıçtaki yazı gösterir. Her düşüş konsola yöntem ve konumla yazılır.
+- Düşüş: oyuncu gövdesi hiçbir şeye çarpmaz, oyuncu hızlanarak aşağı iner. Karartma açıkken (varsayılan) ekran kararır ve 1,1 sn sonra reset olur. Kapalıyken düşüş görünür, -30 m'de reset olur. Reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
+- Mac'te ölçülen: kalas ortasından 35 cm yana çıkınca HeadRay düşürdü. 20 cm'de (kafa boşlukta, bir ayak kalasta) Combined ve FootEstimate düşürmedi. 45 cm'de Combined düşürdü. Karartmasız düşüşte 1,3 sn'de 7,9 m indi, -30 m'de başa döndü, gövde çarpışması geri geldi.
+
+**Ortaya kafa vurmak (`HeadBall.unity`):**
+- Fiziksel kafa (`Player/PhysicsHead`): gözlüğü takip eden kinematik küre (yarıçap 10 cm, alın gözün 3 cm önünde). `MovePosition` ile sürüldüğü için PhysX topa kafanın gerçek hızını verir. 0,5 m'den fazla sıçrarsa (reset, teleport) ışınlanır. Oyuncunun gövdesine ve ellerine çarpmaz. Elde tutulan nesneye çarpar, sonra ele alınacak.
+- Yeni oyuncu ayarı `physicalHead` (varsayılan kapalı). Kafa rig prefab'ında, kapalı bekler.
+- Deney ayarları kafa nesnesinde: `hitAssist` (0 = saf fizik; kafa hızının vuruş yönündeki kısmını topa ekler), hız yumuşatma, `logHits` (her vuruşta kafa ve top hızı). Steam Link gecikmesi bunlarla değerlendirilecek.
+- Atıcı (`Behaviours/Objects/Launcher`): 3 topluk havuz, 4 sn'de bir otomatik ya da sağ A ile atar. Top kafanın 0,7 m çevresinde rastgele bir noktaya 1,3–1,8 sn'de düşecek balistik hızla çıkar. Sahadan düşen top kaldırılır.
+- Kale: "alan + filtre + etki" ilk hâliyle. `Sensors/AreaSensor` (tetik alanı, 1 sn bekleme), `Filters/TagFilter` (`ball` etiketi, `all` her şeyi alır), `Effects/ConfettiEffect` (`Effect` taban sınıfı). Bağlantılar şimdilik Inspector'da, Faz 2'de veriye geçecek. `TagFilter` ile `Socket`'in etiket eşleştirmesi şimdilik ayrı kod, birleştirilecek.
+- Top ve kafa `BallBounce` fizik malzemesini kullanır (sekme 0,6, ortalama). Önce `Maximum` birleştirmeli malzeme kullanıldığında top fileden geri sekip kaleden çıkıyordu. File sekmesi 0,05 (en düşük).
+- Mac'te ölçülen: kafaya 13 m/s gelen top 7,3 m/s seker, içinden geçmez. Kaleye giren top filede kalır, konfeti bir kez patlar.
+
+**Ortak düzeltme:** ayar Inspector'dan Play'de değişince artık bir sonraki karede uygulanıyor (kafa nesnesini `OnValidate` içinde açmak Unity uyarısı veriyordu).
+
 
 
 ## 10. Unity sıfır noktası (2026-12-16 temizliği sonrası)

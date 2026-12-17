@@ -15,6 +15,8 @@ namespace VrBaseline.Player
         [SerializeField] TeleportRayToggle _teleport;
         [SerializeField] GravityProvider _gravity;
         [SerializeField] PhysicsHand[] _hands;
+        [Tooltip("Starts inactive; the physicalHead setting turns it on.")]
+        [SerializeField] PhysicsHead _head;
         [SerializeField] NearFarInteractor[] _interactors;
         [SerializeField] float _seatedHeightOffset = 0.5f;
 
@@ -26,6 +28,13 @@ namespace VrBaseline.Player
         {
             if (_settings == null)
                 Apply(new PlayerSettings());
+        }
+
+        // The head body detaches to the scene root once active, so it is not destroyed with the rig.
+        void OnDestroy()
+        {
+            if (_head != null)
+                Destroy(_head.gameObject);
         }
 
         public void Apply(PlayerSettings settings)
@@ -51,6 +60,8 @@ namespace VrBaseline.Player
                 _interactors[i].enabled = settings.grab;
                 _interactors[i].enableFarCasting = settings.remoteGrab;
             }
+            if (_head != null)
+                _head.gameObject.SetActive(settings.physicalHead);
 
             float height = settings.stance == Stance.Seated ? _seatedHeightOffset : 0f;
             _stanceOffset.localPosition = new Vector3(0f, height, 0f);

@@ -12,6 +12,8 @@ namespace VrBaseline.Experiences
         [SerializeField] PlayerRig _rig;
         [SerializeField] ExperienceSettings _settings = new ExperienceSettings();
 
+        bool _applyPending;
+
         public event Action SettingsApplied;
 
         public ExperienceSettings Settings => _settings;
@@ -23,10 +25,20 @@ namespace VrBaseline.Experiences
             Apply();
         }
 
+        // Applied on the next frame: activating objects (physical head) is not allowed inside OnValidate.
         void OnValidate()
         {
             if (Application.isPlaying && _rig != null && _rig.gameObject.scene.IsValid())
+                _applyPending = true;
+        }
+
+        void Update()
+        {
+            if (_applyPending)
+            {
+                _applyPending = false;
                 Apply();
+            }
         }
 
         // Call after changing Settings in place.

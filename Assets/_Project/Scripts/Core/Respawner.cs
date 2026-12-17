@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace VrBaseline.Core
         Vector3 _startForward;
         WaitForSecondsRealtime _fadeOutWait;
         Coroutine _routine;
+
+        public event Action Respawned;
 
         public Transform SpawnPoint
         {
@@ -93,6 +96,7 @@ namespace VrBaseline.Core
             }
 
             MoveToSpawn();
+            Respawned?.Invoke();
 
             if (_fader != null)
                 _fader.FadeTo(0f, _fadeInTime);

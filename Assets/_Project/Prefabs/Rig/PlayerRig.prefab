@@ -355,6 +355,7 @@ MonoBehaviour:
   _playerBody: {fileID: 6329090457910064653}
   _snapDistance: 0.5
   _blockedDistance: 0.02
+  _visualBlendTime: 0.08
   _maxSpeed: 20
 --- !u!1 &3406672534853864562
 GameObject:
@@ -1438,6 +1439,109 @@ Transform:
   m_Children: []
   m_Father: {fileID: 285910363810516868}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6175492784715762910
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8956209544956342202}
+  - component: {fileID: 5071664057707778552}
+  - component: {fileID: 6440320577871466968}
+  - component: {fileID: 3189528888530713025}
+  m_Layer: 8
+  m_Name: Physics Head
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &8956209544956342202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6175492784715762910}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7337765013589965387}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &5071664057707778552
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6175492784715762910}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 3
+--- !u!135 &6440320577871466968
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6175492784715762910}
+  m_Material: {fileID: 13400000, guid: e1bcada9d64f143e29f009fde74bf714, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.1
+  m_Center: {x: 0, y: 0.04, z: -0.07}
+--- !u!114 &3189528888530713025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6175492784715762910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9ea08daf755a43e5bfd609ecc84bcdc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PhysicsHead
+  _target: {fileID: 4633792347528290358}
+  _playerBody: {fileID: 6329090457910064653}
+  _hands:
+  - {fileID: 1949922425635145633}
+  - {fileID: 6465602936815935836}
+  _snapDistance: 0.5
+  _velocitySmoothing: 0.04
+  _hitAssist: 0
+  _logHits: 0
 --- !u!1 &6577812752305054909
 GameObject:
   m_ObjectHideFlags: 0
@@ -1524,6 +1628,7 @@ Transform:
   - {fileID: 7866607053170514283}
   - {fileID: 9204326524622691304}
   - {fileID: 285910363810516868}
+  - {fileID: 8956209544956342202}
   m_Father: {fileID: 2964180939566855346}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6982697397458473253
@@ -2456,6 +2561,7 @@ MonoBehaviour:
   _hands:
   - {fileID: 1949922425635145633}
   - {fileID: 6465602936815935836}
+  _head: {fileID: 3189528888530713025}
   _interactors:
   - {fileID: 8148702831245592697}
   - {fileID: 7526584197114182007}
@@ -3406,6 +3512,7 @@ MonoBehaviour:
   _playerBody: {fileID: 6329090457910064653}
   _snapDistance: 0.5
   _blockedDistance: 0.02
+  _visualBlendTime: 0.08
   _maxSpeed: 20
 --- !u!1 &7953659129151759899
 GameObject:

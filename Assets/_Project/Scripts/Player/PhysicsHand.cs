@@ -23,6 +23,7 @@ namespace VrBaseline.Player
         [SerializeField] float _maxSpeed = 20f;
 
         readonly List<Released> _released = new List<Released>(4);
+        readonly List<Collider> _ignored = new List<Collider>(2);
         HandMode _mode = HandMode.SolidWhileGrip;
         Collider[] _colliders;
         Transform _bodyTransform;
@@ -40,6 +41,17 @@ namespace VrBaseline.Player
         public bool IsSolid => _solid;
 
         public void SetMode(HandMode mode) => _mode = mode;
+
+        // Other body parts of the player (head) that this hand never hits. The caller must pass an enabled collider.
+        public void AddIgnoredCollider(Collider other)
+        {
+            if (!_ignored.Contains(other))
+                _ignored.Add(other);
+            if (_solid && _colliders != null)
+                SetIgnoredPair(other, true);
+        }
+
+        public void RemoveIgnoredCollider(Collider other) => _ignored.Remove(other);
 
         void Awake()
         {
@@ -172,6 +184,14 @@ namespace VrBaseline.Player
             }
             if (solid)
             {
+                for (int i = 0; i < _ignored.Count; i++)
+                {
+                    if (_ignored[i] != null && _ignored[i].enabled && _ignored[i].gameObject.activeInHierarchy)
+                        SetIgnoredPair(_ignored[i], true);
+                }
+            }
+            if (solid)
+            {
                 var held = _interactor.interactablesSelected;
                 for (int h = 0; h < held.Count; h++)
                     SetIgnore(held[h], true);
@@ -299,6 +319,12 @@ namespace VrBaseline.Player
                     return true;
             }
             return false;
+        }
+
+        void SetIgnoredPair(Collider other, bool ignore)
+        {
+            for (int i = 0; i < _colliders.Length; i++)
+                Physics.IgnoreCollision(other, _colliders[i], ignore);
         }
 
         void SetIgnore(IXRInteractable interactable, bool ignore)
