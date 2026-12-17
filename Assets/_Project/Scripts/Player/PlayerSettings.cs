@@ -17,6 +17,8 @@ namespace VrBaseline.Player
         public bool grab = true;
         public bool remoteGrab;
         public bool physicalHead;
+        public FallDetectionMethod fallDetection = FallDetectionMethod.Combined;
+        public bool fadeOnFall;
         [Range(0.5f, 5f)] public float moveSpeed = 2f;
         [Range(15f, 90f)] public float snapTurnAngle = 45f;
         [Range(30f, 360f)] public float smoothTurnSpeed = 90f;

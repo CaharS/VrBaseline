@@ -3,7 +3,8 @@ using UnityEngine.InputSystem;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // Throws pooled projectiles on a ballistic arc so they land at a random point around the target.
+    // Throws pooled projectiles on a ballistic arc so they land at a random point around the target,
+    // optionally drawing each one's predicted path until it leaves that path (a header) or lands.
     public class Launcher : MonoBehaviour
     {
         [SerializeField] Rigidbody _projectile;
@@ -23,20 +24,79 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] InputAction _fireAction = new InputAction("Fire", InputActionType.Button,
             "<XRController>{RightHand}/{PrimaryButton}");
 
+        [Header("Trajectory")]
+        [SerializeField] bool _showTrajectory = true;
+        [SerializeField] Material _trajectoryMaterial;
+        [SerializeField, Min(0.001f)] float _trajectoryWidth = 0.02f;
+        [SerializeField, Range(8, 64)] int _trajectorySegments = 32;
+        [Tooltip("The path is drawn down to this height (the field).")]
+        [SerializeField] float _trajectoryFloor;
+        [Tooltip("The path hides once the projectile is this far from it, after a hit.")]
+        [SerializeField, Min(0.05f)] float _trajectoryTolerance = 0.4f;
+        [SerializeField] InputAction _trajectoryAction = new InputAction("Toggle Trajectory", InputActionType.Button,
+            "<XRController>{RightHand}/{SecondaryButton}");
+
         Rigidbody[] _pool;
+        LineRenderer[] _lines;
+        Vector3[] _points;
+        Shot[] _shots;
         int _next;
         float _nextFireTime;
+
+        struct Shot
+        {
+            public bool Tracking;
+            public float FixedTime;
+            public float Duration;
+            public Vector3 Start;
+            public Vector3 Velocity;
+            public Vector3 Gravity;
+        }
+
+        public bool ShowTrajectory
+        {
+            get => _showTrajectory;
+            set
+            {
+                _showTrajectory = value;
+                if (_lines == null)
+                    return;
+                for (int i = 0; i < _lines.Length; i++)
+                    _lines[i].enabled = value && _shots[i].Tracking;
+            }
+        }
 
         void Awake()
         {
             if (_muzzle == null)
                 _muzzle = transform;
             _pool = new Rigidbody[_poolSize];
+            _lines = new LineRenderer[_poolSize];
+            _shots = new Shot[_poolSize];
+            _points = new Vector3[_trajectorySegments + 1];
             for (int i = 0; i < _pool.Length; i++)
             {
                 _pool[i] = Instantiate(_projectile, _muzzle.position, Quaternion.identity);
                 _pool[i].gameObject.SetActive(false);
+                _lines[i] = CreateLine(i);
             }
+        }
+
+        LineRenderer CreateLine(int index)
+        {
+            var line = new GameObject("Trajectory " + index).AddComponent<LineRenderer>();
+            line.transform.SetParent(transform, false);
+            line.sharedMaterial = _trajectoryMaterial;
+            line.widthMultiplier = _trajectoryWidth;
+            line.positionCount = _points.Length;
+            line.useWorldSpace = true;
+            line.numCapVertices = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            line.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            line.enabled = false;
+            return line;
         }
 
         void Start()
@@ -50,12 +110,16 @@ namespace VrBaseline.Behaviours.Objects
         {
             _fireAction.performed += OnFirePressed;
             _fireAction.Enable();
+            _trajectoryAction.performed += OnTrajectoryPressed;
+            _trajectoryAction.Enable();
         }
 
         void OnDisable()
         {
             _fireAction.performed -= OnFirePressed;
             _fireAction.Disable();
+            _trajectoryAction.performed -= OnTrajectoryPressed;
+            _trajectoryAction.Disable();
         }
 
         void OnDestroy()
@@ -76,12 +140,32 @@ namespace VrBaseline.Behaviours.Objects
 
             for (int i = 0; i < _pool.Length; i++)
             {
-                if (_pool[i].gameObject.activeSelf && _pool[i].position.y < _despawnHeight)
-                    _pool[i].gameObject.SetActive(false);
+                Rigidbody body = _pool[i];
+                if (body.gameObject.activeSelf && body.position.y < _despawnHeight)
+                    body.gameObject.SetActive(false);
+                if (_shots[i].Tracking && !OnPredictedPath(body, _shots[i]))
+                {
+                    _shots[i].Tracking = false;
+                    _lines[i].enabled = false;
+                }
             }
         }
 
+        // Compared at the last physics step, so the rendered position's interpolation does not count as drift.
+        bool OnPredictedPath(Rigidbody body, in Shot shot)
+        {
+            if (!body.gameObject.activeSelf)
+                return false;
+            float elapsed = Time.fixedTime - shot.FixedTime;
+            if (elapsed > shot.Duration)
+                return false;
+            Vector3 expected = PointAt(shot.Start, shot.Velocity, shot.Gravity, elapsed);
+            return (body.position - expected).sqrMagnitude <= _trajectoryTolerance * _trajectoryTolerance;
+        }
+
         void OnFirePressed(InputAction.CallbackContext context) => Fire();
+
+        void OnTrajectoryPressed(InputAction.CallbackContext context) => ShowTrajectory = !_showTrajectory;
 
         public void Fire()
         {
@@ -89,7 +173,8 @@ namespace VrBaseline.Behaviours.Objects
             if (_target == null)
                 return;
 
-            Rigidbody body = _pool[_next];
+            int index = _next;
+            Rigidbody body = _pool[index];
             _next = (_next + 1) % _pool.Length;
 
             Vector2 spread = Random.insideUnitCircle * _landingRadius;
@@ -102,8 +187,41 @@ namespace VrBaseline.Behaviours.Objects
             body.gameObject.SetActive(true);
             body.transform.SetPositionAndRotation(start, Random.rotation);
             body.position = start;
-            body.linearVelocity = LaunchVelocity(start, landing, time, gravity);
+            Vector3 velocity = LaunchVelocity(start, landing, time, gravity);
+            body.linearVelocity = velocity;
             body.angularVelocity = Random.insideUnitSphere * _maxSpin;
+
+            float duration = TimeToHeight(start.y, velocity.y, gravity.y, _trajectoryFloor);
+            if (duration <= 0f)
+                duration = time;
+            _shots[index] = new Shot
+            {
+                Tracking = true,
+                FixedTime = Time.fixedTime,
+                Duration = duration,
+                Start = start,
+                Velocity = velocity,
+                Gravity = gravity,
+            };
+            LineRenderer line = _lines[index];
+            for (int i = 0; i < _points.Length; i++)
+                _points[i] = PointAt(start, velocity, gravity, duration * i / (_points.Length - 1));
+            line.SetPositions(_points);
+            line.enabled = _showTrajectory;
+        }
+
+        internal static Vector3 PointAt(Vector3 start, Vector3 velocity, Vector3 gravity, float time) =>
+            start + velocity * time + 0.5f * time * time * gravity;
+
+        // Later time at which the arc comes down to the height; 0 when it never does.
+        internal static float TimeToHeight(float startY, float velocityY, float gravityY, float height)
+        {
+            if (gravityY >= 0f)
+                return 0f;
+            float discriminant = velocityY * velocityY - 2f * gravityY * (startY - height);
+            if (discriminant < 0f)
+                return 0f;
+            return (-velocityY - Mathf.Sqrt(discriminant)) / gravityY;
         }
 
         // p = p0 + v*t + g*t^2/2 solved for v. Drag is ignored, so projectiles should have no linear damping.

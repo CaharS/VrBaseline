@@ -17,6 +17,8 @@ namespace VrBaseline.Tests.Experiences
             settings.player.handMode = HandMode.AlwaysSolid;
             settings.player.remoteGrab = true;
             settings.player.physicalHead = true;
+            settings.player.fallDetection = FallDetectionMethod.HeadRay;
+            settings.player.fadeOnFall = true;
             settings.objectGravity = false;
             settings.objectWeight = false;
             settings.oneHandLiftKg = 25f;
@@ -33,6 +35,8 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(HandMode.AlwaysSolid, loaded.player.handMode);
             Assert.IsTrue(loaded.player.remoteGrab);
             Assert.IsTrue(loaded.player.physicalHead);
+            Assert.AreEqual(FallDetectionMethod.HeadRay, loaded.player.fallDetection);
+            Assert.IsTrue(loaded.player.fadeOnFall);
             Assert.IsFalse(loaded.objectGravity);
             Assert.IsFalse(loaded.objectWeight);
             Assert.AreEqual(25f, loaded.oneHandLiftKg);
@@ -58,6 +62,8 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(defaults.grab, loaded.player.grab);
             Assert.AreEqual(defaults.remoteGrab, loaded.player.remoteGrab);
             Assert.IsFalse(loaded.player.physicalHead);
+            Assert.AreEqual(FallDetectionMethod.Combined, loaded.player.fallDetection);
+            Assert.IsFalse(loaded.player.fadeOnFall);
             Assert.IsTrue(loaded.objectPhysics);
             Assert.IsTrue(loaded.objectGravity);
             Assert.IsTrue(loaded.objectWeight);

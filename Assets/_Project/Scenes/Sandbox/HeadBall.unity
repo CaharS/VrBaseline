@@ -1123,6 +1123,8 @@ MonoBehaviour:
       grab: 1
       remoteGrab: 0
       physicalHead: 1
+      fallDetection: 2
+      fadeOnFall: 0
       moveSpeed: 2
       snapTurnAngle: 45
       smoothTurnSpeed: 90
@@ -1297,6 +1299,7 @@ MonoBehaviour:
   _maxSpin: 6
   _autoFire: 1
   _interval: 4
+  _despawnHeight: -10
   _fireAction:
     m_Name: Fire
     m_Type: 1
@@ -1312,6 +1315,30 @@ MonoBehaviour:
       m_Processors: 
       m_Groups: 
       m_Action: Fire
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  _showTrajectory: 1
+  _trajectoryMaterial: {fileID: 2100000, guid: 34ebacef3f45445a68f87f1d3c691391, type: 2}
+  _trajectoryWidth: 0.02
+  _trajectorySegments: 32
+  _trajectoryFloor: 0
+  _trajectoryTolerance: 0.4
+  _trajectoryAction:
+    m_Name: Toggle Trajectory
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 8be36dc3-a782-44bc-b44f-4d5b86c5e1b7
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 412b2735-6d73-47e3-8e6b-b6de32607dcf
+      m_Path: <XRController>{RightHand}/{SecondaryButton}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Toggle Trajectory
       m_Flags: 0
     m_Flags: 0
     m_Priority: 0
@@ -2363,7 +2390,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 0

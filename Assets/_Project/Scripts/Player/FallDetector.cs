@@ -2,19 +2,24 @@ using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 using VrBaseline.Core;
 
 namespace VrBaseline.Player
 {
+    // Drops the player off narrow edges the character controller still stands on, and lets the fall
+    // run until the ground below. Method, fade and gravity come from the player settings.
     public class FallDetector : MonoBehaviour
     {
+        const float LandingProbeLift = 0.1f;
+
         [SerializeField] XROrigin _origin;
+        [SerializeField] PlayerRig _rig;
         [SerializeField] Respawner _respawner;
         [SerializeField] ScreenFader _fader;
         [SerializeField] TMP_Text _label;
 
         [Header("Detection")]
-        [SerializeField] FallDetectionMethod _method = FallDetectionMethod.Combined;
         [SerializeField] LayerMask _groundMask = 1;
         [Tooltip("Ground may be this far below the tracking floor and still count as support.")]
         [SerializeField] float _groundMargin = 0.1f;
@@ -26,23 +31,24 @@ namespace VrBaseline.Player
         [SerializeField] float _footProbeHeight = 0.3f;
         [Tooltip("Combined: both methods must report no ground this long.")]
         [SerializeField] float _graceTime = 0.25f;
-        [Tooltip("No detection this long after start or respawn, while tracking settles.")]
+        [Tooltip("No detection this long after start, landing or respawn, while tracking settles.")]
         [SerializeField] float _armDelay = 1f;
 
         [Header("Fall")]
-        [SerializeField] bool _fadeOnFall = true;
         [SerializeField] float _fadeTime = 0.3f;
-        [Tooltip("With fade on: respawn this long after the fall starts instead of waiting for the reset height.")]
-        [SerializeField] float _fadedRespawnDelay = 0.8f;
-        [SerializeField] float _gravity = 9.81f;
-        [SerializeField] float _maxFallSpeed = 40f;
+        [Tooltip("Free fall without air drag: speed keeps growing until landing.")]
+        [SerializeField] float _gravity = 10f;
+        [Tooltip("Surfaces less than this far below the fall start (the edge just left) are not landed on.")]
+        [SerializeField] float _minLandingDrop = 0.3f;
         [SerializeField] InputAction _cycleAction = new InputAction("Cycle Fall Detection", InputActionType.Button,
             "<XRController>{RightHand}/{SecondaryButton}");
 
         Transform _originTransform;
         Transform _head;
         CharacterController _body;
+        GravityProvider _gravityProvider;
         int _bodyExcludeLayers;
+        bool _gravityProviderEnabled;
         string[] _labels;
         FallDetectionMethod _shownMethod;
         Vector3 _bodyForward = Vector3.forward;
@@ -51,26 +57,24 @@ namespace VrBaseline.Player
         float _armedAt;
         float _unsupportedTime;
         bool _falling;
-        float _fallStart;
+        float _fallStartY;
         float _fallSpeed;
-        bool _respawnRequested;
-
-        public FallDetectionMethod Method
-        {
-            get => _method;
-            set => _method = value;
-        }
+        bool _fadedOut;
 
         void Awake()
         {
             _originTransform = _origin.transform;
             _head = _origin.Camera.transform;
             _body = _origin.GetComponent<CharacterController>();
+            if (_rig == null)
+                _rig = FindAnyObjectByType<PlayerRig>();
+            _gravityProvider = _origin.GetComponentInChildren<GravityProvider>(true);
             string[] names = System.Enum.GetNames(typeof(FallDetectionMethod));
             _labels = new string[names.Length];
             for (int i = 0; i < names.Length; i++)
                 _labels[i] = "Fall detection: " + names[i] + "\n<size=60%>right B to switch</size>";
-            ShowMethod();
+            // The rig may not have its settings yet: the first Update shows the label.
+            _shownMethod = (FallDetectionMethod)(-1);
         }
 
         void OnEnable()
@@ -89,8 +93,10 @@ namespace VrBaseline.Player
             if (_respawner != null)
                 _respawner.Respawned -= OnRespawned;
             if (_falling)
-            {
                 StopFalling();
+            if (_fadedOut)
+            {
+                _fadedOut = false;
                 if (_fader != null)
                     _fader.SetAlpha(0f);
             }
@@ -98,38 +104,49 @@ namespace VrBaseline.Player
 
         void Update()
         {
-            if (_method != _shownMethod)
-                ShowMethod();
+            PlayerSettings settings = _rig.Settings;
+            if (settings.fallDetection != _shownMethod)
+                ShowMethod(settings.fallDetection);
 
+            bool gravity = GravityActive(settings);
             if (_falling)
             {
-                Fall();
+                if (gravity)
+                    Fall();
+                else
+                    StopFalling();
                 return;
             }
 
             UpdateFeet();
-            if (Time.time < _armedAt)
+            if (!gravity || Time.time < _armedAt)
+            {
+                _unsupportedTime = 0f;
                 return;
+            }
 
             bool headSupported = HeadSupported();
             bool feetSupported = FeetSupported();
-            switch (_method)
+            switch (settings.fallDetection)
             {
                 case FallDetectionMethod.HeadRay:
                     if (!headSupported)
-                        StartFalling();
+                        StartFalling(settings);
                     break;
                 case FallDetectionMethod.FootEstimate:
                     if (!feetSupported)
-                        StartFalling();
+                        StartFalling(settings);
                     break;
                 default:
                     _unsupportedTime = headSupported || feetSupported ? 0f : _unsupportedTime + Time.deltaTime;
                     if (_unsupportedTime >= _graceTime)
-                        StartFalling();
+                        StartFalling(settings);
                     break;
             }
         }
+
+        // Flying with the move provider pauses gravity, as XRI's gravity provider does.
+        static bool GravityActive(PlayerSettings settings) => settings.gravity && !(settings.fly && settings.smoothMove);
 
         bool HeadSupported()
         {
@@ -172,35 +189,55 @@ namespace VrBaseline.Player
             _rightFoot = neck + side;
         }
 
-        void StartFalling()
+        void StartFalling(PlayerSettings settings)
         {
             Vector3 head = _head.position;
-            Debug.Log($"Fall detected by {_method} at ({head.x:F2}, {head.z:F2})");
+            Debug.Log($"Fall detected by {settings.fallDetection} at ({head.x:F2}, {head.z:F2})");
             _falling = true;
-            _fallStart = Time.time;
+            _fallStartY = _originTransform.position.y;
             _fallSpeed = 0f;
-            _respawnRequested = false;
             if (_body != null)
             {
+                // Keeps the speed when the gravity provider already started dropping the body.
+                _fallSpeed = Mathf.Max(0f, -_body.velocity.y);
                 _bodyExcludeLayers = _body.excludeLayers;
                 _body.excludeLayers = ~0;
             }
-            if (_fadeOnFall && _fader != null)
+            // The body ignores every collider while falling, so the provider would pull it through the ground.
+            if (_gravityProvider != null)
+            {
+                _gravityProviderEnabled = _gravityProvider.enabled;
+                _gravityProvider.enabled = false;
+            }
+            if (settings.fadeOnFall && _fader != null)
+            {
+                _fadedOut = true;
                 _fader.FadeTo(1f, _fadeTime);
+            }
         }
 
         void Fall()
         {
             float deltaTime = Time.deltaTime;
-            _fallSpeed = Mathf.Min(_fallSpeed + _gravity * deltaTime, _maxFallSpeed);
-            _originTransform.position += Vector3.down * (_fallSpeed * deltaTime);
+            _fallSpeed += _gravity * deltaTime;
+            float step = _fallSpeed * deltaTime;
 
-            if (_fadeOnFall && !_respawnRequested && _respawner != null
-                && Time.time - _fallStart >= _fadeTime + _fadedRespawnDelay)
+            Vector3 head = _head.position;
+            float originY = _originTransform.position.y;
+            var probe = new Vector3(head.x, originY + LandingProbeLift, head.z);
+            if (Physics.Raycast(probe, Vector3.down, out RaycastHit hit, step + LandingProbeLift, _groundMask,
+                    QueryTriggerInteraction.Ignore)
+                && hit.point.y < _fallStartY - _minLandingDrop)
             {
-                _respawnRequested = true;
-                _respawner.Respawn();
+                _originTransform.position += Vector3.up * (hit.point.y - originY);
+                Physics.SyncTransforms();
+                Debug.Log($"Landed after {_fallStartY - hit.point.y:F1} m at {_fallSpeed:F1} m/s");
+                StopFalling();
+                Arm();
+                return;
             }
+
+            _originTransform.position += Vector3.down * step;
         }
 
         void StopFalling()
@@ -209,6 +246,17 @@ namespace VrBaseline.Player
             _fallSpeed = 0f;
             if (_body != null)
                 _body.excludeLayers = _bodyExcludeLayers;
+            if (_gravityProvider != null)
+            {
+                _gravityProvider.enabled = _gravityProviderEnabled;
+                _gravityProvider.ResetFallForce();
+            }
+            if (_fadedOut)
+            {
+                _fadedOut = false;
+                if (_fader != null)
+                    _fader.FadeTo(0f, _fadeTime);
+            }
         }
 
         void OnRespawned()
@@ -230,14 +278,15 @@ namespace VrBaseline.Player
 
         void OnCyclePerformed(InputAction.CallbackContext context)
         {
-            _method = (FallDetectionMethod)(((int)_method + 1) % _labels.Length);
+            PlayerSettings settings = _rig.Settings;
+            settings.fallDetection = (FallDetectionMethod)(((int)settings.fallDetection + 1) % _labels.Length);
         }
 
-        void ShowMethod()
+        void ShowMethod(FallDetectionMethod method)
         {
-            _shownMethod = _method;
+            _shownMethod = method;
             if (_label != null)
-                _label.text = _labels[(int)_method];
+                _label.text = _labels[(int)method];
         }
 
         void OnDrawGizmosSelected()
