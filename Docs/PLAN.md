@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor.
+> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor. Faz 1b (kalas, kafa) gözlükte sorunsuz denendi ve kabul edildi.
 > Son güncelleme: 2026-12-16
 
 ## 1. Amaç
@@ -305,6 +305,35 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Mac'te ölçülen: kafaya 13 m/s gelen top 7,3 m/s seker, içinden geçmez. Kaleye giren top filede kalır, konfeti bir kez patlar.
 
 **Ortak düzeltme:** ayar Inspector'dan Play'de değişince artık bir sonraki karede uygulanıyor (kafa nesnesini `OnValidate` içinde açmak Unity uyarısı veriyordu).
+
+**Faz 1b kapanışı (2026-12-17 kontrolü):** kod, iki sahne ve Mac ölçümleri tamam; derleme temiz, testler yeşil. Gözlük denemesi (Windows, Steam Link, Quest 2) sorunsuz geçti, Faz 1b kabul edildi. Ayrıntılı ölçüm yazılmadı. Faz 2'de varsayılanlar seçilirken şu noktalara yeniden bakılacak:
+- Kalas: üç algılama yöntemi (sağ B ile değiştirerek) kalas kenarında; hangisi yanlış düşürüyor, hangisi geç kalıyor. Yükseklik hissi, rüzgâr, 10 sn'lik düşüş ve karartma açık/kapalı konforu.
+- Kafa: `hitAssist` 0 ile vuruş hissi, Steam Link gecikmesinde top kafadan geçiyor mu, `logHits` değerleri. Top yolu çizgisi faydalı mı.
+- Şimdiki varsayılanlar (`fallDetection` = Combined, `hitAssist` = 0, `fadeOnFall` kapalı) Faz 2 verisine bu hâliyle girer, bu noktalarda sorun görülürse değişir.
+
+### Faz 2 çalışma şekli ve kararları
+
+Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davranışına dönüşür, üç kabul deneyimi (kalas, eşyalarla fizik, kafa) dosyadan yüklenip oynanır. VR içinde düzenleme araçları Faz 4'te; Faz 2 sadece veriyi, yükleyiciyi ve düzenleme/oynama geçişinin altyapısını kurar. Beş dilim, her dilimden sonra push ve Windows denemesi:
+
+1. **Veri modeli:** `ExperienceData` (format sürümü, deneyim ayarları, nesneler, bağlantılar). Nesne: kalıcı kimlik, ad, şekil (küp/küre/silindir/düzlem/kapsül), konum/dönüş/boyut, renk ya da malzeme adı, etiketler, sabit collider var/yok, davranış listesi. Davranış kaydı: tür kimliği, sürüm, ayarlar. Yükleyici bu veriden nesneleri kurar, kaydedici sahnedeki kurulu hâlden veri üretir. Yuvarlak tur testleri (kaydet → yükle → aynı veri) ve eski sürüm dosyası testi.
+2. **Davranış kataloğu:** davranışlar bir öznitelikle (`[Behaviour("grabbable", 1)]`) kendini kaydeder; ayarları ayrı `[Serializable]` sınıfta durur, böylece `SettingsSchema` aynı sınıftan VR panelini de üretir. İlk katalog: `Grabbable`, `Socket`, `Launcher`, `AreaSensor`, `ConfettiEffect`, `WindSound`. Bilinmeyen tür yüklenirken nesne kurulur, davranış verisi kaybolmadan saklanır, "platformun daha yeni bir sürümü gerekiyor" uyarısı verilir. Quest'te (IL2CPP) koddan ayıklanmasın diye davranışlar korunur.
+3. **Algılayıcı → filtre → etki bağlantıları:** bağlantılar veride nesne kimliği + davranış üzerinden kurulur, Inspector bağlantısı kalkar. `TagFilter` ile `Socket`'in etiket eşleştirmesi tek koda iner. `Effect` tetikleyen nesneyi ve konumu alır. İlk etkiler: konfeti, ses, nesneyi aç/kapa, sıfırlama.
+4. **Core sahnesi, yükleyici, düzenleme/oynama:** `Core.unity` build sahnesi olur (`BasicScene` yerine): rig, karartma, respawn, `FallDetector` (rig'e geçer), deneyim yükleyici. Basit Hub: bilek panelinde deneyim listesi. Oynamaya geçerken deneyimin verisi kopyalanır, çıkınca bu kopyadan geri kurulur. Geçiş tuşu Faz 1 kontrolleriyle çakışmayacak şekilde seçilecek.
+5. **Paket ve taşıma:** paket = `experience.json` + `manifest.json` (platform sürümü, kullanılan davranışlar ve sürümleri), ileride model/ses klasörleri. Editörde "sahneyi deneyime aktar" komutu 1b sahnelerini ve `PlayerSandbox` eşyalarını dosyaya çevirir, sonra elle düzeltilir. Kabul: üç deneyim Core'dan dosyayla açılıp oynanıyor.
+
+**Faz 2'ye taşınan açık işler (Faz 1/1b'den):**
+- Ayarların JSON'u: enum'lar şimdilik sayı. Faz 2 formatıyla netleşecek.
+- `FallDetector` sahne bileşeni → rig (Core).
+- `Launcher`'ın `showTrajectory` gibi ayarları → davranış ayarı.
+- `AreaSensor` bağlantıları Inspector'da → veri. `TagFilter`/`Socket` etiket kodu birleşecek.
+- Fiziksel kafa elde tutulan nesneye çarpıyor (henüz karar yok).
+- Launcher'ın hedefi (oyuncunun kafası) gibi rig'e ait referanslar veride bilinen adlarla (`player.head`, `player.spawn`) gösterilecek.
+
+**Karar bekleyenler (öneri ile):**
+- **JSON kütüphanesi:** Unity'nin `JsonUtility`'si tür ayrımı (hangi davranış), sözlük ve enum'u metin olarak yazmayı desteklemiyor. Öneri: `com.unity.nuget.newtonsoft-json` 3.2.1'i manifest'e açıkça eklemek. Projede zaten AI Assistant'ın bağımlılığı olarak var, Quest/IL2CPP'de çalışıyor. Alternatif: `JsonUtility` + davranış ayarlarını iç içe metin olarak saklamak (paketsiz ama dosya okunaksız).
+- **Enum yazımı:** sayı yerine ad (`"SolidWhileGrip"`). Okunur, sıra değişince bozulmaz; enum üyesinin adı değişirse eski adı tanıyan çevirici gerekir.
+- **Dosya yeri:** platformla gelen deneyimler `StreamingAssets/Experiences/` (salt okunur, Android'de istekle okunur), kullanıcının kaydettikleri `persistentDataPath/Experiences/`.
+- **Şehir ve kuleler:** 80 ayrı nesne yerine tohumlu bir `CityGenerator` davranışı. Dosya küçük kalır, Faz 4'te elle düzenlenmesi gerekmez. Çizim yükü değişmez (yine ölçülecek).
 
 
 
