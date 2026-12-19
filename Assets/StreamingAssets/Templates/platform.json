@@ -1,0 +1,1176 @@
+{
+  "format": 1,
+  "templates": {
+    "static": {
+      "name": "Static",
+      "shape": "Cube",
+      "color": "#8C949E"
+    },
+    "physical": {
+      "name": "Physical",
+      "shape": "Cube",
+      "size": [0.4, 0.4, 0.4],
+      "color": "#9C6B3F",
+      "physics": {
+        "mass": 5
+      },
+      "behaviours": {
+        "physical": {}
+      }
+    },
+    "grabbable": {
+      "name": "Grabbable",
+      "shape": "Cube",
+      "size": [0.1, 0.1, 0.1],
+      "color": "#4C7DB8",
+      "physics": {
+        "mass": 0.5
+      },
+      "behaviours": {
+        "grabbable": {}
+      }
+    },
+    "usable": {
+      "template": "grabbable",
+      "name": "Usable",
+      "behaviours": {
+        "usable": {}
+      }
+    },
+    "resource": {
+      "template": "grabbable",
+      "name": "Resource",
+      "behaviours": {
+        "resource": {}
+      }
+    },
+    "mechanism": {
+      "name": "Mechanism",
+      "shape": "Cube",
+      "size": [0.04, 0.3, 0.04],
+      "color": "#8C949E",
+      "behaviours": {
+        "mechanism": {}
+      }
+    },
+    "climbable": {
+      "name": "Climbable",
+      "shape": "Cube",
+      "size": [0.5, 0.05, 0.05],
+      "color": "#9C6B3F",
+      "behaviours": {
+        "climbable": {}
+      }
+    },
+    "pressable": {
+      "name": "Pressable",
+      "behaviours": {
+        "pressable": {}
+      },
+      "children": {
+        "base": {
+          "shape": "Cylinder",
+          "size": [0.12, 0.03, 0.12],
+          "position": [0, -0.015, 0],
+          "color": "#33373D"
+        },
+        "cap": {
+          "shape": "Cylinder",
+          "size": [0.08, 0.02, 0.08],
+          "position": [0, 0.01, 0],
+          "color": "#C8372D",
+          "solid": false
+        }
+      }
+    },
+    "socket": {
+      "name": "Socket",
+      "behaviours": {
+        "socket": {}
+      }
+    },
+    "converter": {
+      "name": "Converter",
+      "shape": "Cube",
+      "size": [0.3, 0.3, 0.3],
+      "color": "#8C949E",
+      "behaviours": {
+        "converter": {}
+      }
+    },
+    "area": {
+      "name": "Area",
+      "behaviours": {
+        "area": {}
+      }
+    },
+    "spawner": {
+      "name": "Spawner",
+      "behaviours": {
+        "spawner": {}
+      }
+    },
+    "seat": {
+      "name": "Seat",
+      "behaviours": {
+        "seat": {}
+      },
+      "children": {
+        "cushion": {
+          "shape": "Cube",
+          "size": [0.45, 0.1, 0.45],
+          "position": [0, 0.42, -0.05],
+          "color": "#33373D"
+        },
+        "leg": {
+          "shape": "Cube",
+          "size": [0.12, 0.37, 0.12],
+          "position": [0, 0.185, -0.05],
+          "color": "#8C949E"
+        },
+        "back": {
+          "shape": "Cube",
+          "size": [0.45, 0.5, 0.06],
+          "position": [0, 0.72, -0.3],
+          "color": "#33373D"
+        }
+      }
+    },
+    "vehicle": {
+      "name": "Vehicle",
+      "behaviours": {
+        "vehicle": {}
+      }
+    },
+    "ball": {
+      "template": "grabbable",
+      "name": "Ball",
+      "shape": "Sphere",
+      "size": [0.2, 0.2, 0.2],
+      "color": "#E67A26",
+      "tags": ["ball"],
+      "physics": {
+        "mass": 0.4,
+        "bounciness": 0.8,
+        "friction": 0.4
+      },
+      "behaviours": {
+        "grabbable": {
+          "settings": {
+            "fast": true
+          }
+        }
+      }
+    },
+    "stick": {
+      "template": "grabbable",
+      "name": "Stick",
+      "shape": "Cylinder",
+      "size": [0.035, 0.9, 0.035],
+      "color": "#9C6B3F",
+      "tags": ["stick"],
+      "physics": {
+        "mass": 0.6
+      }
+    },
+    "pillow": {
+      "template": "grabbable",
+      "name": "Pillow",
+      "size": [0.45, 0.14, 0.3],
+      "color": "#E9E4D8",
+      "tags": ["pillow"],
+      "physics": {
+        "mass": 0.3,
+        "friction": 0.9
+      }
+    },
+    "apple": {
+      "template": "grabbable",
+      "name": "Apple",
+      "shape": "Sphere",
+      "size": [0.08, 0.08, 0.08],
+      "color": "#C8372D",
+      "tags": ["fruit", "apple"],
+      "physics": {
+        "mass": 0.15,
+        "bounciness": 0.2
+      }
+    },
+    "bottle": {
+      "template": "grabbable",
+      "name": "Bottle",
+      "shape": "Cylinder",
+      "size": [0.07, 0.2, 0.07],
+      "color": "#3FA65A",
+      "tags": ["bottle"],
+      "physics": {
+        "mass": 0.4
+      },
+      "children": {
+        "neck": {
+          "shape": "Cylinder",
+          "size": [0.03, 0.07, 0.03],
+          "position": [0, 0.135, 0],
+          "color": "#3FA65A"
+        }
+      }
+    },
+    "battery": {
+      "template": "resource",
+      "name": "Battery",
+      "shape": "Cylinder",
+      "size": [0.03, 0.08, 0.03],
+      "color": "#3FA65A",
+      "tags": ["battery"],
+      "physics": {
+        "mass": 0.1
+      },
+      "behaviours": {
+        "resource": {
+          "settings": {
+            "kind": "battery"
+          }
+        }
+      }
+    },
+    "magazine": {
+      "template": "resource",
+      "name": "Magazine",
+      "size": [0.028, 0.12, 0.045],
+      "color": "#33373D",
+      "tags": ["magazine"],
+      "physics": {
+        "mass": 0.2
+      },
+      "behaviours": {
+        "resource": {
+          "settings": {
+            "kind": "ammo",
+            "amount": 12,
+            "max": 12,
+            "display": "Number"
+          }
+        }
+      }
+    },
+    "flashlight": {
+      "template": "usable",
+      "name": "Flashlight",
+      "shape": "None",
+      "physics": {
+        "mass": 0.4
+      },
+      "tags": ["flashlight"],
+      "behaviours": {
+        "usable": {
+          "settings": {
+            "mode": "Toggle"
+          }
+        },
+        "consumer": {
+          "settings": {
+            "kind": "battery",
+            "perSecond": 1
+          }
+        }
+      },
+      "children": {
+        "body": {
+          "shape": "Cylinder",
+          "size": [0.042, 0.18, 0.042],
+          "rotation": [90, 0, 0],
+          "color": "#33373D"
+        },
+        "head": {
+          "shape": "Cylinder",
+          "size": [0.065, 0.05, 0.065],
+          "position": [0, 0, 0.105],
+          "rotation": [90, 0, 0],
+          "color": "#33373D"
+        },
+        "lens": {
+          "shape": "Cube",
+          "size": [0.04, 0.04, 0.01],
+          "position": [0, 0, 0.131],
+          "solid": false,
+          "behaviours": {
+            "light": {}
+          }
+        },
+        "slot": {
+          "template": "socket",
+          "position": [0, 0, -0.11],
+          "rotation": [90, 0, 0],
+          "behaviours": {
+            "socket": {
+              "settings": {
+                "acceptTags": ["battery"],
+                "radius": 0.06,
+                "startWith": "battery"
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "trigger": {
+          "from": ":usable.on",
+          "to": ":consumer.run"
+        },
+        "lamp": {
+          "from": ":consumer.running",
+          "to": "lens:light.intensity"
+        }
+      }
+    },
+    "bullet": {
+      "template": "physical",
+      "name": "Bullet",
+      "shape": "Sphere",
+      "size": [0.03, 0.03, 0.03],
+      "color": "#E67A26",
+      "tags": ["bullet"],
+      "physics": {
+        "mass": 0.05,
+        "bounciness": 0.2
+      },
+      "behaviours": {
+        "physical": {
+          "settings": {
+            "fast": true
+          }
+        }
+      }
+    },
+    "blaster": {
+      "template": "usable",
+      "name": "Blaster",
+      "shape": "None",
+      "physics": {
+        "mass": 0.9
+      },
+      "tags": ["blaster"],
+      "behaviours": {
+        "grabbable": {
+          "settings": {
+            "fixedGrip": true,
+            "gripPosition": [0, -0.05, -0.03]
+          }
+        },
+        "consumer": {
+          "settings": {
+            "kind": "ammo",
+            "perUse": 1
+          }
+        }
+      },
+      "children": {
+        "body": {
+          "shape": "Cube",
+          "size": [0.04, 0.06, 0.2],
+          "position": [0, 0.02, 0.04],
+          "color": "#8C949E"
+        },
+        "handle": {
+          "shape": "Cube",
+          "size": [0.034, 0.1, 0.05],
+          "position": [0, -0.05, -0.03],
+          "color": "#33373D"
+        },
+        "muzzle": {
+          "template": "spawner",
+          "position": [0, 0.025, 0.17],
+          "behaviours": {
+            "spawner": {
+              "settings": {
+                "template": "bullet",
+                "speed": 18,
+                "maxAlive": 12
+              }
+            },
+            "sound": {
+              "settings": {
+                "frequency": 180,
+                "duration": 0.15,
+                "noise": 0.7
+              }
+            }
+          }
+        },
+        "click": {
+          "behaviours": {
+            "sound": {
+              "settings": {
+                "frequency": 1800,
+                "duration": 0.03,
+                "volume": 0.3
+              }
+            }
+          }
+        },
+        "slot": {
+          "template": "socket",
+          "position": [0, -0.07, 0.07],
+          "behaviours": {
+            "socket": {
+              "settings": {
+                "acceptTags": ["magazine"],
+                "radius": 0.06,
+                "startWith": "magazine"
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "trigger": {
+          "from": ":usable.used",
+          "to": ":consumer.use"
+        },
+        "shoot": {
+          "from": ":consumer.used",
+          "to": "muzzle:spawner.spawn"
+        },
+        "bang": {
+          "from": ":consumer.used",
+          "to": "muzzle:sound.play"
+        },
+        "dry": {
+          "from": ":consumer.failed",
+          "to": "click:sound.play"
+        }
+      }
+    },
+    "arrow": {
+      "template": "grabbable",
+      "name": "Arrow",
+      "shape": "None",
+      "tags": ["arrow"],
+      "physics": {
+        "mass": 0.05,
+        "friction": 0.8
+      },
+      "behaviours": {
+        "grabbable": {
+          "settings": {
+            "fast": true
+          }
+        }
+      },
+      "children": {
+        "shaft": {
+          "shape": "Cylinder",
+          "size": [0.012, 0.6, 0.012],
+          "rotation": [90, 0, 0],
+          "color": "#9C6B3F"
+        },
+        "tip": {
+          "shape": "Cube",
+          "size": [0.02, 0.02, 0.04],
+          "position": [0, 0, 0.31],
+          "color": "#8C949E"
+        }
+      }
+    },
+    "bow": {
+      "template": "grabbable",
+      "name": "Bow",
+      "shape": "None",
+      "tags": ["bow"],
+      "physics": {
+        "mass": 0.8
+      },
+      "behaviours": {
+        "grabbable": {
+          "settings": {
+            "fixedGrip": true
+          }
+        }
+      },
+      "children": {
+        "grip": {
+          "shape": "Cube",
+          "size": [0.035, 0.16, 0.045],
+          "color": "#33373D"
+        },
+        "upper": {
+          "shape": "Cube",
+          "size": [0.025, 0.5, 0.03],
+          "position": [0, 0.3, -0.07],
+          "rotation": [-17, 0, 0],
+          "color": "#9C6B3F"
+        },
+        "lower": {
+          "shape": "Cube",
+          "size": [0.025, 0.5, 0.03],
+          "position": [0, -0.3, -0.07],
+          "rotation": [17, 0, 0],
+          "color": "#9C6B3F"
+        },
+        "string": {
+          "template": "mechanism",
+          "position": [0, 0, -0.15],
+          "shape": "Cube",
+          "size": [0.02, 0.09, 0.02],
+          "color": "#E67A26",
+          "behaviours": {
+            "mechanism": {
+              "settings": {
+                "motion": "Slide",
+                "axis": [0, 0, -1],
+                "min": 0,
+                "max": 0.4,
+                "returnsToStart": true,
+                "moveSpeed": 12
+              }
+            }
+          }
+        },
+        "nock": {
+          "template": "spawner",
+          "position": [0, 0.02, 0.2],
+          "behaviours": {
+            "spawner": {
+              "settings": {
+                "template": "arrow",
+                "speed": 28,
+                "maxAlive": 10
+              }
+            },
+            "sound": {
+              "settings": {
+                "frequency": 240,
+                "duration": 0.12,
+                "noise": 0.3
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "pull": {
+          "from": "string:mechanism.value",
+          "to": "nock:spawner.power"
+        },
+        "shoot": {
+          "from": "string:mechanism.released",
+          "to": "nock:spawner.spawn"
+        },
+        "twang": {
+          "from": "nock:spawner.spawned",
+          "to": "nock:sound.play"
+        }
+      }
+    },
+    "lever": {
+      "template": "mechanism",
+      "name": "Lever",
+      "behaviours": {
+        "mechanism": {
+          "settings": {
+            "min": -40,
+            "max": 40
+          }
+        }
+      },
+      "children": {
+        "stick": {
+          "shape": "Cube",
+          "size": [0.025, 0.24, 0.025],
+          "position": [0, 0.12, 0],
+          "color": "#8C949E"
+        },
+        "knob": {
+          "shape": "Sphere",
+          "size": [0.06, 0.06, 0.06],
+          "position": [0, 0.25, 0],
+          "color": "#C8372D"
+        }
+      },
+      "shape": "None"
+    },
+    "door": {
+      "template": "mechanism",
+      "name": "Door",
+      "behaviours": {
+        "mechanism": {
+          "settings": {
+            "axis": [0, 1, 0],
+            "min": 0,
+            "max": 100,
+            "breakDistance": 0.6
+          }
+        }
+      },
+      "children": {
+        "panel": {
+          "shape": "Cube",
+          "size": [0.9, 2, 0.05],
+          "position": [0.45, 1, 0],
+          "color": "#9C6B3F"
+        },
+        "handle": {
+          "shape": "Cube",
+          "size": [0.12, 0.03, 0.14],
+          "position": [0.8, 1, 0],
+          "color": "#8C949E"
+        }
+      },
+      "shape": "None"
+    },
+    "drawer": {
+      "template": "mechanism",
+      "name": "Drawer",
+      "behaviours": {
+        "mechanism": {
+          "settings": {
+            "motion": "Slide",
+            "axis": [0, 0, -1],
+            "min": 0,
+            "max": 0.3
+          }
+        }
+      },
+      "children": {
+        "floor": {
+          "shape": "Cube",
+          "size": [0.4, 0.02, 0.35],
+          "color": "#9C6B3F"
+        },
+        "front": {
+          "shape": "Cube",
+          "size": [0.42, 0.16, 0.02],
+          "position": [0, 0.07, -0.18],
+          "color": "#9C6B3F"
+        },
+        "back": {
+          "shape": "Cube",
+          "size": [0.4, 0.12, 0.02],
+          "position": [0, 0.06, 0.17],
+          "color": "#9C6B3F"
+        },
+        "left": {
+          "shape": "Cube",
+          "size": [0.02, 0.12, 0.35],
+          "position": [-0.2, 0.06, 0],
+          "color": "#9C6B3F"
+        },
+        "right": {
+          "shape": "Cube",
+          "size": [0.02, 0.12, 0.35],
+          "position": [0.2, 0.06, 0],
+          "color": "#9C6B3F"
+        },
+        "handle": {
+          "shape": "Cube",
+          "size": [0.12, 0.025, 0.04],
+          "position": [0, 0.07, -0.21],
+          "color": "#8C949E"
+        }
+      },
+      "shape": "None"
+    },
+    "wheel": {
+      "template": "mechanism",
+      "name": "Wheel",
+      "behaviours": {
+        "mechanism": {
+          "settings": {
+            "axis": [0, 1, 0],
+            "min": -180,
+            "max": 180
+          }
+        }
+      },
+      "children": {
+        "disc": {
+          "shape": "Cylinder",
+          "size": [0.36, 0.025, 0.36],
+          "color": "#33373D"
+        },
+        "bar": {
+          "shape": "Cube",
+          "size": [0.34, 0.035, 0.04],
+          "color": "#8C949E"
+        },
+        "mark": {
+          "shape": "Cube",
+          "size": [0.03, 0.036, 0.06],
+          "position": [0, 0, 0.14],
+          "color": "#C8372D"
+        }
+      },
+      "shape": "None"
+    },
+    "ladder": {
+      "template": "climbable",
+      "name": "Ladder",
+      "shape": "None",
+      "children": {
+        "left": {
+          "shape": "Cube",
+          "size": [0.04, 2.9, 0.05],
+          "position": [-0.25, 1.45, 0],
+          "color": "#9C6B3F"
+        },
+        "right": {
+          "shape": "Cube",
+          "size": [0.04, 2.9, 0.05],
+          "position": [0.25, 1.45, 0],
+          "color": "#9C6B3F"
+        },
+        "rung1": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 0.25, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung2": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 0.55, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung3": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 0.85, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung4": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 1.15, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung5": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 1.45, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung6": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 1.75, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung7": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 2.05, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung8": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 2.35, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        },
+        "rung9": {
+          "shape": "Cylinder",
+          "size": [0.035, 0.5, 0.035],
+          "position": [0, 2.65, 0],
+          "rotation": [0, 0, 90],
+          "color": "#9C6B3F"
+        }
+      }
+    },
+    "branch": {
+      "template": "climbable",
+      "name": "Branch",
+      "shape": "None",
+      "children": {
+        "wood": {
+          "shape": "Cylinder",
+          "size": [0.07, 1.4, 0.07],
+          "rotation": [0, 0, 90],
+          "color": "#6B4A2E"
+        }
+      }
+    },
+    "handle": {
+      "template": "climbable",
+      "name": "Handle",
+      "size": [0.03, 0.03, 0.5],
+      "color": "#E67A26"
+    },
+    "button": {
+      "template": "pressable",
+      "name": "Button"
+    },
+    "switch": {
+      "template": "pressable",
+      "name": "Switch",
+      "behaviours": {
+        "pressable": {
+          "settings": {
+            "mode": "Toggle"
+          }
+        }
+      },
+      "children": {
+        "cap": {
+          "shape": "Cube",
+          "color": "#3FA65A"
+        }
+      }
+    },
+    "pressure-plate": {
+      "template": "pressable",
+      "name": "Pressure plate",
+      "behaviours": {
+        "pressable": {
+          "settings": {
+            "size": [0.6, 0.03, 0.6],
+            "minKg": 5
+          }
+        }
+      },
+      "children": {
+        "base": {
+          "shape": "Cube",
+          "size": [0.7, 0.02, 0.7],
+          "position": [0, -0.01, 0]
+        },
+        "cap": {
+          "shape": "Cube",
+          "size": [0.6, 0.03, 0.6],
+          "position": [0, 0.015, 0],
+          "color": "#8C949E"
+        }
+      }
+    },
+    "lamp": {
+      "name": "Lamp",
+      "shape": "Sphere",
+      "size": [0.06, 0.06, 0.06],
+      "solid": false,
+      "behaviours": {
+        "light": {
+          "settings": {
+            "brightness": 0,
+            "color": "#3FA65A"
+          }
+        }
+      }
+    },
+    "charging-station": {
+      "template": "converter",
+      "name": "Charging station",
+      "size": [0.16, 0.06, 0.16],
+      "color": "#33373D",
+      "behaviours": {
+        "converter": {
+          "settings": {
+            "input": "None",
+            "duration": 0.25,
+            "outputKind": "battery",
+            "outputAmount": 2.5,
+            "outputPart": "slot"
+          }
+        }
+      },
+      "children": {
+        "slot": {
+          "template": "socket",
+          "position": [0, 0.075, 0],
+          "behaviours": {
+            "socket": {
+              "settings": {
+                "acceptTags": ["battery"],
+                "radius": 0.07
+              }
+            }
+          }
+        },
+        "lamp": {
+          "template": "lamp",
+          "size": [0.025, 0.025, 0.025],
+          "position": [0.06, 0.035, -0.06]
+        }
+      },
+      "links": {
+        "busy": {
+          "from": ":converter.running",
+          "to": "lamp:light.intensity"
+        }
+      }
+    },
+    "juicer": {
+      "template": "converter",
+      "name": "Juicer",
+      "color": "#4C7DB8",
+      "behaviours": {
+        "converter": {
+          "settings": {
+            "inputTags": ["fruit"],
+            "duration": 1.5,
+            "outputTemplate": "bottle",
+            "outputPosition": [0, 0.3, -0.3]
+          }
+        },
+        "sound": {
+          "settings": {
+            "frequency": 880,
+            "duration": 0.3
+          }
+        }
+      },
+      "children": {
+        "hopper": {
+          "template": "area",
+          "position": [0, 0.25, 0],
+          "behaviours": {
+            "area": {
+              "settings": {
+                "size": [0.24, 0.18, 0.24],
+                "tags": ["fruit"],
+                "cooldown": 0.2
+              }
+            }
+          }
+        },
+        "rim": {
+          "shape": "Cylinder",
+          "size": [0.26, 0.02, 0.26],
+          "position": [0, 0.16, 0],
+          "color": "#33373D"
+        },
+        "lamp": {
+          "template": "lamp",
+          "size": [0.04, 0.04, 0.04],
+          "position": [0.1, 0.1, -0.15]
+        }
+      },
+      "links": {
+        "insert": {
+          "from": "hopper:area.entered",
+          "to": ":converter.insert"
+        },
+        "busy": {
+          "from": ":converter.running",
+          "to": "lamp:light.intensity"
+        },
+        "ready": {
+          "from": ":converter.done",
+          "to": ":sound.play"
+        }
+      }
+    },
+    "steering-wheel": {
+      "template": "wheel",
+      "name": "Steering wheel",
+      "behaviours": {
+        "mechanism": {
+          "settings": {
+            "min": -90,
+            "max": 90,
+            "returnsToStart": true,
+            "moveSpeed": 1.5
+          }
+        }
+      }
+    },
+    "hover-platform": {
+      "template": "vehicle",
+      "name": "Hover platform",
+      "children": {
+        "floor": {
+          "shape": "Cube",
+          "size": [1.7, 0.1, 2.2],
+          "position": [0, 0.05, 0],
+          "color": "#8C949E"
+        },
+        "nose": {
+          "shape": "Cube",
+          "size": [1.7, 0.5, 0.06],
+          "position": [0, 0.35, 1.07],
+          "color": "#33373D"
+        },
+        "seat": {
+          "template": "seat",
+          "position": [0, 0.1, -0.35],
+          "behaviours": {
+            "seat": {
+              "settings": {
+                "eyeHeight": 1.2,
+                "slideLimit": [0.45, 0.15, 0.5],
+                "exitOffset": [-1.4, 0, 0]
+              }
+            }
+          }
+        },
+        "column": {
+          "shape": "Cube",
+          "size": [0.06, 0.6, 0.06],
+          "position": [0, 0.4, 0.32],
+          "color": "#33373D"
+        },
+        "wheel": {
+          "template": "steering-wheel",
+          "position": [0, 0.78, 0.22],
+          "rotation": [-55, 0, 0]
+        },
+        "throttle-post": {
+          "shape": "Cube",
+          "size": [0.1, 0.45, 0.14],
+          "position": [0.42, 0.325, 0.05],
+          "color": "#33373D"
+        },
+        "throttle": {
+          "template": "lever",
+          "position": [0.42, 0.55, 0.05],
+          "behaviours": {
+            "mechanism": {
+              "settings": {
+                "min": -35,
+                "max": 35
+              }
+            }
+          },
+          "children": {
+            "stick": {
+              "size": [0.02, 0.16, 0.02],
+              "position": [0, 0.08, 0]
+            },
+            "knob": {
+              "position": [0, 0.17, 0],
+              "color": "#3FA65A"
+            }
+          }
+        },
+        "lift-post": {
+          "shape": "Cube",
+          "size": [0.1, 0.45, 0.14],
+          "position": [-0.42, 0.325, 0.05],
+          "color": "#33373D"
+        },
+        "lift": {
+          "template": "mechanism",
+          "position": [-0.42, 0.72, 0.05],
+          "behaviours": {
+            "mechanism": {
+              "settings": {
+                "motion": "Slide",
+                "axis": [0, 1, 0],
+                "min": -0.1,
+                "max": 0.1,
+                "returnsToStart": true
+              }
+            }
+          },
+          "children": {
+            "knob": {
+              "shape": "Cube",
+              "size": [0.1, 0.04, 0.05],
+              "color": "#4C7DB8"
+            },
+            "rod": {
+              "shape": "Cube",
+              "size": [0.02, 0.2, 0.02],
+              "position": [0, -0.1, 0],
+              "color": "#8C949E"
+            }
+          },
+          "shape": "None"
+        },
+        "brake": {
+          "template": "lever",
+          "position": [0.62, 0.55, -0.05],
+          "behaviours": {
+            "mechanism": {
+              "settings": {
+                "min": 0,
+                "max": 60,
+                "start": 0
+              }
+            }
+          },
+          "children": {
+            "stick": {
+              "size": [0.025, 0.2, 0.025],
+              "position": [0, 0.1, 0]
+            },
+            "knob": {
+              "shape": "Cube",
+              "size": [0.04, 0.08, 0.04],
+              "position": [0, 0.2, 0],
+              "color": "#C8372D"
+            }
+          }
+        },
+        "brake-post": {
+          "shape": "Cube",
+          "size": [0.1, 0.45, 0.14],
+          "position": [0.62, 0.325, -0.05],
+          "color": "#33373D"
+        },
+        "left-rail": {
+          "template": "handle",
+          "position": [-0.8, 0.85, -0.3],
+          "size": [0.035, 0.035, 0.9]
+        },
+        "right-rail": {
+          "template": "handle",
+          "position": [0.8, 0.85, -0.3],
+          "size": [0.035, 0.035, 0.9]
+        },
+        "left-rail-front": {
+          "shape": "Cube",
+          "size": [0.04, 0.75, 0.04],
+          "position": [-0.8, 0.475, 0.1],
+          "color": "#33373D"
+        },
+        "left-rail-back": {
+          "shape": "Cube",
+          "size": [0.04, 0.75, 0.04],
+          "position": [-0.8, 0.475, -0.7],
+          "color": "#33373D"
+        },
+        "right-rail-front": {
+          "shape": "Cube",
+          "size": [0.04, 0.75, 0.04],
+          "position": [0.8, 0.475, 0.1],
+          "color": "#33373D"
+        },
+        "right-rail-back": {
+          "shape": "Cube",
+          "size": [0.04, 0.75, 0.04],
+          "position": [0.8, 0.475, -0.7],
+          "color": "#33373D"
+        }
+      },
+      "links": {
+        "steer": {
+          "from": "wheel:mechanism.value",
+          "to": ":vehicle.turn"
+        },
+        "gas": {
+          "from": "throttle:mechanism.value",
+          "to": ":vehicle.throttle"
+        },
+        "height": {
+          "from": "lift:mechanism.value",
+          "to": ":vehicle.lift"
+        },
+        "handbrake": {
+          "from": "brake:mechanism.value",
+          "to": ":vehicle.brake"
+        },
+        "driver": {
+          "from": "seat:seat.occupied",
+          "to": ":vehicle.power"
+        }
+      }
+    }
+  }
+}

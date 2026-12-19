@@ -22,6 +22,8 @@ namespace VrBaseline.Player
         [SerializeField] float _visualBlendTime = 0.08f;
         [SerializeField] float _maxSpeed = 20f;
 
+        static readonly List<PhysicsHand> s_All = new List<PhysicsHand>(2);
+
         readonly List<Released> _released = new List<Released>(4);
         readonly List<Collider> _ignored = new List<Collider>(2);
         HandMode _mode = HandMode.SolidWhileGrip;
@@ -37,6 +39,10 @@ namespace VrBaseline.Player
         float _visualBlend;
         bool _visualDetached;
 
+        public static IReadOnlyList<PhysicsHand> All => s_All;
+
+        // Where the controller is, also when the hand is a ghost and has no colliders.
+        public Vector3 TargetPosition => _target.position;
         public HandMode Mode => _mode;
         public bool IsSolid => _solid;
 
@@ -70,12 +76,14 @@ namespace VrBaseline.Player
 
         void OnEnable()
         {
+            s_All.Add(this);
             _interactor.selectEntered.AddListener(OnSelectEntered);
             _interactor.selectExited.AddListener(OnSelectExited);
         }
 
         void OnDisable()
         {
+            s_All.Remove(this);
             _interactor.selectEntered.RemoveListener(OnSelectEntered);
             _interactor.selectExited.RemoveListener(OnSelectExited);
             _wantsSolid = false;
@@ -201,9 +209,9 @@ namespace VrBaseline.Player
                     if (entry.interactable as Object == null)
                         continue;
                     if (!entry.handRestored)
-                        SetHandIgnore(entry.interactable.colliders, true);
+                        SetHandIgnore(entry.colliders, true);
                     if (!entry.bodyRestored)
-                        SetBodyIgnore(entry.interactable.colliders, true);
+                        SetBodyIgnore(entry.colliders, true);
                 }
             }
             if (_controllerVisual != null)
@@ -245,7 +253,14 @@ namespace VrBaseline.Player
         void OnSelectExited(SelectExitEventArgs args)
         {
             if (IndexOfReleased(args.interactableObject) < 0)
-                _released.Add(new Released { interactable = args.interactableObject });
+                {
+                _released.Add(new Released
+                {
+                    interactable = args.interactableObject,
+                    device = args.interactableObject.transform.GetComponentInParent<XRGrabInteractable>(),
+                    colliders = CollidersOf(args.interactableObject),
+                });
+            }
         }
 
         int IndexOfReleased(IXRInteractable interactable)
@@ -269,14 +284,15 @@ namespace VrBaseline.Player
                     continue;
                 }
 
-                var colliders = entry.interactable.colliders;
+                List<Collider> colliders = entry.colliders;
                 if (!entry.handRestored && !OverlapsHand(colliders))
                 {
                     SetHandIgnore(colliders, false);
                     entry.handRestored = true;
                 }
-                // Still selected (other hand, socket on the rig): whoever holds it keeps the body ignore.
-                if (!entry.bodyRestored && !IsSelected(entry.interactable) && !OverlapsBody(colliders))
+                // It or the device it is part of is still held (other hand, socket on the rig): whoever holds it
+                // keeps the body ignore.
+                if (!entry.bodyRestored && !IsSelected(entry.interactable) && !(entry.device != null && entry.device.isSelected) && !OverlapsBody(colliders))
                 {
                     SetBodyIgnore(colliders, false);
                     entry.bodyRestored = true;
@@ -329,8 +345,24 @@ namespace VrBaseline.Player
 
         void SetIgnore(IXRInteractable interactable, bool ignore)
         {
-            SetHandIgnore(interactable.colliders, ignore);
-            SetBodyIgnore(interactable.colliders, ignore);
+            List<Collider> colliders = CollidersOf(interactable);
+            SetHandIgnore(colliders, ignore);
+            SetBodyIgnore(colliders, ignore);
+        }
+
+        // A bow's string is an interactable of its own but moves with the bow, so it counts as held too.
+        static List<Collider> CollidersOf(IXRInteractable interactable)
+        {
+            if (!interactable.transform.TryGetComponent(out Rigidbody body))
+                return interactable.colliders;
+            var colliders = new List<Collider>();
+            body.GetComponentsInChildren(colliders);
+            for (int i = colliders.Count - 1; i >= 0; i--)
+            {
+                if (colliders[i].attachedRigidbody != body)
+                    colliders.RemoveAt(i);
+            }
+            return colliders;
         }
 
         void SetHandIgnore(List<Collider> colliders, bool ignore)
@@ -357,6 +389,8 @@ namespace VrBaseline.Player
         struct Released
         {
             public IXRInteractable interactable;
+            public XRGrabInteractable device;
+            public List<Collider> colliders;
             public bool handRestored;
             public bool bodyRestored;
         }

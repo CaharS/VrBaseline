@@ -13,16 +13,14 @@ namespace VrBaseline.Experiences
         public bool objectWeight = true;
         [Range(1f, 50f)] public float oneHandLiftKg = 12f;
 
-        // Overwrites a default instance so fields missing from older files keep their defaults.
+        // Fields missing from older files keep their defaults. Older files have enums as numbers, which still load.
         public static ExperienceSettings FromJson(string json)
         {
-            var settings = new ExperienceSettings();
-            if (!string.IsNullOrWhiteSpace(json))
-                JsonUtility.FromJsonOverwrite(json, settings);
+            var settings = ExperienceJson.Parse<ExperienceSettings>(json);
             settings.player ??= new PlayerSettings();
             return settings;
         }
 
-        public string ToJson() => JsonUtility.ToJson(this);
+        public string ToJson() => ExperienceJson.Write(this);
     }
 }

@@ -19,6 +19,14 @@ namespace VrBaseline.Player
         public bool physicalHead;
         public FallDetectionMethod fallDetection = FallDetectionMethod.Combined;
         public bool fadeOnFall;
+        public bool climb = true;
+        public bool climbFatigue;
+        [Range(30f, 150f)] public float playerKg = 75f;
+        // How long one fresh hand holds the full weight.
+        [Range(2f, 120f)] public float climbEnduranceSeconds = 20f;
+        // A hand carrying less than this recovers.
+        [Range(5f, 75f)] public float climbRestKg = 40f;
+        public bool vehicleVignette = true;
         [Range(0.5f, 5f)] public float moveSpeed = 2f;
         [Range(15f, 90f)] public float snapTurnAngle = 45f;
         [Range(30f, 360f)] public float smoothTurnSpeed = 90f;

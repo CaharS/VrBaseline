@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
+
+namespace VrBaseline.Experiences
+{
+    // Turns resolved object data into GameObjects. The whole tree is built inactive, so behaviours are
+    // configured and linked before any of them wakes up.
+    public sealed class ObjectBuilder : IObjectSpawner
+    {
+        const string ShapeName = "Shape";
+
+        static readonly Dictionary<ObjectShape, Mesh> s_Meshes = new Dictionary<ObjectShape, Mesh>();
+        static readonly Dictionary<Vector2, PhysicsMaterial> s_PhysicsMaterials = new Dictionary<Vector2, PhysicsMaterial>();
+
+        readonly TemplateResolver _resolver;
+        readonly ObjectPalette _palette;
+        readonly Transform _root;
+        readonly Dictionary<string, ObjectData> _spawnCache = new Dictionary<string, ObjectData>();
+
+        public ObjectBuilder(TemplateResolver resolver, ObjectPalette palette, Transform root)
+        {
+            _resolver = resolver;
+            _palette = palette;
+            _root = root;
+        }
+
+        // Returns an inactive object; activate it once everything linked to it exists.
+        public ExperienceObject Build(string id, ObjectData data)
+        {
+            ExperienceObject built = BuildNode(id, data, _root, true);
+            AssignInteractableColliders(built.gameObject);
+            return built;
+        }
+
+        public GameObject Spawn(string templateId, Vector3 position, Quaternion rotation)
+        {
+            if (!_spawnCache.TryGetValue(templateId, out ObjectData data))
+            {
+                try
+                {
+                    data = _resolver.ResolveTemplate(templateId);
+                }
+                catch (Exception exception) when (exception is KeyNotFoundException || exception is InvalidOperationException)
+                {
+                    Debug.LogWarning(exception.Message);
+                }
+                _spawnCache.Add(templateId, data);
+            }
+            if (data == null)
+                return null;
+
+            ExperienceObject built = Build(templateId, data);
+            built.transform.SetPositionAndRotation(position, rotation);
+            built.gameObject.SetActive(true);
+            return built.gameObject;
+        }
+
+        ExperienceObject BuildNode(string id, ObjectData data, Transform parent, bool isRoot)
+        {
+            var target = new GameObject(id);
+            if (isRoot)
+                target.SetActive(false);
+            target.transform.SetParent(parent, false);
+            target.transform.SetLocalPositionAndRotation(data.position, Quaternion.Euler(data.rotation));
+
+            var node = target.AddComponent<ExperienceObject>();
+            node.Initialize(id, data);
+            if (data.tags.Length > 0)
+                target.AddComponent<ObjectTags>().SetTags(data.tags);
+            AddShape(target.transform, data);
+
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+                AddBehaviour(node, entry.Key, entry.Value);
+            if (target.TryGetComponent(out Rigidbody body))
+                body.mass = Mathf.Max(0.001f, data.physics.mass);
+
+            foreach (KeyValuePair<string, ObjectData> child in data.children)
+            {
+                if (child.Value.enabled)
+                    node.AddPart(child.Key, BuildNode(child.Key, child.Value, target.transform, false));
+            }
+            Link(target, node, data.links);
+            return node;
+        }
+
+        void AddBehaviour(ExperienceObject node, string key, BehaviourData data)
+        {
+            if (!data.enabled)
+                return;
+            string type = data.TypeFor(key);
+            if (!BehaviourCatalog.TryGet(type, out BehaviourDefinition definition))
+            {
+                Debug.LogWarning($"'{node.Id}' uses the behaviour '{type}', which needs a newer version of the platform. It is kept in the file but does nothing.");
+                return;
+            }
+            if (data.version > definition.Version)
+                Debug.LogWarning($"'{node.Id}' uses '{type}' version {data.version}; this platform has version {definition.Version}.");
+
+            Component component = definition.AddTo(node.gameObject, ExperienceJson.To(data.settings, definition.SettingsType));
+            if (component is INeedsSpawner needsSpawner)
+                needsSpawner.SetSpawner(this);
+            if (component is INeedsMaterial needsMaterial)
+                needsMaterial.SetMaterial(_palette.Effect);
+            node.AddBehaviour(key, component);
+        }
+
+        // The shape is a child of its own, so its size does not stretch the object's parts.
+        void AddShape(Transform parent, ObjectData data)
+        {
+            if (data.shape == ObjectShape.None)
+                return;
+            var shape = new GameObject(ShapeName);
+            shape.transform.SetParent(parent, false);
+            shape.transform.localScale = ScaleFor(data.shape, data.size);
+
+            Mesh mesh = MeshFor(data.shape);
+            shape.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = shape.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _palette.Get(data.material, data.color);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (data.solid)
+                AddCollider(shape, data.shape, mesh).sharedMaterial = PhysicsMaterialFor(data.physics);
+        }
+
+        static Collider AddCollider(GameObject shape, ObjectShape kind, Mesh mesh)
+        {
+            switch (kind)
+            {
+                case ObjectShape.Cube:
+                    return shape.AddComponent<BoxCollider>();
+                case ObjectShape.Sphere:
+                    return shape.AddComponent<SphereCollider>();
+                case ObjectShape.Capsule:
+                    var capsule = shape.AddComponent<CapsuleCollider>();
+                    capsule.height = 2f;
+                    return capsule;
+                default:
+                    // A capsule would turn flat cylinders (plates, wheels) into balls.
+                    var exact = shape.AddComponent<MeshCollider>();
+                    exact.sharedMesh = mesh;
+                    exact.convex = kind == ObjectShape.Cylinder;
+                    return exact;
+            }
+        }
+
+        // Unity's cylinder and capsule are 2 m tall and its plane 10 m wide; sizes in data are metres.
+        static Vector3 ScaleFor(ObjectShape shape, Vector3 size)
+        {
+            switch (shape)
+            {
+                case ObjectShape.Cylinder:
+                case ObjectShape.Capsule:
+                    return new Vector3(size.x, size.y * 0.5f, size.z);
+                case ObjectShape.Plane:
+                    return new Vector3(size.x * 0.1f, 1f, size.z * 0.1f);
+                default:
+                    return size;
+            }
+        }
+
+        static Mesh MeshFor(ObjectShape shape)
+        {
+            if (s_Meshes.TryGetValue(shape, out Mesh mesh) && mesh != null)
+                return mesh;
+            string file = shape == ObjectShape.Cube ? "Cube.fbx" : "New-" + shape + ".fbx";
+            mesh = Resources.GetBuiltinResource<Mesh>(file);
+            s_Meshes[shape] = mesh;
+            return mesh;
+        }
+
+        static PhysicsMaterial PhysicsMaterialFor(PhysicsData data)
+        {
+            var key = new Vector2(data.bounciness, data.friction);
+            if (s_PhysicsMaterials.TryGetValue(key, out PhysicsMaterial material) && material != null)
+                return material;
+            material = new PhysicsMaterial($"Bounce {data.bounciness:0.##} Friction {data.friction:0.##}")
+            {
+                bounciness = Mathf.Clamp01(data.bounciness),
+                dynamicFriction = Mathf.Max(0f, data.friction),
+                staticFriction = Mathf.Max(0f, data.friction),
+                hideFlags = HideFlags.DontSave,
+            };
+            s_PhysicsMaterials[key] = material;
+            return material;
+        }
+
+        // A lever on a tool is its own handle: each collider belongs to the nearest interactable above it.
+        static void AssignInteractableColliders(GameObject root)
+        {
+            foreach (Collider collider in root.GetComponentsInChildren<Collider>(true))
+            {
+                if (collider.isTrigger)
+                    continue;
+                var owner = collider.GetComponentInParent<XRBaseInteractable>(true);
+                if (owner != null)
+                    owner.colliders.Add(collider);
+            }
+        }
+
+        public static void Link(GameObject owner, ExperienceObject node, IReadOnlyDictionary<string, LinkData> links) =>
+            Link(owner, node.FindPart, links);
+
+        internal static void Link(GameObject owner, Func<string, ExperienceObject> find, IReadOnlyDictionary<string, LinkData> links)
+        {
+            ObjectLinks holder = null;
+            foreach (KeyValuePair<string, LinkData> entry in links)
+            {
+                LinkData link = entry.Value;
+                if (!link.enabled)
+                    continue;
+
+                string error = null;
+                if (!TryFindEnd(find, link.from, out Component from, out string output, ref error)
+                    | !TryFindEnd(find, link.to, out Component to, out string input, ref error))
+                {
+                    Debug.LogWarning($"Link '{entry.Key}' on '{owner.name}' is skipped: {error}.");
+                    continue;
+                }
+                LinkConnection connection = LinkConnection.Create(from, output, to, input, link.scale, link.offset, out error);
+                if (connection == null)
+                {
+                    Debug.LogWarning($"Link '{entry.Key}' on '{owner.name}' is skipped: {error}.");
+                    continue;
+                }
+                if (holder == null && !owner.TryGetComponent(out holder))
+                    holder = owner.AddComponent<ObjectLinks>();
+                holder.Add(connection);
+            }
+        }
+
+        static bool TryFindEnd(Func<string, ExperienceObject> find, string end, out Component behaviour, out string port, ref string error)
+        {
+            behaviour = null;
+            port = null;
+            int colon = end.IndexOf(':');
+            int dot = end.LastIndexOf('.');
+            if (colon < 0 || dot < colon)
+            {
+                error ??= $"'{end}' is not written as part:behaviour.port";
+                return false;
+            }
+            string key = end.Substring(colon + 1, dot - colon - 1);
+            port = end.Substring(dot + 1);
+            ExperienceObject part = find(end.Substring(0, colon));
+            if (part == null || !part.Behaviours.TryGetValue(key, out behaviour))
+            {
+                error ??= $"there is no '{end}'";
+                return false;
+            }
+            return true;
+        }
+    }
+}

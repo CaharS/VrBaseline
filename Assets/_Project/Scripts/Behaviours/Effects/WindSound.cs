@@ -1,9 +1,11 @@
 using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Effects
 {
+    [CatalogBehaviour("wind", typeof(WindSettings))]
     [RequireComponent(typeof(AudioSource))]
-    public class WindSound : MonoBehaviour
+    public class WindSound : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {
         [SerializeField, Range(0f, 1f)] float _volume = 0.4f;
         [Tooltip("Average seconds between gust changes.")]
@@ -18,6 +20,22 @@ namespace VrBaseline.Behaviours.Effects
         float _gustTarget = 0.5f;
         float _gustSmoothing;
         int _samplesToNextGust;
+
+        public void Configure(object settings)
+        {
+            var wind = (WindSettings)settings;
+            _gustInterval = wind.gustInterval;
+            SetVolume(wind.volume);
+        }
+
+        public void CollectPorts(PortMap ports) => ports.Input("volume", SetVolume);
+
+        void SetVolume(float volume)
+        {
+            _volume = Mathf.Clamp01(volume);
+            if (_source != null)
+                _source.volume = _volume;
+        }
 
         void Awake()
         {

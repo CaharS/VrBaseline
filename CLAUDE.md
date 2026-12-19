@@ -20,6 +20,7 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 - Assemblies: `VrBaseline.Runtime` (`Scripts/`), `VrBaseline.Admin` (`Scripts/Admin/`, Windows + Editor only), `VrBaseline.Editor` (`Editor/`), `VrBaseline.Tests.EditMode` (`Tests/EditMode/`).
 - **Before creating or moving any file, load the `project-structure` skill** (full map, dependency direction, check script). Run its check at the end of such tasks.
 - `Assets/Samples/XR Interaction Toolkit/` = Starter Assets, reference and temporary rig only. Don't edit it (package updates overwrite it); copy what you need into `_Project` and make it lean.
+- Base objects and variants are JSON templates in `Assets/StreamingAssets/Templates/platform.json`; built-in experiences are in `Assets/StreamingAssets/Experiences/`.
 - Build scene: `Assets/Scenes/BasicScene.unity` (until the Core scene exists).
 - Ignore: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `_PackageBackup/`, generated `*.csproj` / `*.slnx`.
 

@@ -108,7 +108,8 @@ namespace VrBaseline.Player
             if (settings.fallDetection != _shownMethod)
                 ShowMethod(settings.fallDetection);
 
-            bool gravity = GravityActive(settings);
+            // A hand on a hold or a seat carries the player and also catches a fall.
+            bool gravity = GravityActive(settings) && !_rig.IsSupported;
             if (_falling)
             {
                 if (gravity)

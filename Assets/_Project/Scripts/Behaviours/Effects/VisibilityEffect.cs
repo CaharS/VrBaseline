@@ -1,0 +1,42 @@
+using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
+
+namespace VrBaseline.Behaviours.Effects
+{
+    // Shows or hides its whole object. Links that drive it must live on another object, since a hidden
+    // object's own links are off.
+    [CatalogBehaviour("visibility", typeof(VisibilitySettings))]
+    public class VisibilityEffect : Effect, ICatalogBehaviour
+    {
+        VisibilitySettings _settings = new VisibilitySettings();
+        bool _started;
+
+        public void Configure(object settings) => _settings = (VisibilitySettings)settings;
+
+        void Start()
+        {
+            _started = true;
+            if (!_settings.visibleAtStart)
+                gameObject.SetActive(false);
+        }
+
+        public override void Play(EventSignal signal) => Show(!gameObject.activeSelf);
+
+        public override void CollectPorts(PortMap ports)
+        {
+            base.CollectPorts(ports);
+            ports.Input("show", (EventSignal signal) => Show(true));
+            ports.Input("hide", (EventSignal signal) => Show(false));
+            ports.Input("visible", OnVisible);
+        }
+
+        // The first value arrives while links connect; before Start the setting decides.
+        void OnVisible(float value)
+        {
+            if (_started)
+                Show(value > 0.5f);
+        }
+
+        void Show(bool visible) => gameObject.SetActive(visible);
+    }
+}

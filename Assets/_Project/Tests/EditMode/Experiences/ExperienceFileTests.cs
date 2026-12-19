@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences;
+using VrBaseline.Player;
+using Object = UnityEngine.Object;
+
+namespace VrBaseline.Tests.Experiences
+{
+    public class ExperienceFileTests
+    {
+        GameObject _root;
+        ObjectPalette _palette;
+        TemplateLibrary _platform;
+
+        static string Read(string path) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, path));
+
+        static IEnumerable<string> PlatformTemplates() =>
+            ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates)).templates.Keys;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _root = new GameObject("Root");
+            _palette = ScriptableObject.CreateInstance<ObjectPalette>();
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            typeof(ObjectPalette).GetField("_colored", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(_palette, material);
+            _platform = ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_root);
+            Object.DestroyImmediate(_palette);
+        }
+
+        // Unlinked or unknown parts only log warnings, so any log fails the test.
+        [TestCaseSource(nameof(PlatformTemplates))]
+        public void PlatformTemplateBuildsWithoutWarnings(string id)
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            ObjectData data = resolver.ResolveTemplate(id);
+            ExperienceObject built = new ObjectBuilder(resolver, _palette, _root.transform).Build(id, data);
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.IsFalse(built.gameObject.activeSelf);
+            ObjectLinks links = built.GetComponent<ObjectLinks>();
+            Assert.AreEqual(data.links.Count, links != null ? links.Count : 0);
+            foreach (XRBaseInteractable interactable in built.GetComponentsInChildren<XRBaseInteractable>(true))
+                Assert.IsNotEmpty(interactable.colliders, interactable.name + " cannot be grabbed");
+        }
+
+        [Test]
+        public void EveryNamedTemplateInThePlatformExists()
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            var all = new ExperienceData();
+            foreach (string id in _platform.templates.Keys)
+                all.objects.Add(id, new JObject { ["template"] = id });
+
+            foreach (string id in TemplateUsage.Collect(all, resolver))
+                Assert.IsTrue(resolver.TryGetTemplate(id, out _), id);
+        }
+
+        [Test]
+        public void BuiltInExperienceRoundTrips()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("base-objects")));
+            var resolver = new TemplateResolver(data.templates, _platform.templates);
+
+            foreach (KeyValuePair<string, JObject> entry in data.objects)
+            {
+                ObjectData before = resolver.Resolve(entry.Value);
+                ObjectData after = resolver.Resolve(resolver.Reduce(before));
+                Assert.AreEqual(ExperienceJson.Write(before), ExperienceJson.Write(after), entry.Key);
+            }
+            string text = ExperienceJson.Write(data);
+            Assert.AreEqual(text, ExperienceJson.Write(ExperienceJson.ParseFile<ExperienceData>(text)));
+        }
+
+        [Test]
+        public void UnknownBehaviourBuildsTheObjectAndWarns()
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            ObjectData data = resolver.Resolve(JObject.Parse(@"{ ""shape"": ""Cube"", ""behaviours"": { ""future"": {} } }"));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("newer version of the platform"));
+
+            ExperienceObject built = new ObjectBuilder(resolver, _palette, _root.transform).Build("x", data);
+
+            Assert.IsNotNull(built.GetComponentInChildren<BoxCollider>(true));
+        }
+
+        [Test]
+        public void NewerFormatIsRefused() =>
+            Assert.Throws<NotSupportedException>(() => ExperienceJson.ParseFile<ExperienceData>(@"{ ""format"": 99 }"));
+
+        [Test]
+        public void SettingsWriteEnumNamesAndStillReadNumbers()
+        {
+            var settings = new ExperienceSettings();
+            settings.player.handMode = HandMode.AlwaysSolid;
+
+            StringAssert.Contains("\"AlwaysSolid\"", settings.ToJson());
+            ExperienceSettings old = ExperienceSettings.FromJson("{\"player\":{\"handMode\":" + (int)HandMode.AlwaysSolid + "}}");
+            Assert.AreEqual(HandMode.AlwaysSolid, old.player.handMode);
+        }
+    }
+}

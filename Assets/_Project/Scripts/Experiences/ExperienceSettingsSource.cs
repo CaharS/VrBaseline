@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
 {
-    // Scene-authored settings until experiences load from data (Phase 2). Edits apply live in Play mode.
+    // The running experience's settings: authored in the scene or replaced by a loaded experience. Edits apply live.
     public class ExperienceSettingsSource : MonoBehaviour
     {
         [SerializeField] PlayerRig _rig;
@@ -41,18 +40,19 @@ namespace VrBaseline.Experiences
             }
         }
 
+        public void Replace(ExperienceSettings settings)
+        {
+            _settings = settings;
+            Apply();
+        }
+
         // Call after changing Settings in place.
         public void Apply()
         {
             if (_rig != null)
                 _rig.Apply(_settings.player);
 
-            IReadOnlyList<Grabbable> grabbables = Grabbable.All;
-            for (int i = 0; i < grabbables.Count; i++)
-            {
-                grabbables[i].SetPhysics(_settings.objectPhysics, _settings.objectGravity);
-                grabbables[i].SetWeight(_settings.objectWeight, _settings.oneHandLiftKg);
-            }
+            ObjectRules.Set(_settings.objectPhysics, _settings.objectGravity, _settings.objectWeight, _settings.oneHandLiftKg);
 
             SettingsApplied?.Invoke();
         }

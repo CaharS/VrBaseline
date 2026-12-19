@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace VrBaseline.Experiences
+{
+    // Files shipped with the app are read-only and need a request on Android; the player's files are plain files.
+    public static class ContentFiles
+    {
+        public const string PlatformTemplates = "Templates/platform.json";
+        public const string PersonalTemplates = "Templates/personal.json";
+
+        public static string ExperienceFile(string name) => "Experiences/" + name + ".json";
+
+        // Null when the file does not exist.
+        public static async Awaitable<string> ReadBuiltIn(string relativePath)
+        {
+            string path = Path.Combine(Application.streamingAssetsPath, relativePath);
+            if (!path.Contains("://"))
+                return File.Exists(path) ? File.ReadAllText(path) : null;
+
+            using UnityWebRequest request = UnityWebRequest.Get(path);
+            await request.SendWebRequest();
+            return request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null;
+        }
+
+        public static string ReadPersonal(string relativePath)
+        {
+            string path = PersonalPath(relativePath);
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+
+        // Written beside the old file first, so a crash while saving cannot lose it.
+        public static void WritePersonal(string relativePath, string text)
+        {
+            string path = PersonalPath(relativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? throw new ArgumentException(relativePath));
+            string temporary = path + ".tmp";
+            File.WriteAllText(temporary, text);
+            if (File.Exists(path))
+                File.Replace(temporary, path, null);
+            else
+                File.Move(temporary, path);
+        }
+
+        static string PersonalPath(string relativePath) => Path.Combine(Application.persistentDataPath, relativePath);
+    }
+}

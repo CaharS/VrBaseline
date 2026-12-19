@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Objects
 {
     // Throws pooled projectiles on a ballistic arc so they land at a random point around the target,
     // optionally drawing each one's predicted path until it leaves that path (a header) or lands.
-    public class Launcher : MonoBehaviour
+    [CatalogBehaviour("launcher", typeof(LauncherSettings))]
+    public class Launcher : MonoBehaviour, ICatalogBehaviour, INeedsSpawner, INeedsMaterial, IPortProvider
     {
         [SerializeField] Rigidbody _projectile;
         [SerializeField, Range(1, 8)] int _poolSize = 3;
@@ -36,6 +38,8 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] InputAction _trajectoryAction = new InputAction("Toggle Trajectory", InputActionType.Button,
             "<XRController>{RightHand}/{SecondaryButton}");
 
+        IObjectSpawner _spawner;
+        string _projectileTemplate;
         Rigidbody[] _pool;
         LineRenderer[] _lines;
         Vector3[] _points;
@@ -66,17 +70,63 @@ namespace VrBaseline.Behaviours.Objects
             }
         }
 
+        public void SetSpawner(IObjectSpawner spawner) => _spawner = spawner;
+
+        public void SetMaterial(Material material) => _trajectoryMaterial = material;
+
+        // The projectile and pool size are fixed once the launcher has started; the rest applies live.
+        public void Configure(object settings)
+        {
+            var launcher = (LauncherSettings)settings;
+            _projectileTemplate = launcher.projectile;
+            _poolSize = launcher.poolSize;
+            _targetOffset = launcher.targetOffset;
+            _landingRadius = launcher.landingRadius;
+            _heightSpread = launcher.heightSpread;
+            _flightTime = new Vector2(launcher.minFlightTime, Mathf.Max(launcher.minFlightTime, launcher.maxFlightTime));
+            _maxSpin = launcher.maxSpin;
+            _autoFire = launcher.autoFire;
+            _interval = launcher.interval;
+            _despawnHeight = launcher.despawnHeight;
+            _trajectoryFloor = launcher.trajectoryFloor;
+            ShowTrajectory = launcher.showTrajectory;
+        }
+
+        public void CollectPorts(PortMap ports) => ports.Input("fire", (EventSignal signal) => Fire());
+
         void Awake()
         {
             if (_muzzle == null)
                 _muzzle = transform;
+            if (_projectile != null)
+                CreatePool();
+        }
+
+        Rigidbody CreateProjectile()
+        {
+            if (_projectile != null)
+                return Instantiate(_projectile, _muzzle.position, Quaternion.identity);
+            GameObject created = _spawner?.Spawn(_projectileTemplate, _muzzle.position, Quaternion.identity);
+            return created != null ? created.GetComponent<Rigidbody>() : null;
+        }
+
+        void CreatePool()
+        {
             _pool = new Rigidbody[_poolSize];
             _lines = new LineRenderer[_poolSize];
             _shots = new Shot[_poolSize];
             _points = new Vector3[_trajectorySegments + 1];
             for (int i = 0; i < _pool.Length; i++)
             {
-                _pool[i] = Instantiate(_projectile, _muzzle.position, Quaternion.identity);
+                _pool[i] = CreateProjectile();
+                if (_pool[i] == null)
+                {
+                    Debug.LogWarning("Launcher has no projectile with a body: " + name, this);
+                    _pool = null;
+                    _lines = null;
+                    enabled = false;
+                    return;
+                }
                 _pool[i].gameObject.SetActive(false);
                 _lines[i] = CreateLine(i);
             }
@@ -101,6 +151,8 @@ namespace VrBaseline.Behaviours.Objects
 
         void Start()
         {
+            if (_pool == null)
+                CreatePool();
             if (_target == null && Camera.main != null)
                 _target = Camera.main.transform;
             _nextFireTime = Time.time + _interval;
@@ -170,7 +222,7 @@ namespace VrBaseline.Behaviours.Objects
         public void Fire()
         {
             _nextFireTime = Time.time + _interval;
-            if (_target == null)
+            if (_target == null || _pool == null)
                 return;
 
             int index = _next;

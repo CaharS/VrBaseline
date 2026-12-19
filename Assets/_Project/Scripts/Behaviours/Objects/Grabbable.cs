@@ -1,18 +1,19 @@
-using System.Collections.Generic;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Transformers;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Objects
 {
     // Physical: collides while held and is pulled by a force-limited hand, so mass matters.
     // Kinematic: cheap, passes through while held, ignores weight.
     // XRI still computes the target pose (dynamic attach, grip point, two-hand rotation); this drives the body.
+    [CatalogBehaviour("grabbable", typeof(GrabbableSettings))]
     [RequireComponent(typeof(Rigidbody), typeof(XRGrabInteractable))]
-    public class Grabbable : MonoBehaviour
+    public class Grabbable : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {
         const float DefaultOneHandLiftKg = 12f;
         // Dragging along a surface takes less effort than lifting.
@@ -27,8 +28,6 @@ namespace VrBaseline.Behaviours.Objects
         // Pulled this far from its socket, the object is out.
         const float SocketBreakDistance = 0.05f;
 
-        static readonly List<Grabbable> s_All = new List<Grabbable>();
-
         [SerializeField] GrabStyle _style = GrabStyle.Physical;
         [Tooltip("Optional fixed grip, e.g. a handle. When empty the object is held where it was grabbed.")]
         [SerializeField] Transform _gripPoint;
@@ -38,6 +37,10 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] float _throwSmoothing = 0.25f;
         [Tooltip("When the hand stays this far above a too-heavy object, the object slips out of the hand.")]
         [SerializeField] float _slipHeight = 0.25f;
+
+        readonly EventPort _grabbed = new EventPort();
+        readonly EventPort _released = new EventPort();
+        readonly ValuePort _held = new ValuePort();
 
         Rigidbody _body;
         XRGrabInteractable _grab;
@@ -61,7 +64,38 @@ namespace VrBaseline.Behaviours.Objects
         float _anchorHold;
         bool _anchorSlip;
 
-        public static IReadOnlyList<Grabbable> All => s_All;
+        public void Configure(object settings)
+        {
+            var grab = (GrabbableSettings)settings;
+            _style = grab.style;
+            _throwable = grab.throwable;
+            _fast = grab.fast;
+            _throwSmoothing = grab.throwSmoothing;
+            _slipHeight = grab.slipHeight;
+            if (grab.fixedGrip)
+            {
+                if (_gripPoint == null)
+                {
+                    _gripPoint = new GameObject("Grip Point").transform;
+                    _gripPoint.SetParent(transform, false);
+                }
+                _gripPoint.SetLocalPositionAndRotation(grab.gripPosition, Quaternion.Euler(grab.gripRotation));
+            }
+            else if (_gripPoint != null)
+            {
+                Destroy(_gripPoint.gameObject);
+                _gripPoint = null;
+            }
+            if (_grab != null)
+                ApplySetup();
+        }
+
+        public void CollectPorts(PortMap ports)
+        {
+            ports.Output("grabbed", _grabbed);
+            ports.Output("released", _released);
+            ports.Output("held", _held);
+        }
 
         void Awake()
         {
@@ -71,25 +105,31 @@ namespace VrBaseline.Behaviours.Objects
                 transformer = gameObject.AddComponent<XRGeneralGrabTransformer>();
             transformer.allowTwoHandedRotation = XRGeneralGrabTransformer.TwoHandedRotationMode.FirstHandDirectedTowardsSecondHand;
             transformer.allowTwoHandedScaling = false;
-            _gravity = _body.useGravity;
-            Configure();
+            ApplySetup();
         }
 
         void OnEnable()
         {
-            s_All.Add(this);
+            ObjectRules.Changed += ApplyRules;
+            ApplyRules();
             _grab.selectEntered.AddListener(OnGrabbed);
             _grab.selectExited.AddListener(OnReleased);
         }
 
         void OnDisable()
         {
-            s_All.Remove(this);
+            ObjectRules.Changed -= ApplyRules;
             _grab.selectEntered.RemoveListener(OnGrabbed);
             _grab.selectExited.RemoveListener(OnReleased);
         }
 
-        public void SetPhysics(bool simulate, bool gravity)
+        void ApplyRules()
+        {
+            SetPhysics(ObjectRules.Simulate, ObjectRules.Gravity);
+            SetWeight(ObjectRules.Weight, ObjectRules.OneHandLiftKg);
+        }
+
+        void SetPhysics(bool simulate, bool gravity)
         {
             _simulate = simulate;
             _gravity = gravity;
@@ -101,7 +141,7 @@ namespace VrBaseline.Behaviours.Objects
             _grab.throwOnDetach = simulate && _throwable;
         }
 
-        public void SetWeight(bool enabled, float oneHandLiftKg)
+        void SetWeight(bool enabled, float oneHandLiftKg)
         {
             _weight = enabled;
             _liftForcePerHand = Mathf.Max(0.1f, oneHandLiftKg) * Physics.gravity.magnitude;
@@ -119,7 +159,7 @@ namespace VrBaseline.Behaviours.Objects
             _anchorSlip = slip;
         }
 
-        void Configure()
+        void ApplySetup()
         {
             bool physical = _style == GrabStyle.Physical;
             _grab.selectMode = InteractableSelectMode.Multiple;
@@ -136,8 +176,7 @@ namespace VrBaseline.Behaviours.Objects
                 _grab.angularVelocityScale = 0f;
             }
             _grab.useDynamicAttach = _gripPoint == null;
-            if (_gripPoint != null)
-                _grab.attachTransform = _gripPoint;
+            _grab.attachTransform = _gripPoint;
             _grab.throwOnDetach = _simulate && _throwable;
             _grab.throwSmoothingDuration = _throwSmoothing;
             _grab.limitLinearVelocity = physical;
@@ -155,6 +194,7 @@ namespace VrBaseline.Behaviours.Objects
                 _body.useGravity = _gravity;
             _maxHands = Mathf.Max(_maxHands, HandCount());
             UpdateThrowLimit();
+            ReportHeld(args.interactorObject.transform);
             if (_carryFrame == null)
             {
                 var origin = args.interactorObject.transform.GetComponentInParent<XROrigin>();
@@ -168,6 +208,7 @@ namespace VrBaseline.Behaviours.Objects
             // A socket letting go re-runs XRI's rigidbody setup, which turns gravity off again.
             if (_style == GrabStyle.Physical || !_grab.isSelected)
                 _body.useGravity = _gravity;
+            ReportHeld(args.interactorObject.transform);
             if (_grab.isSelected)
                 return;
             _maxHands = 0;
@@ -267,6 +308,15 @@ namespace VrBaseline.Behaviours.Objects
             target = new Pose(seat, _anchor.rotation * _anchorLocalRotation);
             lift = float.PositiveInfinity;
             return true;
+        }
+
+        void ReportHeld(Transform hand)
+        {
+            bool held = HandCount() > 0;
+            if (held == _held.Value > 0f)
+                return;
+            _held.Set(held);
+            (held ? _grabbed : _released).Raise(new EventSignal(gameObject, hand.position));
         }
 
         int HandCount()

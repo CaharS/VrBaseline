@@ -8,6 +8,10 @@ namespace VrBaseline.Player
 {
     public class PlayerRig : MonoBehaviour
     {
+        const string LayerName = "Player";
+
+        static int s_Layer = -1;
+
         [SerializeField] Transform _stanceOffset;
         [SerializeField] ContinuousMoveProvider _move;
         [SerializeField] SnapTurnProvider _snapTurn;
@@ -22,7 +26,27 @@ namespace VrBaseline.Player
 
         PlayerSettings _settings;
 
+        public static int Layer => s_Layer >= 0 ? s_Layer : s_Layer = UnityEngine.LayerMask.NameToLayer(LayerName);
+        public static int LayerMask => 1 << Layer;
+
         public PlayerSettings Settings => _settings;
+        public bool IsClimbing { get; private set; }
+        public bool IsSeated { get; private set; }
+
+        // Held up by the hands or a seat, so nothing may drop the player.
+        public bool IsSupported => IsClimbing || IsSeated;
+
+        internal void SetClimbing(bool climbing)
+        {
+            IsClimbing = climbing;
+            ApplyLocomotion();
+        }
+
+        internal void SetSeated(bool seated)
+        {
+            IsSeated = seated;
+            ApplyLocomotion();
+        }
 
         void Awake()
         {
@@ -41,17 +65,13 @@ namespace VrBaseline.Player
         {
             _settings = settings;
 
-            _move.enabled = settings.smoothMove;
+            ApplyLocomotion();
             _move.moveSpeed = settings.moveSpeed;
             _move.enableFly = settings.fly;
             _gravity.useGravity = settings.gravity;
 
-            _snapTurn.enabled = settings.turn == TurnMode.Snap;
             _snapTurn.turnAmount = settings.snapTurnAngle;
-            _smoothTurn.enabled = settings.turn == TurnMode.Smooth;
             _smoothTurn.turnSpeed = settings.smoothTurnSpeed;
-
-            _teleport.SetAllowed(settings.teleport);
 
             for (int i = 0; i < _hands.Length; i++)
                 _hands[i].SetMode(settings.handMode);
@@ -65,6 +85,17 @@ namespace VrBaseline.Player
 
             float height = settings.stance == Stance.Seated ? _seatedHeightOffset : 0f;
             _stanceOffset.localPosition = new Vector3(0f, height, 0f);
+        }
+
+        // Sticks and teleport rest while the player is climbing or seated; a seat also keeps its own direction.
+        void ApplyLocomotion()
+        {
+            if (_settings == null)
+                return;
+            _move.enabled = _settings.smoothMove && !IsSupported;
+            _teleport.SetAllowed(_settings.teleport && !IsSupported);
+            _snapTurn.enabled = _settings.turn == TurnMode.Snap && !IsSeated;
+            _smoothTurn.enabled = _settings.turn == TurnMode.Smooth && !IsSeated;
         }
     }
 }

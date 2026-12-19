@@ -1,0 +1,240 @@
+using System.Collections.Generic;
+using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Player;
+
+namespace VrBaseline.Behaviours.Objects
+{
+    // A hovering platform: forward/back, up/down and turning, eased but not simulated. It holds its height,
+    // stops at walls, slides along them and pushes loose objects. Controls reach it through value links.
+    [CatalogBehaviour("vehicle", typeof(VehicleSettings))]
+    [RequireComponent(typeof(Rigidbody))]
+    public class Vehicle : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    {
+        const float Skin = 0.02f;
+        const int MaxSlides = 3;
+
+        static readonly RaycastHit[] s_Hits = new RaycastHit[32];
+        static readonly Collider[] s_Overlaps = new Collider[32];
+
+        readonly ValuePort _speed = new ValuePort();
+        readonly EventPort _bumped = new EventPort();
+
+        VehicleSettings _settings = new VehicleSettings();
+        Transform _transform;
+        Rigidbody _body;
+        Vector3 _hullCenter;
+        Vector3 _hullHalf;
+        float _throttle;
+        float _lift;
+        float _turn;
+        bool _brake;
+        bool _powered = true;
+        // Forward and up speed in vehicle space, turn in degrees per second.
+        float _forwardSpeed;
+        float _upSpeed;
+        float _turnSpeed;
+        bool _touching;
+
+        public void Configure(object settings) => _settings = (VehicleSettings)settings;
+
+        public void CollectPorts(PortMap ports)
+        {
+            ports.Input("throttle", value => _throttle = Mathf.Clamp(value, -1f, 1f));
+            ports.Input("lift", value => _lift = Mathf.Clamp(value, -1f, 1f));
+            ports.Input("turn", value => _turn = Mathf.Clamp(value, -1f, 1f));
+            ports.Input("brake", value => _brake = value > 0.5f);
+            ports.Input("power", value => _powered = value > 0.5f);
+            ports.Output("speed", _speed);
+            ports.Output("bumped", _bumped);
+        }
+
+        void Awake()
+        {
+            _transform = transform;
+            _body = GetComponent<Rigidbody>();
+            _body.isKinematic = true;
+            _body.useGravity = false;
+            _body.interpolation = RigidbodyInterpolation.Interpolate;
+        }
+
+        void Start() => MeasureHull();
+
+        // One box around every solid part; parts that move on their own (levers) count where they start.
+        void MeasureHull()
+        {
+            var parts = new List<Collider>();
+            GetComponentsInChildren(parts);
+            Matrix4x4 toLocal = _transform.worldToLocalMatrix;
+            var hull = new Bounds();
+            bool any = false;
+            foreach (Collider part in parts)
+            {
+                if (part.isTrigger || part.attachedRigidbody != _body)
+                    continue;
+                Bounds box = LocalBounds(part);
+                Matrix4x4 matrix = toLocal * part.transform.localToWorldMatrix;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var sign = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner >> 1 & 2) - 1);
+                    Vector3 point = matrix.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, sign));
+                    if (any)
+                        hull.Encapsulate(point);
+                    else
+                        hull = new Bounds(point, Vector3.zero);
+                    any = true;
+                }
+            }
+            _hullCenter = hull.center;
+            _hullHalf = hull.extents;
+        }
+
+        static Bounds LocalBounds(Collider part)
+        {
+            switch (part)
+            {
+                case BoxCollider box:
+                    return new Bounds(box.center, box.size);
+                case SphereCollider sphere:
+                    return new Bounds(sphere.center, Vector3.one * (sphere.radius * 2f));
+                case CapsuleCollider capsule:
+                    Vector3 size = Vector3.one * (capsule.radius * 2f);
+                    size[capsule.direction] = Mathf.Max(capsule.height, capsule.radius * 2f);
+                    return new Bounds(capsule.center, size);
+                case MeshCollider mesh when mesh.sharedMesh != null:
+                    return mesh.sharedMesh.bounds;
+                default:
+                    return new Bounds(Vector3.zero, Vector3.zero);
+            }
+        }
+
+        void FixedUpdate()
+        {
+            float dt = Time.fixedDeltaTime;
+            bool driving = _powered && !_brake;
+            float time = _brake ? _settings.brakeTime : _settings.easeTime;
+            Ease(ref _forwardSpeed, driving ? _throttle : 0f, _settings.speed, time, dt);
+            Ease(ref _upSpeed, driving ? _lift : 0f, _settings.liftSpeed, time, dt);
+            Ease(ref _turnSpeed, driving ? _turn : 0f, _settings.turnSpeed, time, dt);
+
+            if (_forwardSpeed == 0f && _upSpeed == 0f && _turnSpeed == 0f)
+            {
+                _speed.Set(0f);
+                return;
+            }
+
+            Vector3 position = _body.position;
+            Quaternion rotation = _body.rotation;
+            bool blocked = false;
+
+            if (_turnSpeed != 0f)
+            {
+                Quaternion turned = rotation * Quaternion.AngleAxis(_turnSpeed * dt, Vector3.up);
+                if (Overlaps(position, turned) && !Overlaps(position, rotation))
+                {
+                    _turnSpeed = 0f;
+                    blocked = true;
+                }
+                else
+                {
+                    rotation = turned;
+                    _body.MoveRotation(rotation);
+                }
+            }
+
+            Vector3 wanted = rotation * new Vector3(0f, _upSpeed, _forwardSpeed) * dt;
+            if (wanted != Vector3.zero)
+            {
+                Vector3 moved = Slide(position, rotation, wanted, out bool hit);
+                blocked |= hit;
+                _body.MovePosition(position + moved);
+                if (hit)
+                {
+                    // Keep only the speed that was really reached, so it eases off again from there.
+                    Vector3 local = Quaternion.Inverse(rotation) * moved / dt;
+                    _forwardSpeed = Shrink(_forwardSpeed, local.z);
+                    _upSpeed = Shrink(_upSpeed, local.y);
+                }
+            }
+
+            if (blocked && !_touching)
+                _bumped.Raise(new EventSignal(gameObject, position));
+            _touching = blocked;
+            _speed.Set(_settings.speed > 0f ? Mathf.Abs(_forwardSpeed) / _settings.speed : 0f);
+        }
+
+        static void Ease(ref float current, float input, float max, float time, float dt) =>
+            current = time > 0f
+                ? Mathf.MoveTowards(current, input * max, max / time * dt)
+                : input * max;
+
+        static float Shrink(float speed, float reached) =>
+            speed >= 0f ? Mathf.Clamp(reached, 0f, speed) : Mathf.Clamp(reached, speed, 0f);
+
+        Vector3 Slide(Vector3 position, Quaternion rotation, Vector3 wanted, out bool hit)
+        {
+            hit = false;
+            Vector3 moved = Vector3.zero;
+            Vector3 remaining = wanted;
+            for (int i = 0; i < MaxSlides; i++)
+            {
+                float distance = remaining.magnitude;
+                if (distance < 1e-5f)
+                    break;
+                Vector3 direction = remaining / distance;
+                if (!Cast(position + moved, rotation, direction, distance, out RaycastHit wall))
+                {
+                    moved += remaining;
+                    break;
+                }
+                hit = true;
+                Vector3 step = direction * Mathf.Clamp(wall.distance - Skin, 0f, distance);
+                moved += step;
+                remaining = Vector3.ProjectOnPlane(remaining - step, wall.normal);
+                // Never slide back against the wanted direction out of a corner.
+                if (Vector3.Dot(remaining, wanted) <= 0f)
+                    break;
+            }
+            return moved;
+        }
+
+        // Starts with a slightly smaller box, so a surface it already touches is not an overlap.
+        bool Cast(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit nearest)
+        {
+            nearest = default;
+            float best = float.MaxValue;
+            int count = Physics.BoxCastNonAlloc(position + rotation * _hullCenter, _hullHalf - Vector3.one * (Skin * 0.5f), direction,
+                s_Hits, rotation, distance + Skin, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit candidate = s_Hits[i];
+                // Distance 0 is something already inside the hull; blocking on it would trap the vehicle.
+                if (candidate.distance <= 0f || candidate.distance >= best || !IsWall(candidate.collider)
+                    || Vector3.Dot(candidate.normal, direction) > -1e-3f)
+                    continue;
+                best = candidate.distance;
+                nearest = candidate;
+            }
+            return best < float.MaxValue;
+        }
+
+        bool Overlaps(Vector3 position, Quaternion rotation)
+        {
+            int count = Physics.OverlapBoxNonAlloc(position + rotation * _hullCenter, _hullHalf - Vector3.one * (Skin * 0.5f),
+                s_Overlaps, rotation, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (IsWall(s_Overlaps[i]))
+                    return true;
+            }
+            return false;
+        }
+
+        // Loose objects are pushed by the moving body instead of stopping it.
+        bool IsWall(Collider other)
+        {
+            Rigidbody body = other.attachedRigidbody;
+            return body != _body && (body == null || body.isKinematic) && !other.transform.IsChildOf(_transform);
+        }
+    }
+}

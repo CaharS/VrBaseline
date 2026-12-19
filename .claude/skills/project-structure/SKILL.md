@@ -41,7 +41,9 @@ Assets/
 │  ├─ Input/                      Input Action assets
 │  ├─ Config/                     ScriptableObject configs
 │  └─ Art/                        Models/, Textures/, Audio/  (binaries → Git LFS)
-├─ StreamingAssets/Experiences/   built-in experience files (JSON) shipped with the app
+├─ StreamingAssets/               JSON shipped with the app, read-only at runtime
+│  ├─ Templates/platform.json     base objects and their variants
+│  └─ Experiences/                built-in experience files
 ├─ Samples/                       XRI Starter Assets — reference only, never edit
 ├─ Settings/, XR/, XRI/           URP, OpenXR, XRI project settings (Unity-managed)
 └─ TextMesh Pro/                  TMP resources (Unity-managed)
@@ -61,6 +63,7 @@ Folders are created on first use, not up front (Git doesn't track empty folders 
 | Desktop/monitor-only feature | `Scripts/Admin/` |
 | Code that uses `UnityEditor` | `Editor/` (never in `Scripts/`, not even behind `#if`) |
 | Built-in sample experience | `StreamingAssets/Experiences/<name>.json` |
+| New base object or variant made of existing behaviours | `StreamingAssets/Templates/platform.json` (no code, no prefab) |
 | Something from `Samples/` you need to change | copy into the matching `_Project` folder, then trim it |
 
 ## Rules

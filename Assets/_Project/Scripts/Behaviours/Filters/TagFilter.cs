@@ -15,7 +15,9 @@ namespace VrBaseline.Behaviours.Filters
 
         public TagFilter(params string[] tags) => this.tags = tags ?? Array.Empty<string>();
 
-        public bool Matches(ObjectTags objectTags)
+        public bool Matches(ObjectTags objectTags) => Matches(tags, objectTags);
+
+        public static bool Matches(string[] tags, ObjectTags objectTags)
         {
             if (tags == null)
                 return false;
@@ -25,6 +27,20 @@ namespace VrBaseline.Behaviours.Filters
                 if (string.Equals(tag, AnyTag, StringComparison.OrdinalIgnoreCase))
                     return true;
                 if (objectTags != null && objectTags.Has(tag))
+                    return true;
+            }
+            return false;
+        }
+
+        // For things without an ObjectTags component, such as the player's hands.
+        public static bool Accepts(string[] tags, string tag)
+        {
+            if (tags == null)
+                return false;
+            for (int i = 0; i < tags.Length; i++)
+            {
+                if (string.Equals(tags[i], AnyTag, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(tags[i], tag, StringComparison.OrdinalIgnoreCase))
                     return true;
             }
             return false;

@@ -42,7 +42,12 @@ namespace VrBaseline.Player
         [SerializeField] float _stickAngle = 20f;
         [SerializeField] float _gripTravel = 0.003f;
 
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly Color TiredColor = new Color(0.9f, 0.1f, 0.05f);
+
         Renderer[] _renderers;
+        MaterialPropertyBlock _tint;
+        float _fatigue;
         bool[] _rendererIsPart;
         readonly Transform[] _parts = new Transform[PartCount];
         readonly Renderer[] _partRenderers = new Renderer[PartCount];
@@ -88,6 +93,36 @@ namespace VrBaseline.Player
             ApplyBaseMaterial();
             for (int i = 0; i < PartCount; i++)
                 ApplyPartMaterial(i);
+            if (_fatigue > 0f)
+                ApplyTint();
+        }
+
+        // Reddens the controller as the hand tires. No property block at 0, which keeps batching intact.
+        public void SetFatigue(float fatigue)
+        {
+            if (Mathf.Abs(fatigue - _fatigue) < 0.01f && (fatigue > 0f || _fatigue == 0f))
+                return;
+            _fatigue = fatigue;
+            ApplyTint();
+        }
+
+        void ApplyTint()
+        {
+            if (_renderers == null)
+                return;
+            if (_fatigue > 0f)
+            {
+                _tint ??= new MaterialPropertyBlock();
+                Color color = (_solid ? _solidMaterial : _ghostMaterial).GetColor(BaseColorId);
+                Color tinted = Color.Lerp(color, TiredColor, _fatigue);
+                tinted.a = color.a;
+                _tint.SetColor(BaseColorId, tinted);
+            }
+            for (int r = 0; r < _renderers.Length; r++)
+            {
+                if (!_rendererIsPart[r])
+                    _renderers[r].SetPropertyBlock(_fatigue > 0f ? _tint : null);
+            }
         }
 
         void Update()

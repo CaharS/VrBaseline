@@ -1,7 +1,7 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor. Faz 1b (kalas, kafa) gözlükte sorunsuz denendi ve kabul edildi.
-> Son güncelleme: 2026-12-16
+> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor. Faz 1b (kalas, kafa) gözlükte sorunsuz denendi ve kabul edildi. Base obje ve varyant tasarımı yapıldı (5.9). Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) yazıldı, Mac'te doğrulandı, gözlük testi ertelendi. Sıradaki: dilim 5.
+> Son güncelleme: 2026-12-19
 
 ## 1. Amaç
 
@@ -103,6 +103,9 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tutma | Açık / kapalı | Açık |
 | Uzaktan tutma | Açık / kapalı | Kapalı |
 | Fizik | Açık / kapalı | Açık |
+| Tırmanma | Açık / kapalı | Açık |
+| Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
+| Araçta kenar karartma | Açık / kapalı | Açık |
 | Yönetim paneli müdahalesi | Açık / kapalı | Açık |
 
 ### 5.5 Hazır etkileşimli nesneler (kodsuz kural kurma)
@@ -145,6 +148,86 @@ Aynı uygulamanın monitörde gösterdiği, fareyle kullanılan yönetim paneli.
   - Düzenleme komutlarını masaüstünden kullanmak
 - **Performans göstergesi:** FPS, kare süresi, aktif fizik nesnesi sayısı.
 - Quest'te bilgisayarsız (APK) çalışırken bu panel yoktur.
+
+### 5.9 Base objeler ve varyantlar
+
+Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objelerini üretir. Base "tutulabilir" bir sopa, top, yastık, elma ya da şişe olabilir. İstenen şeye dönüştüren, objenin ayarları ve şeklidir.
+
+**Yapı:**
+- **Kodda sınıf hiyerarşisi yok.** Kodda yetenekler (katalog davranışları) vardır. Base obje, bu yeteneklerin hazır bir kombinasyonu ve ayarlarıdır.
+- **Base ve varyantlar veri şablonudur (JSON), Unity prefab'ı değil.** Quest'te çalışırken prefab üretilemez, oyuncunun yarattığı varyant da kaydedilebilmeli. Modeller geldiğinde şablon bir model adı da tutar.
+- **Üç seviye, prefab variant gibi:**
+  - base, örneğin Tutulabilir
+  - varyant, örneğin Top (küre, 0,4 kg, sekmeli, hızlı)
+  - sahnedeki örnek, örneğin bu top kırmızı
+
+  Her seviye sadece bir üstünden farkını tutar. Üstteki değişince alttakiler de değişir. Zincir olabilir (tabanca → susturuculu tabanca). Varyant davranış ekleyebilir, üstten gelen bir davranışı kapatabilir ama silemez.
+- **Kütüphaneler:**
+  - platformun base'leri (salt okunur)
+  - oyuncunun kişisel kütüphanesi (her deneyimde kullanılır)
+  - deneyimin kendi şablonları
+
+  Paket açılınca eksik bir şey kalmasın diye deneyimde kullanılan kişisel varyantlar pakete kopyalanır.
+- **Hiyerarşi:** nesnenin üst nesnesi olabilir. Araç ve parçaları, ya da tabanca ve şarjör yuvası tek bir bileşik nesne olarak taşınır.
+- **Fizik malzemesi:** her nesnede sekme ve sürtünme ayarı olur. Topla sopanın farkının bir kısmı buradan gelir.
+- **İki tür bağlantı:**
+  - **Olay:** 5.5'teki algılayıcı → filtre → etki zinciri.
+  - **Değer:** sürekli akan bir sayı. Örnek: gaz kolu → araç hızı, pil miktarı → fener parlaklığı.
+
+  Mekanizma, kaynak ve basılabilir nesneler değer üretir. Araç da bu bağlantılarla kurulur; araca özel kablolama olmaz.
+
+**Base listesi:**
+
+| Base | Örnek | Yetenekler |
+|---|---|---|
+| Statik | zemin, duvar, kalas | Sadece collider |
+| Fizikli | dolap, kutu yığını | Rigidbody: itilir, devrilir, tutulmaz |
+| Tutulabilir | sopa, top, elma | `Grabbable` (var) |
+| Kullanılabilir | fener, silah | Tutulabilir + trigger ile olay. İsteğe bağlı tüketici: kaynak yetmezse çalışmaz |
+| Kaynak | pil, şarjör, yakıt | Tutulabilir + miktar |
+| İki elle | yay, olta | Tutulabilir + üstünde mekanizma (yay kirişi doğrusal, olta makarası döner). Ayrı bir yetenek değil. "Her nesne iki elle hizalanır" kuralı olduğu gibi kalır |
+| Mekanizma | kol, kapı, çekmece, vana, direksiyon | Tek eksende (döner ya da doğrusal) sınırlı tutuş. Sınırları var, bırakınca yerinde kalır ya da yayla ortaya döner. Değer üretir (-1…1 ya da 0…1) |
+| Tırmanılabilir | merdiven, dal, araç içi tutmaç | Tutulunca nesne kımıldamaz, oyuncu hareket eder |
+| Basılabilir | buton, şalter, basınç plakası | Herhangi bir şeyle basılır (el, top, kutu), etiket filtresi var (`all` varsayılan). Anlık ya da şalter. Olay ve değer (0/1) üretir |
+| Yuva | kılıf, pil yuvası | `Socket` (var) |
+| Dönüştürücü | şarj istasyonu, makine | A girince B çıkar, aralarında ilişki gerekmez. Girdi nesne ya da kaynak miktarı olabilir; çıktı nesne (şablondan üretilir), kaynak miktarı ya da olay olabilir. Süre ve oran ayarlanır. Şarj istasyonu: girdi yok ya da sonsuz, çıktı yuvadaki pile miktar |
+| Algılayıcı / Etki / Üretici | alan / konfeti / atıcı | 5.5 (kısmen var) |
+| Koltuk | araç koltuğu | Oyuncuyu bir nesneye bağlar |
+| Araç | uçan platform | Bileşik: gövde + koltuk + mekanizmalar + değer bağlantıları |
+
+**Kaynak ve tüketici:**
+- **Kaynak:**
+  - tür etiketi (`pil`, `mermi`, `yakıt`)
+  - miktar, en az ve en çok değer
+  - gösterim: % ya da sayı
+  - kendi akışı: saniyede + ya da −. 0 ise akış yok. Geri ve ileri sayım bununla yapılır.
+
+  Kaynak ayrı bir nesne (yuvaya takılan pil) ya da cihazın içinde dahili olabilir. Tutulurken üstünde küçük bir gösterge (çubuk ya da sayı) çıkar.
+- **Tüketici:** hangi türü kullandığı ve ne kadar harcadığı (kullanım başına ya da çalışırken saniye başına). Kaynağı kendi yuvasındaki nesneden ya da dahili kaynağından alır. Yetmezse çalışmaz.
+
+**Tırmanma:**
+- Casual bir simülasyon seviyesinde. Bırakınca el hızıyla kendini fırlatmak yok. Yerçekimi açıksa oyuncu düşer ve `FallDetector` devreye girer.
+- **Yorgunluk** (`climbFatigue`, açılır/kapanır):
+  - Ele düşen yük = oyuncunun ağırlığı (ve taşıdıkları) / tutan el sayısı. Ayaklar zemindeyse yük yok.
+  - Yük arttıkça el daha hızlı yorulur. Belli bir yükün altında el dinlenir, iki elle asılınca dinlenebilir.
+  - Dayanıklılık biten el bugünkü kayma mekaniğiyle kayar.
+  - Yorgunluk titreşim ve kontrolcü rengiyle hissettirilir.
+  - Parametreler (oyuncu ağırlığı, tam yükte dayanma süresi, dinlenme eşiği) deneyim ayarıdır. Yönetim panelinden canlı değiştirilir, o gelene kadar bilek panelinden.
+
+**Araç (ilk sürüm: uçan platform):**
+- Fizik değil, sade bir hareket: hız kollara göre yumuşakça hızlanır ve yavaşlar. Yerçekimi yok, araç bulunduğu yükseklikte kalır.
+- Üç eksen: ileri-geri, yukarı-aşağı, dönüş (durduğu yerde de döner).
+- **Kumandalar (hepsi mekanizma):**
+  - **Direksiyon:** yaylı, ortaya döner.
+  - **El gazı:** ortası 0, ileri itince ileri, geri çekince geri. Bırakıldığı yerde kalır.
+  - **Yükseklik kolu:** yaylı. Ortadayken yükseklik sabit, yukarıda yükselir, aşağıda alçalır.
+  - **El freni:** çekiliyken araç yumuşakça durur, diğer kumandalar yok sayılır.
+- **Çarpışma:** duvara gelince o yönde durur ama duvar boyunca kayar, takılmaz. Fizikli nesneleri iter. Hasar yok.
+- **Binme ve inme:**
+  - Koltuğa yakınken trigger ile oturulur, aynı tuşla inilir. İnince araç olduğu yerde kalır.
+  - Otururken joystick ve teleport kapalıdır, baş serbestçe hareket eder.
+  - Araç içinde bir tutmaç (tırmanılabilir) var. Onu tutarak oyuncu kendini araç içinde sağa sola çeker, bırakınca oturduğu yer orası olur.
+- **Konfor:** hareket ederken kenar karartma, deneyim ayarı olarak.
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -202,7 +285,7 @@ Bu üç deneyim, platformun ve VR içindeki düzenleyicinin gerçekten işe yara
 | **0 — Altyapı** | git + LFS + `.gitattributes` + `.gitignore`, GitHub reposu, lisans, OpenXR/XRI ayarları (Windows: SteamVR, Oculus Touch kontrolcü profili), Windows kurulum kontrol listesi | Windows'ta pull edilen proje Play mode'da Steam Link üzerinden Quest 2'de bir küp gösteriyor, kontrolcüler görünüyor |
 | **1 — Oyuncu çekirdeği** | Sade rig, hareket seçenekleri, el modları, tutma, fırlatma, iki elle tutma ve ağırlık, yuvalar, deneyim ayarları, karartma ve sıfırlama | Bölüm 6'daki kurallar bir test sahnesinde çalışıyor |
 | **1b — Deneysel testler** | Kalas ve kafa deneyimleri, his denemesi olarak önce elle kurulmuş Unity sahneleriyle | Steam Link gecikmesi ve düşme algılama yöntemleri gözlükte denenmiş |
-| **2 — Veri modeli** | Deneyim dosyası, davranış kataloğu, etiketler, algılayıcı → etki bağlantıları, düzenleme/oynama geçişi, paket formatı. 1b sahneleri bu formata taşınır | Üç deneyim dosyadan yüklenip oynanabiliyor |
+| **2 — Veri modeli** | Deneyim dosyası, davranış kataloğu, base obje şablonları ve varyantlar (5.9), etiketler, olay ve değer bağlantıları, yeni yetenekler (mekanizma, tırmanma, kaynak, basılabilir, dönüştürücü, koltuk, araç), düzenleme/oynama geçişi, paket formatı. 1b sahneleri bu formata taşınır | Üç deneyim dosyadan yüklenip oynanabiliyor; 5.9'daki base'ler ve örnek varyantlar dosyadan kurulup çalışıyor |
 | **3 — Yönetim paneli** | Oyuncu gözü görüntüsü, serbest kamera, oyuncuyu kurtarma, sıfırlama, nesne kontrolü, canlı ayarlar, performans göstergesi | Bölüm 5.8'deki yetkiler çalışıyor |
 | **4 — VR içinde düzenleyici** | Şekil yerleştirme, taşıma/döndürme/boyutlandırma, özellik paneli, bağlantı aracı, kaydetme/yükleme | Bölüm 5.3–5.6 gözlüğün içinde kullanılabiliyor |
 | **Kabul** | Üç deneyimi tamamen gözlüğün içinde baştan kurmak | Bölüm 7'deki üç deneyim VR'da sıfırdan kurulup oynanıyor |
@@ -313,26 +396,34 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 
 ### Faz 2 çalışma şekli ve kararları
 
-Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davranışına dönüşür, üç kabul deneyimi (kalas, eşyalarla fizik, kafa) dosyadan yüklenip oynanır. VR içinde düzenleme araçları Faz 4'te; Faz 2 sadece veriyi, yükleyiciyi ve düzenleme/oynama geçişinin altyapısını kurar. Beş dilim, her dilimden sonra push ve Windows denemesi:
+Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davranışına dönüşür, üç kabul deneyimi (kalas, eşyalarla fizik, kafa) dosyadan yüklenip oynanır. VR içinde düzenleme araçları Faz 4'te; Faz 2 sadece veriyi, yükleyiciyi ve düzenleme/oynama geçişinin altyapısını kurar. Altı dilim, her dilimden sonra push ve Windows denemesi:
 
-1. **Veri modeli:** `ExperienceData` (format sürümü, deneyim ayarları, nesneler, bağlantılar). Nesne: kalıcı kimlik, ad, şekil (küp/küre/silindir/düzlem/kapsül), konum/dönüş/boyut, renk ya da malzeme adı, etiketler, sabit collider var/yok, davranış listesi. Davranış kaydı: tür kimliği, sürüm, ayarlar. Yükleyici bu veriden nesneleri kurar, kaydedici sahnedeki kurulu hâlden veri üretir. Yuvarlak tur testleri (kaydet → yükle → aynı veri) ve eski sürüm dosyası testi.
+1. **Veri modeli:** `ExperienceData` (format sürümü, deneyim ayarları, nesneler, bağlantılar). Nesne: kalıcı kimlik, ad, şablon kimliği (base ya da varyant) ve ondan farkları, üst nesne (hiyerarşi), şekil (küp/küre/silindir/düzlem/kapsül), konum/dönüş/boyut, renk ya da malzeme adı, fizik malzemesi (sekme, sürtünme), etiketler, sabit collider var/yok, davranış listesi. Şablon dosyası da aynı nesne formatındadır ve bir üst şablona bağlanabilir (5.9). Davranış kaydı: tür kimliği, sürüm, ayarlar, kapalı mı. Yükleyici şablon zincirini çözüp nesneleri kurar, kaydedici sahnedeki kurulu hâlden sadece farkları yazar. Yuvarlak tur testleri (kaydet → yükle → aynı veri; şablon değişince örnek de değişiyor) ve eski sürüm dosyası testi.
 2. **Davranış kataloğu:** davranışlar bir öznitelikle (`[Behaviour("grabbable", 1)]`) kendini kaydeder; ayarları ayrı `[Serializable]` sınıfta durur, böylece `SettingsSchema` aynı sınıftan VR panelini de üretir. İlk katalog: `Grabbable`, `Socket`, `Launcher`, `AreaSensor`, `ConfettiEffect`, `WindSound`. Bilinmeyen tür yüklenirken nesne kurulur, davranış verisi kaybolmadan saklanır, "platformun daha yeni bir sürümü gerekiyor" uyarısı verilir. Quest'te (IL2CPP) koddan ayıklanmasın diye davranışlar korunur.
-3. **Algılayıcı → filtre → etki bağlantıları:** bağlantılar veride nesne kimliği + davranış üzerinden kurulur, Inspector bağlantısı kalkar. `TagFilter` ile `Socket`'in etiket eşleştirmesi tek koda iner. `Effect` tetikleyen nesneyi ve konumu alır. İlk etkiler: konfeti, ses, nesneyi aç/kapa, sıfırlama.
-4. **Core sahnesi, yükleyici, düzenleme/oynama:** `Core.unity` build sahnesi olur (`BasicScene` yerine): rig, karartma, respawn, `FallDetector` (rig'e geçer), deneyim yükleyici. Basit Hub: bilek panelinde deneyim listesi. Oynamaya geçerken deneyimin verisi kopyalanır, çıkınca bu kopyadan geri kurulur. Geçiş tuşu Faz 1 kontrolleriyle çakışmayacak şekilde seçilecek.
-5. **Paket ve taşıma:** paket = `experience.json` + `manifest.json` (platform sürümü, kullanılan davranışlar ve sürümleri), ileride model/ses klasörleri. Editörde "sahneyi deneyime aktar" komutu 1b sahnelerini ve `PlayerSandbox` eşyalarını dosyaya çevirir, sonra elle düzeltilir. Kabul: üç deneyim Core'dan dosyayla açılıp oynanıyor.
+3. **Algılayıcı → filtre → etki bağlantıları:** bağlantılar veride nesne kimliği + davranış üzerinden kurulur, Inspector bağlantısı kalkar. `TagFilter` ile `Socket`'in etiket eşleştirmesi tek koda iner. `Effect` tetikleyen nesneyi ve konumu alır. İlk etkiler: konfeti, ses, nesneyi aç/kapa, sıfırlama. Değer bağlantıları da bu dilimde: bir davranışın değer çıkışı başka bir davranışın değer girişine bağlanır (5.9).
+4. **Base objeler ve yeni yetenekler:** 5.9'daki yetenekler doğrudan katalog davranışı olarak yazılır: `Usable`, `Resource`/tüketici, `Mechanism`, `Climbable` (yorgunlukla), `Pressable`, `Converter`, `Seat`, araç. Platform base şablonları ve örnek varyantlar (top, sopa, fener + pil, şarj istasyonu, merdiven, buton, uçan platform) dosya olarak gelir. Deneme sahnesi `PlayerSandbox` eşyalarının yanına kurulur. Sıra: mekanizma ve basılabilir → kaynak, kullanılabilir, dönüştürücü → tırmanma → koltuk ve araç.
+5. **Core sahnesi, yükleyici, düzenleme/oynama:** `Core.unity` build sahnesi olur (`BasicScene` yerine): rig, karartma, respawn, `FallDetector` (rig'e geçer), deneyim yükleyici. Basit Hub: bilek panelinde deneyim listesi. Oynamaya geçerken deneyimin verisi kopyalanır, çıkınca bu kopyadan geri kurulur. Geçiş tuşu Faz 1 kontrolleriyle çakışmayacak şekilde seçilecek.
+6. **Paket ve taşıma:** paket = `experience.json` + `manifest.json` (platform sürümü, kullanılan davranışlar ve sürümleri) + deneyimde kullanılan kişisel varyantlar, ileride model/ses klasörleri. Editörde "sahneyi deneyime aktar" komutu 1b sahnelerini ve `PlayerSandbox` eşyalarını dosyaya çevirir, sonra elle düzeltilir. Kabul: üç deneyim Core'dan dosyayla açılıp oynanıyor.
 
 **Faz 2'ye taşınan açık işler (Faz 1/1b'den):**
-- Ayarların JSON'u: enum'lar şimdilik sayı. Faz 2 formatıyla netleşecek.
 - `FallDetector` sahne bileşeni → rig (Core).
-- `Launcher`'ın `showTrajectory` gibi ayarları → davranış ayarı.
-- `AreaSensor` bağlantıları Inspector'da → veri. `TagFilter`/`Socket` etiket kodu birleşecek.
+- 1b sahnelerindeki `AreaSensor` bağlantıları hâlâ Inspector'da; sahneler dilim 6'da dosyaya çevrilince kalkacak.
 - Fiziksel kafa elde tutulan nesneye çarpıyor (henüz karar yok).
 - Launcher'ın hedefi (oyuncunun kafası) gibi rig'e ait referanslar veride bilinen adlarla (`player.head`, `player.spawn`) gösterilecek.
 
+**Dilim 1–4 kararları ve durumu (2026-12-19, gözlük testi bekliyor):**
+- **JSON:** Newtonsoft (`com.unity.nuget.newtonsoft-json` 3.2.2) manifest'e açıkça eklendi. Enum'lar adıyla, vektörler `[x, y, z]`, renkler `"#RRGGBB"` yazılır. Sayılı eski enum'lar da okunur.
+- **Dosya yerleri:** platform şablonları `StreamingAssets/Templates/platform.json`, hazır deneyimler `StreamingAssets/Experiences/<ad>.json`. Kullanıcınınkiler `persistentDataPath` altında aynı klasörlerde (`Templates/personal.json`). Aynı adlı deneyimde kullanıcının dosyası önce gelir.
+- **Şablon arama sırası:** deneyimin kendi şablonları → kişisel → platform. Kaydederken kullanılan kişisel şablonlar deneyim dosyasına kopyalanır.
+- **Hiyerarşi iç içe:** parçalar `children` altında durur, ayrıca üst nesne kimliği tutulmaz. Bağlantı uçları `parça/altparça:davranış.port` biçiminde yazılır (ör. `wheel:mechanism.value` → `:vehicle.turn`).
+- **Miras:** bir şablondan gelen parça ya da davranış silinirse dosyada `enabled: false` olur. Parçaya başka şablon verilirse o parça tam yazılır.
+- **Şekil boyutları metre;** boyut parçaları ölçeklemez.
+- **Değer → olay bağlantısı** değer 0,5'in üstüne çıkınca bir kez tetiklenir. Olay → değer bağlantısı yok.
+- **Deneme:** `PlayerSandbox` açılınca `base-objects` deneyimi dosyadan kurulur (tezgâh, fener ve pil, şarj istasyonu, silah, yay, meyve sıkacağı, düğmeler, kol, kapı ve basınç plakası, merdiven, dallar, uçan platform).
+- **Fener ışığı:** lambanın parlaması her kalitede görünür. Çevreyi aydınlatması için URP'de ek ışıklar açık olmalı; "Performance URP Config"te kapalı. Açılıp açılmayacağı dilim 5'te ölçülerek kararlaştırılacak.
+- **Olta ipi yok,** olta ayrı bir iş olarak bekliyor.
+
 **Karar bekleyenler (öneri ile):**
-- **JSON kütüphanesi:** Unity'nin `JsonUtility`'si tür ayrımı (hangi davranış), sözlük ve enum'u metin olarak yazmayı desteklemiyor. Öneri: `com.unity.nuget.newtonsoft-json` 3.2.1'i manifest'e açıkça eklemek. Projede zaten AI Assistant'ın bağımlılığı olarak var, Quest/IL2CPP'de çalışıyor. Alternatif: `JsonUtility` + davranış ayarlarını iç içe metin olarak saklamak (paketsiz ama dosya okunaksız).
-- **Enum yazımı:** sayı yerine ad (`"SolidWhileGrip"`). Okunur, sıra değişince bozulmaz; enum üyesinin adı değişirse eski adı tanıyan çevirici gerekir.
-- **Dosya yeri:** platformla gelen deneyimler `StreamingAssets/Experiences/` (salt okunur, Android'de istekle okunur), kullanıcının kaydettikleri `persistentDataPath/Experiences/`.
 - **Şehir ve kuleler:** 80 ayrı nesne yerine tohumlu bir `CityGenerator` davranışı. Dosya küçük kalır, Faz 4'te elle düzenlenmesi gerekmez. Çizim yükü değişmez (yine ölçülecek).
 
 
