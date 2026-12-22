@@ -1,10 +1,11 @@
 # unity-mcp Lean Tool Cheatsheet
 
 - **`Unity_ManageEditor`** (`required: Action`)
+  - Actions: `GetState`, `Play`, `Pause`, `Stop`, `GetSelection`, `GetPrefabStage`, `GetTags`, `GetLayers`, `AddTag`, `AddLayer`
   - Props: `Action`, `LayerName`, `TagName`, `ToolName`, `WaitForCompletion`
 - **`Unity_ManageScene`** (`required: Action`)
-  - Props: `Action`, `BuildIndex`, `Depth`, `Name`, `Path`
-  - Tip: Keep `Depth` small when inspecting hierarchy to avoid huge responses.
+  - Actions: `GetActive`, `GetHierarchy`, `Load`, `Save`, `Create`, `GetBuildSettings`
+  - Props: `Action`, `BuildIndex`, `Depth` (`0` = roots only; default `-1` dumps everything, avoid), `Name`, `Path`
 - **`Unity_ManageGameObject`** (`required: action`)
   - Props: `action`, `target`, `name`, `parent`, `search_method`, `search_term`, `search_in_children`, `search_inactive`, `find_all`, `component_name`, `component_properties`, `components_to_add`, `components_to_remove`, `include_non_public_serialized`, `position`, `rotation`, `scale`, `layer`, `tag`, `set_active`, `save_as_prefab`, `prefab_path`, `prefab_folder`, `primitive_type`
   - Tip: Target specific objects; avoid `find_all` without a narrow `search_term`.
@@ -18,3 +19,6 @@
   - Props: `logTypes`, `maxEntries`, `includeStackTrace`
 - **`Unity_RunCommand`** (`required: Code`)
   - Props: `Code`, `Title`
+  - Must be `internal class CommandScript : IRunCommand` with `public void Execute(ExecutionResult result)`.
+  - `result.RegisterObjectModification(obj)` BEFORE editing, `result.RegisterObjectCreation(obj)` after creating, `result.DestroyObject(obj)` instead of `DestroyImmediate`, `result.Log("... {0}", obj)` for output.
+  - Any warning logged during the run makes the response `success:false`; read the log lines, not the flag.

@@ -40,19 +40,23 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 - Unity 6 APIs: `rb.linearVelocity`, `FindFirstObjectByType` / `FindAnyObjectByType` (never `FindObjectOfType`).
 - Prefer XRI's existing interactors/interactables and events over reimplementing them; extend only where XRI falls short.
 - Lifecycle: subscribe in `OnEnable()`, always unsubscribe in `OnDisable()` (static events too), stop coroutines there.
+- Async: coroutines or `Awaitable`, no UniTask. `async void` only for Unity messages, with errors handled; check the object still exists after each `await`.
 - Never rename or remove a serialized field without `[FormerlySerializedAs]`.
 - English in code, logs and asset names. No XML doc blocks or narration comments; a short comment only for non-obvious invariants.
 - Remove dead code you introduce; report pre-existing dead code instead of deleting it.
 
 ## Scene / Prefab / Settings Work
 - Use `unity-mcp` for scenes, prefabs, components and references; load the `unity-mcp-lean` skill first. For code research follow `surgical-search`. Don't read or hand-edit `.unity` / `.prefab` / `.asset` YAML or write `.meta` files. Move/rename assets through Unity so GUIDs survive.
-- Before editor edits: `isPlaying == false`, save explicitly.
+- Before editor edits: `isPlaying == false`, know whether you edit the prefab asset or a scene override, save explicitly.
+- Before loading a scene or running tests, check the active scene's `isDirty`: save your own edits, warn about unexpected ones. If a `unity-mcp` call hangs, don't retry: a Unity dialog may be blocking it. Ask the user to look; never answer Save/Reload dialogs without approval.
 - Changes to `ProjectSettings/`, XR/OpenXR settings, quality levels or URP assets: say exactly what changed and why; they affect both machines.
 - If `unity-mcp` is unreachable: continue with C# work, say compile/console were not verified, and list manual editor steps.
 
 ## Verification
 - After code changes: compile + Unity Console via `unity-mcp`; fix errors and warnings you introduced.
-- Logic and data format changes: EditMode tests where practical (serialization round-trips especially).
+- Logic and data format changes: EditMode tests where practical (serialization round-trips especially). Load the `editmode-testing` skill to write or run them.
+- Small edits: compile + Console, plus the affected test class if logic changed. Full test run only when a plan is finished, after data format / loader / catalog changes, or when asked.
+- Say what was verified and what wasn't.
 - Headset feel (grab, throw, latency, comfort) can't be tested on the Mac. End with a short "test on Windows/Quest" checklist when relevant.
 
 ## Git
@@ -63,5 +67,8 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 
 ## Workflow & Communication
 - No research loops: don't repeat a search or read already in context. Once the edit site is known, edit. If several steps bring nothing new, stop and report with one question.
+- If 2 fixes based on the same assumption fail, stop patching and test the assumption itself.
+- Requirements are fixed, hypotheses are not: if a fix needs a requirement changed, stop and ask.
+- Push back directly on risky scope, weak assumptions or unnecessary complexity.
 - Reply in Turkish. Short: result first, then only what the user must decide or verify. No step-by-step recap.
 - Don't paste code or diffs unless asked; reference `file:line`.
