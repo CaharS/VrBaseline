@@ -8,6 +8,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
@@ -27,14 +28,22 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] bool _slipWhenTooWeak = true;
         [Tooltip("The object stays exactly as it was put in, instead of being centred and aligned to the socket.")]
         [SerializeField] bool _keepPlacedPose;
+        [Tooltip("Takes a fitting object straight out of the hand. When the socket sits on a handle, the hand goes on holding the handle.")]
+        [SerializeField] bool _takesFromHand;
+        [Tooltip("Leaves alone what flies or rolls by; only something a hand lets go here goes in.")]
+        [SerializeField] bool _onlyFromHand;
+        [Tooltip("Heavier objects do not fit. 0 = any weight.")]
+        [SerializeField] float _maxKg;
 
         readonly Dictionary<IXRInteractable, bool> _accepts = new Dictionary<IXRInteractable, bool>();
         readonly EventPort _inserted = new EventPort();
         readonly EventPort _removed = new EventPort();
         readonly ValuePort _filled = new ValuePort();
+        readonly ValuePort _charge = new ValuePort();
         IObjectSpawner _spawner;
         string _startWith;
         Transform _device;
+        bool _onPlayer;
         Rigidbody _seatedBody;
         LayerMask _seatedExcludeLayers;
         Collider[] _seatedColliders;
@@ -42,6 +51,7 @@ namespace VrBaseline.Behaviours.Objects
         bool _seatedLeaving;
         Transform _defaultAttach;
         Transform _placedAttach;
+        IXRInteractable _brought;
 
         public bool Locked { get => _locked; set => _locked = value; }
         public bool PullResistance { get => _pullResistance; set => _pullResistance = value; }
@@ -66,6 +76,9 @@ namespace VrBaseline.Behaviours.Objects
             HoldKg = socket.holdKg;
             _slipWhenTooWeak = socket.slipWhenTooWeak;
             _keepPlacedPose = socket.keepPlacedPose;
+            _takesFromHand = socket.takesFromHand;
+            _onlyFromHand = socket.onlyFromHand;
+            _maxKg = socket.maxKg;
             _startWith = socket.startWith;
             SetAcceptTags(socket.acceptTags);
             if (!TryGetComponent(out SphereCollider area))
@@ -80,6 +93,8 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("inserted", _inserted);
             ports.Output("removed", _removed);
             ports.Output("filled", _filled);
+            // How full the resource inside is, 0..1; 0 without one.
+            ports.Output("charge", _charge);
         }
 
         bool IXRSelectFilter.canProcess => isActiveAndEnabled;
@@ -94,6 +109,11 @@ namespace VrBaseline.Behaviours.Objects
                 _device = body.transform;
                 _deviceColliders = _device.GetComponentsInChildren<Collider>(true);
             }
+            else
+            {
+                _onPlayer = GetComponentInParent<PlayerRig>() != null;
+                _deviceColliders = Array.Empty<Collider>();
+            }
             _defaultAttach = attachTransform;
             _placedAttach = new GameObject("[Placed] Attach").transform;
             _placedAttach.SetParent(transform, false);
@@ -107,10 +127,11 @@ namespace VrBaseline.Behaviours.Objects
                 if (content != null && content.TryGetComponent(out XRBaseInteractable interactable))
                     startingSelectedInteractable = interactable;
             }
+            _brought = startingSelectedInteractable;
             base.Start();
         }
 
-        // An object inside a device must not push it or the hand holding it. Collision comes back once the
+        // An object inside a device must not push it or the hand holding it, and one the player wears must not push the player. Collision comes back once the
         // object is clear of the device, otherwise depenetration would kick both away.
         void IsolateSeated(Rigidbody body)
         {
@@ -137,6 +158,28 @@ namespace VrBaseline.Behaviours.Objects
                 _seatedLeaving = false;
                 RestoreSeated();
             }
+            _charge.Set(SeatedResource != null ? SeatedResource.Fraction : 0f);
+            if (_takesFromHand && socketActive && !hasSelection && interactablesHovered.Count > 0)
+                TakeFromHand(interactablesHovered[0] as IXRSelectInteractable);
+        }
+
+        // Puts an object in as if a hand had let it go here.
+        public void Insert(XRBaseInteractable content)
+        {
+            _brought = content;
+            interactionManager.SelectEnter((IXRSelectInteractor)this, content);
+        }
+
+        void TakeFromHand(IXRSelectInteractable brought)
+        {
+            if (brought == null || !brought.isSelected || brought.interactorsSelecting[0] is XRSocketInteractor)
+                return;
+            IXRSelectInteractor hand = brought.interactorsSelecting[0];
+            interactionManager.CancelInteractableSelection(brought);
+            interactionManager.SelectEnter((IXRSelectInteractor)this, brought);
+            Mechanism handle = GetComponentInParent<Mechanism>();
+            if (handle != null && handle.IsSelectableBy(hand))
+                interactionManager.SelectEnter(hand, (IXRSelectInteractable)handle);
         }
 
         bool SeatedOverlapsDevice()
@@ -202,10 +245,29 @@ namespace VrBaseline.Behaviours.Objects
         }
 
         public override bool CanHover(IXRHoverInteractable interactable) =>
-            base.CanHover(interactable) && Accepts(interactable);
+            base.CanHover(interactable) && Accepts(interactable) && IsBrought(interactable);
 
         public override bool CanSelect(IXRSelectInteractable interactable) =>
-            base.CanSelect(interactable) && Accepts(interactable);
+            base.CanSelect(interactable) && Accepts(interactable) && IsBrought(interactable);
+
+        // Held here by a hand now, or until just now.
+        bool IsBrought(IXRInteractable interactable)
+        {
+            if (!_onlyFromHand || ReferenceEquals(interactable, _brought))
+                return true;
+            if (!(interactable is IXRSelectInteractable held) || !held.isSelected)
+                return false;
+            if (!ReferenceEquals(held.interactorsSelecting[0], this) && !(held.interactorsSelecting[0] is XRSocketInteractor))
+                _brought = interactable;
+            return true;
+        }
+
+        protected override void OnHoverExited(HoverExitEventArgs args)
+        {
+            base.OnHoverExited(args);
+            if (ReferenceEquals(args.interactableObject, _brought))
+                _brought = null;
+        }
 
         protected override void OnSelectEntered(SelectEnterEventArgs args)
         {
@@ -215,7 +277,7 @@ namespace VrBaseline.Behaviours.Objects
 
             Transform inserted = args.interactableObject.transform;
             SeatedResource = inserted.GetComponentInChildren<Resource>();
-            if (_device != null && inserted.TryGetComponent(out Rigidbody body))
+            if ((_device != null || _onPlayer) && inserted.TryGetComponent(out Rigidbody body))
                 IsolateSeated(body);
             _filled.Set(true);
             _inserted.Raise(new EventSignal(inserted.gameObject, transform.position));
@@ -255,7 +317,8 @@ namespace VrBaseline.Behaviours.Objects
                 Transform candidate = interactable.transform;
                 candidate.TryGetComponent(out ObjectTags tags);
                 // A socket never takes the device it is part of.
-                accepted = TagFilter.Matches(_acceptTags, tags) && !transform.IsChildOf(candidate);
+                accepted = TagFilter.Matches(_acceptTags, tags) && !transform.IsChildOf(candidate)
+                    && (_maxKg <= 0f || !candidate.TryGetComponent(out Rigidbody body) || body.mass <= _maxKg);
                 _accepts.Add(interactable, accepted);
             }
             return accepted;

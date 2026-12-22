@@ -12,6 +12,10 @@ namespace VrBaseline.Behaviours.Objects
         public ConverterInput input = ConverterInput.Object;
         public string[] inputTags = { TagFilter.AnyTag };
         public bool consumeInput = true;
+        // How a consumed object disappears, and where to when it takes time.
+        public ConverterIntake intake = ConverterIntake.Vanish;
+        [Range(0.05f, 5f)] public float intakeTime = 0.6f;
+        public Vector3 intakePosition;
         public string inputKind = "";
         public float inputAmount = 1f;
         // Optional: the child part holding the input resource.

@@ -6,15 +6,35 @@ namespace VrBaseline.Behaviours.Effects
 {
     // Written words, centred on the object and read from the side its forward direction points to.
     [CatalogBehaviour("text", typeof(TextSettings))]
-    public class TextLabel : MonoBehaviour, ICatalogBehaviour, IStillBehaviour
+    public class TextLabel : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour, IEditVisual
     {
         const int MaxLength = 1000;
+        const string NumberMark = "#";
         const float UnitsPerMetre = 10f;
         // Letters lower than this share of the view cannot be read in the headset and are not drawn.
         const float SmallestReadable = 0.004f;
 
         TextMeshPro _text;
         LODGroup _visibility;
+        string _words = "";
+        int? _number;
+
+        public void CollectPorts(PortMap ports) => ports.Input("number", SetNumber);
+
+        void SetNumber(float value)
+        {
+            int number = Mathf.RoundToInt(value);
+            if (number == _number)
+                return;
+            _number = number;
+            Show();
+        }
+
+        void Show()
+        {
+            if (_text != null)
+                _text.text = _number.HasValue ? _words.Replace(NumberMark, _number.Value.ToString()) : _words;
+        }
 
         public void Configure(object settings)
         {
@@ -34,7 +54,8 @@ namespace VrBaseline.Behaviours.Effects
                 _visibility.SetLODs(new[] { new LOD(SmallestReadable * QualitySettings.lodBias, new Renderer[] { _text.renderer }) });
             }
             string text = label.text ?? "";
-            _text.text = text.Length > MaxLength ? text.Substring(0, MaxLength) : text;
+            _words = text.Length > MaxLength ? text.Substring(0, MaxLength) : text;
+            Show();
             _text.fontSize = Mathf.Max(0.01f, label.size) * UnitsPerMetre;
             _text.fontStyle = label.bold ? FontStyles.Bold : FontStyles.Normal;
             _text.color = label.color;

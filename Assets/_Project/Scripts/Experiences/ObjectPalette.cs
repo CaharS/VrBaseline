@@ -15,6 +15,8 @@ namespace VrBaseline.Experiences
         {
             public string name;
             public Material material;
+            [Tooltip("Copied once per colour, like the unnamed material. Otherwise the object's colour is ignored.")]
+            public bool tinted;
         }
 
         [Tooltip("Copied once per colour for objects without a named material.")]
@@ -26,7 +28,7 @@ namespace VrBaseline.Experiences
         [SerializeField] Entry[] _named = Array.Empty<Entry>();
 
         // Runtime copies, shared by every object of the same colour so they still batch.
-        [NonSerialized] readonly Dictionary<Color32, Material> _byColor = new Dictionary<Color32, Material>();
+        [NonSerialized] readonly Dictionary<(Material, Color32), Material> _byColor = new Dictionary<(Material, Color32), Material>();
 
         public Material Effect => _effect;
 
@@ -37,15 +39,20 @@ namespace VrBaseline.Experiences
                 for (int i = 0; i < _named.Length; i++)
                 {
                     if (string.Equals(_named[i].name, materialName, StringComparison.OrdinalIgnoreCase))
-                        return _named[i].material;
+                        return _named[i].tinted ? Tinted(_named[i].material, color) : _named[i].material;
                 }
                 Debug.LogWarning($"The palette has no material named '{materialName}'.", this);
             }
 
-            Color32 key = color;
+            return Tinted(color.a < 1f ? _seeThrough : _colored, color);
+        }
+
+        Material Tinted(Material source, Color color)
+        {
+            (Material, Color32) key = (source, color);
             if (!_byColor.TryGetValue(key, out Material material) || material == null)
             {
-                material = new Material(color.a < 1f ? _seeThrough : _colored) { name = "Color " + ColorUtility.ToHtmlStringRGBA(color), hideFlags = HideFlags.DontSave };
+                material = new Material(source) { name = source.name + " " + ColorUtility.ToHtmlStringRGBA(color), hideFlags = HideFlags.DontSave };
                 material.SetColor(BaseColorId, color);
                 _byColor[key] = material;
             }

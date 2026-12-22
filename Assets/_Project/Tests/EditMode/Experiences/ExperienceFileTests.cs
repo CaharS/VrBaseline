@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -53,7 +54,7 @@ namespace VrBaseline.Tests.Experiences
             LogAssert.NoUnexpectedReceived();
             Assert.IsFalse(built.gameObject.activeSelf);
             ObjectLinks links = built.GetComponent<ObjectLinks>();
-            Assert.AreEqual(data.links.Count, links != null ? links.Count : 0);
+            Assert.AreEqual(data.links.Values.Count(link => link.enabled), links != null ? links.Count : 0);
             foreach (XRBaseInteractable interactable in built.GetComponentsInChildren<XRBaseInteractable>(true))
                 Assert.IsNotEmpty(interactable.colliders, interactable.name + " cannot be grabbed");
         }
@@ -96,6 +97,26 @@ namespace VrBaseline.Tests.Experiences
             ExperienceObject built = new ObjectBuilder(resolver, _palette, _root.transform).Build("x", data);
 
             Assert.IsNotNull(built.GetComponentInChildren<BoxCollider>(true));
+        }
+
+        // While editing, nothing may run or fall, but everything visible can be pointed at.
+        [TestCaseSource(nameof(PlatformTemplates))]
+        public void ObjectBeingEditedOnlyHasLooks(string id)
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            ExperienceObject built = new ObjectBuilder(resolver, _palette, _root.transform, true).Build(id, resolver.ResolveTemplate(id));
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.IsEmpty(built.GetComponentsInChildren<Rigidbody>(true));
+            Assert.IsEmpty(built.GetComponentsInChildren<ObjectLinks>(true));
+            Assert.IsEmpty(built.GetComponentsInChildren<XRBaseInteractable>(true));
+            foreach (ICatalogBehaviour behaviour in built.GetComponentsInChildren<ICatalogBehaviour>(true))
+                Assert.IsInstanceOf<IEditVisual>(behaviour);
+            foreach (MeshRenderer shape in built.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (shape.name == ObjectBuilder.ShapeName)
+                    Assert.IsNotNull(shape.GetComponent<Collider>(), shape.transform.parent.name);
+            }
         }
 
         [Test]

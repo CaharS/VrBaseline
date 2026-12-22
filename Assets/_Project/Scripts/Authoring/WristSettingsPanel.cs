@@ -212,6 +212,12 @@ namespace VrBaseline.Authoring
             if (_source == null || !TryGetField(row, out SettingField field))
                 return;
 
+            // While playing a change is only tried out; while editing it becomes part of the experience.
+            if (_session != null && _session.Editing)
+            {
+                _session.Document.ChangeSettings("Change " + field.Label, settings => field.Change(settings, direction));
+                return;
+            }
             field.Change(_source.Settings, direction);
             _source.Apply();
         }

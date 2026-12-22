@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Core;
 
 namespace VrBaseline.Experiences
 {
-    // Moves the player between the hub and experiences. Playing always builds from the file, so nothing that
-    // happens while playing can change it.
+    // Moves the player between the hub and experiences, and between playing and editing one. Both build from
+    // the document, which only edits can change: whatever happens while playing leaves no trace.
     public class ExperienceSession : MonoBehaviour
     {
         [SerializeField] ExperienceLoader _loader;
@@ -23,15 +24,19 @@ namespace VrBaseline.Experiences
         [SerializeField] ExperienceSettings _hubSettings = new ExperienceSettings();
         [SerializeField] EnvironmentData _hubEnvironment = new EnvironmentData();
 
+        readonly HashSet<string> _editedObjects = new HashSet<string>();
         bool _busy;
 
-        // The player arrived somewhere else, or an experience could not be opened.
+        // The player arrived somewhere else, switched between playing and editing, or something could not be opened.
         public event Action Changed;
 
         public ExperienceLibrary Library { get; private set; }
         // Null in the hub.
         public LibraryEntry Current { get; private set; }
         public bool InHub => Current == null;
+        // The open experience with the edits made since; null in the hub.
+        public ExperienceDocument Document { get; private set; }
+        public bool Editing => _loader.Editing;
 
         void Awake()
         {
@@ -58,22 +63,28 @@ namespace VrBaseline.Experiences
             }
         }
 
-        public void Play(LibraryEntry entry) => Go(entry);
+        public void Play(LibraryEntry entry) => Go(entry, false);
+
+        public void SetEditing(bool editing)
+        {
+            if (!InHub && editing != Editing)
+                Go(Current, editing);
+        }
 
         public void Restart()
         {
             if (!InHub)
-                Go(Current);
+                Go(Current, Editing);
         }
 
         public void ReturnToHub()
         {
             if (!InHub)
-                Go(null);
+                Go(null, false);
         }
 
         // Fades out, swaps the world and fades in. The screen always comes back, whatever goes wrong.
-        async void Go(LibraryEntry entry)
+        async void Go(LibraryEntry entry, bool editing)
         {
             if (_busy)
                 return;
@@ -91,7 +102,7 @@ namespace VrBaseline.Experiences
                 }
                 else
                 {
-                    await Enter(entry);
+                    await Enter(entry, editing);
                 }
             }
             catch (OperationCanceledException)
@@ -114,37 +125,82 @@ namespace VrBaseline.Experiences
             Changed?.Invoke();
         }
 
-        async Awaitable Enter(LibraryEntry entry)
+        async Awaitable Enter(LibraryEntry entry, bool editing)
         {
-            // Read first: until this has worked, the player stays where the floor is.
-            ExperiencePackage package = await Library.Open(entry);
-            destroyCancellationToken.ThrowIfCancellationRequested();
-            ExperienceData data = package.data;
-            data.settings ??= new ExperienceSettings();
+            // Editing starts where the player was playing; everything else starts at the beginning.
+            bool stay = entry == Current && editing && !Editing;
+            if (entry != Current)
+            {
+                // Read first: until this has worked, the player stays where the floor is.
+                ExperiencePackage package = await Library.Open(entry);
+                destroyCancellationToken.ThrowIfCancellationRequested();
+                SetDocument(new ExperienceDocument(package.data, _loader.ResolverFor(package.data)));
+            }
 
+            ExperienceData data = Document.Data;
             _hub.SetActive(false);
-            _loader.Build(data);
+            _loader.Build(data, editing);
             _environment.Apply(data.environment);
             Current = entry;
-            Place(data.spawn);
+            SetSpawn(data.spawn);
+            if (!stay)
+                _respawner.PlaceAtSpawn();
         }
 
         void EnterHub()
         {
             _loader.Unload();
+            SetDocument(null);
             Current = null;
             _hub.SetActive(true);
             // A copy, so changes made on the wrist panel in the hub do not stick.
-            _settings.Replace(ExperienceSettings.FromJson(_hubSettings.ToJson()));
+            _settings.Replace(_hubSettings.Copy());
             _environment.Apply(_hubEnvironment);
-            Place(_hubSpawn);
+            SetSpawn(_hubSpawn);
+            _respawner.PlaceAtSpawn();
         }
 
-        void Place(SpawnData spawn)
+        void SetSpawn(SpawnData spawn)
         {
             _spawnPoint.SetPositionAndRotation(spawn.position, Quaternion.Euler(0f, spawn.facing, 0f));
             _respawner.FallResetHeight = spawn.resetHeight;
-            _respawner.PlaceAtSpawn();
+        }
+
+        void SetDocument(ExperienceDocument document)
+        {
+            if (Document != null)
+                Document.Changed -= OnEdited;
+            Document = document;
+            if (Document != null)
+                Document.Changed += OnEdited;
+        }
+
+        void OnEdited(IReadOnlyList<EditChange> changes)
+        {
+            // A running experience is not touched; it is built from the new data next time.
+            if (!Editing)
+                return;
+            _editedObjects.Clear();
+            foreach (EditChange change in changes)
+            {
+                switch (change.Target)
+                {
+                    case EditTarget.Object:
+                        _editedObjects.Add(change.Key);
+                        break;
+                    case EditTarget.Settings:
+                        _settings.Replace(Document.Data.settings.Copy());
+                        break;
+                    case EditTarget.Spawn:
+                        SetSpawn(Document.Data.spawn);
+                        break;
+                    case EditTarget.Environment:
+                        _environment.Apply(Document.Data.environment);
+                        break;
+                }
+            }
+            if (_editedObjects.Count > 0)
+                _loader.Rebuild(_editedObjects);
         }
     }
 }

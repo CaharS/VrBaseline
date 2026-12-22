@@ -1,12 +1,15 @@
+using System;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 using VrBaseline.Core;
 
 namespace VrBaseline.Player
 {
     // Drops the player off narrow edges the character controller still stands on, and lets the fall
-    // run until the ground below. Method, fade and gravity come from the player settings.
+    // run until the ground below. Small steps are left to the gravity provider. Method, fade and gravity
+    // come from the player settings.
     public class FallDetector : MonoBehaviour
     {
         const float LandingProbeLift = 0.1f;
@@ -18,8 +21,6 @@ namespace VrBaseline.Player
 
         [Header("Detection")]
         [SerializeField] LayerMask _groundMask = 1;
-        [Tooltip("Ground may be this far below the tracking floor and still count as support.")]
-        [SerializeField] float _groundMargin = 0.1f;
         [SerializeField] float _footSpacing = 0.1f;
         [Tooltip("Eye to neck offset in head space.")]
         [SerializeField] Vector3 _neckOffset = new Vector3(0f, -0.12f, -0.09f);
@@ -35,14 +36,14 @@ namespace VrBaseline.Player
         [SerializeField] float _fadeTime = 0.3f;
         [Tooltip("Free fall without air drag: speed keeps growing until landing.")]
         [SerializeField] float _gravity = 10f;
-        [Tooltip("Surfaces less than this far below the fall start (the edge just left) are not landed on.")]
-        [SerializeField] float _minLandingDrop = 0.3f;
+        [Tooltip("Ground at most this far down is a step, not a fall. A fall in turn does not land on anything this close to its start, which is the edge just left.")]
+        [FormerlySerializedAs("_minLandingDrop")]
+        [SerializeField] float _stepHeight = 0.3f;
 
         Transform _originTransform;
         Transform _head;
         CharacterController _body;
         GravityProvider _gravityProvider;
-        int _bodyExcludeLayers;
         bool _gravityProviderEnabled;
         Vector3 _bodyForward = Vector3.forward;
         Vector3 _leftFoot;
@@ -53,6 +54,11 @@ namespace VrBaseline.Player
         float _fallStartY;
         float _fallSpeed;
         bool _fadedOut;
+
+        // Speed at the landing.
+        public event Action<float> Landed;
+
+        public float FallSpeed => _falling ? _fallSpeed : 0f;
 
         void Awake()
         {
@@ -132,13 +138,13 @@ namespace VrBaseline.Player
         bool HeadSupported()
         {
             Vector3 head = _head.position;
-            float distance = Mathf.Max(head.y - _originTransform.position.y, 0f) + _groundMargin;
+            float distance = Mathf.Max(head.y - _originTransform.position.y, 0f) + _stepHeight;
             return Physics.Raycast(head, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore);
         }
 
         bool FeetSupported()
         {
-            float distance = _footProbeHeight + _groundMargin;
+            float distance = _footProbeHeight + _stepHeight;
             return Physics.Raycast(_leftFoot, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore)
                 || Physics.Raycast(_rightFoot, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore);
         }
@@ -177,13 +183,10 @@ namespace VrBaseline.Player
             _falling = true;
             _fallStartY = _originTransform.position.y;
             _fallSpeed = 0f;
+            // Keeps the speed when the gravity provider already started dropping the body.
             if (_body != null)
-            {
-                // Keeps the speed when the gravity provider already started dropping the body.
                 _fallSpeed = Mathf.Max(0f, -_body.velocity.y);
-                _bodyExcludeLayers = _body.excludeLayers;
-                _body.excludeLayers = ~0;
-            }
+            _rig.SetFalling(true);
             // The body ignores every collider while falling, so the provider would pull it through the ground.
             if (_gravityProvider != null)
             {
@@ -208,25 +211,37 @@ namespace VrBaseline.Player
             var probe = new Vector3(head.x, originY + LandingProbeLift, head.z);
             if (Physics.Raycast(probe, Vector3.down, out RaycastHit hit, step + LandingProbeLift, _groundMask,
                     QueryTriggerInteraction.Ignore)
-                && hit.point.y < _fallStartY - _minLandingDrop)
+                && hit.point.y < _fallStartY - _stepHeight || PassedLastGround(head, originY, out hit))
             {
+                float speed = _fallSpeed;
                 _originTransform.position += Vector3.up * (hit.point.y - originY);
                 Physics.SyncTransforms();
-                Debug.Log($"Landed after {_fallStartY - hit.point.y:F1} m at {_fallSpeed:F1} m/s");
+                Debug.Log($"Landed after {_fallStartY - hit.point.y:F1} m at {speed:F1} m/s");
                 StopFalling();
                 Arm();
+                Landed?.Invoke(speed);
                 return;
             }
 
             _originTransform.position += Vector3.down * step;
         }
 
+        // Below the lowest ground there is only the void: whatever was passed on the way was the floor after all.
+        bool PassedLastGround(Vector3 head, float originY, out RaycastHit passed)
+        {
+            passed = default;
+            if (originY > _fallStartY - _stepHeight)
+                return false;
+            var from = new Vector3(head.x, _fallStartY + LandingProbeLift, head.z);
+            return !Physics.Raycast(new Vector3(head.x, originY, head.z), Vector3.down, Mathf.Infinity, _groundMask, QueryTriggerInteraction.Ignore)
+                && Physics.Raycast(from, Vector3.down, out passed, from.y - originY, _groundMask, QueryTriggerInteraction.Ignore);
+        }
+
         void StopFalling()
         {
             _falling = false;
             _fallSpeed = 0f;
-            if (_body != null)
-                _body.excludeLayers = _bodyExcludeLayers;
+            _rig.SetFalling(false);
             if (_gravityProvider != null)
             {
                 _gravityProvider.enabled = _gravityProviderEnabled;

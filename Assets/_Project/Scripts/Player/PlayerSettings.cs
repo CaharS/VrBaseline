@@ -16,9 +16,13 @@ namespace VrBaseline.Player
         public HandMode handMode = HandMode.SolidWhileGrip;
         public bool grab = true;
         public bool remoteGrab;
+        // A socket on each hip that keeps what is let go there.
+        public bool hipSockets = true;
         public bool physicalHead;
         public FallDetectionMethod fallDetection = FallDetectionMethod.Combined;
         public bool fadeOnFall;
+        // Rushing air, streaks and rumbling hands on a long fall.
+        public bool fallEffects = true;
         public bool climb = true;
         public bool climbFatigue;
         [Range(30f, 150f)] public float playerKg = 75f;

@@ -37,18 +37,5 @@ namespace VrBaseline.Experiences
             }
             return current;
         }
-
-        // Where the object is now becomes its saved pose. Parts keep theirs: a pulled lever is not a design change.
-        public void CapturePose()
-        {
-            Data.position = Round(transform.localPosition, 10000f);
-            Data.rotation = Round(transform.localEulerAngles, 100f);
-        }
-
-        // Physics leaves noise in the last digits, which would fill files with meaningless numbers.
-        static Vector3 Round(Vector3 value, float steps) => new Vector3(
-            Mathf.Round(value.x * steps) / steps,
-            Mathf.Round(value.y * steps) / steps,
-            Mathf.Round(value.z * steps) / steps);
     }
 }

@@ -18,9 +18,19 @@ MonoBehaviour:
   _named:
   - name: concrete
     material: {fileID: 2100000, guid: f4c6d64d828a84ea39cb7e7ca4c80bbf, type: 2}
+    tinted: 0
   - name: wood
     material: {fileID: 2100000, guid: 3ff9284e81e3548f79eef60a2ef6010a, type: 2}
+    tinted: 0
   - name: accent
     material: {fileID: 2100000, guid: 134d4dad0a4cb4c51bf425c74566f771, type: 2}
+    tinted: 0
   - name: floor
     material: {fileID: 2100000, guid: 2cb0b420fb3ea41efa5be07884966925, type: 2}
+    tinted: 0
+  - name: facade
+    material: {fileID: 2100000, guid: 8fc0c7f5dc57a48c291c630288b5bde0, type: 2}
+    tinted: 1
+  - name: city
+    material: {fileID: 2100000, guid: d4b10865ad2ee4c3cb32a7f9a067df8e, type: 2}
+    tinted: 0

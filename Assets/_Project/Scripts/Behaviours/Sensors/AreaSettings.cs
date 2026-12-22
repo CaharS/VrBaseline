@@ -9,5 +9,7 @@ namespace VrBaseline.Behaviours.Sensors
         public Vector3 size = Vector3.one;
         public string[] tags = { Filters.TagFilter.AnyTag };
         [Range(0f, 10f)] public float cooldown = 1f;
+        // An object in someone's hand counts only once it is let go inside.
+        public bool ignoreHeld;
     }
 }

@@ -22,5 +22,7 @@ namespace VrBaseline.Experiences
         }
 
         public string ToJson() => ExperienceJson.Write(this);
+
+        public ExperienceSettings Copy() => FromJson(ToJson());
     }
 }

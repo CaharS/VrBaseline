@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Faz 2'nin kalanı (Hub, kütüphane, `.vrb`, müze ve dosyaya çevrilen üç deneyim) de Mac'te doğrulandı. Sıradaki: Faz 2'nin gözlük testi, ardından Faz 3.
+> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte denendi: Hub, müze, üç deneyim, tırmanma, yuvalar ve performans kabul edildi; bulunan sorunlar düzeltildi ve Mac'te doğrulandı, **düzeltmeler gözlükte henüz denenmedi** (bkz. "Faz 2 gözlük testi ve düzeltmeler"). Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları).
 > Son güncelleme: 2026-12-22
 
 ## 1. Amaç
@@ -120,6 +120,8 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tırmanma | Açık / kapalı | Açık |
 | Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
 | Araçta kenar karartma | Açık / kapalı | Açık |
+| Düşüş efektleri (rüzgâr, çizgiler, titreşim, yere çarpınca karartma) | Açık / kapalı | Açık |
+| Bel yuvaları | Açık / kapalı | Açık |
 
 ### 5.5 Kurallar: "bir şey olunca bir şey olsun"
 
@@ -266,7 +268,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
   - **El gazı:** ortası 0, ileri itince ileri, geri çekince geri. Bırakıldığı yerde kalır.
   - **Yükseklik kolu:** yaylı. Ortadayken yükseklik sabit, yukarıda yükselir, aşağıda alçalır.
   - **El freni:** çekiliyken araç yumuşakça durur, diğer kumandalar yok sayılır.
-- **Çarpışma:** duvara gelince o yönde durur ama duvar boyunca kayar, takılmaz. Fizikli nesneleri iter. Hasar yok.
+- **Çarpışma:** duvara gelince o yönde durur ama duvar boyunca kayar, takılmaz. Dönerken duvara giren köşe aracı dışarı iter. Oturanın başı da aracın parçası sayılır. Fizikli nesneleri iter. Hasar yok.
 - **Binme ve inme:**
   - Koltuğa yakınken trigger ile oturulur, aynı tuşla inilir. İnince araç olduğu yerde kalır.
   - Otururken joystick ve teleport kapalıdır, baş serbestçe hareket eder.
@@ -326,7 +328,8 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - a) kafadan aşağı dikey ışın
   - b) kafa ve gövde yönünden ayak konumu tahmini
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
-- Yükseklik hissi için aşağıda basit bir şehir, sis, rüzgâr sesi.
+- Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
+- Düşerken yürüme, teleport ve dönüş kapalıdır.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
 ### 7.2 Eşyalarla fizik
@@ -357,9 +360,9 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | Faz | Bitince ne yapabiliyorsun | Durum |
 |---|---|---|
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
-| **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam, yuvalar gözlükte denenmedi |
-| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Mac'te tamam, gözlük testi bekliyor |
-| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | |
+| **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
+| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi, düzeltmeler tekrar denenecek |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 (komut katmanı) Mac'te tamam |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -390,7 +393,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 
 **Dilim 7'nin kalanı: kararlar ve durum (2026-12-22, gözlük testi bekliyor):**
 - **Üç deneyim dosya oldu:** `plank-walk`, `head-ball`, `physics-room`. Ölçüler ve ayarlar 1b sahnelerinden birebir alındı. Eşyalarla fizik odasına yazılar, şarjörlü gerçek silah ve yuva kilidini açan düğme eklendi; kafa sahnesine "Throw now" düğmesi ve "Hide the path" anahtarı.
-- **Şehir:** `CityGenerator` yazılmadı. Şehir, 80 parçalı tek bir nesne olarak dosyada duruyor (19 KB); editörde tek nesne görünür, silueti gözlükte kabul edilenle aynı. `SceneryMerger` artık büyük nesneleri kendi boylarına göre geniş bölgelerde birleştiriyor.
+- **Şehir:** `CityGenerator` yazılmadı. Şehir tek bir nesne olarak dosyada duruyor; editörde tek nesne görünür. (Gözlük testinden sonra büyütüldü, bkz. aşağıda.) `SceneryMerger` artık büyük nesneleri kendi boylarına göre geniş bölgelerde birleştiriyor.
 - **Teleport açığı kapandı:** dosyadan kurulan deneyimlerde (müze dahil) ve Hub'da teleport edilecek yüzey yoktu. Artık deneyimdeki duran, katı ve yukarı bakan her yüzeye (en fazla 40° eğim) teleport edilir (`TeleportSurfaces`).
 - **Kısayollar kalktı:** sağ A atış ve sağ B yöntem / top yolu değiştirme kodda yok, sağ B edit mode için boş. Düşme yöntemi bilek panelinde.
 - **`Launcher` ile `Spawner` ayrı kalıyor:** biri oyuncunun kafasını hedefleyip yolu çizer, diğeri baktığı yöne nesne üretir. Birleşince tek panelde 17 ayar olurdu. `Launcher` hep oyuncunun kafasını hedefler, `player.head` gibi adlara şimdilik gerek kalmadı.
@@ -401,14 +404,44 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 **Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
 **Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
 
+### Faz 2 gözlük testi ve düzeltmeler (2026-12-22)
+
+Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, tırmanma, yuvalar, kafa topu, fizik odası, teleport. Bulunan sorunlar ve yapılanlar:
+
+- **Zemin altına düşme:** 0,3 m'den alçak basamaklarda düşüş başlıyor ama iniş kabul edilmiyordu. Artık alçak basamak yerçekimine bırakılır (`_stepHeight`). Ek güvenlik: altta hiçbir zemin kalmadıysa oyuncu yolda geçtiği zemine geri konur.
+- **Gövdenin "her şeyden geç" hâli** tek yerde yönetilir (`PlayerRig`): oturma ve düşme üst üste gelince gövde kalıcı olarak hayalet kalabiliyordu.
+- **Uçan platform:** çarpmışken dönünce duvarın içine giriyor, sonra duvarı görmüyordu. Artık dışarı itilir. Kumandalara ölü bölge (`deadZone`) geldi, direksiyon ve kollar oturana yaklaştı. Araba tipi sürüş şimdilik yok.
+- **Kol, kapı, çekmece, tekerlek** bırakınca elin hızıyla kayar (`glide`, saniye; 0 = hemen durur). Platformun kolları kaymaz.
+- **Buton:** `ghostHands` kapatılırsa hayalet el basamaz.
+- **Basınç plakası:** oyuncu algılanmıyordu, çünkü fizik sorguları karakter gövdesini %80 boyda görür ve ayaklar plakaya değmez. Topun basmaması doğru (0,4 kg, plaka 5 kg ister); müzede yanına sandık kondu.
+- **Bel yuvaları:** rig'in parçası, iki kalçada birer tane. Yalnızca elden bırakılanı alır (`onlyFromHand`) ve 3 kg'dan ağırı almaz (`maxKg`). Bel kafadan tahmin edilir; oyuncu aşağı bakarken yerinde kalır.
+- **Şarj istasyonu** doluluk yüzdesini hep gösterir, pil şarjına göre renk değiştirir (`color` davranışı, `text` içinde `#` = bağlantıdan gelen sayı, yuvada `charge` çıkışı).
+- **Blaster:** namlu uzadı, öne ikinci el için tutamak geldi, şarjör arkaya kaydı.
+- **Yay:** ok kiriş tutulunca görünür (`spawner.load`). **Av yayı ve sadak** eklendi: ok sadaktan alınır, kirişe değince kiriş oku elden devralır, el kirişi tutar (`takesFromHand`). Yeni davranışlar: `socket-launch` (yuvadakini fırlatır), `refill` (yuvayı dolu tutar).
+- **Meyve sıkacağı** eldeki meyveyi almaz, bırakınca alır (`ignoreHeld`). Dönüştürücüde `intake`: `Vanish` (anında), `Shrink` (küçülerek), `SinkIn` (olduğu gibi içine girerek).
+- **Kalasta yürümek:** şehir 80 parçadan yaklaşık 670 parçaya çıktı; pencereler dokusuz bir shader'dan gelir (`Facade.shader`), bütün şehir tek malzemedir ve bölge bölge birlikte çizilir. `facade` malzemesi diğer deneyimlerde de renklendirilerek kullanılabilir. Düşerken rüzgâr sesi, hız çizgileri, artan titreşim, yere çarpınca kısa karartma (`FallFeedback`).
+
 ### Faz 3 — Remix
 
-1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma (yükleyici şu an sadece deneyimin tamamını kurabiliyor); oynama ile edit arasında geçiş.
+1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
 2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme.
 3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma.
 4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
    - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
+
+**Adım 1 kararları ve durumu (2026-12-22):**
+- **Belge:** açık deneyim `ExperienceDocument`'tır. Bütün düzenlemeler (nesne, bağlantı, deneyim ayarı, başlangıç noktası, ortam) buradan geçer ve önceki / sonraki hâliyle bir adım olur. Son 200 adım geri alınabilir. Bir sürükleme ya da çoklu işlem `Group` ile tek adım olur.
+- **Tek kaynak belge:** oynama da edit de belgeden kurulur, sahneden veri okunmaz. Restart kaydedilmemiş düzenlemeleri korur, geri alma geçmişi oynayıp dönünce de durur.
+- **Edit'te nesneler** sadece görünüş ve collider taşır. Davranış, fizik ve bağlantı yoktur; yalnızca görünüşü belirleyenler (`IEditVisual`: yazı, lamba) kurulur. Katı olmayan şekillere, seçilebilsinler diye tetik collider eklenir. Durağan nesneler birleştirilmez.
+- **Geçiş:** edit oyuncunun durduğu yerde başlar, oynama hep başlangıç noktasından. Koltuk kaybolursa oyuncu yanında ayağa kalkar (yoksa zeminin altına düşüyordu).
+- **Bilek paneli:** oynarken ayar değiştirmek denemedir, dosyaya geçmez. Edit'te geri alınabilir bir adımdır.
+- **Silinen nesnenin** bağlantıları da silinir, geri alınca birlikte döner. Kopyalanan nesneler arasındaki bağlantılar da kopyalanır.
+- **Ölçüm:** müzede (158 nesne) tek değişiklik yaklaşık 1,4 ms, Mac'te.
+
+**Sonraki adımlara kalanlar:**
+- Adım 2: sağ B kısayolu el araçlarıyla birlikte bağlanır; araç yokken edit'e yanlışlıkla girmek sadece dünyayı dondururdu. Sürüklerken nesne doğrudan taşınır, komut bırakınca yazılır. Şekli olmayan nesnelere (sadece yazı) dokunma alanı gerekir. Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
+- Adım 3: kaydederken kullanılan kişisel şablonlar dosyaya eklenir. Kaydedilmemiş değişiklikle Hub'a dönerken sorulur; şu an sorulmadan kaybolur.
 
 **Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
 **Gözlük testinin asıl odağı:** taşıma ve boyutlandırma isabeti, Miniature modunun konforu, panelin okunurluğu.

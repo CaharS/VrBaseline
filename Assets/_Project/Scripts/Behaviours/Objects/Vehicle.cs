@@ -13,6 +13,10 @@ namespace VrBaseline.Behaviours.Objects
     {
         const float Skin = 0.02f;
         const int MaxSlides = 3;
+        const int MaxPushes = 4;
+        const float PushMargin = 0.001f;
+        // Room above the driver's eyes, so the vehicle stops before their head goes into something.
+        const float HeadRoom = 0.2f;
 
         static readonly RaycastHit[] s_Hits = new RaycastHit[32];
         static readonly Collider[] s_Overlaps = new Collider[32];
@@ -25,6 +29,7 @@ namespace VrBaseline.Behaviours.Objects
         Rigidbody _body;
         Vector3 _hullCenter;
         Vector3 _hullHalf;
+        BoxCollider _hull;
         float _throttle;
         float _lift;
         float _turn;
@@ -40,9 +45,9 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("throttle", value => _throttle = Mathf.Clamp(value, -1f, 1f));
-            ports.Input("lift", value => _lift = Mathf.Clamp(value, -1f, 1f));
-            ports.Input("turn", value => _turn = Mathf.Clamp(value, -1f, 1f));
+            ports.Input("throttle", value => _throttle = PastDeadZone(value));
+            ports.Input("lift", value => _lift = PastDeadZone(value));
+            ports.Input("turn", value => _turn = PastDeadZone(value));
             ports.Input("brake", value => _brake = value > 0.5f);
             ports.Input("power", value => _powered = value > 0.5f);
             ports.Output("speed", _speed);
@@ -60,7 +65,14 @@ namespace VrBaseline.Behaviours.Objects
 
         void Start() => MeasureHull();
 
-        // One box around every solid part; parts that move on their own (levers) count where they start.
+        float PastDeadZone(float value)
+        {
+            float past = Mathf.InverseLerp(_settings.deadZone, 1f, Mathf.Abs(value));
+            return value < 0f ? -past : past;
+        }
+
+        // One box around every solid part and whoever sits in it; parts that move on their own (levers) count
+        // where they start.
         void MeasureHull()
         {
             var parts = new List<Collider>();
@@ -85,8 +97,18 @@ namespace VrBaseline.Behaviours.Objects
                     any = true;
                 }
             }
+            foreach (Seat seat in GetComponentsInChildren<Seat>())
+                hull.Encapsulate(toLocal.MultiplyPoint3x4(seat.transform.TransformPoint(0f, seat.EyeHeight + HeadRoom, 0f)));
             _hullCenter = hull.center;
             _hullHalf = hull.extents;
+
+            // Only asked how deep it is in something; it never touches anything itself.
+            _hull = new GameObject("Hull").AddComponent<BoxCollider>();
+            _hull.transform.SetParent(_transform, false);
+            _hull.isTrigger = true;
+            _hull.excludeLayers = ~0;
+            _hull.center = _hullCenter;
+            _hull.size = _hullHalf * 2f;
         }
 
         static Bounds LocalBounds(Collider part)
@@ -125,21 +147,23 @@ namespace VrBaseline.Behaviours.Objects
 
             Vector3 position = _body.position;
             Quaternion rotation = _body.rotation;
-            bool blocked = false;
 
-            if (_turnSpeed != 0f)
+            // A corner turning into a wall pushes the vehicle away from it. The sweep below cannot see a wall it
+            // starts inside of, so the vehicle must never be left in one.
+            Quaternion turned = rotation * Quaternion.AngleAxis(_turnSpeed * dt, Vector3.up);
+            Vector3 free = position;
+            bool blocked = PushOut(ref free, turned, out bool stuck);
+            if (stuck)
             {
-                Quaternion turned = rotation * Quaternion.AngleAxis(_turnSpeed * dt, Vector3.up);
-                if (Overlaps(position, turned) && !Overlaps(position, rotation))
-                {
-                    _turnSpeed = 0f;
-                    blocked = true;
-                }
-                else
-                {
-                    rotation = turned;
-                    _body.MoveRotation(rotation);
-                }
+                _turnSpeed = 0f;
+            }
+            else
+            {
+                position = free;
+                rotation = turned;
+                _body.MoveRotation(rotation);
+                if (blocked)
+                    _body.MovePosition(position);
             }
 
             Vector3 wanted = rotation * new Vector3(0f, _upSpeed, _forwardSpeed) * dt;
@@ -218,16 +242,40 @@ namespace VrBaseline.Behaviours.Objects
             return best < float.MaxValue;
         }
 
-        bool Overlaps(Vector3 position, Quaternion rotation)
+        // Moves the position out of every wall the hull is in. Stuck: there is no way out nearby.
+        bool PushOut(ref Vector3 position, Quaternion rotation, out bool stuck)
         {
-            int count = Physics.OverlapBoxNonAlloc(position + rotation * _hullCenter, _hullHalf - Vector3.one * (Skin * 0.5f),
-                s_Overlaps, rotation, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore);
+            bool touched = false;
+            for (int push = 0; push < MaxPushes; push++)
+            {
+                if (!Deepest(position, rotation, out Vector3 way))
+                {
+                    stuck = false;
+                    return touched;
+                }
+                touched = true;
+                position += way;
+            }
+            stuck = Deepest(position, rotation, out _);
+            return touched;
+        }
+
+        bool Deepest(Vector3 position, Quaternion rotation, out Vector3 way)
+        {
+            way = Vector3.zero;
+            float deepest = 0f;
+            int count = Physics.OverlapBoxNonAlloc(position + rotation * _hullCenter, _hullHalf, s_Overlaps, rotation,
+                ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (IsWall(s_Overlaps[i]))
-                    return true;
+                Collider wall = s_Overlaps[i];
+                if (!IsWall(wall) || !Physics.ComputePenetration(_hull, position, rotation, wall, wall.transform.position,
+                        wall.transform.rotation, out Vector3 direction, out float depth) || depth <= deepest)
+                    continue;
+                deepest = depth;
+                way = direction * (depth + PushMargin);
             }
-            return false;
+            return deepest > PushMargin;
         }
 
         // Loose objects are pushed by the moving body instead of stopping it.

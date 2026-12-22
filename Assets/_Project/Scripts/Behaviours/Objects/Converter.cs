@@ -46,6 +46,15 @@ namespace VrBaseline.Behaviours.Objects
             signal.Source.TryGetComponent(out ObjectTags tags);
             if (!TagFilter.Matches(_settings.inputTags, tags))
                 return;
+            // Already on its way in: another of its parts entered too.
+            if (signal.Source.TryGetComponent(out ObjectIntake _))
+                return;
+            if (_settings.consumeInput && _settings.intake != ConverterIntake.Vanish)
+            {
+                ObjectIntake.Begin(signal.Source, transform, _settings.intakePosition, _settings.intakeTime,
+                    _settings.intake == ConverterIntake.Shrink, () => _waiting++);
+                return;
+            }
             if (_settings.consumeInput)
             {
                 // Hidden at once: Destroy waits for the end of the frame and the object could trigger again.

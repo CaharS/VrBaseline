@@ -31,12 +31,11 @@ namespace VrBaseline.Player
 
         Transform _originTransform;
         Transform _head;
-        CharacterController _body;
         ISeat _seat;
         Vector3 _lastPosition;
         Quaternion _lastRotation;
         Vector3 _sitPosition;
-        LayerMask _bodyExcludeLayers;
+        Vector3 _exitOffset;
 
         public bool IsSeated => _seat != null;
 
@@ -51,7 +50,6 @@ namespace VrBaseline.Player
         {
             _originTransform = _origin.transform;
             _head = _origin.Camera.transform;
-            _body = _origin.GetComponent<CharacterController>();
         }
 
         void OnEnable()
@@ -70,7 +68,7 @@ namespace VrBaseline.Player
         void Update()
         {
             if (_seat != null && (_seat as Object == null || _seat.Frame == null || !_seat.Frame.gameObject.activeInHierarchy))
-                Leave();
+                StandAt(_lastPosition + _lastRotation * _exitOffset);
             if (_seat != null)
                 FollowSeat();
             if (!TriggerPressed())
@@ -95,9 +93,7 @@ namespace VrBaseline.Player
             _sitPosition = frame.InverseTransformPoint(_originTransform.position);
             _lastPosition = frame.position;
             _lastRotation = frame.rotation;
-            // The body would be pushed around by the vehicle it sits in.
-            _bodyExcludeLayers = _body.excludeLayers;
-            _body.excludeLayers = ~0;
+            _exitOffset = seat.ExitOffset;
             Physics.SyncTransforms();
 
             _gravity.TryLockGravity(this, GravityOverride.ForcedOff);
@@ -107,10 +103,13 @@ namespace VrBaseline.Player
 
         public void Stand()
         {
-            if (_seat == null)
-                return;
-            Transform frame = _seat.Frame;
-            Vector3 exit = frame.TransformPoint(_seat.ExitOffset);
+            if (_seat != null)
+                StandAt(_seat.Frame.TransformPoint(_seat.ExitOffset));
+        }
+
+        // Also when the seat has disappeared: sitting puts the rig below the floor, where it would fall forever.
+        void StandAt(Vector3 exit)
+        {
             Leave();
 
             // Stand on whatever is there; with nothing below, gravity decides.
@@ -130,8 +129,6 @@ namespace VrBaseline.Player
                 return;
             ISeat seat = _seat;
             _seat = null;
-            if (_body != null)
-                _body.excludeLayers = _bodyExcludeLayers;
             if (_gravity != null)
             {
                 _gravity.UnlockGravity(this);

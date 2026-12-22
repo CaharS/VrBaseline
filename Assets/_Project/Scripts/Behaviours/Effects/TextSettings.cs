@@ -6,6 +6,7 @@ namespace VrBaseline.Behaviours.Effects
     [Serializable]
     public class TextSettings
     {
+        // "#" stands for the number a link sends to it.
         public string text = "Text";
         // Line height and wrapping width in metres.
         [Range(0.01f, 2f)] public float size = 0.06f;

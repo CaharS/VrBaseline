@@ -34,7 +34,7 @@ namespace VrBaseline.Editor
             { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical" };
 
         // These fall over when they stand.
-        static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow" };
+        static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow", "hunting-bow" };
 
         // Things an item needs to be tried out.
         static readonly Dictionary<string, string[]> s_Extras = new Dictionary<string, string[]>
@@ -43,7 +43,11 @@ namespace VrBaseline.Editor
             ["charging-station"] = new[] { "battery" },
             ["blaster"] = new[] { "magazine" },
             ["goal"] = new[] { "ball", "ball" },
+            ["hunting-bow"] = new[] { "quiver" },
+            ["pressure-plate"] = new[] { "crate" },
         };
+
+        const float ExtraGap = 0.12f;
 
         // Too big for a stand; it waits in the yard behind the hall.
         const string YardItem = "hover-platform";
@@ -159,7 +163,13 @@ namespace VrBaseline.Editor
                 return at;
 
             string[] extras = s_Extras.TryGetValue(id, out string[] needed) ? needed : new string[0];
-            float extraWidth = extras.Length * 0.22f;
+            var extraBounds = new Bounds[extras.Length];
+            float extraWidth = 0f;
+            for (int i = 0; i < extras.Length; i++)
+            {
+                TryMeasure(builder, extras[i], resolver.ResolveTemplate(extras[i]), Vector3.zero, out extraBounds[i]);
+                extraWidth += extraBounds[i].size.z + ExtraGap;
+            }
             float width = Mathf.Max(0.75f, bounds.size.z + extraWidth + 0.3f);
             float center = at + width * 0.5f;
             bool onFloor = s_OnFloor.Contains(id);
@@ -187,14 +197,17 @@ namespace VrBaseline.Editor
             museum.objects["item-" + id] = placed;
             AddLamp(museum, id, data, new Vector3(side.X + side.Outward.x * 0.2f, 0f, center), Mathf.Max(ground + bounds.size.y + 0.15f, 1.25f));
 
+            float z = center + (bounds.size.z - extraWidth) * 0.5f;
             for (int i = 0; i < extras.Length; i++)
             {
-                float z = center + (bounds.size.z + extraWidth) * 0.5f - (i + 0.5f) * 0.22f;
+                Bounds extra = extraBounds[i];
+                z += ExtraGap + extra.size.z * 0.5f;
                 museum.objects[$"extra-{id}-{i + 1}"] = new JObject
                 {
                     ["template"] = extras[i],
-                    ["position"] = Vector(new Vector3(x + (onFloor ? side.Outward.x * 0.5f : 0f), ground + 0.12f, z)),
+                    ["position"] = Vector(new Vector3(x + (onFloor ? side.Outward.x * 0.5f : 0f) - extra.center.x, ground - extra.min.y + 0.01f, z - extra.center.z)),
                 };
+                z += extra.size.z * 0.5f;
             }
 
             float labelY = Mathf.Clamp(ground + bounds.size.y + 0.5f, 1.55f, 1.95f);

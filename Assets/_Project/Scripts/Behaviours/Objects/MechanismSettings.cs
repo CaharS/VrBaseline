@@ -17,5 +17,7 @@ namespace VrBaseline.Behaviours.Objects
         // Full travels per second when springing back or driven by a link.
         [Range(0.1f, 20f)] public float moveSpeed = 3f;
         [Range(0.1f, 1f)] public float breakDistance = 0.4f;
+        // Seconds it keeps moving with the speed of the hand that let it go. 0 = stops at once.
+        [Range(0f, 5f)] public float glide;
     }
 }

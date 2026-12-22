@@ -8,37 +8,44 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 namespace VrBaseline.Experiences
 {
     // The player can teleport onto everything in an experience that stands still and faces up.
-    static class TeleportSurfaces
+    sealed class TeleportSurfaces
     {
         const string Layer = "Teleport";
         const float MaxSlope = 40f;
 
-        public static void Add(Transform root)
+        readonly Transform _root;
+        readonly TeleportationArea _area;
+
+        public TeleportSurfaces(Transform root)
         {
+            _root = root;
             var target = new GameObject("Teleport Surfaces");
-            // Colliders are registered when the area wakes up.
             target.SetActive(false);
             target.transform.SetParent(root, false);
-            var area = target.AddComponent<TeleportationArea>();
-            area.interactionLayers = InteractionLayerMask.GetMask(Layer);
-            area.selectMode = InteractableSelectMode.Multiple;
-            area.filterSelectionByHitNormal = true;
-            area.upNormalToleranceDegrees = MaxSlope;
+            _area = target.AddComponent<TeleportationArea>();
+            _area.interactionLayers = InteractionLayerMask.GetMask(Layer);
+            _area.selectMode = InteractableSelectMode.Multiple;
+            _area.filterSelectionByHitNormal = true;
+            _area.upNormalToleranceDegrees = MaxSlope;
             // Hands touching a wall would otherwise measure the distance to every collider in the experience.
-            area.getDistanceOverride = (_, position) => new DistanceInfo { point = position, distanceSqr = float.MaxValue };
-            Collect(root, area.colliders);
-            target.SetActive(true);
+            _area.getDistanceOverride = (_, position) => new DistanceInfo { point = position, distanceSqr = float.MaxValue };
+            Refresh();
         }
 
-        static void Collect(Transform root, List<Collider> surfaces)
+        // Call after objects were built or removed. Colliders are registered when the area wakes up.
+        public void Refresh()
         {
-            foreach (Collider collider in root.GetComponentsInChildren<Collider>(true))
+            _area.gameObject.SetActive(false);
+            List<Collider> surfaces = _area.colliders;
+            surfaces.Clear();
+            foreach (Collider collider in _root.GetComponentsInChildren<Collider>(true))
             {
                 if (!collider.isTrigger
                     && collider.GetComponentInParent<Rigidbody>(true) == null
                     && collider.GetComponentInParent<XRBaseInteractable>(true) == null)
                     surfaces.Add(collider);
             }
+            _area.gameObject.SetActive(true);
         }
     }
 }

@@ -14,5 +14,7 @@ namespace VrBaseline.Behaviours.Sensors
         public string[] tags = { TagFilter.AnyTag };
         // Objects together must weigh this much. The player always counts.
         [Range(0f, 100f)] public float minKg;
+        // Off: a hand only presses it while it is solid.
+        public bool ghostHands = true;
     }
 }

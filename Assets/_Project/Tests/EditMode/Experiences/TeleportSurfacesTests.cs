@@ -34,7 +34,7 @@ namespace VrBaseline.Tests.Experiences
             foreach (JProperty entry in objects.Properties())
                 builder.Build(entry.Name, resolver.Resolve((JObject)entry.Value));
 
-            TeleportSurfaces.Add(_root.transform);
+            new TeleportSurfaces(_root.transform);
 
             var area = _root.GetComponentInChildren<TeleportationArea>();
             CollectionAssert.AreEquivalent(new[] { "floor", "step" }, area.colliders.Select(collider => collider.transform.parent.name));

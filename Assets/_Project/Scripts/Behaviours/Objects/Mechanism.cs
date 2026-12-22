@@ -15,6 +15,13 @@ namespace VrBaseline.Behaviours.Objects
         // Closer to the axis than this the hand's angle is noise.
         const float MinRadius = 0.015f;
         const float EndTolerance = 0.001f;
+        // Time constant of the hand's speed, which decides how a released handle glides on.
+        const float SpeedSmoothing = 0.05f;
+        // Gliding slows down exponentially; after this many time constants it counts as stopped.
+        const float GlideConstants = 3f;
+        // Full travels per second.
+        const float FastestGlide = 6f;
+        const float SlowestGlide = 0.01f;
 
         struct Grip
         {
@@ -43,6 +50,7 @@ namespace VrBaseline.Behaviours.Objects
         // Where the hands want it; runs past the limits so the handle stays under the hand on the way back.
         float _handPosition;
         float _drivenPosition;
+        float _speed;
         bool _driven;
 
         public float Value => _value.Value;
@@ -111,6 +119,7 @@ namespace VrBaseline.Behaviours.Objects
             if (_gripCount == 0)
             {
                 _handPosition = _position;
+                _speed = 0f;
                 _grabbed.Raise(new EventSignal(gameObject, _transform.position));
             }
             var grip = new Grip
@@ -148,6 +157,8 @@ namespace VrBaseline.Behaviours.Objects
                 FollowHands();
             else if (_settings.returnsToStart || _driven)
                 MoveFreely();
+            else if (_speed != 0f)
+                MoveTo(Glide(_settings, _position, ref _speed, Time.deltaTime), true);
         }
 
         void FollowHands()
@@ -156,7 +167,10 @@ namespace VrBaseline.Behaviours.Objects
             for (int i = 0; i < _gripCount; i++)
                 sum += Measure(ref _grips[i]);
             _handPosition += sum / _gripCount;
+            float before = _position;
             MoveTo(Mathf.Clamp(_handPosition, _settings.min, _settings.max), true);
+            if (Time.deltaTime > 0f)
+                _speed = Mathf.Lerp(_speed, (_position - before) / Time.deltaTime, 1f - Mathf.Exp(-Time.deltaTime / SpeedSmoothing));
 
             float limit = _settings.breakDistance * _settings.breakDistance;
             for (int i = _gripCount - 1; i >= 0; i--)
@@ -175,6 +189,24 @@ namespace VrBaseline.Behaviours.Objects
                 return;
             float step = (_settings.max - _settings.min) * _settings.moveSpeed * Time.deltaTime;
             MoveTo(Mathf.MoveTowards(_position, goal, step), true);
+        }
+
+        // Moves on with the speed the hand gave it, slower and slower, up to the next end.
+        internal static float Glide(MechanismSettings settings, float position, ref float speed, float deltaTime)
+        {
+            if (settings.glide <= 0f)
+            {
+                speed = 0f;
+                return position;
+            }
+            float range = settings.max - settings.min;
+            speed = Mathf.Clamp(speed, -range * FastestGlide, range * FastestGlide);
+            float wanted = position + speed * deltaTime;
+            position = Mathf.Clamp(wanted, settings.min, settings.max);
+            speed = position == wanted ? speed * Mathf.Exp(-deltaTime * GlideConstants / settings.glide) : 0f;
+            if (Mathf.Abs(speed) < range * SlowestGlide)
+                speed = 0f;
+            return position;
         }
 
         // How far the hand moved along the axis since the last call.

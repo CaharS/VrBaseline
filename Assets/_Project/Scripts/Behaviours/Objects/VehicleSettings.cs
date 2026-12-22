@@ -12,5 +12,7 @@ namespace VrBaseline.Behaviours.Objects
         // Seconds from standing still to full speed, and back when the controls are let go.
         [Range(0f, 5f)] public float easeTime = 1f;
         [Range(0f, 5f)] public float brakeTime = 0.4f;
+        // This share of each control's travel around its middle does nothing, so standing still is easy to find.
+        [Range(0f, 0.5f)] public float deadZone = 0.12f;
     }
 }

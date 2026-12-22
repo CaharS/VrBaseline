@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Effects;
 using VrBaseline.Behaviours.Filters;
@@ -17,7 +19,17 @@ namespace VrBaseline.Behaviours.Sensors
 
         readonly EventPort _entered = new EventPort();
 
+        // Colliders of held objects inside the area, waiting to be let go.
+        readonly List<Held> _held = new List<Held>();
+
         float _readyTime;
+        bool _ignoreHeld;
+
+        struct Held
+        {
+            public Collider Collider;
+            public XRBaseInteractable Interactable;
+        }
 
         public event Action<Collider> Triggered;
 
@@ -34,6 +46,7 @@ namespace VrBaseline.Behaviours.Sensors
             var area = (AreaSettings)settings;
             _filter.tags = area.tags;
             _cooldown = area.cooldown;
+            _ignoreHeld = area.ignoreHeld;
             if (!TryGetComponent(out BoxCollider box))
                 box = gameObject.AddComponent<BoxCollider>();
             box.isTrigger = true;
@@ -43,6 +56,40 @@ namespace VrBaseline.Behaviours.Sensors
         public void CollectPorts(PortMap ports) => ports.Output("entered", _entered);
 
         void OnTriggerEnter(Collider other)
+        {
+            Rigidbody holder = other.attachedRigidbody;
+            if (_ignoreHeld && holder != null && holder.TryGetComponent(out XRBaseInteractable held) && held.isSelected)
+                _held.Add(new Held { Collider = other, Interactable = held });
+            else
+                Enter(other);
+        }
+
+        void OnTriggerExit(Collider other)
+        {
+            for (int i = _held.Count - 1; i >= 0; i--)
+            {
+                if (_held[i].Collider == other)
+                    _held.RemoveAt(i);
+            }
+        }
+
+        void OnDisable() => _held.Clear();
+
+        void Update()
+        {
+            for (int i = _held.Count - 1; i >= 0; i--)
+            {
+                Held held = _held[i];
+                if (held.Interactable != null && held.Interactable.isSelected)
+                    continue;
+                _held.RemoveAt(i);
+                // Gone or taken away from here by whoever noticed it first.
+                if (held.Collider != null && held.Collider.enabled && held.Collider.gameObject.activeInHierarchy)
+                    Enter(held.Collider);
+            }
+        }
+
+        void Enter(Collider other)
         {
             if (Time.time < _readyTime)
                 return;

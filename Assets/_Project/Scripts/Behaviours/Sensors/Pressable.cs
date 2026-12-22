@@ -18,6 +18,10 @@ namespace VrBaseline.Behaviours.Sensors
         const float ReleaseDepth = 0.4f;
         const float LatchedDepth = 0.5f;
         const float GhostHandRadius = 0.04f;
+        // A character controller stands this much above its skin width on whatever carries it.
+        const float StandingGap = 0.005f;
+        // Queries see a character controller at 80 % of its size: its feet end well above the ground there.
+        const float Reach = 0.35f;
         const float CapReturnSpeed = 0.3f;
 
         static readonly Collider[] s_Hits = new Collider[24];
@@ -89,7 +93,8 @@ namespace VrBaseline.Behaviours.Sensors
             bool player = false;
 
             Vector3 half = new Vector3(_settings.size.x, travel, _settings.size.z) * 0.5f;
-            int count = Physics.OverlapBoxNonAlloc(_transform.TransformPoint(0f, half.y, 0f), half, s_Hits,
+            Vector3 reach = half + Vector3.up * (Reach * 0.5f);
+            int count = Physics.OverlapBoxNonAlloc(_transform.TransformPoint(0f, reach.y, 0f), reach, s_Hits,
                 _transform.rotation, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
@@ -98,6 +103,12 @@ namespace VrBaseline.Behaviours.Sensors
                 bool isPlayer = hit is CharacterController || hit.gameObject.layer == PlayerRig.Layer;
                 // Fixed scenery and the device the button sits on never press it.
                 if (body == null && !isPlayer || hit.transform.IsChildOf(_device))
+                    continue;
+
+                float height = HeightOf(hit, half);
+                if (hit is CharacterController standing)
+                    height = Mathf.Max(0f, height - standing.skinWidth - StandingGap);
+                if (height >= travel)
                     continue;
 
                 GameObject owner = body != null ? body.gameObject : hit.gameObject;
@@ -115,7 +126,7 @@ namespace VrBaseline.Behaviours.Sensors
                     mass += body.mass;
                 }
 
-                float depth = travel - HeightOf(hit, half);
+                float depth = travel - height;
                 if (depth > deepest)
                 {
                     deepest = depth;
@@ -123,7 +134,7 @@ namespace VrBaseline.Behaviours.Sensors
                 }
             }
 
-            if (TagFilter.Accepts(_settings.tags, PlayerTag))
+            if (_settings.ghostHands && TagFilter.Accepts(_settings.tags, PlayerTag))
             {
                 for (int i = 0; i < PhysicsHand.All.Count; i++)
                 {

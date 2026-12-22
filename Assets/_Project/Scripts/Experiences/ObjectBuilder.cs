@@ -19,13 +19,16 @@ namespace VrBaseline.Experiences
         readonly TemplateResolver _resolver;
         readonly ObjectPalette _palette;
         readonly Transform _root;
+        readonly bool _editing;
         readonly Dictionary<string, ObjectData> _spawnCache = new Dictionary<string, ObjectData>();
 
-        public ObjectBuilder(TemplateResolver resolver, ObjectPalette palette, Transform root)
+        // While editing, objects only have their looks and colliders: no physics, no behaviours and no links.
+        public ObjectBuilder(TemplateResolver resolver, ObjectPalette palette, Transform root, bool editing = false)
         {
             _resolver = resolver;
             _palette = palette;
             _root = root;
+            _editing = editing;
         }
 
         // Returns an inactive object; activate it once everything linked to it exists.
@@ -83,7 +86,8 @@ namespace VrBaseline.Experiences
                 if (child.Value.enabled)
                     node.AddPart(child.Key, BuildNode(child.Key, child.Value, target.transform, false));
             }
-            Link(target, node, data.links);
+            if (!_editing)
+                Link(target, node, data.links);
             return node;
         }
 
@@ -92,7 +96,10 @@ namespace VrBaseline.Experiences
             if (!data.enabled)
                 return;
             string type = data.TypeFor(key);
-            if (!BehaviourCatalog.TryGet(type, out BehaviourDefinition definition))
+            bool known = BehaviourCatalog.TryGet(type, out BehaviourDefinition definition);
+            if (_editing && !(known && typeof(IEditVisual).IsAssignableFrom(definition.ComponentType)))
+                return;
+            if (!known)
             {
                 Debug.LogWarning($"'{node.Id}' uses the behaviour '{type}', which needs a newer version of the platform. It is kept in the file but does nothing.");
                 return;
@@ -124,6 +131,16 @@ namespace VrBaseline.Experiences
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (data.solid)
                 AddCollider(shape, data.shape, mesh).sharedMaterial = PhysicsMaterialFor(data.physics);
+            else if (_editing)
+                AddTouchArea(shape, data.shape, mesh);
+        }
+
+        // Lets things without a collider be pointed at while editing, without getting in the way.
+        static void AddTouchArea(GameObject shape, ObjectShape kind, Mesh mesh)
+        {
+            // Triggers must be convex, which a flat mesh is not.
+            Collider area = kind == ObjectShape.Plane ? shape.AddComponent<BoxCollider>() : AddCollider(shape, kind, mesh);
+            area.isTrigger = true;
         }
 
         static Collider AddCollider(GameObject shape, ObjectShape kind, Mesh mesh)

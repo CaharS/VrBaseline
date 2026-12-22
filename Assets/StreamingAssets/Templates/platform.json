@@ -237,7 +237,7 @@
     "battery": {
       "template": "resource",
       "name": "Battery",
-      "description": "Holds charge. Fits the flashlight and the charging station.",
+      "description": "Holds charge and shows it: green is full, red is empty. Fits the flashlight and the charging station.",
       "shape": "Cylinder",
       "size": [0.03, 0.08, 0.03],
       "color": "#3FA65A",
@@ -250,7 +250,11 @@
           "settings": {
             "kind": "battery"
           }
-        }
+        },
+        "color": {}
+      },
+      "links": {
+        "level": { "from": ":resource.fraction", "to": ":color.amount" }
       }
     },
     "magazine": {
@@ -368,7 +372,7 @@
     "blaster": {
       "template": "usable",
       "name": "Blaster",
-      "description": "Each trigger pull uses one round from the magazine and shoots a bullet.",
+      "description": "Each trigger pull uses one round from the magazine and shoots a bullet. The other hand holds the front.",
       "shape": "None",
       "physics": {
         "mass": 0.9
@@ -401,9 +405,22 @@
           "position": [0, -0.05, -0.03],
           "color": "#33373D"
         },
+        "barrel": {
+          "shape": "Cylinder",
+          "size": [0.026, 0.25, 0.026],
+          "position": [0, 0.025, 0.265],
+          "rotation": [90, 0, 0],
+          "color": "#33373D"
+        },
+        "foregrip": {
+          "shape": "Cube",
+          "size": [0.036, 0.045, 0.14],
+          "position": [0, 0, 0.23],
+          "color": "#33373D"
+        },
         "muzzle": {
           "template": "spawner",
-          "position": [0, 0.025, 0.17],
+          "position": [0, 0.025, 0.41],
           "behaviours": {
             "spawner": {
               "settings": {
@@ -434,7 +451,7 @@
         },
         "slot": {
           "template": "socket",
-          "position": [0, -0.07, 0.07],
+          "position": [0, -0.07, 0.04],
           "behaviours": {
             "socket": {
               "settings": {
@@ -468,7 +485,7 @@
     "arrow": {
       "template": "grabbable",
       "name": "Arrow",
-      "description": "What the bow shoots.",
+      "description": "What the bows shoot.",
       "shape": "None",
       "tags": ["arrow"],
       "physics": {
@@ -478,7 +495,9 @@
       "behaviours": {
         "grabbable": {
           "settings": {
-            "fast": true
+            "fast": true,
+            "fixedGrip": true,
+            "gripPosition": [0, 0, -0.25]
           }
         }
       },
@@ -494,13 +513,15 @@
           "size": [0.02, 0.02, 0.04],
           "position": [0, 0, 0.31],
           "color": "#8C949E"
-        }
+        },
+        "feathers": { "shape": "Cube", "size": [0.045, 0.003, 0.08], "position": [0, 0, -0.24], "color": "#C8372D", "solid": false },
+        "feather": { "shape": "Cube", "size": [0.003, 0.045, 0.08], "position": [0, 0, -0.24], "color": "#E8EAED", "solid": false }
       }
     },
     "bow": {
       "template": "grabbable",
       "name": "Bow",
-      "description": "Pull the string back and let go. The further you pull, the faster the arrow.",
+      "description": "Pull the string back and let go. Arrows come by themselves; the further you pull, the faster they fly.",
       "shape": "None",
       "tags": ["bow"],
       "physics": {
@@ -550,41 +571,99 @@
                 "moveSpeed": 12
               }
             }
-          }
-        },
-        "nock": {
-          "template": "spawner",
-          "position": [0, 0.02, 0.2],
-          "behaviours": {
-            "spawner": {
-              "settings": {
-                "template": "arrow",
-                "speed": 28,
-                "maxAlive": 10
-              }
-            },
-            "sound": {
-              "settings": {
-                "frequency": 240,
-                "duration": 0.12,
-                "noise": 0.3
+          },
+          "children": {
+            "nock": {
+              "template": "spawner",
+              "position": [0, 0.02, 0.31],
+              "behaviours": {
+                "spawner": {
+                  "settings": {
+                    "template": "arrow",
+                    "speed": 28,
+                    "maxAlive": 10
+                  }
+                },
+                "sound": {
+                  "settings": {
+                    "frequency": 240,
+                    "duration": 0.12,
+                    "noise": 0.3
+                  }
+                }
               }
             }
           }
         }
       },
       "links": {
+        "load": {
+          "from": "string:mechanism.grabbed",
+          "to": "string/nock:spawner.load"
+        },
         "pull": {
           "from": "string:mechanism.value",
-          "to": "nock:spawner.power"
+          "to": "string/nock:spawner.power"
         },
         "shoot": {
           "from": "string:mechanism.released",
-          "to": "nock:spawner.spawn"
+          "to": "string/nock:spawner.spawn"
         },
         "twang": {
-          "from": "nock:spawner.spawned",
-          "to": "nock:sound.play"
+          "from": "string/nock:spawner.spawned",
+          "to": "string/nock:sound.play"
+        }
+      }
+    },
+    "hunting-bow": {
+      "template": "bow",
+      "name": "Hunting bow",
+      "description": "Take an arrow from the quiver and bring it to the string. The string takes it, then pull and let go.",
+      "children": {
+        "upper": { "color": "#4F6B3A" },
+        "lower": { "color": "#4F6B3A" },
+        "string": {
+          "children": {
+            "nock": { "enabled": false },
+            "rest": {
+              "template": "socket",
+              "position": [0, 0.02, 0.05],
+              "behaviours": {
+                "socket": { "settings": { "acceptTags": ["arrow"], "radius": 0.09, "locked": true, "takesFromHand": true, "onlyFromHand": true } },
+                "socket-launch": { "settings": { "speed": 28 } },
+                "sound": { "settings": { "frequency": 240, "duration": 0.12, "noise": 0.3 } }
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "load": { "enabled": false },
+        "pull": { "to": "string/rest:socket-launch.power" },
+        "shoot": { "to": "string/rest:socket-launch.fire" },
+        "twang": { "from": "string/rest:socket-launch.fired", "to": "string/rest:sound.play" }
+      }
+    },
+    "quiver": {
+      "template": "grabbable",
+      "name": "Quiver",
+      "description": "Never runs out of arrows. Hang it on your hip and take them out by the feathers.",
+      "shape": "None",
+      "tags": ["quiver"],
+      "physics": { "mass": 0.4 },
+      "children": {
+        "body": { "shape": "Cylinder", "size": [0.1, 0.48, 0.1], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "rim": { "shape": "Cylinder", "size": [0.112, 0.03, 0.112], "position": [0, 0, -0.23], "rotation": [90, 0, 0], "color": "#33373D" },
+        "spare1": { "shape": "Cube", "size": [0.03, 0.003, 0.07], "position": [0.028, 0.012, -0.29], "color": "#C8372D", "solid": false },
+        "spare2": { "shape": "Cube", "size": [0.003, 0.03, 0.07], "position": [-0.024, 0.018, -0.285], "color": "#E8EAED", "solid": false },
+        "spare3": { "shape": "Cube", "size": [0.03, 0.003, 0.07], "position": [-0.012, -0.028, -0.28], "color": "#C8372D", "solid": false },
+        "slot": {
+          "template": "socket",
+          "position": [0, 0, -0.34],
+          "behaviours": {
+            "socket": { "settings": { "acceptTags": ["arrow"], "radius": 0.07, "onlyFromHand": true } },
+            "refill": { "settings": { "template": "arrow", "maxAlive": 12 } }
+          }
         }
       }
     },
@@ -596,7 +675,8 @@
         "mechanism": {
           "settings": {
             "min": -40,
-            "max": 40
+            "max": 40,
+            "glide": 0.35
           }
         }
       },
@@ -626,7 +706,8 @@
             "axis": [0, 1, 0],
             "min": 0,
             "max": 100,
-            "breakDistance": 0.6
+            "breakDistance": 0.6,
+            "glide": 1.2
           }
         }
       },
@@ -656,7 +737,8 @@
             "motion": "Slide",
             "axis": [0, 0, -1],
             "min": 0,
-            "max": 0.3
+            "max": 0.3,
+            "glide": 0.6
           }
         }
       },
@@ -708,7 +790,8 @@
           "settings": {
             "axis": [0, 1, 0],
             "min": -180,
-            "max": 180
+            "max": 180,
+            "glide": 1.5
           }
         }
       },
@@ -903,7 +986,7 @@
     "charging-station": {
       "template": "converter",
       "name": "Charging station",
-      "description": "Slowly fills the battery in its slot.",
+      "description": "Slowly fills the battery in its slot and shows how full it is.",
       "size": [0.16, 0.06, 0.16],
       "color": "#33373D",
       "behaviours": {
@@ -934,19 +1017,40 @@
           "template": "lamp",
           "size": [0.025, 0.025, 0.025],
           "position": [0.06, 0.035, -0.06]
+        },
+        "screen": {
+          "shape": "Cube",
+          "size": [0.1, 0.045, 0.008],
+          "position": [-0.015, 0.035, -0.09],
+          "rotation": [-30, 180, 0],
+          "color": "#14171A",
+          "solid": false,
+          "children": {
+            "level": {
+              "position": [0, 0, 0.006],
+              "behaviours": {
+                "text": { "settings": { "text": "#%", "size": 0.034, "width": 0.1, "color": "#6FE08A", "bold": true } }
+              }
+            }
+          }
         }
       },
       "links": {
         "busy": {
           "from": ":converter.running",
           "to": "lamp:light.intensity"
+        },
+        "show": {
+          "from": "slot:socket.charge",
+          "to": "screen/level:text.number",
+          "scale": 100
         }
       }
     },
     "juicer": {
       "template": "converter",
       "name": "Juicer",
-      "description": "Drop fruit in the top, wait, and take the bottle.",
+      "description": "Let fruit go in the top, wait, and take the bottle.",
       "color": "#4C7DB8",
       "behaviours": {
         "converter": {
@@ -954,7 +1058,10 @@
             "inputTags": ["fruit"],
             "duration": 1.5,
             "outputTemplate": "bottle",
-            "outputPosition": [0, 0.3, -0.3]
+            "outputPosition": [0, 0.3, -0.3],
+            "intake": "Shrink",
+            "intakeTime": 0.7,
+            "intakePosition": [0, 0.1, 0]
           }
         },
         "sound": {
@@ -973,7 +1080,8 @@
               "settings": {
                 "size": [0.24, 0.18, 0.24],
                 "tags": ["fruit"],
-                "cooldown": 0.2
+                "cooldown": 0.2,
+                "ignoreHeld": true
               }
             }
           }
@@ -1053,28 +1161,29 @@
         "column": {
           "shape": "Cube",
           "size": [0.06, 0.6, 0.06],
-          "position": [0, 0.4, 0.32],
+          "position": [0, 0.4, 0.26],
           "color": "#33373D"
         },
         "wheel": {
           "template": "steering-wheel",
-          "position": [0, 0.78, 0.22],
+          "position": [0, 0.82, 0.12],
           "rotation": [-55, 0, 0]
         },
         "throttle-post": {
           "shape": "Cube",
-          "size": [0.1, 0.45, 0.14],
-          "position": [0.42, 0.325, 0.05],
+          "size": [0.1, 0.55, 0.14],
+          "position": [0.38, 0.375, 0.04],
           "color": "#33373D"
         },
         "throttle": {
           "template": "lever",
-          "position": [0.42, 0.55, 0.05],
+          "position": [0.38, 0.65, 0.04],
           "behaviours": {
             "mechanism": {
               "settings": {
                 "min": -35,
-                "max": 35
+                "max": 35,
+                "glide": 0
               }
             }
           },
@@ -1084,6 +1193,7 @@
               "position": [0, 0.08, 0]
             },
             "knob": {
+              "size": [0.075, 0.075, 0.075],
               "position": [0, 0.17, 0],
               "color": "#3FA65A"
             }
@@ -1091,13 +1201,13 @@
         },
         "lift-post": {
           "shape": "Cube",
-          "size": [0.1, 0.45, 0.14],
-          "position": [-0.42, 0.325, 0.05],
+          "size": [0.1, 0.55, 0.14],
+          "position": [-0.38, 0.375, 0.04],
           "color": "#33373D"
         },
         "lift": {
           "template": "mechanism",
-          "position": [-0.42, 0.72, 0.05],
+          "position": [-0.38, 0.82, 0.04],
           "behaviours": {
             "mechanism": {
               "settings": {
@@ -1112,7 +1222,7 @@
           "children": {
             "knob": {
               "shape": "Cube",
-              "size": [0.1, 0.04, 0.05],
+              "size": [0.12, 0.05, 0.06],
               "color": "#4C7DB8"
             },
             "rod": {
@@ -1126,13 +1236,14 @@
         },
         "brake": {
           "template": "lever",
-          "position": [0.62, 0.55, -0.05],
+          "position": [0.56, 0.65, 0],
           "behaviours": {
             "mechanism": {
               "settings": {
                 "min": 0,
                 "max": 60,
-                "start": 0
+                "start": 0,
+                "glide": 0
               }
             }
           },
@@ -1151,8 +1262,8 @@
         },
         "brake-post": {
           "shape": "Cube",
-          "size": [0.1, 0.45, 0.14],
-          "position": [0.62, 0.325, -0.05],
+          "size": [0.1, 0.55, 0.14],
+          "position": [0.56, 0.375, 0],
           "color": "#33373D"
         },
         "left-rail": {
