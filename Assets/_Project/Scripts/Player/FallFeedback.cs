@@ -11,7 +11,6 @@ namespace VrBaseline.Player
     {
         const float StartSpeed = 4f;
         const float FullSpeed = 45f;
-        const float ImpactSpeed = 8f;
         const int MaxStreaks = 80;
         const float StreaksPerSecond = 160f;
         const float StreakReach = 9f;
@@ -128,7 +127,7 @@ namespace VrBaseline.Player
         void OnLanded(float speed)
         {
             Stop();
-            if (speed < ImpactSpeed || !_rig.Settings.fallEffects)
+            if (speed < FallDetector.HardLandingSpeed || !_rig.Settings.fallEffects)
                 return;
             float strength = Mathf.InverseLerp(0f, FullSpeed, speed);
             _rush.volume = 1f;
@@ -136,7 +135,8 @@ namespace VrBaseline.Player
             _rush.PlayOneShot(_impactClip, Mathf.Lerp(0.3f, 1f, strength));
             for (int i = 0; i < _haptics.Length; i++)
                 _haptics[i].SendHapticImpulse(Mathf.Lerp(0.4f, 1f, strength), 0.3f);
-            if (_fader != null)
+            // Otherwise the dark lasts until the restart.
+            if (_fader != null && !_rig.Settings.restartAfterFall)
             {
                 _fader.SetAlpha(1f);
                 _fader.FadeTo(0f, _blackoutTime);

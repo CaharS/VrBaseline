@@ -19,6 +19,7 @@ namespace VrBaseline.Tests.Experiences
             settings.player.physicalHead = true;
             settings.player.fallDetection = FallDetectionMethod.HeadRay;
             settings.player.fadeOnFall = true;
+            settings.player.restartAfterFall = true;
             settings.objectGravity = false;
             settings.objectWeight = false;
             settings.oneHandLiftKg = 25f;
@@ -37,6 +38,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsTrue(loaded.player.physicalHead);
             Assert.AreEqual(FallDetectionMethod.HeadRay, loaded.player.fallDetection);
             Assert.IsTrue(loaded.player.fadeOnFall);
+            Assert.IsTrue(loaded.player.restartAfterFall);
             Assert.IsFalse(loaded.objectGravity);
             Assert.IsFalse(loaded.objectWeight);
             Assert.AreEqual(25f, loaded.oneHandLiftKg);
@@ -64,6 +66,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsFalse(loaded.player.physicalHead);
             Assert.AreEqual(FallDetectionMethod.Combined, loaded.player.fallDetection);
             Assert.IsFalse(loaded.player.fadeOnFall);
+            Assert.IsFalse(loaded.player.restartAfterFall);
             Assert.IsTrue(loaded.objectPhysics);
             Assert.IsTrue(loaded.objectGravity);
             Assert.IsTrue(loaded.objectWeight);

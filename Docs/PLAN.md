@@ -1,7 +1,7 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte denendi: Hub, müze, üç deneyim, tırmanma, yuvalar ve performans kabul edildi; bulunan sorunlar düzeltildi ve Mac'te doğrulandı, **düzeltmeler gözlükte henüz denenmedi** (bkz. "Faz 2 gözlük testi ve düzeltmeler"). Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları).
-> Son güncelleme: 2026-12-22
+> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte iki kez denendi ve kabul edildi: ilk testin düzeltmelerinden denenenler çalışıyor, 72 FPS korunuyor. İkinci testten çıkan üç küçük iş (şarjör doldurucu, iki elle tutuş, düşünce karanlık ve yeniden başlatma) Mac'te tamam, **gözlükte henüz denenmedi**. Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları). Yeni aşama: Faz 3b, karakter (5.12).
+> Son güncelleme: 2026-12-23
 
 ## 1. Amaç
 
@@ -121,7 +121,9 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
 | Araçta kenar karartma | Açık / kapalı | Açık |
 | Düşüş efektleri (rüzgâr, çizgiler, titreşim, yere çarpınca karartma) | Açık / kapalı | Açık |
+| Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Press A to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
 | Bel yuvaları | Açık / kapalı | Açık |
+| Vücut (Faz 3b) | Oyuncunun seçimi / belirli bir vücut | Oyuncunun seçimi |
 
 ### 5.5 Kurallar: "bir şey olunca bir şey olsun"
 
@@ -293,11 +295,41 @@ Her zaman ilk sıradaki hazır deneyim. Hem vitrin hem öğretici hem de test al
 - Müze dosyası `platform.json`'dan bir editör komutuyla üretilir. Şablonu olup müzede olmayan nesne testte hata verir, böylece müze hep günceldir.
 - Türevi olmayan base'lere eklenen örnekler: statik (masa), fiziksel (sandık), yuva (kılıf), alan (kale), üretici (top atıcı), koltuk (sandalye). Yazılar için `text` davranışı ve levha base'i eklendi.
 
+### 5.12 Karakter (vücut) — Faz 3b
+
+Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da bu yüzden havada duruyor gibi. İki tür vücut olur:
+
+**İnsan vücutları: sadece görünüş.** Yürüme, tutma ve çarpışma değişmez. Hepsi aynı iskelettir, parçaları açılıp kapanır.
+
+| Vücut | Görünen parçalar |
+|---|---|
+| Full body | Gövde, kollar, bacaklar |
+| Legless | Gövde ve kollar; belden aşağısı yok |
+| Armless | Gövde ve bacaklar; eller havada |
+| Head and arms | Kafa ve kollar; gövde yok |
+| Hands only | Bugünkü hâl |
+
+**Araç vücutlar: hareket de değişir.** Oyuncu aracın kendisidir, dünyayı onun gözünden ve onun boyundan görür, çubuklarla sürer. İlk sürümde elleri ve tutması yoktur.
+
+| Vücut | Neyin üstüne kurulur |
+|---|---|
+| Drone | Uçan platformun `vehicle` davranışı; çubuklar kolların yerini alır |
+| RC car | Yerde giden araç fiziği. Ertelenen araba tipi sürüş burada yapılır |
+
+**Kurallar:**
+- **Ölçülen üç nokta:** kafa ve iki kontrolcü. Boyun, göğüs, bel ve ayaklar bunlardan tahmin edilir. Tahmin tek yerde yapılır; bugün düşme algılama ayakları, bel yuvaları kalçayı ayrı ayrı hesaplıyor, ikisi de buradan okuyacak.
+- **Kollar** omuzdan ele iki kemikli çözümle uzanır. **Bacaklar** yere basar, oyuncu uzaklaşınca adım atar, çömelince bükülür; koltukta oturur, tırmanırken ve düşerken sarkar. Ek paket kullanılmaz.
+- **Kafa** oyuncunun kendisine çizilmez, sadece ikizinde görünür.
+- **Ayna yerine ikiz:** gerçek ayna sahneyi iki kez çizdirir. Onun yerine bir çerçevenin arkasında aynı hareketleri yapan ikinci bir vücut durur.
+- **Maliyet:** bütün vücut tek mesh ve tek malzeme, hedef 1–2 çizim. Vücudun çarpışması yoktur.
+- **Bel yuvaları** görünen kemere takılır. Gövdesiz vücutlarda yalnızca kemer çizilir.
+- **Seçim:** oyuncu vücudunu ve renklerini Hub'daki ikizin karşısında seçer, profilinde saklanır. Deneyim isterse belirli bir vücudu zorunlu kılar (ör. drone görevi). Ayarı olmayan eski dosyalar oyuncunun seçimini kullanır.
+
 ## 6. Etkileşim ve fizik kuralları
 
 - **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
 - Fizik adımı gözlüğün yenileme hızına eşitlenir, yoksa tutulan nesne titrer.
-- **Tutma:** nesne tutulduğu yerden tutulur. Silah gibi nesnelerin kendi tutma noktası ve el pozu olur.
+- **Tutma:** nesne tutulduğu yerden tutulur. Silah gibi nesnelerin kendi tutma noktası ve el pozu olur; nesne boştayken ilk alan el oraya oturur. İki elle tutarken biri bırakınca diğeri olduğu yerde kalır, tutamağa atlamaz.
 - **Tutma türü** nesne bazında seçilir:
   - fizikli (çarpar, içinden geçmez)
   - kinematik (ucuz, içinden geçer)
@@ -330,6 +362,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
 - Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
 - Düşerken yürüme, teleport ve dönüş kapalıdır.
+- Yere çarpınca ekran kararır, 5 sn sonra "Press A to restart" yazar; A deneyimi baştan başlatır.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
 ### 7.2 Eşyalarla fizik
@@ -361,8 +394,9 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 |---|---|---|
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
-| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi, düzeltmeler tekrar denenecek |
+| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 (komut katmanı) Mac'te tamam |
+| **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -421,6 +455,13 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Meyve sıkacağı** eldeki meyveyi almaz, bırakınca alır (`ignoreHeld`). Dönüştürücüde `intake`: `Vanish` (anında), `Shrink` (küçülerek), `SinkIn` (olduğu gibi içine girerek).
 - **Kalasta yürümek:** şehir 80 parçadan yaklaşık 670 parçaya çıktı; pencereler dokusuz bir shader'dan gelir (`Facade.shader`), bütün şehir tek malzemedir ve bölge bölge birlikte çizilir. `facade` malzemesi diğer deneyimlerde de renklendirilerek kullanılabilir. Düşerken rüzgâr sesi, hız çizgileri, artan titreşim, yere çarpınca kısa karartma (`FallFeedback`).
 
+**İkinci gözlük testi (2026-12-23):** zemin altına düşme, platformla duvardan geçme ve şarjörün yanlışlıkla çıkması görülmedi, müze girişinde FPS düzgün. İstenen ve yapılanlar:
+
+- **Şarjör doldurucu** (`ammo-loader`): yuvasına konan şarjörü mermi mermi doldurur (0,15 sn'de bir), ekranı sayar. Müzede boş bir şarjörle, fizik odasında masada. Yuvaya `amount` çıkışı geldi (içindeki kaynağın miktarı).
+- **İki elle tutuş:** tutamaktaki el bırakınca diğer el tutamağa atlıyordu (ölçüm: 23 cm sıçrama, şimdi 0).
+- **Düşünce karanlık:** `restartAfterFall` ayarı, `FallEnding`. Sert iniş 8 m/s üstüdür (yaklaşık bir kat). Karanlıkta hareket kapalıdır, sol Y reset'i çalışır. Edit mode'da devreye girmez.
+- **Karakter:** oyuncu sadağı denerken kendini göremediğini fark etti; 5.12 ve Faz 3b eklendi.
+
 ### Faz 3 — Remix
 
 1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
@@ -445,6 +486,18 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 
 **Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
 **Gözlük testinin asıl odağı:** taşıma ve boyutlandırma isabeti, Miniature modunun konforu, panelin okunurluğu.
+
+### Faz 3b — Karakter
+
+Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
+
+1. **Üst vücut:** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçer.
+2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da ikiz ve renk seçimi, deneyim ayarı.
+3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
+4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
+
+**Bitti:** Hub'da seçilen vücut bütün deneyimlerde görünüyor, sadak kemerde duruyor, drone ve RC araba birer kısa deneyimde oynanıyor, çizim bütçesi korunuyor.
+**Gözlük testinin asıl odağı:** dirsekler gerçek kollara uyuyor mu, aşağı bakınca gövde doğru yerde mi, drone ve RC araba mide bulandırıyor mu.
 
 ### Faz 4 — Kurallar
 
@@ -482,6 +535,7 @@ Müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses c
 | Çizim sayısı: bugünkü 35 nesnelik deneme dosyası 82 ayrı parça çiziyor (uçan platform tek başına 24). Bütçe 100–200, müze bunu aşabilir | Müzeyle birlikte ölçülür. Aynı gövdenin parçaları tek mesh'te birleştirilir, müze odalara bölünür |
 | Kart ve kabloyu birlikte yapmak en pahalı seçenek | Önce kart biter ve tek başına yeter, kablo aynı verinin ikinci görünümüdür |
 | Editörün hissi Mac'te ölçülemiyor | Faz 3'te el araçları panellerden önce yapılır, gerekirse faz ortasında kısa bir ara test istenir |
+| Vücut üç noktadan tahmin ediliyor; dirsek ve bacak gerçeğe uymazsa rahatsız eder | Önce üst vücut denenir. Uymayan parça kapatılabilir, "Hands only" hep kalır |
 | Oyuncu Quest'i zorlayan deneyimler kurabilir | Bütçe göstergesi Faz 3'ten itibaren görünür |
 
 ### Faz 1 çalışma şekli ve kararları
@@ -567,7 +621,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - **Karar:** düşme deneyim ayarlarına uyar. Yerçekimi kapalıysa (ya da joystick ile uçuş açıksa) algılama yapılmaz, oyuncu boşlukta durur. Algılama yöntemi (`fallDetection`) ve düşüşte karartma (`fadeOnFall`, varsayılan kapalı) oyuncu ayarlarına taşındı, bilek panelinde görünür. `FallDetector` şimdilik sahne bileşeni, Core iskeletinde rig'e geçecek.
 - Düşme algılama (`Player/FallDetector`, sahne bileşeni): a) `HeadRay`: kafadan aşağı ışın. b) `FootEstimate`: göz → boyun ofsetinden iki ayak noktası. Gövde yönü kafayı ancak 45°'yi aşınca izler. Bir ayak zemindeyse düşülmez. c) `Combined`: a ve b ikisi birden 0,25 sn boyunca zemin bulamazsa düşülür (varsayılan). a ve b anında tetikler.
 - Yöntem bilek panelinden değişir (sağ B kısayolu Faz 2'de kaldırıldı). Her düşüş ve iniş konsola yazılır.
-- **Karar:** düşüş deneyimin kendisi, yarıda kesilmez. Oyuncu hava direnci olmadan 10 m/s² ile (hız sınırı yok) 500 m yere kadar düşer: yaklaşık 10 sn, inişte 100 m/s, iner ve orada kalır. Başa dönüş yalnızca oyuncunun kendi reset'iyle (sol Y basılı tut) olur. Düşerken gövde hiçbir şeye çarpmaz ve XRI yerçekimi durdurulur. Kafanın altındaki ilk zemine (çıkılan kenarın 30 cm altından itibaren) inilir, sonra gövde çarpışması ve XRI yerçekimi geri gelir. Karartma açıksa ekran düşüşte kararır, inişte açılır. Sokağa collider eklendi. `Respawner`'ın güvenlik yüksekliği -530 m (zeminin altı). İniş ya da reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
+- **Karar:** düşüş deneyimin kendisi, yarıda kesilmez. Oyuncu hava direnci olmadan 10 m/s² ile (hız sınırı yok) 500 m yere kadar düşer: yaklaşık 10 sn, inişte 100 m/s, iner ve orada kalır. Başa dönüş yalnızca oyuncunun kendi reset'iyle (sol Y basılı tut) olur. (2026-12-23'te değişti: Kalasta yürümek'te inişte ekran kararır ve A ile baştan başlanır.) Düşerken gövde hiçbir şeye çarpmaz ve XRI yerçekimi durdurulur. Kafanın altındaki ilk zemine (çıkılan kenarın 30 cm altından itibaren) inilir, sonra gövde çarpışması ve XRI yerçekimi geri gelir. Karartma açıksa ekran düşüşte kararır, inişte açılır. Sokağa collider eklendi. `Respawner`'ın güvenlik yüksekliği -530 m (zeminin altı). İniş ya da reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
 - Mac'te ölçülen: kalas ortasından 35 cm yana çıkınca HeadRay düşürdü. 20 cm'de (kafa boşlukta, bir ayak kalasta) Combined ve FootEstimate düşürmedi. 45 cm'de Combined düşürdü. Yerçekimi kapalıyken kalas dışında havada kaldı. Açılınca 5,5 sn'de 151 m düştü (½·10·t² ile uyumlu), 499 m sonra 99,9 m/s ile sokağa indi, kendiliğinden başa dönmedi. Karartma düşüşte 1, inişte 0 oldu.
 
 **Ortaya kafa vurmak (`HeadBall.unity`):**

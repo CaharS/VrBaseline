@@ -381,6 +381,7 @@ MonoBehaviour:
       fallDetection: 2
       fadeOnFall: 0
       fallEffects: 1
+      restartAfterFall: 0
       climb: 1
       climbFatigue: 0
       playerKg: 75
@@ -739,6 +740,7 @@ GameObject:
   - component: {fileID: 1043466601}
   - component: {fileID: 1043466600}
   - component: {fileID: 1043466602}
+  - component: {fileID: 1043466603}
   m_Layer: 0
   m_Name: Fall Detector
   m_TagString: Untagged
@@ -809,6 +811,46 @@ MonoBehaviour:
   _volume: 0.8
   _streakOpacity: 0.35
   _blackoutTime: 0.5
+--- !u!114 &1043466603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043466599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c8b65a78113468aa5dfef69742e0ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Experiences.FallEnding
+  _session: {fileID: 507616486}
+  _detector: {fileID: 1043466600}
+  _rig: {fileID: 1135429847}
+  _respawner: {fileID: 1135429844}
+  _fader: {fileID: 1135429845}
+  _head: {fileID: 1860993742}
+  _promptDelay: 5
+  _prompt: 'You fell
+
+    <size=60%>Press A to restart</size>'
+  _restartAction:
+    m_Name: Restart
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 6e08bfc3-ae48-4481-a188-6312796ad861
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: bda66f01-8aa3-4c36-966b-b3159f04ed75
+      m_Path: <XRController>{RightHand}/{PrimaryButton}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Restart
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &1073576768
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,6 +897,7 @@ MonoBehaviour:
       fallDetection: 2
       fadeOnFall: 0
       fallEffects: 1
+      restartAfterFall: 0
       climb: 1
       climbFatigue: 0
       playerKg: 75

@@ -23,6 +23,8 @@ namespace VrBaseline.Player
         public bool fadeOnFall;
         // Rushing air, streaks and rumbling hands on a long fall.
         public bool fallEffects = true;
+        // A hard landing ends the round: the screen stays dark until the player starts again.
+        public bool restartAfterFall;
         public bool climb = true;
         public bool climbFatigue;
         [Range(30f, 150f)] public float playerKg = 75f;

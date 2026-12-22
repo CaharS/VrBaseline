@@ -41,6 +41,7 @@ namespace VrBaseline.Editor
         {
             ["juicer"] = new[] { "apple", "apple" },
             ["charging-station"] = new[] { "battery" },
+            ["ammo-loader"] = new[] { EmptyMagazine },
             ["blaster"] = new[] { "magazine" },
             ["goal"] = new[] { "ball", "ball" },
             ["hunting-bow"] = new[] { "quiver" },
@@ -48,6 +49,9 @@ namespace VrBaseline.Editor
         };
 
         const float ExtraGap = 0.12f;
+
+        // Not a template: a magazine with nothing in it, so that there is something to load.
+        const string EmptyMagazine = "magazine:empty";
 
         // Too big for a stand; it waits in the yard behind the hall.
         const string YardItem = "hover-platform";
@@ -167,7 +171,8 @@ namespace VrBaseline.Editor
             float extraWidth = 0f;
             for (int i = 0; i < extras.Length; i++)
             {
-                TryMeasure(builder, extras[i], resolver.ResolveTemplate(extras[i]), Vector3.zero, out extraBounds[i]);
+                string template = TemplateOf(extras[i]);
+                TryMeasure(builder, template, resolver.ResolveTemplate(template), Vector3.zero, out extraBounds[i]);
                 extraWidth += extraBounds[i].size.z + ExtraGap;
             }
             float width = Mathf.Max(0.75f, bounds.size.z + extraWidth + 0.3f);
@@ -202,11 +207,14 @@ namespace VrBaseline.Editor
             {
                 Bounds extra = extraBounds[i];
                 z += ExtraGap + extra.size.z * 0.5f;
-                museum.objects[$"extra-{id}-{i + 1}"] = new JObject
+                var companion = new JObject
                 {
-                    ["template"] = extras[i],
+                    ["template"] = TemplateOf(extras[i]),
                     ["position"] = Vector(new Vector3(x + (onFloor ? side.Outward.x * 0.5f : 0f) - extra.center.x, ground - extra.min.y + 0.01f, z - extra.center.z)),
                 };
+                if (extras[i] == EmptyMagazine)
+                    companion["behaviours"] = JObject.Parse("{ \"resource\": { \"settings\": { \"amount\": 0 } } }");
+                museum.objects[$"extra-{id}-{i + 1}"] = companion;
                 z += extra.size.z * 0.5f;
             }
 
@@ -222,6 +230,8 @@ namespace VrBaseline.Editor
             museum.objects["label-" + id] = Board(label, side.LookYaw + 180f, new Vector2(labelWidth, 0.4f), data.name, data.description, 0.06f, 0.04f);
             return at + width;
         }
+
+        static string TemplateOf(string extra) => extra == EmptyMagazine ? "magazine" : extra;
 
         // Controls light a lamp, so there is something to control.
         static void AddLamp(ExperienceData museum, string id, ObjectData data, Vector3 wall, float height)

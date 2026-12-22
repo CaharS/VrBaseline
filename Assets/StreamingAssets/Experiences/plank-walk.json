@@ -4,7 +4,8 @@
   "settings": {
     "player": {
       "smoothMove": false,
-      "teleport": false
+      "teleport": false,
+      "restartAfterFall": true
     }
   },
   "spawn": {

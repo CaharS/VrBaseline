@@ -210,7 +210,13 @@ namespace VrBaseline.Behaviours.Objects
                 _body.useGravity = _gravity;
             ReportHeld(args.interactorObject.transform);
             if (_grab.isSelected)
+            {
+                // Only the first grab goes to the grip point. A hand left behind by the other one keeps its place.
+                if (!(args.interactorObject is XRSocketInteractor))
+                    _grab.useDynamicAttach = true;
                 return;
+            }
+            _grab.useDynamicAttach = _gripPoint == null;
             _maxHands = 0;
             _stretchTime = 0f;
             _carryFrame = null;

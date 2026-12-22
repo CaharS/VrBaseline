@@ -12,6 +12,9 @@ namespace VrBaseline.Player
     // come from the player settings.
     public class FallDetector : MonoBehaviour
     {
+        // Landing faster than this hurts; about a storey.
+        public const float HardLandingSpeed = 8f;
+
         const float LandingProbeLift = 0.1f;
 
         [SerializeField] XROrigin _origin;

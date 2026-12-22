@@ -38,6 +38,8 @@ namespace VrBaseline.Player
         public bool IsClimbing { get; private set; }
         public bool IsSeated { get; private set; }
         public bool IsFalling { get; private set; }
+        // Lying in the dark after a hard landing.
+        public bool IsDown { get; private set; }
 
         // Held up by the hands or a seat, so nothing may drop the player.
         public bool IsSupported => IsClimbing || IsSeated;
@@ -60,6 +62,12 @@ namespace VrBaseline.Player
             IsFalling = falling;
             ApplyLocomotion();
             ApplyBody();
+        }
+
+        internal void SetDown(bool down)
+        {
+            IsDown = down;
+            ApplyLocomotion();
         }
 
         // The body would be pushed around by the vehicle it sits in, and a fall passes everything on its way.
@@ -115,15 +123,16 @@ namespace VrBaseline.Player
             SettingsApplied?.Invoke();
         }
 
-        // Sticks and teleport rest while the player is climbing, seated or falling; a seat also keeps its own direction.
+        // Sticks and teleport rest while the player is climbing, seated, falling or down; a seat also keeps its own direction.
         void ApplyLocomotion()
         {
             if (_settings == null)
                 return;
-            _move.enabled = _settings.smoothMove && !IsSupported && !IsFalling;
-            _teleport.SetAllowed(_settings.teleport && !IsSupported && !IsFalling);
-            _snapTurn.enabled = _settings.turn == TurnMode.Snap && !IsSeated && !IsFalling;
-            _smoothTurn.enabled = _settings.turn == TurnMode.Smooth && !IsSeated && !IsFalling;
+            bool helpless = IsFalling || IsDown;
+            _move.enabled = _settings.smoothMove && !IsSupported && !helpless;
+            _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless);
+            _snapTurn.enabled = _settings.turn == TurnMode.Snap && !IsSeated && !helpless;
+            _smoothTurn.enabled = _settings.turn == TurnMode.Smooth && !IsSeated && !helpless;
         }
     }
 }

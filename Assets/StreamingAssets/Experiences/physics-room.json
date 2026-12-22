@@ -154,13 +154,17 @@
     },
     "blaster": {
       "template": "blaster",
-      "position": [0.2, 0.775, 1.1],
+      "position": [0.2, 0.775, 0.97],
       "rotation": [0, 0, 90]
     },
     "spare-magazine": {
       "template": "magazine",
       "position": [0.42, 0.775, 1.05],
       "rotation": [90, 0, 0]
+    },
+    "ammo-loader": {
+      "template": "ammo-loader",
+      "position": [-0.42, 0.78, 1.27]
     },
     "long-plank": {
       "template": "grabbable",

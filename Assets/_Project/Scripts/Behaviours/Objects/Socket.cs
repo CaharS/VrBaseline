@@ -40,6 +40,7 @@ namespace VrBaseline.Behaviours.Objects
         readonly EventPort _removed = new EventPort();
         readonly ValuePort _filled = new ValuePort();
         readonly ValuePort _charge = new ValuePort();
+        readonly ValuePort _amount = new ValuePort();
         IObjectSpawner _spawner;
         string _startWith;
         Transform _device;
@@ -95,6 +96,7 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("filled", _filled);
             // How full the resource inside is, 0..1; 0 without one.
             ports.Output("charge", _charge);
+            ports.Output("amount", _amount);
         }
 
         bool IXRSelectFilter.canProcess => isActiveAndEnabled;
@@ -159,6 +161,7 @@ namespace VrBaseline.Behaviours.Objects
                 RestoreSeated();
             }
             _charge.Set(SeatedResource != null ? SeatedResource.Fraction : 0f);
+            _amount.Set(SeatedResource != null ? SeatedResource.Amount : 0f);
             if (_takesFromHand && socketActive && !hasSelection && interactablesHovered.Count > 0)
                 TakeFromHand(interactablesHovered[0] as IXRSelectInteractable);
         }
