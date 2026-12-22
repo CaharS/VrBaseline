@@ -1,0 +1,13 @@
+{
+  "experiences": [
+    {
+      "file": "museum",
+      "manifest": {
+        "id": "builtin-museum",
+        "name": "Museum",
+        "author": "VrBaseline",
+        "description": "Every base object and what can be made from it. The best place to start."
+      }
+    }
+  ]
+}

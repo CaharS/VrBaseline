@@ -11,7 +11,7 @@ namespace VrBaseline.Experiences
     // configured and linked before any of them wakes up.
     public sealed class ObjectBuilder : IObjectSpawner
     {
-        const string ShapeName = "Shape";
+        internal const string ShapeName = "Shape";
 
         static readonly Dictionary<ObjectShape, Mesh> s_Meshes = new Dictionary<ObjectShape, Mesh>();
         static readonly Dictionary<Vector2, PhysicsMaterial> s_PhysicsMaterials = new Dictionary<Vector2, PhysicsMaterial>();

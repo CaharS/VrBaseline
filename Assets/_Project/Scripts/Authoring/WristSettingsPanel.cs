@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VrBaseline.Experiences;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -10,10 +11,10 @@ namespace VrBaseline.Authoring
     public class WristSettingsPanel : MonoBehaviour
     {
         const int RowsPerPage = 8;
+        const float FrameRateInterval = 0.5f;
 
         [SerializeField] Transform _head;
-        [Tooltip("Ray used to operate the panel. Active only while the panel is visible.")]
-        [SerializeField] GameObject _uiRay;
+        [SerializeField] PanelPointer _pointer;
         [SerializeField] bool _openOnWristLook = true;
         [SerializeField] float _showAngle = 35f;
         [SerializeField] float _hideAngle = 50f;
@@ -26,6 +27,8 @@ namespace VrBaseline.Authoring
 
         Transform _transform;
         ExperienceSettingsSource _source;
+        // Missing in test scenes, which have no hub to go back to.
+        ExperienceSession _session;
         IReadOnlyList<SettingSection> _sections;
         SettingsPanelView _view;
         float _showCos;
@@ -36,6 +39,8 @@ namespace VrBaseline.Authoring
         bool _pinned;
         bool _suppressed;
         bool _togglePressed;
+        int _frames;
+        float _frameTime;
 
         void Awake()
         {
@@ -86,6 +91,19 @@ namespace VrBaseline.Authoring
             bool show = _pinned || _looking && !_suppressed;
             if (show != _visible)
                 SetVisible(show);
+            if (_visible)
+                CountFrame();
+        }
+
+        void CountFrame()
+        {
+            _frames++;
+            _frameTime += Time.unscaledDeltaTime;
+            if (_frameTime < FrameRateInterval)
+                return;
+            _view.SetFrameRate(Mathf.RoundToInt(_frames / _frameTime));
+            _frames = 0;
+            _frameTime = 0f;
         }
 
         void OnTogglePerformed(InputAction.CallbackContext context) => _togglePressed = true;
@@ -120,13 +138,14 @@ namespace VrBaseline.Authoring
             _visible = visible;
             if (_view != null)
                 _view.Root.SetActive(visible);
-            if (_uiRay != null)
-                _uiRay.SetActive(visible);
+            if (_pointer != null)
+                _pointer.SetInUse(this, visible);
 
             if (visible)
             {
                 _source.SettingsApplied -= OnSettingsApplied;
                 _source.SettingsApplied += OnSettingsApplied;
+                _view.ShowExperienceButtons(_session != null && !_session.InHub);
                 ShowPage(_page);
             }
             else if (_source != null)
@@ -144,6 +163,7 @@ namespace VrBaseline.Authoring
             if (_view != null)
                 return true;
 
+            _session = FindAnyObjectByType<ExperienceSession>();
             _sections = SettingsSchema.Build(typeof(ExperienceSettings));
             for (int s = 0; s < _sections.Count; s++)
             {
@@ -152,7 +172,8 @@ namespace VrBaseline.Authoring
             }
 
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
-            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange);
+            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange,
+                () => OnSessionButton(false), () => OnSessionButton(true));
             return true;
         }
 
@@ -196,6 +217,16 @@ namespace VrBaseline.Authoring
         }
 
         void OnPageChange(int direction) => ShowPage(_page + direction);
+
+        void OnSessionButton(bool restart)
+        {
+            _pinned = false;
+            _suppressed = _looking;
+            if (restart)
+                _session.Restart();
+            else
+                _session.ReturnToHub();
+        }
 
         void OnSettingsApplied()
         {

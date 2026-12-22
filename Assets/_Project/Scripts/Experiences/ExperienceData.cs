@@ -10,6 +10,8 @@ namespace VrBaseline.Experiences
         public string name = "";
         // Null leaves the running settings alone.
         public ExperienceSettings settings;
+        public SpawnData spawn = new SpawnData();
+        public EnvironmentData environment = new EnvironmentData();
         public Dictionary<string, JObject> templates = new Dictionary<string, JObject>();
         public Dictionary<string, JObject> objects = new Dictionary<string, JObject>();
         // Between placed objects; paths start with the object's id.

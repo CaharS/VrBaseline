@@ -9,7 +9,7 @@ namespace VrBaseline.Behaviours.Sensors
 {
     // Trigger volume: an object passing the filter plays the effects. Cooldown keeps a bouncing ball to one hit.
     [CatalogBehaviour("area", typeof(AreaSettings))]
-    public class AreaSensor : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class AreaSensor : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour
     {
         [SerializeField] TagFilter _filter = new TagFilter();
         [SerializeField] float _cooldown = 1f;

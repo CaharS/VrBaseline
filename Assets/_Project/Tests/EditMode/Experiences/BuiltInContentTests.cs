@@ -1,0 +1,101 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using VrBaseline.Experiences;
+
+namespace VrBaseline.Tests.Experiences
+{
+    public class BuiltInContentTests
+    {
+        GameObject _root;
+        ObjectPalette _palette;
+
+        static string Read(string path) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, path));
+
+        static Dictionary<string, JObject> Templates() =>
+            ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates)).templates;
+
+        static IEnumerable<string> IndexedFiles() =>
+            ExperienceLibrary.ReadIndex(Read(ContentFiles.BuiltInIndex)).Select(entry => entry.Location);
+
+        [SetUp]
+        public void SetUp()
+        {
+            _root = new GameObject("Root");
+            _palette = UnityEditor.AssetDatabase.LoadAssetAtPath<ObjectPalette>("Assets/_Project/Config/ObjectPalette.asset");
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_root);
+
+        [Test]
+        public void IndexEntriesAreComplete()
+        {
+            List<LibraryEntry> entries = ExperienceLibrary.ReadIndex(Read(ContentFiles.BuiltInIndex));
+
+            Assert.IsNotEmpty(entries);
+            CollectionAssert.AllItemsAreUnique(entries.Select(entry => entry.Manifest.id));
+            foreach (LibraryEntry entry in entries)
+            {
+                Assert.IsNotEmpty(entry.Manifest.id, entry.Location);
+                Assert.IsNotEmpty(entry.Manifest.name, entry.Location);
+                Assert.IsNotEmpty(entry.Manifest.author, entry.Location);
+            }
+        }
+
+        // Broken objects and links only log, so any log fails the test.
+        [TestCaseSource(nameof(IndexedFiles))]
+        public void BuiltInExperienceBuildsWithoutWarnings(string file)
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile(file)));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            var builder = new ObjectBuilder(resolver, _palette, _root.transform);
+            var built = new Dictionary<string, ExperienceObject>();
+            foreach (KeyValuePair<string, JObject> entry in data.objects)
+                built.Add(entry.Key, builder.Build(entry.Key, resolver.Resolve(entry.Value)));
+
+            ObjectBuilder.Link(_root, id => built.TryGetValue(id, out ExperienceObject found) ? found : null, data.links);
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        // Fails after adding a template: run VrBaseline > Build Museum.
+        [Test]
+        public void EveryTemplateIsInTheMuseum()
+        {
+            var museum = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("museum")));
+            foreach (string id in Templates().Keys)
+                Assert.IsTrue(museum.objects.ContainsKey("item-" + id) || museum.objects.ContainsKey("board-" + id), id + " is not in the museum");
+        }
+
+        [Test]
+        public void EveryTemplateIsDescribed()
+        {
+            foreach (KeyValuePair<string, JObject> template in Templates())
+                Assert.IsNotEmpty(template.Value.Value<string>("description") ?? "", template.Key);
+        }
+
+        [Test]
+        public void CoverSizeIsReadFromTheHeader()
+        {
+            var texture = new Texture2D(48, 32, TextureFormat.RGB24, false);
+            byte[] jpeg = texture.EncodeToJPG();
+            Object.DestroyImmediate(texture);
+
+            Assert.IsTrue(CoverImage.TryReadSize(jpeg, out int width, out int height));
+            Assert.AreEqual(48, width);
+            Assert.AreEqual(32, height);
+            Assert.IsFalse(CoverImage.TryReadSize(null, out _, out _));
+            Assert.IsFalse(CoverImage.TryReadSize(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0 }, out _, out _));
+        }
+
+        // Claims to be 65535 pixels wide: never decoded.
+        [Test]
+        public void HugeCoversAreNotDecoded() =>
+            Assert.IsNull(CoverImage.Decode(new byte[] { 0xFF, 0xD8, 0xFF, 0xC0, 0, 17, 8, 0xFF, 0xFF, 0xFF, 0xFF, 3 }));
+    }
+}

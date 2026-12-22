@@ -81,6 +81,13 @@ namespace VrBaseline.Core
                 _routine = StartCoroutine(RespawnRoutine());
         }
 
+        // At once and without a fade, for whoever already has the screen dark.
+        public void PlaceAtSpawn()
+        {
+            MoveToSpawn();
+            Respawned?.Invoke();
+        }
+
         void OnResetPerformed(InputAction.CallbackContext context)
         {
             Debug.Log("Respawn requested by " + context.control.path);
@@ -95,8 +102,7 @@ namespace VrBaseline.Core
                 yield return _fadeOutWait;
             }
 
-            MoveToSpawn();
-            Respawned?.Invoke();
+            PlaceAtSpawn();
 
             if (_fader != null)
                 _fader.FadeTo(0f, _fadeInTime);

@@ -14,8 +14,11 @@ namespace VrBaseline.Experiences
         const string BehavioursField = "behaviours";
         const string LinksField = "links";
         const int MaxDepth = 16;
+        // A few templates nested in each other can multiply into millions of parts.
+        internal const int MaxParts = 2000;
 
         readonly List<IReadOnlyDictionary<string, JObject>> _libraries = new List<IReadOnlyDictionary<string, JObject>>();
+        int _parts;
 
         public TemplateResolver(params IReadOnlyDictionary<string, JObject>[] libraries)
         {
@@ -39,8 +42,12 @@ namespace VrBaseline.Experiences
 
         public ObjectData ResolveTemplate(string id) => Resolve(new JObject { [TemplateField] = id });
 
-        // Throws when a template is missing or contains itself.
-        public ObjectData Resolve(JObject changes) => Normalize(Expand(changes, 0));
+        // Throws when a template is missing or contains itself, or when the object has too many parts.
+        public ObjectData Resolve(JObject changes)
+        {
+            _parts = 0;
+            return Normalize(Expand(changes, 0));
+        }
 
         // The smallest form that resolves to the same object: what goes into files.
         public JObject Reduce(ObjectData data)
@@ -123,6 +130,8 @@ namespace VrBaseline.Experiences
         {
             if (depth > MaxDepth)
                 throw new InvalidOperationException($"Template '{TemplateOf(changes)}' contains itself.");
+            if (++_parts > MaxParts)
+                throw new InvalidOperationException($"An object may have at most {MaxParts} parts.");
             JObject merged = Flatten(changes);
             if (merged[ChildrenField] is JObject children)
             {

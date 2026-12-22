@@ -16,6 +16,47 @@ namespace VrBaseline.Experiences
             return used;
         }
 
+        // Every behaviour the experience needs, with the version it is made for. Ones this platform does not
+        // know are listed too, so another player's library can warn before opening it.
+        public static Dictionary<string, int> CollectBehaviours(ExperienceData experience, TemplateResolver resolver)
+        {
+            var used = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
+            foreach (JObject node in experience.objects.Values)
+                VisitBehaviours(node, used);
+            foreach (string id in Collect(experience, resolver))
+            {
+                if (resolver.TryGetTemplate(id, out JObject template))
+                    VisitBehaviours(template, used);
+            }
+            return new Dictionary<string, int>(used);
+        }
+
+        static void VisitBehaviours(JObject node, SortedDictionary<string, int> used)
+        {
+            if (node["behaviours"] is JObject behaviours)
+            {
+                foreach (JProperty behaviour in behaviours.Properties())
+                {
+                    string type = TypeOf(behaviour);
+                    int version = BehaviourCatalog.TryGet(type, out BehaviourDefinition definition)
+                        ? definition.Version
+                        : behaviour.Value.Value<int?>("version") ?? 1;
+                    if (!used.TryGetValue(type, out int known) || known < version)
+                        used[type] = version;
+                }
+            }
+            if (!(node["children"] is JObject children))
+                return;
+            foreach (JProperty child in children.Properties())
+                VisitBehaviours((JObject)child.Value, used);
+        }
+
+        static string TypeOf(JProperty behaviour)
+        {
+            string type = behaviour.Value.Value<string>("type");
+            return string.IsNullOrEmpty(type) ? behaviour.Name : type;
+        }
+
         static void Visit(JObject node, TemplateResolver resolver, HashSet<string> used)
         {
             Use(node.Value<string>("template"), resolver, used);
@@ -28,9 +69,7 @@ namespace VrBaseline.Experiences
                 return;
             foreach (JProperty behaviour in behaviours.Properties())
             {
-                string type = behaviour.Value.Value<string>("type");
-                if (string.IsNullOrEmpty(type))
-                    type = behaviour.Name;
+                string type = TypeOf(behaviour);
                 if (!(behaviour.Value["settings"] is JObject settings) || !BehaviourCatalog.TryGet(type, out BehaviourDefinition definition))
                     continue;
                 foreach (FieldInfo field in definition.SettingsType.GetFields())

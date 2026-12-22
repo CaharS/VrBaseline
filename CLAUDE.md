@@ -21,7 +21,8 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 - **Before creating or moving any file, load the `project-structure` skill** (full map, dependency direction, check script). Run its check at the end of such tasks.
 - `Assets/Samples/XR Interaction Toolkit/` = Starter Assets, reference and temporary rig only. Don't edit it (package updates overwrite it); copy what you need into `_Project` and make it lean.
 - Base objects and variants are JSON templates in `Assets/StreamingAssets/Templates/platform.json`; built-in experiences are in `Assets/StreamingAssets/Experiences/`.
-- Build scene: `Assets/Scenes/BasicScene.unity` (until the Core scene exists).
+- Build scene: `Assets/_Project/Scenes/Core.unity` (rig, session, Hub). Experiences are loaded into it.
+- After changing `platform.json`, run `VrBaseline > Build Museum`; a test fails when the museum is out of date.
 - Ignore: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `_PackageBackup/`, generated `*.csproj` / `*.slnx`.
 
 ## Architecture Invariants

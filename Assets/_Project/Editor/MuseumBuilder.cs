@@ -1,0 +1,328 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
+using UnityEditor;
+using UnityEngine;
+using VrBaseline.Experiences;
+
+namespace VrBaseline.Editor
+{
+    // Writes the museum experience from the platform templates: a stand for every base with its variants beside
+    // it. Run it after changing platform.json; a test fails when a template is missing from the museum.
+    public static class MuseumBuilder
+    {
+        const string PalettePath = "Assets/_Project/Config/ObjectPalette.asset";
+        const float WallX = 4f;
+        const float WallHeight = 3.2f;
+        const float FirstStand = 2f;
+        const float StandGap = 1.2f;
+        const float PedestalHeight = 0.85f;
+        const float TallItem = 1.6f;
+        const float LabelWidth = 0.95f;
+        const float YardDepth = 24f;
+
+        const string FloorColor = "#A9B1BA";
+        const string WallColor = "#E1E5E9";
+        const string PedestalColor = "#33373D";
+
+        // These are looked at from the side they face, unlike tools, which point away from the hand.
+        static readonly HashSet<string> s_FacingVisitor = new HashSet<string>
+            { "goal", "ball-launcher", "seat", "chair", "holster", "sign" };
+
+        static readonly HashSet<string> s_OnFloor = new HashSet<string>
+            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical" };
+
+        // These fall over when they stand.
+        static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow" };
+
+        // Things an item needs to be tried out.
+        static readonly Dictionary<string, string[]> s_Extras = new Dictionary<string, string[]>
+        {
+            ["juicer"] = new[] { "apple", "apple" },
+            ["charging-station"] = new[] { "battery" },
+            ["blaster"] = new[] { "magazine" },
+            ["goal"] = new[] { "ball", "ball" },
+        };
+
+        // Too big for a stand; it waits in the yard behind the hall.
+        const string YardItem = "hover-platform";
+
+        sealed class Side
+        {
+            public float X;
+            public float LookYaw;
+            public float End = FirstStand;
+
+            public Vector3 Outward => X < 0f ? Vector3.right : Vector3.left;
+        }
+
+        [MenuItem("VrBaseline/Build Museum")]
+        public static void Build()
+        {
+            string templates = Path.Combine(Application.streamingAssetsPath, ContentFiles.PlatformTemplates);
+            var platform = ExperienceJson.ParseFile<TemplateLibrary>(File.ReadAllText(templates));
+            var palette = AssetDatabase.LoadAssetAtPath<ObjectPalette>(PalettePath);
+            var holder = new GameObject("Museum Measuring") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                ExperienceData museum = Generate(platform.templates, palette, holder.transform);
+                string path = Path.Combine(Application.streamingAssetsPath, ContentFiles.ExperienceFile("museum"));
+                File.WriteAllText(path, InlineNumbers(ExperienceJson.Write(museum)) + "\n");
+                AssetDatabase.Refresh();
+                Debug.Log($"Museum written with {museum.objects.Count} objects.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(holder);
+            }
+        }
+
+        static ExperienceData Generate(Dictionary<string, JObject> templates, ObjectPalette palette, Transform holder)
+        {
+            var museum = new ExperienceData { name = "Museum" };
+            var resolver = new TemplateResolver(templates);
+            var builder = new ObjectBuilder(resolver, palette, holder);
+            var left = new Side { X = -WallX, LookYaw = 270f };
+            var right = new Side { X = WallX, LookYaw = 90f };
+
+            foreach (KeyValuePair<string, List<string>> stand in CollectStands(templates))
+            {
+                Side side = left.End <= right.End ? left : right;
+                AddStand(museum, resolver, builder, side, stand.Key, stand.Value);
+            }
+
+            float end = Mathf.Max(left.End, right.End) + 1f;
+            AddYard(museum, resolver, end);
+            AddRoom(museum, end);
+            return museum;
+        }
+
+        // Every template that is not based on another one, or that others are based on, gets its own stand.
+        static Dictionary<string, List<string>> CollectStands(Dictionary<string, JObject> templates)
+        {
+            var parents = new HashSet<string>();
+            foreach (JObject template in templates.Values)
+                parents.Add(template.Value<string>("template") ?? "");
+
+            var stands = new Dictionary<string, List<string>>();
+            foreach (string id in templates.Keys)
+            {
+                if (IsStand(id, templates, parents))
+                    stands.Add(id, new List<string>());
+            }
+            foreach (string id in templates.Keys)
+            {
+                if (IsStand(id, templates, parents))
+                    continue;
+                string parent = id;
+                while (!stands.ContainsKey(parent))
+                    parent = templates[parent].Value<string>("template");
+                stands[parent].Add(id);
+            }
+            return stands;
+        }
+
+        // A variant of a variant (steering wheel) stays with its family instead of starting a stand.
+        static bool IsStand(string id, Dictionary<string, JObject> templates, HashSet<string> parents)
+        {
+            string parent = templates[id].Value<string>("template") ?? "";
+            bool addsAbility = templates[id]["behaviours"] is JObject;
+            return parent.Length == 0 || parents.Contains(id) && addsAbility && parent == "grabbable";
+        }
+
+        static void AddStand(ExperienceData museum, TemplateResolver resolver, ObjectBuilder builder, Side side, string id, List<string> variants)
+        {
+            float start = side.End;
+            var items = new List<string> { id };
+            items.AddRange(variants);
+            items.Remove(YardItem);
+            float at = start;
+            foreach (string item in items)
+                at = AddItem(museum, resolver, builder, side, item, at);
+            at = Mathf.Max(at, start + 1.6f);
+
+            float center = (start + at) * 0.5f;
+            ObjectData data = resolver.ResolveTemplate(id);
+            var board = new Vector3(side.X, 2.65f, center) + side.Outward * 0.12f;
+            float width = Mathf.Min(at - start, 2.6f);
+            museum.objects["board-" + id] = Board(board, side.LookYaw + 180f, new Vector2(width, 0.62f), data.name, data.description, 0.13f, 0.075f);
+            side.End = at + StandGap;
+        }
+
+        static float AddItem(ExperienceData museum, TemplateResolver resolver, ObjectBuilder builder, Side side, string id, float at)
+        {
+            ObjectData data = resolver.ResolveTemplate(id);
+            float yaw = side.LookYaw + (s_FacingVisitor.Contains(id) ? 180f : 0f);
+            var rotation = new Vector3(0f, yaw % 360f, s_LyingDown.Contains(id) ? 90f : 0f);
+            if (!TryMeasure(builder, id, data, rotation, out Bounds bounds))
+                return at;
+
+            string[] extras = s_Extras.TryGetValue(id, out string[] needed) ? needed : new string[0];
+            float extraWidth = extras.Length * 0.22f;
+            float width = Mathf.Max(0.75f, bounds.size.z + extraWidth + 0.3f);
+            float center = at + width * 0.5f;
+            bool onFloor = s_OnFloor.Contains(id);
+            // Would hide a label above it, so the label goes beside it.
+            bool tall = onFloor && bounds.size.y > TallItem;
+            float ground = onFloor ? 0.005f : PedestalHeight + 0.005f;
+            float depth = Mathf.Max(0.45f, bounds.size.x + 0.1f);
+            float x = side.X + side.Outward.x * (0.35f + depth * 0.5f);
+
+            if (!onFloor)
+            {
+                museum.objects["pedestal-" + id] = Block(new Vector3(x, PedestalHeight * 0.5f, center),
+                    new Vector3(depth, PedestalHeight, Mathf.Max(0.45f, bounds.size.z + extraWidth + 0.1f)), PedestalColor);
+            }
+
+            var position = new Vector3(x - bounds.center.x, ground - bounds.min.y, center - extraWidth * 0.5f - bounds.center.z);
+            var placed = new JObject
+            {
+                ["template"] = id,
+                ["position"] = Vector(position),
+                ["rotation"] = Vector(rotation),
+            };
+            if (id == "sign")
+                placed["children"] = Words("words", "Edit me", 0.12f, 0.9f, true);
+            museum.objects["item-" + id] = placed;
+            AddLamp(museum, id, data, new Vector3(side.X + side.Outward.x * 0.2f, 0f, center), Mathf.Max(ground + bounds.size.y + 0.15f, 1.25f));
+
+            for (int i = 0; i < extras.Length; i++)
+            {
+                float z = center + (bounds.size.z + extraWidth) * 0.5f - (i + 0.5f) * 0.22f;
+                museum.objects[$"extra-{id}-{i + 1}"] = new JObject
+                {
+                    ["template"] = extras[i],
+                    ["position"] = Vector(new Vector3(x + (onFloor ? side.Outward.x * 0.5f : 0f), ground + 0.12f, z)),
+                };
+            }
+
+            float labelY = Mathf.Clamp(ground + bounds.size.y + 0.5f, 1.55f, 1.95f);
+            float labelWidth = Mathf.Min(width - 0.06f, LabelWidth);
+            if (tall)
+            {
+                labelY = 1.55f;
+                labelWidth = LabelWidth;
+                width += LabelWidth;
+            }
+            Vector3 label = new Vector3(side.X, labelY, tall ? at + width - LabelWidth * 0.5f : center) + side.Outward * 0.06f;
+            museum.objects["label-" + id] = Board(label, side.LookYaw + 180f, new Vector2(labelWidth, 0.4f), data.name, data.description, 0.06f, 0.04f);
+            return at + width;
+        }
+
+        // Controls light a lamp, so there is something to control.
+        static void AddLamp(ExperienceData museum, string id, ObjectData data, Vector3 wall, float height)
+        {
+            string behaviour = data.behaviours.ContainsKey("mechanism") ? "mechanism"
+                : data.behaviours.ContainsKey("pressable") ? "pressable" : null;
+            if (behaviour == null)
+                return;
+            museum.objects["lamp-" + id] = new JObject
+            {
+                ["template"] = "lamp",
+                ["position"] = Vector(new Vector3(wall.x, Mathf.Min(height, 2.1f), wall.z + 0.3f)),
+            };
+            museum.links["lamp-" + id] = new LinkData { from = $"item-{id}:{behaviour}.value", to = $"lamp-{id}:light.intensity" };
+        }
+
+        static void AddYard(ExperienceData museum, TemplateResolver resolver, float end)
+        {
+            ObjectData data = resolver.ResolveTemplate(YardItem);
+            museum.objects["item-" + YardItem] = new JObject
+            {
+                ["template"] = YardItem,
+                ["position"] = Vector(new Vector3(0f, 0.05f, end + 6f)),
+            };
+            museum.objects["label-" + YardItem] = Board(new Vector3(-2.2f, 1.4f, end + 6f), 180f, new Vector2(1.4f, 0.6f),
+                data.name, data.description, 0.1f, 0.05f);
+        }
+
+        static void AddRoom(ExperienceData museum, float end)
+        {
+            const float Back = -3f;
+            float depth = end - Back;
+            float middle = (end + Back) * 0.5f;
+            museum.objects["floor"] = Block(new Vector3(0f, -0.1f, (Back + end + YardDepth) * 0.5f), new Vector3(24f, 0.2f, depth + YardDepth), FloorColor);
+            museum.objects["wall-left"] = Block(new Vector3(-WallX - 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
+            museum.objects["wall-right"] = Block(new Vector3(WallX + 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
+            museum.objects["wall-back"] = Block(new Vector3(0f, WallHeight * 0.5f, Back - 0.1f), new Vector3(WallX * 2f + 0.4f, WallHeight, 0.2f), WallColor);
+            museum.objects["welcome"] = Board(new Vector3(0f, 2.75f, 4.5f), 180f, new Vector2(3f, 0.8f), "Museum",
+                "Every base object and what can be made from it. Pick things up, press them, climb them. Nothing here can break.", 0.2f, 0.07f);
+        }
+
+        static JObject Block(Vector3 position, Vector3 size, string color) => new JObject
+        {
+            ["template"] = "static",
+            ["position"] = Vector(position),
+            ["size"] = Vector(size),
+            ["color"] = color,
+        };
+
+        static JObject Board(Vector3 position, float yaw, Vector2 size, string title, string text, float titleSize, float textSize)
+        {
+            float titleY = size.y * 0.5f - titleSize * 0.95f;
+            var children = Words("words", title, titleSize, size.x - 0.06f, true, titleY);
+            float textY = (titleY - titleSize * 0.6f - size.y * 0.5f) * 0.5f;
+            children["text"] = Words("text", text, textSize, size.x - 0.06f, false, textY)["text"];
+            return new JObject
+            {
+                ["template"] = "sign",
+                ["position"] = Vector(position),
+                ["rotation"] = Vector(new Vector3(0f, yaw % 360f, 0f)),
+                ["size"] = Vector(new Vector3(size.x, size.y, 0.02f)),
+                ["solid"] = false,
+                ["children"] = children,
+            };
+        }
+
+        static JObject Words(string part, string text, float size, float width, bool bold, float y = 0f) => new JObject
+        {
+            [part] = new JObject
+            {
+                ["position"] = Vector(new Vector3(0f, y, 0.012f)),
+                ["behaviours"] = new JObject
+                {
+                    ["text"] = new JObject
+                    {
+                        ["settings"] = new JObject { ["text"] = text, ["size"] = Round(size), ["width"] = Round(width), ["bold"] = bold },
+                    },
+                },
+            },
+        };
+
+        // Size as it will stand in the museum. Text is left out; false when there is nothing to see.
+        static bool TryMeasure(ObjectBuilder builder, string id, ObjectData data, Vector3 rotation, out Bounds bounds)
+        {
+            bounds = default;
+            GameObject built = builder.Build(id, data).gameObject;
+            built.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(rotation));
+            bool any = false;
+            foreach (MeshFilter shape in built.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (shape.sharedMesh == null || shape.GetComponent<TMPro.TMP_Text>() != null)
+                    continue;
+                Bounds local = shape.sharedMesh.bounds;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var sign = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner >> 1 & 2) - 1);
+                    Vector3 point = shape.transform.TransformPoint(local.center + Vector3.Scale(local.extents, sign));
+                    if (any)
+                        bounds.Encapsulate(point);
+                    else
+                        bounds = new Bounds(point, Vector3.zero);
+                    any = true;
+                }
+            }
+            Object.DestroyImmediate(built);
+            return any;
+        }
+
+        static JArray Vector(Vector3 value) => new JArray(Round(value.x), Round(value.y), Round(value.z));
+
+        static double Round(float value) => System.Math.Round(value, 3);
+
+        // [x, y, z] on one line, as in the files written by hand.
+        static string InlineNumbers(string json) =>
+            Regex.Replace(json, @"\[\s+([-\d.E,\s]+?)\s+\]", match => "[" + Regex.Replace(match.Groups[1].Value, @"\s+", " ") + "]");
+    }
+}

@@ -29,7 +29,7 @@ Hedef: Mac'te push edilen projeyi Windows'ta çekip Unity Play mode'da SteamVR +
 2. Windows'ta: `git pull` (gerekirse `git lfs pull`).
 3. Unity'de projeyi aç / odağa al, import'un bitmesini bekle. Konsolda kırmızı hata olmamalı.
 4. Quest 2'de Steam Link'i aç, PC'ye bağlan → SteamVR ortamı gözlükte görünmeli.
-5. Unity'de `Assets/Scenes/BasicScene.unity` açıkken **Play**.
+5. Unity'de `Assets/_Project/Scenes/Core.unity` açıkken **Play**.
 
 ## 3. Faz 0 kabul testi
 

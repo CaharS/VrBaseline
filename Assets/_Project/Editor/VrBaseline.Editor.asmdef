@@ -3,6 +3,7 @@
     "rootNamespace": "VrBaseline.Editor",
     "references": [
         "VrBaseline.Runtime",
+        "Unity.TextMeshPro",
         "Unity.XR.CoreUtils"
     ],
     "includePlatforms": [

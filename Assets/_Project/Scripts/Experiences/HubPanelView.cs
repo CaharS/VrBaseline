@@ -1,0 +1,185 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using VrBaseline.Core;
+
+namespace VrBaseline.Experiences
+{
+    // The library wall: cards on the left, the chosen experience on the right. Built once in code.
+    public sealed class HubPanelView
+    {
+        public const int CardsPerPage = 6;
+        const int Columns = 3;
+        const float Padding = 16f;
+        const float Gap = 12f;
+        const float HeaderHeight = 48f;
+        const float CardWidth = 200f;
+        const float CardHeight = 200f;
+        const float CoverHeight = CardWidth * CoverImage.Height / CoverImage.Width;
+        const float DetailWidth = 330f;
+        const float DetailCoverHeight = DetailWidth * CoverImage.Height / CoverImage.Width;
+        const float ButtonHeight = 48f;
+        const float CardsWidth = Columns * CardWidth + (Columns - 1) * Gap;
+        const float CardsHeight = CardsPerPage / Columns * (CardHeight + Gap) - Gap;
+        const float Width = Padding * 3f + CardsWidth + DetailWidth;
+        const float Height = Padding * 2f + HeaderHeight + Gap + CardsHeight;
+
+        static readonly Color CardColor = new Color(0.15f, 0.17f, 0.2f);
+        static readonly Color SelectedColor = new Color(0.27f, 0.36f, 0.48f);
+        static readonly Color EmptyCoverColor = new Color(0.22f, 0.27f, 0.34f);
+
+        readonly Card[] _cards = new Card[CardsPerPage];
+        readonly TextMeshProUGUI _title;
+        readonly GameObject _previous;
+        readonly GameObject _next;
+        readonly GameObject _detail;
+        readonly RawImage _cover;
+        readonly TextMeshProUGUI _name;
+        readonly TextMeshProUGUI _credit;
+        readonly TextMeshProUGUI _description;
+        readonly TextMeshProUGUI _notice;
+        readonly Button _play;
+        readonly Button _copy;
+        readonly Button _delete;
+        readonly TextMeshProUGUI _deleteLabel;
+        readonly TextMeshProUGUI _hint;
+
+        sealed class Card
+        {
+            public GameObject Root;
+            public Button Button;
+            public RawImage Cover;
+            public TextMeshProUGUI Name;
+            public TextMeshProUGUI Tag;
+        }
+
+        public HubPanelView(Transform parent, float metersPerUnit, Camera eventCamera, HubPanel panel)
+        {
+            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
+
+            _title = PanelUi.CreateText(canvas, "Title", new Rect(Padding, Padding, CardsWidth - 140f, HeaderHeight), 30f, TextAlignmentOptions.MidlineLeft);
+            _title.fontStyle = FontStyles.Bold;
+            float right = Padding + CardsWidth;
+            _previous = PanelUi.CreateButton(canvas, "Previous", "<", new Rect(right - 2f * 60f - Gap, Padding, 60f, HeaderHeight), 28f, () => panel.TurnPage(-1)).gameObject;
+            _next = PanelUi.CreateButton(canvas, "Next", ">", new Rect(right - 60f, Padding, 60f, HeaderHeight), 28f, () => panel.TurnPage(1)).gameObject;
+
+            float top = Padding + HeaderHeight + Gap;
+            for (int i = 0; i < CardsPerPage; i++)
+            {
+                int index = i;
+                _cards[i] = CreateCard(canvas, new Rect(Padding + i % Columns * (CardWidth + Gap), top + i / Columns * (CardHeight + Gap),
+                    CardWidth, CardHeight), () => panel.SelectCard(index));
+            }
+
+            RectTransform detail = PanelUi.CreateRect(canvas, "Detail", new Rect(right + Padding, Padding, DetailWidth, Height - 2f * Padding));
+            _detail = detail.gameObject;
+            _cover = CreateCover(detail, new Rect(0f, 0f, DetailWidth, DetailCoverHeight));
+            float y = DetailCoverHeight + 8f;
+            _name = PanelUi.CreateText(detail, "Name", new Rect(0f, y, DetailWidth, 34f), 26f, TextAlignmentOptions.MidlineLeft);
+            _name.fontStyle = FontStyles.Bold;
+            // The font has no bold ellipsis.
+            _name.overflowMode = TextOverflowModes.Truncate;
+            _credit = PanelUi.CreateText(detail, "Credit", new Rect(0f, y + 34f, DetailWidth, 42f), 16f, TextAlignmentOptions.TopLeft);
+            _credit.color = PanelUi.DimTextColor;
+            Wrap(_credit);
+            float buttons = detail.sizeDelta.y - 2f * ButtonHeight - Gap;
+            float textTop = y + 34f + 44f;
+            _description = PanelUi.CreateText(detail, "Description", new Rect(0f, textTop, DetailWidth, buttons - textTop - 44f), 17f, TextAlignmentOptions.TopLeft);
+            Wrap(_description);
+            _notice = PanelUi.CreateText(detail, "Notice", new Rect(0f, buttons - 42f, DetailWidth, 40f), 15f, TextAlignmentOptions.BottomLeft);
+            _notice.color = PanelUi.AccentColor;
+            Wrap(_notice);
+
+            _play = PanelUi.CreateButton(detail, "Play", "Play", new Rect(0f, buttons, DetailWidth, ButtonHeight), 26f, panel.PlaySelected);
+            PanelUi.SetColor(_play, new Color(0.18f, 0.45f, 0.3f));
+            float third = (DetailWidth - 2f * Gap) / 3f;
+            float lower = buttons + ButtonHeight + Gap;
+            _copy = PanelUi.CreateButton(detail, "Copy", "Copy", new Rect(0f, lower, third, ButtonHeight), 20f, panel.CopySelected);
+            _delete = PanelUi.CreateButton(detail, "Delete", "Delete", new Rect(third + Gap, lower, third, ButtonHeight), 20f, panel.DeleteSelected);
+            _deleteLabel = _delete.GetComponentInChildren<TextMeshProUGUI>();
+            Button folder = PanelUi.CreateButton(detail, "Folder", "Folder", new Rect(2f * (third + Gap), lower, third, ButtonHeight), 20f, panel.OpenFolder);
+            folder.gameObject.SetActive(!Application.isMobilePlatform);
+
+            _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding, top, CardsWidth, CardsHeight), 22f, TextAlignmentOptions.Center);
+            _hint.color = PanelUi.DimTextColor;
+        }
+
+        public void ShowPage(int page, int pageCount, string hint)
+        {
+            _title.SetText(pageCount > 1 ? $"Library  {page + 1}/{pageCount}" : "Library");
+            _previous.SetActive(pageCount > 1);
+            _next.SetActive(pageCount > 1);
+            _hint.text = hint;
+        }
+
+        public void ShowCard(int index, LibraryEntry entry, Texture cover, bool selected)
+        {
+            Card card = _cards[index];
+            card.Root.SetActive(entry != null);
+            if (entry == null)
+                return;
+            SetCover(card.Cover, cover);
+            card.Name.text = entry.Manifest.name;
+            card.Tag.text = entry.Error != null ? "Cannot be opened" : TagOf(entry.Source);
+            card.Tag.color = entry.Error != null ? PanelUi.AccentColor : PanelUi.DimTextColor;
+            PanelUi.SetColor(card.Button, selected ? SelectedColor : CardColor);
+        }
+
+        public void ShowDetail(LibraryEntry entry, Texture cover, string notice, bool confirmDelete)
+        {
+            _detail.SetActive(entry != null);
+            if (entry == null)
+                return;
+            ExperienceManifest manifest = entry.Manifest;
+            SetCover(_cover, cover);
+            _name.text = manifest.name;
+            string credit = manifest.author.Length > 0 ? "by " + manifest.author : TagOf(entry.Source);
+            if (manifest.remixOf != null && manifest.remixOf.name.Length > 0)
+                credit += "\nRemix of " + manifest.remixOf.name + (manifest.remixOf.author.Length > 0 ? " by " + manifest.remixOf.author : "");
+            _credit.text = credit;
+            _description.text = manifest.description;
+            _notice.text = notice ?? entry.Error
+                ?? (entry.NeedsNewerPlatform ? "Made with a newer version: some things may not work." : "");
+            bool opens = entry.Error == null;
+            _play.interactable = opens;
+            _copy.interactable = opens;
+            _delete.interactable = !entry.IsBuiltIn;
+            _deleteLabel.text = confirmDelete ? "Sure?" : "Delete";
+        }
+
+        static string TagOf(LibrarySource source) =>
+            source == LibrarySource.BuiltIn ? "Built-in" : source == LibrarySource.Mine ? "Mine" : "Imported";
+
+        static Card CreateCard(RectTransform canvas, Rect area, UnityEngine.Events.UnityAction onClick)
+        {
+            var card = new Card { Button = PanelUi.CreateButton(canvas, "Card", null, area, 0f, onClick) };
+            card.Root = card.Button.gameObject;
+            var rect = (RectTransform)card.Root.transform;
+            card.Cover = CreateCover(rect, new Rect(0f, 0f, CardWidth, CoverHeight));
+            card.Name = PanelUi.CreateText(rect, "Name", new Rect(8f, CoverHeight + 4f, CardWidth - 16f, 48f), 19f, TextAlignmentOptions.TopLeft);
+            Wrap(card.Name);
+            card.Tag = PanelUi.CreateText(rect, "Tag", new Rect(8f, CardHeight - 26f, CardWidth - 16f, 22f), 14f, TextAlignmentOptions.MidlineLeft);
+            return card;
+        }
+
+        static RawImage CreateCover(RectTransform parent, Rect area)
+        {
+            var image = PanelUi.CreateRect(parent, "Cover", area).gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static void SetCover(RawImage image, Texture cover)
+        {
+            image.texture = cover;
+            image.color = cover != null ? Color.white : EmptyCoverColor;
+        }
+
+        static void Wrap(TextMeshProUGUI text)
+        {
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+        }
+    }
+}

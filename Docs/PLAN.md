@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Sıradaki: Faz 2'nin kalanı (Hub, `.vrb`, müze).
+> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Faz 2 dilim 5–6 (Hub, kütüphane, `.vrb`) ve müze de Mac'te doğrulandı. Sıradaki: kalas, eşyalarla fizik ve kafa sahnelerinin dosyaya çevrilmesi (dilim 7'nin kalanı).
 > Son güncelleme: 2026-12-22
 
 ## 1. Amaç
@@ -289,7 +289,7 @@ Her zaman ilk sıradaki hazır deneyim. Hem vitrin hem öğretici hem de test al
 - Her base'in bir standı vardır: solda base, yanında ondan türetilenler. Levhada adı, ne yaptığı ve **base'den farkı** yazar.
 - Her şey denenebilir ve edit mode'da değiştirilebilir. Oyuncu beğendiğini kişisel kütüphanesine kaydeder.
 - Müze dosyası `platform.json`'dan bir editör komutuyla üretilir. Şablonu olup müzede olmayan nesne testte hata verir, böylece müze hep günceldir.
-- Bugün türevi olmayan base'lere örnek eklenecek: statik (duvar, masa), yuva (kılıf), alan (kale, pota), üretici (top atıcı), koltuk (sandalye).
+- Türevi olmayan base'lere eklenen örnekler: statik (masa), fiziksel (sandık), yuva (kılıf), alan (kale), üretici (top atıcı), koltuk (sandalye). Yazılar için `text` davranışı ve levha base'i eklendi.
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -358,7 +358,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 |---|---|---|
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam, yuvalar gözlükte denenmedi |
-| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Dilim 1–4 yazıldı, 5–7 sırada |
+| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Dilim 1–6 ve müze yazıldı, dilim 7'nin kalanı sırada |
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
@@ -379,6 +379,14 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 5. **Core ve Hub:** `Core.unity` build sahnesi olur. Rig, karartma, respawn, `FallDetector` ve yükleyici buraya taşınır. Kütüphane kartları, Play / Copy / Delete, deneyimden Hub'a dönüş, deneyimi baştan başlatma.
 6. **`.vrb`:** okuma, yazma, klasör tarama, güvenlik sınırları, bozuk ve yeni sürüm dosya mesajları, kapak resmi. Hazır deneyimler için dizin dosyası (Quest'te `StreamingAssets` klasörü listelenemiyor).
 7. **İçerik:** müze üreticisi ve ilk müze. Kalas, eşyalarla fizik ve kafa sahneleri dosyaya çevrilir. Kodda sabit duran geliştirici kısayolları (sağ A atış, sağ B yöntem değiştirme) kaldırılır, sağ B edit mode'a ayrılır. `Launcher` ile `Spawner` aynı işi yapıyor, birleştirilebiliyorsa birleştirilir.
+
+**Dilim 5–6 ve müze: kararlar ve durum (2026-12-22, gözlük testi bekliyor):**
+- **Akış:** `ExperienceSession` Hub ile deneyim arasındaki geçişi yönetir. Oynamak her zaman dosyadan kurar, oynarken olanlar dosyayı değiştirmez. Deneyimden çıkış ve baştan başlatma bilek panelinin altındaki "Back to Hub" ve "Restart" düğmelerindedir.
+- **Kütüphane:** silinen dosya `Deleted/` klasörüne taşınır, kalıcı silinmez. Rename VR klavyesiyle, Edit düğmesi edit mode ile Faz 3'te gelir.
+- **Deneyim verisine eklenenler:** `spawn` (başlangıç yeri, yönü, düşme sınırı), `environment` (gökyüzü, ortam ışığı, güneş, sis) ve nesnelerde `description`. Eski dosyalar varsayılan değerlerle açılır.
+- **Hazır deneyimler** `StreamingAssets/Experiences/index.json` dizininde sıralanır; kapakları aynı adlı `.jpg` dosyasıdır. `base-objects` yalnızca `PlayerSandbox` içindir, dizinde yoktur.
+- **Müze:** `VrBaseline > Build Museum` komutu `museum.json` dosyasını üretir. `platform.json` değişince yeniden çalıştırılır; eksik şablonu test yakalar.
+- **Çizim yükü:** kıpırdayamayan nesneler yüklenince renk ve bölgeye göre birleştirilir (`SceneryMerger`), okunamayacak kadar uzaktaki yazı çizilmez. Müze girişinde yaklaşık 345 parça 189'a indi (Mac ölçümü). Edit mode'da nesneler tek tek seçileceği için birleştirme orada kapatılacak.
 
 **Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
 **Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
@@ -547,14 +555,13 @@ Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davran
 5. Core sahnesi, `.vrb` ve içerik dilimleri 2026-12-22'de yeniden yazıldı: bkz. "Faz 2 (kalan) — Hub ve dosya".
 
 **Faz 2'ye taşınan açık işler (Faz 1/1b'den):**
-- `FallDetector` sahne bileşeni → rig (Core).
 - 1b sahnelerindeki `AreaSensor` bağlantıları hâlâ Inspector'da; sahneler dilim 7'de dosyaya çevrilince kalkacak.
 - Fiziksel kafa elde tutulan nesneye çarpıyor (henüz karar yok).
 - Launcher'ın hedefi (oyuncunun kafası) gibi rig'e ait referanslar veride bilinen adlarla (`player.head`, `player.spawn`) gösterilecek.
 
 **Dilim 1–4 kararları ve durumu (2026-12-19, gözlük testi bekliyor):**
 - **JSON:** Newtonsoft (`com.unity.nuget.newtonsoft-json` 3.2.2) manifest'e açıkça eklendi. Enum'lar adıyla, vektörler `[x, y, z]`, renkler `"#RRGGBB"` yazılır. Sayılı eski enum'lar da okunur.
-- **Dosya yerleri:** platform şablonları `StreamingAssets/Templates/platform.json`, hazır deneyimler `StreamingAssets/Experiences/<ad>.json`. Kullanıcınınkiler `persistentDataPath` altında aynı klasörlerde (`Templates/personal.json`). Aynı adlı deneyimde kullanıcının dosyası önce gelir.
+- **Dosya yerleri:** platform şablonları `StreamingAssets/Templates/platform.json`, hazır deneyimler `StreamingAssets/Experiences/<ad>.json`. Kişisel şablonlar `persistentDataPath/Templates/personal.json`, oyuncunun deneyimleri `.vrb` olarak kütüphane klasöründe (5.7).
 - **Şablon arama sırası:** deneyimin kendi şablonları → kişisel → platform. Kaydederken kullanılan kişisel şablonlar deneyim dosyasına kopyalanır.
 - **Hiyerarşi iç içe:** parçalar `children` altında durur, ayrıca üst nesne kimliği tutulmaz. Bağlantı uçları `parça/altparça:davranış.port` biçiminde yazılır (ör. `wheel:mechanism.value` → `:vehicle.turn`).
 - **Miras:** bir şablondan gelen parça ya da davranış silinirse dosyada `enabled: false` olur. Parçaya başka şablon verilirse o parça tam yazılır.
@@ -580,7 +587,7 @@ Proje Unity'nin VR şablonundan açıldı, sonra plana göre temizlendi. Temizli
 - Editör araçları: AI Assistant (Unity MCP bağlantısını bu paket sağlıyor, kalmalı), Development feature (IDE + test), Multiplayer Center (zararsız editör penceresi)
 
 **Assets:**
-- `Scenes/BasicScene`: zemin, ışık, Starter Assets rig'i. Tek build sahnesi.
+- `Scenes/BasicScene`: zemin, ışık, Starter Assets rig'i. 2026-12-22'den beri build sahnesi değil, yerini `Core.unity` aldı.
 - `Samples/XR Interaction Toolkit/3.5.1/Starter Assets`: rig prefab'ı, kontrolcü modelleri, teleport, input action'lar. Referans ve geçici rig olarak kalıyor.
 - `Settings` (URP Performance/Quality ayarları), `XR`, `XRI`, `TextMesh Pro`.
 

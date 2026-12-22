@@ -9,7 +9,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // Stays in place when gripped; the player moves instead. Ladder, branch, handle inside a vehicle.
     [CatalogBehaviour("climbable", typeof(NoSettings))]
-    public class Climbable : XRBaseInteractable, ICatalogBehaviour, IPortProvider
+    public class Climbable : XRBaseInteractable, ICatalogBehaviour, IPortProvider, IStillBehaviour
     {
         readonly EventPort _grabbed = new EventPort();
         readonly EventPort _released = new EventPort();

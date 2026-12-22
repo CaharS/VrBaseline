@@ -10,6 +10,8 @@ namespace VrBaseline.Experiences
     {
         public string template = "";
         public string name = "";
+        // One or two sentences for the museum and the object palette.
+        public string description = "";
         // Inherited parts cannot be deleted, only switched off.
         public bool enabled = true;
 
@@ -28,5 +30,14 @@ namespace VrBaseline.Experiences
         public Dictionary<string, BehaviourData> behaviours = new Dictionary<string, BehaviourData>();
         public Dictionary<string, ObjectData> children = new Dictionary<string, ObjectData>();
         public Dictionary<string, LinkData> links = new Dictionary<string, LinkData>();
+
+        // The object itself and everything under it.
+        public int CountParts()
+        {
+            int count = 1;
+            foreach (ObjectData child in children.Values)
+                count += child.CountParts();
+            return count;
+        }
     }
 }

@@ -1,0 +1,2750 @@
+{
+  "format": 1,
+  "name": "Museum",
+  "spawn": {
+    "position": [0.0, 0.0, 0.0],
+    "facing": 0.0,
+    "resetHeight": -20.0
+  },
+  "environment": {
+    "sky": "Daylight",
+    "skyColor": "#B8C7D9",
+    "ambientColor": "#808794",
+    "sunColor": "#FFFFFF",
+    "sunIntensity": 1.2,
+    "sunRotation": [50.0, 330.0, 0.0],
+    "fog": false,
+    "fogStart": 50.0,
+    "fogEnd": 800.0
+  },
+  "templates": {},
+  "objects": {
+    "item-static": {
+      "template": "static",
+      "position": [-3.1, 0.505, 2.65],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-static": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 2.65],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Static",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Never moves. Floors, walls and furniture are made of it.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-table": {
+      "template": "table",
+      "position": [-3.3, 0.75, 4.05],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-table": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 4.05],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Table",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A top and four legs, all static. Things stay on it.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-static": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 3.4],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Static",
+                "size": 0.13,
+                "width": 2.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Never moves. Floors, walls and furniture are made of it.",
+                "size": 0.075,
+                "width": 2.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-physical": {
+      "template": "physical",
+      "position": [3.4, 0.205, 2.375],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-physical": {
+      "template": "sign",
+      "position": [3.94, 1.55, 2.375],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Physical",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Has weight: it can be pushed, stacked and knocked over, but not picked up.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-bullet": {
+      "template": "static",
+      "position": [3.425, 0.425, 3.125],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-bullet": {
+      "template": "bullet",
+      "position": [3.425, 0.87, 3.125],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-bullet": {
+      "template": "sign",
+      "position": [3.94, 1.55, 3.125],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Bullet",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Tiny and fast. The blaster shoots it.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-crate": {
+      "template": "crate",
+      "position": [3.375, 0.23, 3.875],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-crate": {
+      "template": "sign",
+      "position": [3.94, 1.55, 3.875],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Crate",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "8 kg: heavy enough for the pressure plate.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-physical": {
+      "template": "sign",
+      "position": [3.88, 2.65, 3.125],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [2.25, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Physical",
+                "size": 0.13,
+                "width": 2.19,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Has weight: it can be pushed, stacked and knocked over, but not picked up.",
+                "size": 0.075,
+                "width": 2.19,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-grabbable": {
+      "template": "static",
+      "position": [3.425, 0.425, 5.825],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-grabbable": {
+      "template": "grabbable",
+      "position": [3.425, 0.905, 5.825],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-grabbable": {
+      "template": "sign",
+      "position": [3.94, 1.55, 5.825],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Can be picked up, carried and thrown.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-ball": {
+      "template": "static",
+      "position": [3.425, 0.425, 6.575],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-ball": {
+      "template": "ball",
+      "position": [3.425, 0.955, 6.575],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-ball": {
+      "template": "sign",
+      "position": [3.94, 1.555, 6.575],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Ball",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Light, round and bouncy. Made for throwing.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-stick": {
+      "template": "static",
+      "position": [3.425, 0.425, 7.55],
+      "size": [0.45, 0.85, 1.0],
+      "color": "#33373D"
+    },
+    "item-stick": {
+      "template": "stick",
+      "position": [3.425, 0.873, 7.55],
+      "rotation": [0.0, 90.0, 90.0]
+    },
+    "label-stick": {
+      "template": "sign",
+      "position": [3.94, 1.55, 7.55],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Stick",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Long and light. Reaches further than your hand.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-pillow": {
+      "template": "static",
+      "position": [3.425, 0.425, 8.525],
+      "size": [0.45, 0.85, 0.55],
+      "color": "#33373D"
+    },
+    "item-pillow": {
+      "template": "pillow",
+      "position": [3.425, 0.925, 8.525],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-pillow": {
+      "template": "sign",
+      "position": [3.94, 1.55, 8.525],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pillow",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Big and very light, hardly bounces.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-apple": {
+      "template": "static",
+      "position": [3.425, 0.425, 9.275],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-apple": {
+      "template": "apple",
+      "position": [3.425, 0.895, 9.275],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-apple": {
+      "template": "sign",
+      "position": [3.94, 1.55, 9.275],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Apple",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Tagged as fruit, so the juicer accepts it.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-bottle": {
+      "template": "static",
+      "position": [3.425, 0.425, 10.025],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-bottle": {
+      "template": "bottle",
+      "position": [3.425, 0.955, 10.025],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-bottle": {
+      "template": "sign",
+      "position": [3.94, 1.625, 10.025],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Bottle",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "What the juicer makes.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-arrow": {
+      "template": "static",
+      "position": [3.285, 0.425, 10.775],
+      "size": [0.73, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-arrow": {
+      "template": "arrow",
+      "position": [3.27, 0.865, 10.775],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-arrow": {
+      "template": "sign",
+      "position": [3.94, 1.55, 10.775],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Arrow",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "What the bow shoots.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-bow": {
+      "template": "static",
+      "position": [3.425, 0.425, 11.843],
+      "size": [0.45, 0.85, 1.187],
+      "color": "#33373D"
+    },
+    "item-bow": {
+      "template": "bow",
+      "position": [3.494, 0.873, 11.843],
+      "rotation": [0.0, 90.0, 90.0]
+    },
+    "label-bow": {
+      "template": "sign",
+      "position": [3.94, 1.55, 11.843],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Bow",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pull the string back and let go. The further you pull, the faster the arrow.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-grabbable": {
+      "template": "sign",
+      "position": [3.88, 2.65, 8.993],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable",
+                "size": 0.13,
+                "width": 2.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Can be picked up, carried and thrown.",
+                "size": 0.075,
+                "width": 2.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-usable": {
+      "template": "static",
+      "position": [-3.425, 0.425, 6.375],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-usable": {
+      "template": "usable",
+      "position": [-3.425, 0.905, 6.375],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-usable": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 6.375],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Usable",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable, and does something when you pull the trigger while holding it.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-flashlight": {
+      "template": "static",
+      "position": [-3.425, 0.425, 7.125],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-flashlight": {
+      "template": "flashlight",
+      "position": [-3.402, 0.888, 7.125],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-flashlight": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 7.125],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Flashlight",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "The trigger switches the light, which drains the battery inside.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-blaster": {
+      "template": "static",
+      "position": [-3.425, 0.425, 7.875],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-blaster": {
+      "template": "blaster",
+      "position": [-3.385, 0.955, 7.765],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "extra-blaster-1": {
+      "template": "magazine",
+      "position": [-3.425, 0.975, 7.895]
+    },
+    "label-blaster": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 7.875],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Blaster",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Each trigger pull uses one round from the magazine and shoots a bullet.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-usable": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 7.125],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.25, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Usable",
+                "size": 0.13,
+                "width": 2.19,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable, and does something when you pull the trigger while holding it.",
+                "size": 0.075,
+                "width": 2.19,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-resource": {
+      "template": "static",
+      "position": [-3.425, 0.425, 9.825],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-resource": {
+      "template": "resource",
+      "position": [-3.425, 0.905, 9.825],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-resource": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 9.825],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Resource",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable, and holds an amount of something: charge, ammo, fuel.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-battery": {
+      "template": "static",
+      "position": [-3.425, 0.425, 10.575],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-battery": {
+      "template": "battery",
+      "position": [-3.425, 0.895, 10.575],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-battery": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 10.575],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Battery",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Holds charge. Fits the flashlight and the charging station.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-magazine": {
+      "template": "static",
+      "position": [-3.425, 0.425, 11.325],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-magazine": {
+      "template": "magazine",
+      "position": [-3.425, 0.915, 11.325],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-magazine": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 11.325],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Magazine",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Holds 12 rounds for the blaster.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-resource": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 10.575],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.25, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Resource",
+                "size": 0.13,
+                "width": 2.19,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Grabbable, and holds an amount of something: charge, ammo, fuel.",
+                "size": 0.075,
+                "width": 2.19,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-mechanism": {
+      "template": "static",
+      "position": [-3.425, 0.425, 13.275],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-mechanism": {
+      "template": "mechanism",
+      "position": [-3.425, 1.005, 13.275],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-mechanism": {
+      "template": "lamp",
+      "position": [-3.8, 1.305, 13.575]
+    },
+    "label-mechanism": {
+      "template": "sign",
+      "position": [-3.94, 1.655, 13.275],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Mechanism",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A handle on a fixed track. Gives a value others can use.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-lever": {
+      "template": "static",
+      "position": [-3.425, 0.425, 14.025],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-lever": {
+      "template": "lever",
+      "position": [-3.425, 0.855, 14.025],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-lever": {
+      "template": "lamp",
+      "position": [-3.8, 1.285, 14.325]
+    },
+    "label-lever": {
+      "template": "sign",
+      "position": [-3.94, 1.635, 14.025],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Lever",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Tilts forward and back and stays where you leave it.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-door": {
+      "template": "door",
+      "position": [-3.425, 0.005, 14.55],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-door": {
+      "template": "lamp",
+      "position": [-3.8, 2.1, 15.3]
+    },
+    "label-door": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 16.075],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Door",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Turns on its hinge up to 100 degrees.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-drawer": {
+      "template": "static",
+      "position": [-3.395, 0.425, 16.925],
+      "size": [0.51, 0.85, 0.52],
+      "color": "#33373D"
+    },
+    "item-drawer": {
+      "template": "drawer",
+      "position": [-3.42, 0.865, 16.925],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-drawer": {
+      "template": "lamp",
+      "position": [-3.8, 1.25, 17.225]
+    },
+    "label-drawer": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 16.925],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Drawer",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Slides out 30 cm.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-wheel": {
+      "template": "static",
+      "position": [-3.42, 0.425, 17.675],
+      "size": [0.46, 0.85, 0.46],
+      "color": "#33373D"
+    },
+    "item-wheel": {
+      "template": "wheel",
+      "position": [-3.42, 0.873, 17.675],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-wheel": {
+      "template": "lamp",
+      "position": [-3.8, 1.25, 17.975]
+    },
+    "label-wheel": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 17.675],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Wheel",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Turns half a turn to each side.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-steering-wheel": {
+      "template": "static",
+      "position": [-3.42, 0.425, 18.425],
+      "size": [0.46, 0.85, 0.46],
+      "color": "#33373D"
+    },
+    "item-steering-wheel": {
+      "template": "steering-wheel",
+      "position": [-3.42, 0.873, 18.425],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "lamp-steering-wheel": {
+      "template": "lamp",
+      "position": [-3.8, 1.25, 18.725]
+    },
+    "label-steering-wheel": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 18.425],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Steering wheel",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A wheel that turns back to the middle when you let go.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-mechanism": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 15.85],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Mechanism",
+                "size": 0.13,
+                "width": 2.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A handle on a fixed track. Gives a value others can use.",
+                "size": 0.075,
+                "width": 2.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-climbable": {
+      "template": "static",
+      "position": [3.425, 0.425, 14.137],
+      "size": [0.45, 0.85, 0.6],
+      "color": "#33373D"
+    },
+    "item-climbable": {
+      "template": "climbable",
+      "position": [3.425, 0.88, 14.137],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-climbable": {
+      "template": "sign",
+      "position": [3.94, 1.55, 14.137],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.74, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Climbable",
+                "size": 0.06,
+                "width": 0.68,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Hold on to it and pull yourself up.",
+                "size": 0.04,
+                "width": 0.68,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-ladder": {
+      "template": "ladder",
+      "position": [3.425, 0.005, 14.957],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-ladder": {
+      "template": "sign",
+      "position": [3.94, 1.55, 15.852],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Ladder",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Climb it hand over hand.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-branch": {
+      "template": "static",
+      "position": [3.425, 0.425, 17.177],
+      "size": [0.45, 0.85, 1.5],
+      "color": "#33373D"
+    },
+    "item-branch": {
+      "template": "branch",
+      "position": [3.425, 0.89, 17.177],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-branch": {
+      "template": "sign",
+      "position": [3.94, 1.55, 17.177],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Branch",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A single hold. Put a few above each other to make a climb.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-handle": {
+      "template": "static",
+      "position": [3.35, 0.425, 18.402],
+      "size": [0.6, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-handle": {
+      "template": "handle",
+      "position": [3.35, 0.87, 18.402],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-handle": {
+      "template": "sign",
+      "position": [3.94, 1.55, 18.402],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Handle",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A grip for pulling yourself along, also inside a vehicle.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-climbable": {
+      "template": "sign",
+      "position": [3.88, 2.65, 16.257],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Climbable",
+                "size": 0.13,
+                "width": 2.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Hold on to it and pull yourself up.",
+                "size": 0.075,
+                "width": 2.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-pressable": {
+      "template": "static",
+      "position": [3.425, 0.425, 20.352],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-pressable": {
+      "template": "pressable",
+      "position": [3.425, 0.885, 20.352],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "lamp-pressable": {
+      "template": "lamp",
+      "position": [3.8, 1.25, 20.652]
+    },
+    "label-pressable": {
+      "template": "sign",
+      "position": [3.94, 1.55, 20.352],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pressable",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Reacts when a hand or an object pushes it down.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-button": {
+      "template": "static",
+      "position": [3.425, 0.425, 21.102],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-button": {
+      "template": "button",
+      "position": [3.425, 0.885, 21.102],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "lamp-button": {
+      "template": "lamp",
+      "position": [3.8, 1.25, 21.402]
+    },
+    "label-button": {
+      "template": "sign",
+      "position": [3.94, 1.55, 21.102],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Button",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pressed only while you hold it down.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-switch": {
+      "template": "static",
+      "position": [3.425, 0.425, 21.852],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-switch": {
+      "template": "switch",
+      "position": [3.425, 0.885, 21.852],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "lamp-switch": {
+      "template": "lamp",
+      "position": [3.8, 1.25, 22.152]
+    },
+    "label-switch": {
+      "template": "sign",
+      "position": [3.94, 1.55, 21.852],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Switch",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "One press turns it on, the next one off.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-pressure-plate": {
+      "template": "pressure-plate",
+      "position": [3.25, 0.025, 22.727],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "lamp-pressure-plate": {
+      "template": "lamp",
+      "position": [3.8, 1.25, 23.027]
+    },
+    "label-pressure-plate": {
+      "template": "sign",
+      "position": [3.94, 1.55, 22.727],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.94, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pressure plate",
+                "size": 0.06,
+                "width": 0.88,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Needs 5 kg on top. A crate works, and so do you.",
+                "size": 0.04,
+                "width": 0.88,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-pressable": {
+      "template": "sign",
+      "position": [3.88, 2.65, 21.602],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Pressable",
+                "size": 0.13,
+                "width": 2.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Reacts when a hand or an object pushes it down.",
+                "size": 0.075,
+                "width": 2.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-holster": {
+      "template": "static",
+      "position": [-3.425, 0.425, 20.375],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-holster": {
+      "template": "holster",
+      "position": [-3.345, 0.965, 20.375],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-holster": {
+      "template": "sign",
+      "position": [-3.94, 1.575, 20.375],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Holster",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A socket that only takes a blaster or a flashlight.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-socket": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 20.8],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Socket",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Holds an object that is let go nearby.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-converter": {
+      "template": "static",
+      "position": [-3.425, 0.425, 23.175],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-converter": {
+      "template": "converter",
+      "position": [-3.425, 1.005, 23.175],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-converter": {
+      "template": "sign",
+      "position": [-3.94, 1.655, 23.175],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Converter",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Something goes in, something else comes out.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-charging-station": {
+      "template": "static",
+      "position": [-3.425, 0.425, 23.925],
+      "size": [0.45, 0.85, 0.48],
+      "color": "#33373D"
+    },
+    "item-charging-station": {
+      "template": "charging-station",
+      "position": [-3.425, 0.885, 23.815],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "extra-charging-station-1": {
+      "template": "battery",
+      "position": [-3.425, 0.975, 24.005]
+    },
+    "label-charging-station": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 23.925],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Charging station",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Slowly fills the battery in its slot.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-juicer": {
+      "template": "static",
+      "position": [-3.425, 0.425, 24.82],
+      "size": [0.45, 0.85, 0.84],
+      "color": "#33373D"
+    },
+    "item-juicer": {
+      "template": "juicer",
+      "position": [-3.435, 1.005, 24.6],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "extra-juicer-1": {
+      "template": "apple",
+      "position": [-3.425, 0.975, 25.08]
+    },
+    "extra-juicer-2": {
+      "template": "apple",
+      "position": [-3.425, 0.975, 24.86]
+    },
+    "label-juicer": {
+      "template": "sign",
+      "position": [-3.94, 1.675, 24.82],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Juicer",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Drop fruit in the top, wait, and take the bottle.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-converter": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 24.07],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.54, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Converter",
+                "size": 0.13,
+                "width": 2.48,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Something goes in, something else comes out.",
+                "size": 0.075,
+                "width": 2.48,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-goal": {
+      "template": "goal",
+      "position": [3.235, 0.505, 25.357],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "extra-goal-1": {
+      "template": "ball",
+      "position": [2.902, 0.125, 26.467]
+    },
+    "extra-goal-2": {
+      "template": "ball",
+      "position": [2.902, 0.125, 26.247]
+    },
+    "label-goal": {
+      "template": "sign",
+      "position": [3.94, 1.55, 25.577],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Goal",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "An area that only counts balls, and throws confetti when one comes in.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-area": {
+      "template": "sign",
+      "position": [3.88, 2.65, 25.577],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [2.3, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Area",
+                "size": 0.13,
+                "width": 2.24,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Invisible. Notices what enters it.",
+                "size": 0.075,
+                "width": 2.24,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-ball-launcher": {
+      "template": "static",
+      "position": [-3.395, 0.425, 26.915],
+      "size": [0.51, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-ball-launcher": {
+      "template": "ball-launcher",
+      "position": [-3.15, 1.005, 26.915],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-ball-launcher": {
+      "template": "sign",
+      "position": [-3.94, 1.705, 26.915],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Ball launcher",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A spawner that throws a ball every time its button is pressed.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-spawner": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 27.34],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Spawner",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Creates new objects when told to.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-seat": {
+      "template": "seat",
+      "position": [3.27, 0.005, 28.302],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-seat": {
+      "template": "sign",
+      "position": [3.94, 1.55, 28.302],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Seat",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Sit down with the trigger, stand up with the trigger.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-chair": {
+      "template": "chair",
+      "position": [3.27, 0.005, 29.102],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-chair": {
+      "template": "sign",
+      "position": [3.94, 1.55, 29.102],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.79, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Chair",
+                "size": 0.06,
+                "width": 0.73,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "A lower seat with armrests.",
+                "size": 0.04,
+                "width": 0.73,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-seat": {
+      "template": "sign",
+      "position": [3.88, 2.65, 28.727],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Seat",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Sit down with the trigger, stand up with the trigger.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-vehicle": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 30.14],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Vehicle",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Moves with everything on it. The hover platform outside is one.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-lamp": {
+      "template": "static",
+      "position": [3.425, 0.425, 31.102],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-lamp": {
+      "template": "lamp",
+      "position": [3.425, 0.885, 31.102],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-lamp": {
+      "template": "sign",
+      "position": [3.94, 1.55, 31.102],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Lamp",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Glows as strongly as the value it is given.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-lamp": {
+      "template": "sign",
+      "position": [3.88, 2.65, 31.527],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Lamp",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Glows as strongly as the value it is given.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "pedestal-sign": {
+      "template": "static",
+      "position": [-3.425, 0.425, 32.79],
+      "size": [0.45, 0.85, 1.1],
+      "color": "#33373D"
+    },
+    "item-sign": {
+      "template": "sign",
+      "position": [-3.425, 1.105, 32.79],
+      "rotation": [0.0, 90.0, 0.0],
+      "children": {
+        "words": {
+          "position": [0.0, 0.0, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Edit me",
+                "size": 0.12,
+                "width": 0.9,
+                "bold": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "label-sign": {
+      "template": "sign",
+      "position": [-3.94, 1.855, 32.79],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Sign",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Text on a board. Every label in this museum is one.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-sign": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 32.94],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Sign",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Text on a board. Every label in this museum is one.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "item-hover-platform": {
+      "template": "hover-platform",
+      "position": [0.0, 0.05, 41.94]
+    },
+    "label-hover-platform": {
+      "template": "sign",
+      "position": [-2.2, 1.4, 41.94],
+      "rotation": [0.0, 180.0, 0.0],
+      "size": [1.4, 0.6, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.205, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Hover platform",
+                "size": 0.1,
+                "width": 1.34,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.078, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Seat, steering wheel, throttle, height lever and hand brake on one vehicle.",
+                "size": 0.05,
+                "width": 1.34,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "floor": {
+      "template": "static",
+      "position": [0.0, -0.1, 28.47],
+      "size": [24.0, 0.2, 62.94],
+      "color": "#A9B1BA"
+    },
+    "wall-left": {
+      "template": "static",
+      "position": [-4.1, 1.6, 16.47],
+      "size": [0.2, 3.2, 38.94],
+      "color": "#E1E5E9"
+    },
+    "wall-right": {
+      "template": "static",
+      "position": [4.1, 1.6, 16.47],
+      "size": [0.2, 3.2, 38.94],
+      "color": "#E1E5E9"
+    },
+    "wall-back": {
+      "template": "static",
+      "position": [0.0, 1.6, -3.1],
+      "size": [8.4, 3.2, 0.2],
+      "color": "#E1E5E9"
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [0.0, 2.75, 4.5],
+      "rotation": [0.0, 180.0, 0.0],
+      "size": [3.0, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.21, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Museum",
+                "size": 0.2,
+                "width": 2.94,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.155, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Every base object and what can be made from it. Pick things up, press them, climb them. Nothing here can break.",
+                "size": 0.07,
+                "width": 2.94,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "links": {
+    "lamp-mechanism": {
+      "from": "item-mechanism:mechanism.value",
+      "to": "lamp-mechanism:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-lever": {
+      "from": "item-lever:mechanism.value",
+      "to": "lamp-lever:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-door": {
+      "from": "item-door:mechanism.value",
+      "to": "lamp-door:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-drawer": {
+      "from": "item-drawer:mechanism.value",
+      "to": "lamp-drawer:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-wheel": {
+      "from": "item-wheel:mechanism.value",
+      "to": "lamp-wheel:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-steering-wheel": {
+      "from": "item-steering-wheel:mechanism.value",
+      "to": "lamp-steering-wheel:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-pressable": {
+      "from": "item-pressable:pressable.value",
+      "to": "lamp-pressable:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-button": {
+      "from": "item-button:pressable.value",
+      "to": "lamp-button:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-switch": {
+      "from": "item-switch:pressable.value",
+      "to": "lamp-switch:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    "lamp-pressure-plate": {
+      "from": "item-pressure-plate:pressable.value",
+      "to": "lamp-pressure-plate:light.intensity",
+      "enabled": true,
+      "scale": 1.0,
+      "offset": 0.0
+    }
+  }
+}

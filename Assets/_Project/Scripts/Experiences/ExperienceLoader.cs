@@ -9,11 +9,14 @@ namespace VrBaseline.Experiences
     // Builds an experience file into the scene and writes it back.
     public class ExperienceLoader : MonoBehaviour
     {
+        const int MaxParts = 20000;
+
         [SerializeField] ObjectPalette _palette;
-        [Tooltip("File name in Experiences, without .json. A player's own file wins over a built-in one.")]
+        [Tooltip("Built-in experience to load at the start, for test scenes. Empty when something else decides.")]
         [SerializeField] string _experience;
 
         readonly Dictionary<string, ExperienceObject> _objects = new Dictionary<string, ExperienceObject>();
+        readonly SceneryMerger _scenery = new SceneryMerger();
         TemplateLibrary _platform = new TemplateLibrary();
         TemplateLibrary _personal = new TemplateLibrary();
         ExperienceData _data;
@@ -28,6 +31,8 @@ namespace VrBaseline.Experiences
 
         async void Start()
         {
+            if (string.IsNullOrEmpty(_experience))
+                return;
             try
             {
                 await Load(_experience);
@@ -41,22 +46,27 @@ namespace VrBaseline.Experiences
             }
         }
 
-        public async Awaitable Load(string experience)
+        public async Awaitable Load(string builtIn)
         {
-            string platform = await ContentFiles.ReadBuiltIn(ContentFiles.PlatformTemplates);
-            string file = ContentFiles.ReadPersonal(ContentFiles.ExperienceFile(experience))
-                          ?? await ContentFiles.ReadBuiltIn(ContentFiles.ExperienceFile(experience));
+            await LoadTemplates();
+            string file = await ContentFiles.ReadBuiltIn(ContentFiles.ExperienceFile(builtIn));
             destroyCancellationToken.ThrowIfCancellationRequested();
             if (file == null)
             {
-                Debug.LogError($"There is no experience named '{experience}'.", this);
+                Debug.LogError($"There is no built-in experience named '{builtIn}'.", this);
                 return;
             }
+            Build(ExperienceJson.ParseFile<ExperienceData>(file));
+        }
 
+        // Needed once before Build, and again when the player's own templates changed outside the app.
+        public async Awaitable LoadTemplates()
+        {
+            string platform = await ContentFiles.ReadBuiltIn(ContentFiles.PlatformTemplates);
+            destroyCancellationToken.ThrowIfCancellationRequested();
             string personal = ContentFiles.ReadPersonal(ContentFiles.PersonalTemplates);
             _platform = platform != null ? ExperienceJson.ParseFile<TemplateLibrary>(platform) : new TemplateLibrary();
             _personal = personal != null ? ExperienceJson.ParseFile<TemplateLibrary>(personal) : new TemplateLibrary();
-            Build(ExperienceJson.ParseFile<ExperienceData>(file));
         }
 
         // The experience's own templates win over the player's, the player's over the platform's.
@@ -69,13 +79,21 @@ namespace VrBaseline.Experiences
             _root.transform.SetParent(transform, false);
             Builder = new ObjectBuilder(_resolver, _palette, _root.transform);
 
+            int parts = 0;
             foreach (KeyValuePair<string, JObject> entry in data.objects)
             {
                 try
                 {
                     ObjectData resolved = _resolver.Resolve(entry.Value);
-                    if (resolved.enabled)
-                        _objects.Add(entry.Key, Builder.Build(entry.Key, resolved));
+                    if (!resolved.enabled)
+                        continue;
+                    parts += resolved.CountParts();
+                    if (parts > MaxParts)
+                    {
+                        Debug.LogError($"The experience has more than {MaxParts} parts, the rest is left out.", this);
+                        break;
+                    }
+                    _objects.Add(entry.Key, Builder.Build(entry.Key, resolved));
                 }
                 catch (Exception exception)
                 {
@@ -93,12 +111,14 @@ namespace VrBaseline.Experiences
             }
             foreach (ExperienceObject built in _objects.Values)
                 built.gameObject.SetActive(true);
+            _scenery.Merge(_objects.Values, _root.transform);
             Loaded?.Invoke();
         }
 
         public void Unload()
         {
             _objects.Clear();
+            _scenery.Release();
             if (_root != null)
             {
                 // Held and seated objects are not under the root: XRI unparents them while selected.
@@ -134,6 +154,8 @@ namespace VrBaseline.Experiences
             {
                 name = _data.name,
                 settings = _data.settings,
+                spawn = _data.spawn,
+                environment = _data.environment,
                 templates = new Dictionary<string, JObject>(_data.templates),
                 objects = objects,
                 links = _data.links,
@@ -141,9 +163,6 @@ namespace VrBaseline.Experiences
             BundlePersonalTemplates(captured);
             return captured;
         }
-
-        public void Save(string experience) =>
-            ContentFiles.WritePersonal(ContentFiles.ExperienceFile(experience), ExperienceJson.Write(Capture()));
 
         // Makes an object available everywhere as the player's own template.
         public void SaveTemplate(string id, ObjectData data)

@@ -1059,7 +1059,7 @@ MonoBehaviour:
   m_AllowHoverHapticsWhileSelecting: 1
   m_LineType: 0
   m_BlendVisualLinePoints: 1
-  m_MaxRaycastDistance: 3
+  m_MaxRaycastDistance: 5
   m_RayOriginTransform: {fileID: 0}
   m_ReferenceFrame: {fileID: 0}
   m_Velocity: 16
@@ -2462,6 +2462,7 @@ GameObject:
   - component: {fileID: 7427237011477908017}
   - component: {fileID: 6771529670872043997}
   - component: {fileID: 4322944727908904415}
+  - component: {fileID: 4160990780790224353}
   m_Layer: 8
   m_Name: PlayerRig
   m_TagString: Untagged
@@ -2619,6 +2620,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Core.PhysicsRateSync
   _checkInterval: 2
+--- !u!114 &4160990780790224353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7298248558539888642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98da32dfb61bb452aaed19df4428179f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PanelPointer
+  _ray: {fileID: 5077377054371343275}
 --- !u!1 &7365453897620128601
 GameObject:
   m_ObjectHideFlags: 0
@@ -3964,7 +3978,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.WristSettingsPanel
   _head: {fileID: 4633792347528290358}
-  _uiRay: {fileID: 5077377054371343275}
+  _pointer: {fileID: 4160990780790224353}
   _openOnWristLook: 1
   _showAngle: 35
   _hideAngle: 50

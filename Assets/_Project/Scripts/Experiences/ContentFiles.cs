@@ -10,19 +10,45 @@ namespace VrBaseline.Experiences
     {
         public const string PlatformTemplates = "Templates/platform.json";
         public const string PersonalTemplates = "Templates/personal.json";
+        public const string BuiltInIndex = "Experiences/index.json";
 
         public static string ExperienceFile(string name) => "Experiences/" + name + ".json";
+
+        public static string CoverFile(string name) => "Experiences/" + name + ".jpg";
+
+        // Where the player's .vrb files live. On Windows somewhere easy to find, because sharing is done by hand.
+        public static string LibraryFolder
+        {
+            get
+            {
+                bool windows = Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor;
+                string root = windows
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VrBaseline")
+                    : Application.persistentDataPath;
+                return Path.Combine(root, "Experiences");
+            }
+        }
 
         // Null when the file does not exist.
         public static async Awaitable<string> ReadBuiltIn(string relativePath)
         {
+            byte[] content = await ReadBuiltInBytes(relativePath);
+            if (content == null)
+                return null;
+            using var reader = new StreamReader(new MemoryStream(content));
+            return reader.ReadToEnd();
+        }
+
+        // Null when the file does not exist.
+        public static async Awaitable<byte[]> ReadBuiltInBytes(string relativePath)
+        {
             string path = Path.Combine(Application.streamingAssetsPath, relativePath);
             if (!path.Contains("://"))
-                return File.Exists(path) ? File.ReadAllText(path) : null;
+                return File.Exists(path) ? File.ReadAllBytes(path) : null;
 
             using UnityWebRequest request = UnityWebRequest.Get(path);
             await request.SendWebRequest();
-            return request.result == UnityWebRequest.Result.Success ? request.downloadHandler.text : null;
+            return request.result == UnityWebRequest.Result.Success ? request.downloadHandler.data : null;
         }
 
         public static string ReadPersonal(string relativePath)
