@@ -29,8 +29,8 @@ Assets/
 │  │  │  ├─ Sensors/              area, button, lever, pressure plate...
 │  │  │  ├─ Filters/              tag filters
 │  │  │  └─ Effects/              confetti, sound, light, move, spawn, reset...
-│  │  ├─ Authoring/               in-headset editor (Phase 4): place, transform, property panel, link tool
-│  │  └─ Admin/                   VrBaseline.Admin — Windows + Editor only (Phase 3): desktop panel,
+│  │  ├─ Authoring/               in-headset editor (Phase 3): place, transform, property panel, link tool
+│  │  └─ Admin/                   VrBaseline.Admin — Windows + Editor only (Phase 8): monitor editor,
 │  │                              player view, free camera, live settings, perf readout
 │  ├─ Editor/                     VrBaseline.Editor — Unity Editor tooling only
 │  ├─ Tests/EditMode/             VrBaseline.Tests.EditMode — NUnit

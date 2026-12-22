@@ -63,7 +63,7 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 - Every asset or `.cs` is committed with its `.meta`.
 - Large binaries (models, textures, audio) go through Git LFS. LFS may not be installed yet: check before adding any.
 - Work directly on `main`. Don't create or switch branches unless the user asks.
-- Never rewrite history, force-push or change remotes. Commit only when asked.
+- Never rewrite history, force-push or change remotes. Commit only when asked, except at the end of a plan phase: verify, commit, push, then give the user the headset test list (main focus first).
 
 ## Workflow & Communication
 - No research loops: don't repeat a search or read already in context. Once the edit site is known, edit. If several steps bring nothing new, stop and report with one question.

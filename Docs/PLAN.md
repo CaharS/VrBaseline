@@ -1,24 +1,35 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0 tamam. Faz 1 dilim 1, 2 ve 3 gözlükte kabul edildi (taşırken salınım ve hareket ederken titreme düzeltmeleri dahil). Dilim 4 (yuvalar) yazıldı, Mac'te doğrulandı, gözlük testi bekliyor. Faz 1b (kalas, kafa) gözlükte sorunsuz denendi ve kabul edildi. Base obje ve varyant tasarımı yapıldı (5.9). Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) yazıldı, Mac'te doğrulandı, gözlük testi ertelendi. Sıradaki: dilim 5.
-> Son güncelleme: 2026-12-19
+> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Sıradaki: Faz 2'nin kalanı (Hub, `.vrb`, müze).
+> Son güncelleme: 2026-12-22
 
 ## 1. Amaç
 
-Herkes için bir VR deneyim platformu. Farklı deneyimler hızlıca hazırlanıp denenebilmeli. VR'da oynayabilen biri, ortamı ve deneyimi **gözlüğün içinde** kurabilmeli. İleri seviye deneyimler ve davranışlar C# ile geliştirici tarafında yazılır ve platforma eklenir.
+VR oyuncuları için tek kişilik bir **deneyim hub'ı**. Oyuncu hazır deneyimleri oynar, bunları gözlüğün içinde değiştirip kendi deneyimine çevirir, tek bir `.vrb` dosyası olarak saklar ve paylaşır. Paylaşım modeli osu!'ya benzer: dosyayı alan, klasöre atar ya da çift tıklar ve oynar.
 
-Platform olabildiğince hafif ve sade olmalı: temel el ve ortam etkileşimleri, fizik sadece gereken yerde.
+**İlk başarı anı (remix döngüsü):** Hub'dan hazır bir deneyimi aç → edit mode'da değiştir → farklı kaydet → kütüphanede gör → `.vrb` dosyasını arkadaşına ver → o da oynasın.
+
+**Değişmez ilkeler:**
+- Oynamak, kurmak, kural yazmak, kaydetmek ve dosyaları yönetmek dahil her şey gözlükten çıkmadan yapılır. Dosyayı başkasına göndermek oyunun dışında kalır (Discord vb.).
+- Hazır deneyimler oyuncununkilerle aynı formattadır, hepsi açılıp değiştirilebilir. Hazır dosyanın üzerine yazılmaz, her zaman kopya oluşur.
+- Asset sayısı sınırlıdır. Çeşitlilik, var olan nesnelerin şeklini, ayarını ve kurallarını değiştirmekten gelir.
+- Yeni davranış türleri C# ile geliştirici tarafında yazılır.
+- Platform hafif ve sade kalır, fizik sadece gereken yerde kullanılır.
+
+**Kapsam dışı (şimdilik):** çok oyunculu, çevrimiçi deneyim listesi, skor sıralaması, oyuncunun kendi 3B modelini yüklemesi, dosya içinde kod.
 
 ## 2. Hedef platformlar ve donanım
 
 | Konu | Karar |
 |---|---|
 | Birincil test yolu | Windows'ta Unity, SteamVR, Steam Link ve Quest 2 |
-| Sonraki hedef | Quest 2'de doğrudan çalışan APK. Proje belli bir olgunluğa gelince alınacak |
+| İlk sürüm | Windows + SteamVR |
+| Sonraki hedef | Quest 2'de doğrudan çalışan APK, PC sürümünün hemen ardından (Faz 7) |
 | Geliştirme makinesi | Mac (Apple M1). Kod burada yazılır ve GitHub'a push edilir |
 | Test makinesi | Windows, RTX 3070 |
 | Performans hedefi | GTX 1050 seviyesinde de çalışmalı. Bütçe olarak Quest 2 native baz alınır (72 Hz, kare başına kabaca 100–200 çizim çağrısı) |
 | Giriş | **Sadece kontrolcü.** El takibi kapsam dışı |
+| Dil | Oyunun menüleri ve editörü İngilizce |
 
 Not: SteamVR'ın önerdiği en düşük kart kabaca GTX 1060/970 seviyesi. 1050'de Steam Link akışı düşük çözünürlükte çalışır, bunun için bir kalite ayarı öngörülecek.
 
@@ -53,6 +64,7 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 - Steam Link gecikmesi fırlatma ve kafa vuruşu hissini etkiler. Erken test edilmeli, kontrolcü hızı yumuşatılmalı.
 - Windows'ta ilk açılış uzun sürer çünkü `Library/` sıfırdan oluşur.
 - Mac'te **Android Build Support** kurulu değil, APK aşamasında kurulacak. Git LFS 3.8.1 `~/.local/bin` altına kuruldu (PATH: `~/.zshrc`, `~/.zprofile`).
+- Dağıtılacak Windows sürümü Mac'te alınamaz: arka uç IL2CPP ve Mac'te Windows build modülü yok. Sürümü Windows makinesinde kullanıcı alır; Claude tek menü komutunu ve kısa adım listesini hazırlar (Faz 3).
 - Windows kurulumu ve test döngüsü: `Docs/WINDOWS_SETUP.md`.
 
 ### Git kuralları
@@ -67,8 +79,10 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 
 ### 5.1 Core ve Hub
 
-- **Core (hep açık kalan sahne):** XR rig, giriş, ekran karartma, deneyim yükleyici, sıfırlama, titreşim, yönlü ses, gözlük içi debug paneli (FPS, log).
-- **Hub:** deneyim seçme ekranı. Cilası aşama aşama artırılacak.
+- **Core (hep açık kalan sahne):** XR rig, giriş, ekran karartma, deneyim yükleyici, sıfırlama, titreşim, yönlü ses, gözlük içi debug bilgisi (FPS, log).
+- **Hub:** oyunun açıldığı küçük oda. Duvarında **kütüphane** vardır: her deneyim kapak resmi, ad, yapımcı ve kaynak etiketiyle (Built-in / Mine / Imported) bir karttır.
+- **Kart işlemleri:** Play, Edit, Copy, Rename, Delete, Show File (PC'de klasörü açar). Hazır deneyimlerde Rename ve Delete yoktur.
+- Kütüphane açılınca klasör yeniden taranır, sonradan atılan dosya yeniden başlatmadan görünür.
 - Deneyimler çalışma anında yüklenir ve kaldırılır. Addressables gibi ek sistemler gerekene kadar kullanılmaz.
 
 ### 5.2 Deneyim = veri
@@ -106,48 +120,78 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tırmanma | Açık / kapalı | Açık |
 | Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
 | Araçta kenar karartma | Açık / kapalı | Açık |
-| Yönetim paneli müdahalesi | Açık / kapalı | Açık |
 
-### 5.5 Hazır etkileşimli nesneler (kodsuz kural kurma)
+### 5.5 Kurallar: "bir şey olunca bir şey olsun"
 
-VR kullanıcısına doğrudan programlama yaptırılmaz. Bunun yerine **hazır etkileşimli nesneler** sunulur. Bunlar doğrudan veya dolaylı etkileşimli olabilir ve VR içinde değiştirilebilir. Hazır nesneler üç tür parçadan oluşur:
+Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe bağlı), **yap** (bir ya da daha çok eylem). Oyuncu kod yazmaz, hazır parçaları seçer.
 
-- **Algılayıcı:** alan (collider), buton, kol, ağırlık plakası...
-- **Filtre:** hangi nesnenin sayılacağı, etiketle belirlenir (`top`, `ok`, `oyuncu`...)
-- **Etki:** konfeti, ses, ışık, hareket ettirme, nesne çıkarma, sıfırlama...
+**Örnek:** `Top` `Kale`'ye girince, `skor < 5` ise → konfeti patlat, `skor`a 1 ekle. Aynı kuralda alanı potaya taşıyınca basket, etiketi `ok` yapınca okçuluk hedefi olur.
 
-Bağlantılar VR'da işaret edilerek kurulur ("bu alan şu efekti tetiklesin").
+**İki görünüm, tek veri:**
+- **Kart:** panelde cümle gibi okunur. Nesneler ışınla gösterilerek seçilir. Koşul ve eylemler burada eklenir.
+- **Kablo:** edit mode'da aynı kural nesneler arasında kablo olarak görünür. Bir nesneden diğerine kablo çekmek yeni kural kartı açar, kabloya dokunmak kartını açar. Sahne karışmasın diye sadece seçili nesnenin kabloları tam görünür, diğerleri soluktur ya da gizlenir.
 
-**Örnek:** Futbol kalesi = kale alanı + `top` filtresi + konfeti.
-- Alanı basket potasına taşıyınca basket hedefi olur.
-- Alanı hedef tahtasına taşıyıp filtreyi `ok` yapınca okçuluk hedefi olur.
+**Tetikleyiciler:**
 
-### 5.6 Düzenleme ve oynama modu
+| Tür | Ne algılar | Durum |
+|---|---|---|
+| Etkileşim | tutma, bırakma, basma, kullanma, yuvaya takma, koltuğa oturma, kol sonuna gelme | Var |
+| Alan | girme | Var. Eksik: çıkma, içerideki sayı, içeride biri var mı, `player` etiketi (şu an alan oyuncuyu ayırt edemiyor) |
+| Çarpma | etiketli nesne belirli hızın üstünde çarptı | Faz 4 |
+| Görme | oyuncu nesneye bakıyor / bakmıyor / N saniye baktı; bir nesne (kamera, nöbetçi) oyuncuyu ya da etiketli nesneyi görüyor | Faz 4 |
+| Durum | kapı açık mı, lamba yanıyor mu, kaynak bitti mi, değişken değişti | Değer çıkışları var, durum tetikleyicisi Faz 4 |
+| Zaman | deneyim başladı, N saniye sonra, her N saniyede bir | Faz 4 |
 
-- Gözlükte bir tuşla anında geçiş yapılır.
-- Oynamaya başlarken sahnenin bir kopyası alınır. Oynamadan çıkınca her şey bu kurulu hâline döner.
+**Koşullar:** değişken ya da nesne durumu bir değerle karşılaştırılır. Hepsi / herhangi biri / değil seçilir. İç içe mantık yok; gereken yerde ikinci kural yazılır.
 
-### 5.7 Deneyim paketi
+**Değişkenler:** deneyimin kendi sayı ve açık/kapalı değerleri (skor, can, `kapıAçıldı`). Oynamaya her başlayışta ilk değerlerine döner. Bir yazı nesnesinde gösterilebilir.
 
-- Bir deneyim tek bir paket hâlinde taşınabilir: deneyim dosyası (JSON), tanım dosyası (platform sürümü, kullanılan davranışlar ve sürümleri), ileride modeller ve sesler.
-- Paket başkasının platformuna konulduğunda açılıp oynanabilmeli.
-- **Sınır:** paketin içinde C# kodu olamaz. Unity, özellikle Quest'te, çalışırken dışarıdan kod yükleyemez. Paketler sadece veri içerir. Paket karşı tarafta olmayan bir davranış kullanıyorsa, açılırken "bu deneyim platformun daha yeni bir sürümünü istiyor" uyarısı verilir.
-- Paylaşma, yükleme ve indirme şimdilik kapsam dışı.
+**Eylemler:** nesneyi göster/gizle, taşı, it, üret, yok et, renk değiştir, sıfırla; mekanizmayı sür (kapıyı aç); ses, ışık, konfeti, patlama; oyuncuyu ışınla, kontrol noktası koy, titreşim ver, yazı göster; değişkeni değiştir; bekle; deneyimi bitir. Hedef olarak "tetikleyen nesne" de seçilebilir (alana giren topu yok et).
 
-### 5.8 Yönetim paneli (master control) — sadece Windows
+**Teknik kararlar:**
+- Kurallar bugünkü bağlantı altyapısının (port, olay, etiket) üstüne kurulur. Bağlantılar şablon içi kablolama ve sürekli değerler (gaz kolu → araç hızı) için kalır, eski dosyalar açılmaya devam eder.
+- Kurallar bağlantılar gibi hem deneyimde hem şablonda durabilir: kilitli kapı, kuralıyla birlikte saklanan bir nesnedir.
+- Portlara kartta okunacak İngilizce etiket ve açıklama eklenir.
+- Görme sorgusu her karede değil, nesnelere dağıtılmış olarak saniyede yaklaşık 10 kez yapılır: önce mesafe ve açı, geçerse tek ışın.
+- Kendi kendini tetikleyen kurallar oyunu kilitlememeli: bir karedeki kural zinciri sınırlıdır, aşan zincir durdurulur ve editörde işaretlenir.
 
-Aynı uygulamanın monitörde gösterdiği, fareyle kullanılan yönetim paneli. Ağ veya çok oyunculu yapı gerektirmez.
+### 5.6 Edit mode
 
-- **Oyuncunun gözünden görüntü:** SteamVR'ın zaten çizdiği sol göz görüntüsü monitöre aktarılır. Ek çizim yapılmaz, yük neredeyse sıfırdır.
-- **Serbest kamera:** ikinci bir çizim gerektirir. Düşük çözünürlük ve düşük kare hızıyla çalışır, kapatılınca sıfır maliyet.
-- **Yetkiler:**
-  - Takılan oyuncuyu başlangıç noktasına ışınlamak
-  - Deneyimi sıfırlamak
-  - Nesneleri listelemek, seçmek, taşımak, açıp kapatmak
-  - Deneyim ayarlarını canlı değiştirmek
-  - Düzenleme komutlarını masaüstünden kullanmak
-- **Performans göstergesi:** FPS, kare süresi, aktif fizik nesnesi sayısı.
-- Quest'te bilgisayarsız (APK) çalışırken bu panel yoktur.
+- Sağ B 1 saniye basılı tutulunca edit ile oynama arasında geçilir (sol Y'deki reset ile simetrik).
+- **Kaynak veridir, sahne değil.** Düzenleme deneyimin verisini değiştirir. Oynama her seferinde bu veriden kurulur ve oynarken olanlar veriye asla yazılmaz.
+- Edit mode'da fizik ve kurallar durur, nesneler havada kalabilir.
+- **Üç gezinme modu, aralarında tek tuşla geçilir:**
+  - **Walk:** oyundaki hareketin aynısı.
+  - **Fly:** serbest uçuş.
+  - **Miniature:** dünya maket gibi küçülür. İki elle boşluğu tutup çekerek kaydırılır ve ölçeklenir. Teknikte dünya değil rig büyür, böylece veri ve fizik ölçeklenmez.
+- **Nesne işlemleri:** yakından elle ya da uzaktan ışınla seçme, taşıma, iki elle döndürme ve boyutlandırma, ızgaraya ve açıya yapışma, kopyalama, silme, geri al / yinele.
+- **Özellik paneli** ayar sınıflarından kendiliğinden oluşur (bugünkü `SettingsSchema`). Eksik alan türleri eklenecek: renk, yazı, boyut (vektör), etiket, şablon seçimi, nesne seçimi. Ad ve yazı için VR klavyesi gerekir.
+- **Komut katmanı:** her düzenleme, arayüzden bağımsız bir komuttur ve nesnenin önceki ve sonraki JSON'unu tutar. Geri alma bununla çalışır. VR arayüzü ve ileride monitör editörü aynı komutları kullanır.
+- **Bütçe göstergesi:** nesne, fizik gövdesi ve çizim sayısı yeşil / sarı / kırmızı gösterilir. Engellemez, uyarır.
+
+### 5.7 `.vrb` dosyası
+
+Tek dosya, içinde zip:
+
+| İçerik | Ne tutar |
+|---|---|
+| `manifest.json` | format sürümü, kimlik, ad, yapımcı, açıklama, platform sürümü, kullanılan davranışlar ve sürümleri, `remixOf` (hangi deneyimden türediği ve yapımcısı) |
+| `experience.json` | bugünkü deneyim verisi ve kullanılan kişisel şablonlar |
+| `cover.jpg` | kapak resmi, kaydederken oyuncunun gözünden alınır |
+
+- **Yer:** PC'de `Belgeler/VrBaseline/Experiences`, Quest'te uygulamanın kendi klasörü. Kaydetmek doğrudan `.vrb` üretir, ayrıca dışa aktarma adımı yok.
+- **Hazır deneyimler** repoda düz JSON kalır (git'te okunabilsin diye). Oyuna ikisi de aynı kütüphane üzerinden görünür.
+- **Paylaşma:** dosyayı klasöre atmak yeter. PC'de çift tıklama da çalışır: oyun dosyayı klasöre kopyalar. Oyun zaten açıksa ikinci kopya sadece dosyayı klasöre atıp kapanır.
+- **Sınır:** dosyada kod olamaz. Bilinmeyen davranış varsa deneyim açılır, davranış verisi korunur ve "needs a newer version" uyarısı çıkar.
+- **Yabancı dosya güvenilmezdir:** yalnızca bilinen üç ad okunur, içerik diske açılmaz, açılmış boyut ve nesne sayısı sınırlıdır, adlardaki biçim etiketleri yok sayılır. Bozuk dosya Hub'ı çökertmez, kartında hata gösterir.
+
+### 5.8 Monitör editörü — sadece Windows, Faz 8
+
+VR editörünün klavye ve fareyle kullanılan monitör hâli. Aynı komut katmanını kullanır, VR'da yapılabilen her şey burada da yapılır.
+
+- Önce VR editörü biter. Eski "yönetim paneli" planının işe yarayan kısımları VR menüsüne girer: oyuncuyu başlangıca döndürme, deneyimi sıfırlama, canlı deneyim ayarları, FPS ve fizik göstergesi.
+- Monitör editörüyle birlikte gelecekler: oyuncunun gözünden görüntü (SteamVR'ın çizdiği sol göz, ek yük yok) ve serbest kamera (ikinci çizim gerektirir, düşük çözünürlük, kapatılınca sıfır maliyet).
+- Quest'te bilgisayarsız çalışırken yoktur.
 
 ### 5.9 Base objeler ve varyantlar
 
@@ -171,7 +215,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
 - **Hiyerarşi:** nesnenin üst nesnesi olabilir. Araç ve parçaları, ya da tabanca ve şarjör yuvası tek bir bileşik nesne olarak taşınır.
 - **Fizik malzemesi:** her nesnede sekme ve sürtünme ayarı olur. Topla sopanın farkının bir kısmı buradan gelir.
 - **İki tür bağlantı:**
-  - **Olay:** 5.5'teki algılayıcı → filtre → etki zinciri.
+  - **Olay:** bir şey olunca başka bir şeyi tetikler. Oyuncu bunu kural olarak kurar (5.5).
   - **Değer:** sürekli akan bir sayı. Örnek: gaz kolu → araç hızı, pil miktarı → fener parlaklığı.
 
   Mekanizma, kaynak ve basılabilir nesneler değer üretir. Araç da bu bağlantılarla kurulur; araca özel kablolama olmaz.
@@ -212,7 +256,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
   - Yük arttıkça el daha hızlı yorulur. Belli bir yükün altında el dinlenir, iki elle asılınca dinlenebilir.
   - Dayanıklılık biten el bugünkü kayma mekaniğiyle kayar.
   - Yorgunluk titreşim ve kontrolcü rengiyle hissettirilir.
-  - Parametreler (oyuncu ağırlığı, tam yükte dayanma süresi, dinlenme eşiği) deneyim ayarıdır. Yönetim panelinden canlı değiştirilir, o gelene kadar bilek panelinden.
+  - Parametreler (oyuncu ağırlığı, tam yükte dayanma süresi, dinlenme eşiği) deneyim ayarıdır. Bilek panelinden canlı değiştirilir.
 
 **Araç (ilk sürüm: uçan platform):**
 - Fizik değil, sade bir hareket: hız kollara göre yumuşakça hızlanır ve yavaşlar. Yerçekimi yok, araç bulunduğu yükseklikte kalır.
@@ -229,6 +273,24 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
   - Araç içinde bir tutmaç (tırmanılabilir) var. Onu tutarak oyuncu kendini araç içinde sağa sola çeker, bırakınca oturduğu yer orası olur.
 - **Konfor:** hareket ederken kenar karartma, deneyim ayarı olarak.
 
+### 5.10 Patlama
+
+Sadece itme ve efekt. Hiçbir şey parçalanmaz ve kırılmaz.
+
+- Tek sorguyla yarıçaptaki fizikli nesneler bulunur, en yakın 32 tanesine mesafeyle azalan tek seferlik itme uygulanır. Üst sınır ayardır.
+- Efekt: havuzdan gelen parçacık, kısa ışık, ses ve mesafeye göre titreşim.
+- Oyuncu itilmez (konfor).
+- Etkilenen nesnelere "patlamadan etkilendi" olayı gider. Zincirleme patlama ayrı bir sistem değildir, kuralla kurulur: varil patlamadan etkilenince patlar. Bir karede en çok bir patlama işlenir, kalanlar sıraya girer.
+
+### 5.11 Müze
+
+Her zaman ilk sıradaki hazır deneyim. Hem vitrin hem öğretici hem de test alanı.
+
+- Her base'in bir standı vardır: solda base, yanında ondan türetilenler. Levhada adı, ne yaptığı ve **base'den farkı** yazar.
+- Her şey denenebilir ve edit mode'da değiştirilebilir. Oyuncu beğendiğini kişisel kütüphanesine kaydeder.
+- Müze dosyası `platform.json`'dan bir editör komutuyla üretilir. Şablonu olup müzede olmayan nesne testte hata verir, böylece müze hep günceldir.
+- Bugün türevi olmayan base'lere örnek eklenecek: statik (duvar, masa), yuva (kılıf), alan (kale, pota), üretici (top atıcı), koltuk (sandalye).
+
 ## 6. Etkileşim ve fizik kuralları
 
 - **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
@@ -243,15 +305,24 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
 - **Hızlı nesneler** (top gibi) için sürekli çarpışma algılama kullanılır.
 - **Fiziksel vücut parçaları** (el, kafa) ortak bir bileşendir. Gözlük veya kontrolcü takip edilir, çarpma hızı aktarılır.
 
-## 7. Kabul deneyimleri
+## 7. Hazır deneyimler
 
-Bu üç deneyim, platformun ve VR içindeki düzenleyicinin gerçekten işe yarayıp yaramadığını ölçen testlerdir. Nihai hedef: üçünün de gözlüğün içinde katalogdaki parçalarla kurulabilmesi.
+Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca editörün ölçüsüdür: Faz 5 sonunda üçü de gözlüğün içinde sıfırdan kurulabilmeli.
+
+| Öncelik | Deneyim | Ne gösterir | Faz |
+|---|---|---|---|
+| 1 | **Müze** (5.11) | Bütün base'ler ve türevleri | 2, sonra her fazda büyür |
+| 2 | Kalasta yürümek, eşyalarla fizik, ortaya kafa vurmak | Oyuncu fiziği, tutma, alan ve etki | 2 |
+| 3 | **Atış poligonu** | Kurallar, sayaç, süre, patlama. Parçalarının çoğu hazır | 4 |
+| 4 | **Kaçış odası** | Durum, koşul ve değişkenler | 4 |
+| İsteğe bağlı | Tırmanma parkuru | Tırmanma, yorgunluk, kontrol noktası | 6 |
+| İsteğe bağlı | Uçan platform görevi | Araç ve değer bağlantıları | 6 |
 
 ### 7.1 Kalasta yürümek
 
 - Çok temel: gökdelenin tepesinde ince bir yol var, yürüyorsun, düşersen aşağı iniyorsun. Asansör, skor veya ek görev yok.
 - Odada gerçekten yürüyerek oynanır.
-- **Deney:** düşmeyi algılamanın üç yöntemi yazılır, yönetim panelinden değiştirilerek karşılaştırılır:
+- **Deney:** düşmeyi algılamanın üç yöntemi yazılır, deneyim ayarlarından değiştirilerek karşılaştırılır:
   - a) kafadan aşağı dikey ışın
   - b) kafa ve gövde yönünden ayak konumu tahmini
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
@@ -275,21 +346,92 @@ Bu üç deneyim, platformun ve VR içindeki düzenleyicinin gerçekten işe yara
 
 ## 8. Görseller ve içerik
 
-- Temel, basit Unity şekilleriyle (küp, küre, silindir, düzlem) kurulur.
-- Model ve ses daha sonra gelecek. Paket formatı bunlara yer bırakacak.
+- Faz 5'e kadar her şey temel Unity şekilleriyle kurulur.
+- Faz 5'te CC0 lisanslı, sade bir **low-poly set** eklenir: mobilya, doğa, silah, yiyecek. Nesne verisine model adı alanı gelir; modelin boyutu, rengi ve davranışı değiştirilebilir. Setteki modeller tek ortak malzemeyi paylaşır. Hangi setin indirileceği (kaynak, boyut, lisans) o zaman ayrıca onaya sunulur.
+- Oyuncunun kendi modelini yüklemesi kapsam dışı.
 
 ## 9. Aşamalar
 
-| Faz | İçerik | Bitti sayılması için |
+Her faz oyuncunun yapabildiği yeni bir şeyle biter.
+
+| Faz | Bitince ne yapabiliyorsun | Durum |
 |---|---|---|
-| **0 — Altyapı** | git + LFS + `.gitattributes` + `.gitignore`, GitHub reposu, lisans, OpenXR/XRI ayarları (Windows: SteamVR, Oculus Touch kontrolcü profili), Windows kurulum kontrol listesi | Windows'ta pull edilen proje Play mode'da Steam Link üzerinden Quest 2'de bir küp gösteriyor, kontrolcüler görünüyor |
-| **1 — Oyuncu çekirdeği** | Sade rig, hareket seçenekleri, el modları, tutma, fırlatma, iki elle tutma ve ağırlık, yuvalar, deneyim ayarları, karartma ve sıfırlama | Bölüm 6'daki kurallar bir test sahnesinde çalışıyor |
-| **1b — Deneysel testler** | Kalas ve kafa deneyimleri, his denemesi olarak önce elle kurulmuş Unity sahneleriyle | Steam Link gecikmesi ve düşme algılama yöntemleri gözlükte denenmiş |
-| **2 — Veri modeli** | Deneyim dosyası, davranış kataloğu, base obje şablonları ve varyantlar (5.9), etiketler, olay ve değer bağlantıları, yeni yetenekler (mekanizma, tırmanma, kaynak, basılabilir, dönüştürücü, koltuk, araç), düzenleme/oynama geçişi, paket formatı. 1b sahneleri bu formata taşınır | Üç deneyim dosyadan yüklenip oynanabiliyor; 5.9'daki base'ler ve örnek varyantlar dosyadan kurulup çalışıyor |
-| **3 — Yönetim paneli** | Oyuncu gözü görüntüsü, serbest kamera, oyuncuyu kurtarma, sıfırlama, nesne kontrolü, canlı ayarlar, performans göstergesi | Bölüm 5.8'deki yetkiler çalışıyor |
-| **4 — VR içinde düzenleyici** | Şekil yerleştirme, taşıma/döndürme/boyutlandırma, özellik paneli, bağlantı aracı, kaydetme/yükleme | Bölüm 5.3–5.6 gözlüğün içinde kullanılabiliyor |
-| **Kabul** | Üç deneyimi tamamen gözlüğün içinde baştan kurmak | Bölüm 7'deki üç deneyim VR'da sıfırdan kurulup oynanıyor |
-| **Sonra** | Quest APK, model ve ses, Hub cilası, paket paylaşımı | — |
+| **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
+| **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam, yuvalar gözlükte denenmedi |
+| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Dilim 1–4 yazıldı, 5–7 sırada |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | |
+| **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
+| **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
+| **6 — PC sürümü 1.0** | Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
+| **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
+| **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
+| **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması, kendi modelini yükleme | Kapsam dışı |
+
+### Teslim düzeni
+
+- Faz içi kararlar Claude'a aittir ve buraya yazılır. Sana yalnızca hedefi, kapsamı ya da maliyeti değiştiren konular sorulur.
+- Her faz sonunda Claude derler, testleri çalıştırır, Mac'te dener, commit'ler ve push'lar.
+- Ardından gözlük için bir test listesi verilir: önce **asıl odak** (en çok merak edilen 1–3 şey), sonra kısa kontrol listesi. Hedef süre 10–15 dakika. Liste dışında gördüğün tuhaflıkları da yaz.
+- Gözlükte çıkan sorunlar bir sonraki fazdan önce düzeltilir.
+
+### Faz 2 (kalan) — Hub ve dosya
+
+5. **Core ve Hub:** `Core.unity` build sahnesi olur. Rig, karartma, respawn, `FallDetector` ve yükleyici buraya taşınır. Kütüphane kartları, Play / Copy / Delete, deneyimden Hub'a dönüş, deneyimi baştan başlatma.
+6. **`.vrb`:** okuma, yazma, klasör tarama, güvenlik sınırları, bozuk ve yeni sürüm dosya mesajları, kapak resmi. Hazır deneyimler için dizin dosyası (Quest'te `StreamingAssets` klasörü listelenemiyor).
+7. **İçerik:** müze üreticisi ve ilk müze. Kalas, eşyalarla fizik ve kafa sahneleri dosyaya çevrilir. Kodda sabit duran geliştirici kısayolları (sağ A atış, sağ B yöntem değiştirme) kaldırılır, sağ B edit mode'a ayrılır. `Launcher` ile `Spawner` aynı işi yapıyor, birleştirilebiliyorsa birleştirilir.
+
+**Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
+**Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
+
+### Faz 3 — Remix
+
+1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma (yükleyici şu an sadece deneyimin tamamını kurabiliyor); oynama ile edit arasında geçiş.
+2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme.
+3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma.
+4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
+   - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
+   - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
+
+**Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
+**Gözlük testinin asıl odağı:** taşıma ve boyutlandırma isabeti, Miniature modunun konforu, panelin okunurluğu.
+
+### Faz 4 — Kurallar
+
+1. **Çalışma tarafı:** kural verisi, koşullar, değişkenler, zamanlayıcı, zincir sınırı; yeni tetikleyiciler (alan çıkışı ve oyuncu, çarpma, görme, durum); yeni eylemler.
+2. **Patlama** (5.10) ve yazı nesnesi.
+3. **Kural kartları,** ardından **kablolar.** Kart tek başına yeterli olmalı, kablo üstüne gelir.
+4. **Atış poligonu ve kaçış odası,** müzeye kural standı.
+
+**Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; iki yeni deneyim oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
+**Gözlük testinin asıl odağı:** kural kurmak anlaşılır mı, kablolar sahneyi karıştırıyor mu, görme algısı doğru mu.
+
+### Faz 5 — Sıfırdan inşa
+
+Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ayarı, şekilleri tek nesnede birleştirme, parça düzenleme, kişisel kütüphaneye kaydetme, değer bağlantılarını panelden kurma, low-poly set.
+
+**Bitti:** üç kabul deneyimi (7.1–7.3) gözlüğün içinde baştan kuruluyor.
+**Gözlük testinin asıl odağı:** basit bir deneyimi ne kadar sürede ve nerede takılarak kurduğun.
+
+### Faz 6 — PC sürümü 1.0
+
+Müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses cilası, vakit kalırsa tırmanma parkuru ve uçan platform görevi.
+
+**Bitti:** projeyi bilmeyen biri kurup oynuyor ve yardım almadan ilk remix'ini kaydediyor.
+
+### Faz 7 — Quest APK ve Faz 8 — Monitör editörü
+
+- **Faz 7:** Android modülü kurulumu, APK, performans ayarı, dosyayı gözlüğe alma yolu. **Bitti:** PC'de yapılan `.vrb` Quest 2'de 72 Hz'de oynanıyor.
+- **Faz 8:** 5.8'deki editör. **Bitti:** Faz 3'ün remix döngüsü klavye ve fareyle baştan sona yapılabiliyor.
+
+### Riskler
+
+| Risk | Ne yapıyoruz |
+|---|---|
+| Base objeler gözlükte hiç denenmedi, üstlerine çok şey kurulacak | Faz 2 testinin asıl odağı. Sorun çıkarsa Faz 3'ten önce düzeltilir |
+| Çizim sayısı: bugünkü 35 nesnelik deneme dosyası 82 ayrı parça çiziyor (uçan platform tek başına 24). Bütçe 100–200, müze bunu aşabilir | Müzeyle birlikte ölçülür. Aynı gövdenin parçaları tek mesh'te birleştirilir, müze odalara bölünür |
+| Kart ve kabloyu birlikte yapmak en pahalı seçenek | Önce kart biter ve tek başına yeter, kablo aynı verinin ikinci görünümüdür |
+| Editörün hissi Mac'te ölçülemiyor | Faz 3'te el araçları panellerden önce yapılır, gerekirse faz ortasında kısa bir ara test istenir |
+| Oyuncu Quest'i zorlayan deneyimler kurabilir | Bütçe göstergesi Faz 3'ten itibaren görünür |
 
 ### Faz 1 çalışma şekli ve kararları
 
@@ -396,18 +538,17 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 
 ### Faz 2 çalışma şekli ve kararları
 
-Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davranışına dönüşür, üç kabul deneyimi (kalas, eşyalarla fizik, kafa) dosyadan yüklenip oynanır. VR içinde düzenleme araçları Faz 4'te; Faz 2 sadece veriyi, yükleyiciyi ve düzenleme/oynama geçişinin altyapısını kurar. Altı dilim, her dilimden sonra push ve Windows denemesi:
+Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davranışına dönüşür, üç kabul deneyimi (kalas, eşyalarla fizik, kafa) dosyadan yüklenip oynanır. VR içinde düzenleme araçları Faz 3'te; Faz 2 veriyi, yükleyiciyi, Hub'ı ve `.vrb` dosyasını kurar. Dilimler:
 
 1. **Veri modeli:** `ExperienceData` (format sürümü, deneyim ayarları, nesneler, bağlantılar). Nesne: kalıcı kimlik, ad, şablon kimliği (base ya da varyant) ve ondan farkları, üst nesne (hiyerarşi), şekil (küp/küre/silindir/düzlem/kapsül), konum/dönüş/boyut, renk ya da malzeme adı, fizik malzemesi (sekme, sürtünme), etiketler, sabit collider var/yok, davranış listesi. Şablon dosyası da aynı nesne formatındadır ve bir üst şablona bağlanabilir (5.9). Davranış kaydı: tür kimliği, sürüm, ayarlar, kapalı mı. Yükleyici şablon zincirini çözüp nesneleri kurar, kaydedici sahnedeki kurulu hâlden sadece farkları yazar. Yuvarlak tur testleri (kaydet → yükle → aynı veri; şablon değişince örnek de değişiyor) ve eski sürüm dosyası testi.
 2. **Davranış kataloğu:** davranışlar bir öznitelikle (`[Behaviour("grabbable", 1)]`) kendini kaydeder; ayarları ayrı `[Serializable]` sınıfta durur, böylece `SettingsSchema` aynı sınıftan VR panelini de üretir. İlk katalog: `Grabbable`, `Socket`, `Launcher`, `AreaSensor`, `ConfettiEffect`, `WindSound`. Bilinmeyen tür yüklenirken nesne kurulur, davranış verisi kaybolmadan saklanır, "platformun daha yeni bir sürümü gerekiyor" uyarısı verilir. Quest'te (IL2CPP) koddan ayıklanmasın diye davranışlar korunur.
 3. **Algılayıcı → filtre → etki bağlantıları:** bağlantılar veride nesne kimliği + davranış üzerinden kurulur, Inspector bağlantısı kalkar. `TagFilter` ile `Socket`'in etiket eşleştirmesi tek koda iner. `Effect` tetikleyen nesneyi ve konumu alır. İlk etkiler: konfeti, ses, nesneyi aç/kapa, sıfırlama. Değer bağlantıları da bu dilimde: bir davranışın değer çıkışı başka bir davranışın değer girişine bağlanır (5.9).
 4. **Base objeler ve yeni yetenekler:** 5.9'daki yetenekler doğrudan katalog davranışı olarak yazılır: `Usable`, `Resource`/tüketici, `Mechanism`, `Climbable` (yorgunlukla), `Pressable`, `Converter`, `Seat`, araç. Platform base şablonları ve örnek varyantlar (top, sopa, fener + pil, şarj istasyonu, merdiven, buton, uçan platform) dosya olarak gelir. Deneme sahnesi `PlayerSandbox` eşyalarının yanına kurulur. Sıra: mekanizma ve basılabilir → kaynak, kullanılabilir, dönüştürücü → tırmanma → koltuk ve araç.
-5. **Core sahnesi, yükleyici, düzenleme/oynama:** `Core.unity` build sahnesi olur (`BasicScene` yerine): rig, karartma, respawn, `FallDetector` (rig'e geçer), deneyim yükleyici. Basit Hub: bilek panelinde deneyim listesi. Oynamaya geçerken deneyimin verisi kopyalanır, çıkınca bu kopyadan geri kurulur. Geçiş tuşu Faz 1 kontrolleriyle çakışmayacak şekilde seçilecek.
-6. **Paket ve taşıma:** paket = `experience.json` + `manifest.json` (platform sürümü, kullanılan davranışlar ve sürümleri) + deneyimde kullanılan kişisel varyantlar, ileride model/ses klasörleri. Editörde "sahneyi deneyime aktar" komutu 1b sahnelerini ve `PlayerSandbox` eşyalarını dosyaya çevirir, sonra elle düzeltilir. Kabul: üç deneyim Core'dan dosyayla açılıp oynanıyor.
+5. Core sahnesi, `.vrb` ve içerik dilimleri 2026-12-22'de yeniden yazıldı: bkz. "Faz 2 (kalan) — Hub ve dosya".
 
 **Faz 2'ye taşınan açık işler (Faz 1/1b'den):**
 - `FallDetector` sahne bileşeni → rig (Core).
-- 1b sahnelerindeki `AreaSensor` bağlantıları hâlâ Inspector'da; sahneler dilim 6'da dosyaya çevrilince kalkacak.
+- 1b sahnelerindeki `AreaSensor` bağlantıları hâlâ Inspector'da; sahneler dilim 7'de dosyaya çevrilince kalkacak.
 - Fiziksel kafa elde tutulan nesneye çarpıyor (henüz karar yok).
 - Launcher'ın hedefi (oyuncunun kafası) gibi rig'e ait referanslar veride bilinen adlarla (`player.head`, `player.spawn`) gösterilecek.
 
@@ -424,7 +565,7 @@ Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davran
 - **Olta ipi yok,** olta ayrı bir iş olarak bekliyor.
 
 **Karar bekleyenler (öneri ile):**
-- **Şehir ve kuleler:** 80 ayrı nesne yerine tohumlu bir `CityGenerator` davranışı. Dosya küçük kalır, Faz 4'te elle düzenlenmesi gerekmez. Çizim yükü değişmez (yine ölçülecek).
+- **Şehir ve kuleler:** 80 ayrı nesne yerine tohumlu bir `CityGenerator` davranışı. Dosya küçük kalır, editörde tek nesne olarak görünür. Çizim yükü değişmez (yine ölçülecek).
 
 
 
