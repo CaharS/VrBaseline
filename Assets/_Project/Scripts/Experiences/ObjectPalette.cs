@@ -19,6 +19,8 @@ namespace VrBaseline.Experiences
 
         [Tooltip("Copied once per colour for objects without a named material.")]
         [SerializeField] Material _colored;
+        [Tooltip("Copied instead when the colour is partly see-through.")]
+        [SerializeField] Material _seeThrough;
         [Tooltip("Unlit material using vertex colours, for confetti and trajectory lines.")]
         [SerializeField] Material _effect;
         [SerializeField] Entry[] _named = Array.Empty<Entry>();
@@ -43,7 +45,7 @@ namespace VrBaseline.Experiences
             Color32 key = color;
             if (!_byColor.TryGetValue(key, out Material material) || material == null)
             {
-                material = new Material(_colored) { name = "Color " + ColorUtility.ToHtmlStringRGB(color), hideFlags = HideFlags.DontSave };
+                material = new Material(color.a < 1f ? _seeThrough : _colored) { name = "Color " + ColorUtility.ToHtmlStringRGBA(color), hideFlags = HideFlags.DontSave };
                 material.SetColor(BaseColorId, color);
                 _byColor[key] = material;
             }

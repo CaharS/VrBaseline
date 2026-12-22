@@ -6,5 +6,7 @@ namespace VrBaseline.Experiences
         public float mass = 1f;
         public float bounciness;
         public float friction = 0.6f;
+        // Nets and sand: whatever hits it bounces only as little as this surface does.
+        public bool absorbs;
     }
 }

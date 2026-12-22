@@ -76,6 +76,7 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
+            ports.Input("locked", value => _locked = value > 0.5f);
             ports.Output("inserted", _inserted);
             ports.Output("removed", _removed);
             ports.Output("filled", _filled);

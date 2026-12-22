@@ -8,6 +8,33 @@
         "author": "VrBaseline",
         "description": "Every base object and what can be made from it. The best place to start."
       }
+    },
+    {
+      "file": "plank-walk",
+      "manifest": {
+        "id": "builtin-plank-walk",
+        "name": "Plank Walk",
+        "author": "VrBaseline",
+        "description": "A narrow plank, 500 metres above the street. Needs about 3 metres of free space to walk."
+      }
+    },
+    {
+      "file": "head-ball",
+      "manifest": {
+        "id": "builtin-head-ball",
+        "name": "Head Ball",
+        "author": "VrBaseline",
+        "description": "Balls keep coming in from the side. Head them into the goal."
+      }
+    },
+    {
+      "file": "physics-room",
+      "manifest": {
+        "id": "builtin-physics-room",
+        "name": "Physics Room",
+        "author": "VrBaseline",
+        "description": "Lift, stack, throw and shoot things, and see how weight feels."
+      }
     }
   ]
 }

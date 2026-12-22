@@ -1,0 +1,477 @@
+{
+  "format": 1,
+  "name": "Physics Room",
+  "spawn": {
+    "position": [0, 0, 0],
+    "facing": 0,
+    "resetHeight": -20
+  },
+  "environment": {
+    "ambientColor": "#808794"
+  },
+  "templates": {
+    "key": {
+      "template": "grabbable",
+      "name": "Key",
+      "size": [0.05, 0.03, 0.08],
+      "color": "#E0B83A",
+      "physics": {
+        "mass": 0.2
+      },
+      "tags": ["key"]
+    },
+    "stuck-handle": {
+      "template": "grabbable",
+      "name": "Stuck handle",
+      "shape": "Cylinder",
+      "size": [0.04, 0.24, 0.04],
+      "color": "#C8372D",
+      "physics": {
+        "mass": 0.5
+      },
+      "tags": ["handle"]
+    }
+  },
+  "objects": {
+    "floor": {
+      "template": "static",
+      "position": [0, -0.1, 0],
+      "size": [30, 0.2, 30],
+      "color": "#8C9199"
+    },
+    "step-1": {
+      "template": "static",
+      "position": [4, 0.075, 3],
+      "size": [1.5, 0.15, 0.4],
+      "color": "#5980BF"
+    },
+    "step-2": {
+      "template": "static",
+      "position": [4, 0.15, 3.4],
+      "size": [1.5, 0.3, 0.4],
+      "color": "#5980BF"
+    },
+    "step-3": {
+      "template": "static",
+      "position": [4, 0.225, 3.8],
+      "size": [1.5, 0.45, 0.4],
+      "color": "#5980BF"
+    },
+    "step-4": {
+      "template": "static",
+      "position": [4, 0.3, 4.2],
+      "size": [1.5, 0.6, 0.4],
+      "color": "#5980BF"
+    },
+    "low-platform": {
+      "template": "static",
+      "position": [4, 0.3, 5.6],
+      "size": [3, 0.6, 2],
+      "color": "#5980BF"
+    },
+    "ramp": {
+      "template": "static",
+      "position": [-4, 0.9, 6],
+      "rotation": [341.565, 0, 0],
+      "size": [1.5, 0.2, 6.325],
+      "color": "#5980BF"
+    },
+    "high-platform": {
+      "template": "static",
+      "position": [-4, 1, 10.5],
+      "size": [3, 2, 3],
+      "color": "#D98C40"
+    },
+    "wall": {
+      "template": "static",
+      "position": [0, 1, 9],
+      "size": [4, 2, 0.2],
+      "color": "#5980BF"
+    },
+    "box-a": {
+      "template": "static",
+      "position": [1.5, 0.25, 3],
+      "rotation": [0, 20, 0],
+      "size": [0.5, 0.5, 0.5],
+      "color": "#D98C40"
+    },
+    "box-b": {
+      "template": "static",
+      "position": [-1.5, 0.5, 4],
+      "size": [1, 1, 1],
+      "color": "#D98C40"
+    },
+    "table": {
+      "template": "table",
+      "position": [0, 0.725, 1.2]
+    },
+    "cube-1": {
+      "template": "grabbable",
+      "position": [-0.45, 0.79, 1.1],
+      "size": [0.08, 0.08, 0.08],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 0.3
+      }
+    },
+    "cube-2": {
+      "template": "grabbable",
+      "position": [-0.33, 0.79, 1.1],
+      "size": [0.08, 0.08, 0.08],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 0.3
+      }
+    },
+    "cube-3": {
+      "template": "grabbable",
+      "position": [-0.21, 0.79, 1.1],
+      "size": [0.08, 0.08, 0.08],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 0.3
+      }
+    },
+    "ball": {
+      "template": "ball",
+      "position": [-0.05, 0.83, 1.2],
+      "size": [0.15, 0.15, 0.15],
+      "physics": {
+        "mass": 0.45,
+        "bounciness": 0.6
+      }
+    },
+    "bottle": {
+      "template": "bottle",
+      "position": [0.5, 0.85, 1.25],
+      "behaviours": {
+        "grabbable": {
+          "settings": {
+            "style": "Kinematic"
+          }
+        }
+      }
+    },
+    "blaster": {
+      "template": "blaster",
+      "position": [0.2, 0.775, 1.1],
+      "rotation": [0, 0, 90]
+    },
+    "spare-magazine": {
+      "template": "magazine",
+      "position": [0.42, 0.775, 1.05],
+      "rotation": [90, 0, 0]
+    },
+    "long-plank": {
+      "template": "grabbable",
+      "name": "Long plank",
+      "position": [0, 0.775, 1.42],
+      "size": [1.6, 0.05, 0.1],
+      "color": "#8C6138",
+      "physics": {
+        "mass": 4
+      }
+    },
+    "stack-1": {
+      "template": "grabbable",
+      "position": [1.74, 0.125, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "stack-2": {
+      "template": "grabbable",
+      "position": [2, 0.125, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "stack-3": {
+      "template": "grabbable",
+      "position": [2.26, 0.125, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "stack-4": {
+      "template": "grabbable",
+      "position": [1.87, 0.375, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#5980BF",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "stack-5": {
+      "template": "grabbable",
+      "position": [2.13, 0.375, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#5980BF",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "stack-6": {
+      "template": "grabbable",
+      "position": [2, 0.625, 2.2],
+      "size": [0.25, 0.25, 0.25],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 1.5
+      }
+    },
+    "box-9kg": {
+      "template": "grabbable",
+      "name": "9 kg box",
+      "position": [-1.2, 0.175, 0.6],
+      "size": [0.35, 0.35, 0.35],
+      "color": "#D98C40",
+      "physics": {
+        "mass": 9
+      },
+      "children": {
+        "weight": {
+          "position": [0, 0, -0.177],
+          "rotation": [0, 180, 0],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "9 kg",
+                "size": 0.09,
+                "width": 0.46,
+                "bold": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "crate-20kg": {
+      "template": "grabbable",
+      "name": "20 kg crate",
+      "position": [-2, 0.25, 1.5],
+      "size": [0.5, 0.5, 0.5],
+      "color": "#5980BF",
+      "physics": {
+        "mass": 20
+      },
+      "children": {
+        "weight": {
+          "position": [0, 0, -0.252],
+          "rotation": [0, 180, 0],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "20 kg\nuse two hands",
+                "size": 0.07,
+                "width": 0.46,
+                "bold": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "socket-stand": {
+      "template": "static",
+      "position": [1.4, 0.4, 0.95],
+      "size": [1.1, 0.8, 0.4],
+      "color": "#5980BF"
+    },
+    "socket-any": {
+      "template": "socket",
+      "position": [0.95, 0.86, 0.88],
+      "behaviours": {
+        "socket": {}
+      },
+      "children": {
+        "marker": {
+          "shape": "Cylinder",
+          "position": [0, -0.058, 0],
+          "size": [0.1, 0.004, 0.1],
+          "color": "#D98C40",
+          "solid": false
+        }
+      }
+    },
+    "socket-battery": {
+      "template": "socket",
+      "position": [1.175, 0.85, 0.88],
+      "behaviours": {
+        "socket": {
+          "settings": {
+            "acceptTags": ["battery"]
+          }
+        }
+      },
+      "children": {
+        "marker": {
+          "shape": "Cylinder",
+          "position": [0, -0.048, 0],
+          "size": [0.1, 0.004, 0.1],
+          "color": "#D98C40",
+          "solid": false
+        }
+      }
+    },
+    "socket-key": {
+      "template": "socket",
+      "position": [1.4, 0.82, 0.88],
+      "behaviours": {
+        "socket": {
+          "settings": {
+            "acceptTags": ["key"],
+            "locked": true
+          }
+        }
+      },
+      "children": {
+        "marker": {
+          "shape": "Cylinder",
+          "position": [0, -0.018, 0],
+          "size": [0.1, 0.004, 0.1],
+          "color": "#D98C40",
+          "solid": false
+        }
+      }
+    },
+    "socket-handle": {
+      "template": "socket",
+      "position": [1.625, 0.93, 0.88],
+      "behaviours": {
+        "socket": {
+          "settings": {
+            "acceptTags": ["handle"],
+            "pullResistance": true,
+            "holdKg": 18,
+            "startWith": "stuck-handle"
+          }
+        }
+      },
+      "children": {
+        "marker": {
+          "shape": "Cylinder",
+          "position": [0, -0.128, 0],
+          "size": [0.1, 0.004, 0.1],
+          "color": "#D98C40",
+          "solid": false
+        }
+      }
+    },
+    "socket-free": {
+      "template": "socket",
+      "position": [1.85, 0.86, 0.88],
+      "behaviours": {
+        "socket": {
+          "settings": {
+            "keepPlacedPose": true
+          }
+        }
+      },
+      "children": {
+        "marker": {
+          "shape": "Cylinder",
+          "position": [0, -0.058, 0],
+          "size": [0.1, 0.004, 0.1],
+          "color": "#D98C40",
+          "solid": false
+        }
+      }
+    },
+    "battery": {
+      "template": "battery",
+      "position": [1.175, 0.845, 1.06]
+    },
+    "key": {
+      "template": "key",
+      "position": [1.3099999999999998, 0.82, 1.06]
+    },
+    "unlock": {
+      "template": "switch",
+      "position": [1.47, 0.83, 1.05]
+    },
+    "socket-board": {
+      "template": "sign",
+      "name": "Socket labels",
+      "position": [1.4, 0.95, 1.14],
+      "rotation": [0, 180, 0],
+      "size": [1.1, 0.3, 0.02],
+      "children": {
+        "words": {
+          "position": [0.45, 0.02, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Anything",
+                "size": 0.027,
+                "width": 0.21
+              }
+            }
+          }
+        },
+        "battery": {
+          "position": [0.225, 0.02, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Battery only",
+                "size": 0.027,
+                "width": 0.21
+              }
+            }
+          }
+        },
+        "key": {
+          "position": [0.0, 0.02, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Locks the key\nuntil you unlock",
+                "size": 0.027,
+                "width": 0.21
+              }
+            }
+          }
+        },
+        "handle": {
+          "position": [-0.225, 0.02, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Stuck: pull\nwith two hands",
+                "size": 0.027,
+                "width": 0.21
+              }
+            }
+          }
+        },
+        "free": {
+          "position": [-0.45, 0.02, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Any angle",
+                "size": 0.027,
+                "width": 0.21
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "links": {
+    "unlock": {
+      "from": "unlock:pressable.value",
+      "to": "socket-key:socket.locked",
+      "scale": -1,
+      "offset": 1
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Faz 2 dilim 5–6 (Hub, kütüphane, `.vrb`) ve müze de Mac'te doğrulandı. Sıradaki: kalas, eşyalarla fizik ve kafa sahnelerinin dosyaya çevrilmesi (dilim 7'nin kalanı).
+> Durum: Faz 0, 1 (dilim 1–3) ve 1b gözlükte kabul edildi. Faz 1 dilim 4 (yuvalar) ile Faz 2 dilim 1–4 (veri modeli, katalog, bağlantılar, base objeler) Mac'te doğrulandı, **gözlükte henüz denenmedi**. 2026-12-22'de hedef netleşti (remix edilebilir deneyim hub'ı) ve fazlar buna göre yeniden sıralandı. Faz 2'nin kalanı (Hub, kütüphane, `.vrb`, müze ve dosyaya çevrilen üç deneyim) de Mac'te doğrulandı. Sıradaki: Faz 2'nin gözlük testi, ardından Faz 3.
 > Son güncelleme: 2026-12-22
 
 ## 1. Amaç
@@ -358,7 +358,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 |---|---|---|
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam, yuvalar gözlükte denenmedi |
-| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Dilim 1–6 ve müze yazıldı, dilim 7'nin kalanı sırada |
+| **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Mac'te tamam, gözlük testi bekliyor |
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
@@ -387,6 +387,16 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 - **Hazır deneyimler** `StreamingAssets/Experiences/index.json` dizininde sıralanır; kapakları aynı adlı `.jpg` dosyasıdır. `base-objects` yalnızca `PlayerSandbox` içindir, dizinde yoktur.
 - **Müze:** `VrBaseline > Build Museum` komutu `museum.json` dosyasını üretir. `platform.json` değişince yeniden çalıştırılır; eksik şablonu test yakalar.
 - **Çizim yükü:** kıpırdayamayan nesneler yüklenince renk ve bölgeye göre birleştirilir (`SceneryMerger`), okunamayacak kadar uzaktaki yazı çizilmez. Müze girişinde yaklaşık 345 parça 189'a indi (Mac ölçümü). Edit mode'da nesneler tek tek seçileceği için birleştirme orada kapatılacak.
+
+**Dilim 7'nin kalanı: kararlar ve durum (2026-12-22, gözlük testi bekliyor):**
+- **Üç deneyim dosya oldu:** `plank-walk`, `head-ball`, `physics-room`. Ölçüler ve ayarlar 1b sahnelerinden birebir alındı. Eşyalarla fizik odasına yazılar, şarjörlü gerçek silah ve yuva kilidini açan düğme eklendi; kafa sahnesine "Throw now" düğmesi ve "Hide the path" anahtarı.
+- **Şehir:** `CityGenerator` yazılmadı. Şehir, 80 parçalı tek bir nesne olarak dosyada duruyor (19 KB); editörde tek nesne görünür, silueti gözlükte kabul edilenle aynı. `SceneryMerger` artık büyük nesneleri kendi boylarına göre geniş bölgelerde birleştiriyor.
+- **Teleport açığı kapandı:** dosyadan kurulan deneyimlerde (müze dahil) ve Hub'da teleport edilecek yüzey yoktu. Artık deneyimdeki duran, katı ve yukarı bakan her yüzeye (en fazla 40° eğim) teleport edilir (`TeleportSurfaces`).
+- **Kısayollar kalktı:** sağ A atış ve sağ B yöntem / top yolu değiştirme kodda yok, sağ B edit mode için boş. Düşme yöntemi bilek panelinde.
+- **`Launcher` ile `Spawner` ayrı kalıyor:** biri oyuncunun kafasını hedefleyip yolu çizer, diğeri baktığı yöne nesne üretir. Birleşince tek panelde 17 ayar olurdu. `Launcher` hep oyuncunun kafasını hedefler, `player.head` gibi adlara şimdilik gerek kalmadı.
+- **Veriye eklenenler:** yarı saydam renk (`#RRGGBBAA`), `physics.absorbs` (file ve kum gibi, çarpan şeyi sektirmeyen yüzey), yuvada `locked` girişi, `Launcher`'da `autoFire` ve `showTrajectory` girişleri.
+- **Mac'te ölçülen:** dört deneyim Hub'dan açılıp Hub'a dönülüyor. 499,7 m düşüş 10 sn, 100 m/s ile sokağa iniş. 8 ve 16 m/s şutlar fileye takılıp kalede kalıyor. Fizik odasında hiçbir nesne kendiliğinden kıpırdamıyor. Çizim çağrısı üç deneyimde 79–90, müzede 250 (yaklaşık 60'ı Mac simülatörünün arayüzü).
+- **Eski sahneler** `PlankWalk` ve `HeadBall`, gözlükte karşılaştırma için duruyor; dosya sürümleri kabul edilince silinecek. O zaman `Launcher`, `AreaSensor` ve `ConfettiEffect` içindeki Inspector alanları da kalkar.
 
 **Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
 **Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
@@ -523,7 +533,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Deneyim ayarları: joystick ve teleport kapalı, yerçekimi açık. Adım adım dönüş açık. Y ile reset kafayı kalasın başına hizalar.
 - **Karar:** düşme deneyim ayarlarına uyar. Yerçekimi kapalıysa (ya da joystick ile uçuş açıksa) algılama yapılmaz, oyuncu boşlukta durur. Algılama yöntemi (`fallDetection`) ve düşüşte karartma (`fadeOnFall`, varsayılan kapalı) oyuncu ayarlarına taşındı, bilek panelinde görünür. `FallDetector` şimdilik sahne bileşeni, Core iskeletinde rig'e geçecek.
 - Düşme algılama (`Player/FallDetector`, sahne bileşeni): a) `HeadRay`: kafadan aşağı ışın. b) `FootEstimate`: göz → boyun ofsetinden iki ayak noktası. Gövde yönü kafayı ancak 45°'yi aşınca izler. Bir ayak zemindeyse düşülmez. c) `Combined`: a ve b ikisi birden 0,25 sn boyunca zemin bulamazsa düşülür (varsayılan). a ve b anında tetikler.
-- Yöntem ayarlardan ya da gözlükte sağ B ile değişir, başlangıçtaki yazı gösterir. Her düşüş ve iniş konsola yazılır.
+- Yöntem bilek panelinden değişir (sağ B kısayolu Faz 2'de kaldırıldı). Her düşüş ve iniş konsola yazılır.
 - **Karar:** düşüş deneyimin kendisi, yarıda kesilmez. Oyuncu hava direnci olmadan 10 m/s² ile (hız sınırı yok) 500 m yere kadar düşer: yaklaşık 10 sn, inişte 100 m/s, iner ve orada kalır. Başa dönüş yalnızca oyuncunun kendi reset'iyle (sol Y basılı tut) olur. Düşerken gövde hiçbir şeye çarpmaz ve XRI yerçekimi durdurulur. Kafanın altındaki ilk zemine (çıkılan kenarın 30 cm altından itibaren) inilir, sonra gövde çarpışması ve XRI yerçekimi geri gelir. Karartma açıksa ekran düşüşte kararır, inişte açılır. Sokağa collider eklendi. `Respawner`'ın güvenlik yüksekliği -530 m (zeminin altı). İniş ya da reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
 - Mac'te ölçülen: kalas ortasından 35 cm yana çıkınca HeadRay düşürdü. 20 cm'de (kafa boşlukta, bir ayak kalasta) Combined ve FootEstimate düşürmedi. 45 cm'de Combined düşürdü. Yerçekimi kapalıyken kalas dışında havada kaldı. Açılınca 5,5 sn'de 151 m düştü (½·10·t² ile uyumlu), 499 m sonra 99,9 m/s ile sokağa indi, kendiliğinden başa dönmedi. Karartma düşüşte 1, inişte 0 oldu.
 
@@ -531,8 +541,8 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - Fiziksel kafa (`Player/PhysicsHead`): gözlüğü takip eden kinematik küre (yarıçap 10 cm, alın gözün 3 cm önünde). `MovePosition` ile sürüldüğü için PhysX topa kafanın gerçek hızını verir. 0,5 m'den fazla sıçrarsa (reset, teleport) ışınlanır. Oyuncunun gövdesine ve ellerine çarpmaz. Elde tutulan nesneye çarpar, sonra ele alınacak.
 - Yeni oyuncu ayarı `physicalHead` (varsayılan kapalı). Kafa rig prefab'ında, kapalı bekler.
 - Deney ayarları kafa nesnesinde: `hitAssist` (0 = saf fizik; kafa hızının vuruş yönündeki kısmını topa ekler), hız yumuşatma, `logHits` (her vuruşta kafa ve top hızı). Steam Link gecikmesi bunlarla değerlendirilecek.
-- Atıcı (`Behaviours/Objects/Launcher`): 3 topluk havuz, 4 sn'de bir otomatik ya da sağ A ile atar. Top kafanın 0,7 m çevresinde rastgele bir noktaya 1,3–1,8 sn'de düşecek balistik hızla çıkar. Sahadan düşen top kaldırılır.
-- Top yolu: her atışta beklenen yol sahaya kadar çizgiyle çizilir (`Trajectory.mat`, top başına bir LineRenderer). Top yoldan 40 cm saparsa (vuruş) ya da indiğinde çizgi kaybolur. Sağ B ya da Inspector'daki `showTrajectory` ile açılır/kapanır. Atıcının ayarı olduğu için deneyim ayarlarında değil, Faz 2'de davranış ayarı olarak veriye geçecek.
+- Atıcı (`Behaviours/Objects/Launcher`): 3 topluk havuz, 4 sn'de bir otomatik atar. Top kafanın 0,7 m çevresinde rastgele bir noktaya 1,3–1,8 sn'de düşecek balistik hızla çıkar. Sahadan düşen top kaldırılır.
+- Top yolu: her atışta beklenen yol sahaya kadar çizgiyle çizilir (`Trajectory.mat`, top başına bir LineRenderer). Top yoldan 40 cm saparsa (vuruş) ya da indiğinde çizgi kaybolur. Atıcının `showTrajectory` ayarıyla açılır/kapanır.
 - Kale: "alan + filtre + etki" ilk hâliyle. `Sensors/AreaSensor` (tetik alanı, 1 sn bekleme), `Filters/TagFilter` (`ball` etiketi, `all` her şeyi alır), `Effects/ConfettiEffect` (`Effect` taban sınıfı). Bağlantılar şimdilik Inspector'da, Faz 2'de veriye geçecek. `TagFilter` ile `Socket`'in etiket eşleştirmesi şimdilik ayrı kod, birleştirilecek.
 - Top ve kafa `BallBounce` fizik malzemesini kullanır (sekme 0,6, ortalama). Önce `Maximum` birleştirmeli malzeme kullanıldığında top fileden geri sekip kaleden çıkıyordu. File sekmesi 0,05 (en düşük).
 - Mac'te ölçülen: kafaya 13 m/s gelen top 7,3 m/s seker, içinden geçmez. Kaleye giren top filede kalır, konfeti bir kez patlar.
@@ -540,7 +550,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 **Ortak düzeltme:** ayar Inspector'dan Play'de değişince artık bir sonraki karede uygulanıyor (kafa nesnesini `OnValidate` içinde açmak Unity uyarısı veriyordu).
 
 **Faz 1b kapanışı (2026-12-17 kontrolü):** kod, iki sahne ve Mac ölçümleri tamam; derleme temiz, testler yeşil. Gözlük denemesi (Windows, Steam Link, Quest 2) sorunsuz geçti, Faz 1b kabul edildi. Ayrıntılı ölçüm yazılmadı. Faz 2'de varsayılanlar seçilirken şu noktalara yeniden bakılacak:
-- Kalas: üç algılama yöntemi (sağ B ile değiştirerek) kalas kenarında; hangisi yanlış düşürüyor, hangisi geç kalıyor. Yükseklik hissi, rüzgâr, 10 sn'lik düşüş ve karartma açık/kapalı konforu.
+- Kalas: üç algılama yöntemi (bilek panelinden değiştirerek) kalas kenarında; hangisi yanlış düşürüyor, hangisi geç kalıyor. Yükseklik hissi, rüzgâr, 10 sn'lik düşüş ve karartma açık/kapalı konforu.
 - Kafa: `hitAssist` 0 ile vuruş hissi, Steam Link gecikmesinde top kafadan geçiyor mu, `logHits` değerleri. Top yolu çizgisi faydalı mı.
 - Şimdiki varsayılanlar (`fallDetection` = Combined, `hitAssist` = 0, `fadeOnFall` kapalı) Faz 2 verisine bu hâliyle girer, bu noktalarda sorun görülürse değişir.
 
@@ -555,9 +565,7 @@ Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davran
 5. Core sahnesi, `.vrb` ve içerik dilimleri 2026-12-22'de yeniden yazıldı: bkz. "Faz 2 (kalan) — Hub ve dosya".
 
 **Faz 2'ye taşınan açık işler (Faz 1/1b'den):**
-- 1b sahnelerindeki `AreaSensor` bağlantıları hâlâ Inspector'da; sahneler dilim 7'de dosyaya çevrilince kalkacak.
 - Fiziksel kafa elde tutulan nesneye çarpıyor (henüz karar yok).
-- Launcher'ın hedefi (oyuncunun kafası) gibi rig'e ait referanslar veride bilinen adlarla (`player.head`, `player.spawn`) gösterilecek.
 
 **Dilim 1–4 kararları ve durumu (2026-12-19, gözlük testi bekliyor):**
 - **JSON:** Newtonsoft (`com.unity.nuget.newtonsoft-json` 3.2.2) manifest'e açıkça eklendi. Enum'lar adıyla, vektörler `[x, y, z]`, renkler `"#RRGGBB"` yazılır. Sayılı eski enum'lar da okunur.
@@ -571,8 +579,6 @@ Amaç: deneyim sahne değil dosya olur. Faz 1/1b'deki bileşenler katalog davran
 - **Fener ışığı:** lambanın parlaması her kalitede görünür. Çevreyi aydınlatması için URP'de ek ışıklar açık olmalı; "Performance URP Config"te kapalı. Açılıp açılmayacağı dilim 5'te ölçülerek kararlaştırılacak.
 - **Olta ipi yok,** olta ayrı bir iş olarak bekliyor.
 
-**Karar bekleyenler (öneri ile):**
-- **Şehir ve kuleler:** 80 ayrı nesne yerine tohumlu bir `CityGenerator` davranışı. Dosya küçük kalır, editörde tek nesne olarak görünür. Çizim yükü değişmez (yine ölçülecek).
 
 
 

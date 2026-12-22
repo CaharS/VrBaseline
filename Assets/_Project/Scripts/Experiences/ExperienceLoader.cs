@@ -101,7 +101,7 @@ namespace VrBaseline.Experiences
                     Debug.LogError($"Object '{entry.Key}' could not be built: {exception.Message}", this);
                 }
             }
-            ObjectBuilder.Link(_root, FindObject, data.links);
+            ObjectBuilder.Link(_root, path => FindObject(_objects, path), data.links);
 
             if (data.settings != null)
             {
@@ -112,6 +112,7 @@ namespace VrBaseline.Experiences
             foreach (ExperienceObject built in _objects.Values)
                 built.gameObject.SetActive(true);
             _scenery.Merge(_objects.Values, _root.transform);
+            TeleportSurfaces.Add(_root.transform);
             Loaded?.Invoke();
         }
 
@@ -187,11 +188,11 @@ namespace VrBaseline.Experiences
         }
 
         // Splits off the object's id: "car/wheel" is the part "wheel" of the object "car".
-        ExperienceObject FindObject(string path)
+        internal static ExperienceObject FindObject(IReadOnlyDictionary<string, ExperienceObject> objects, string path)
         {
             int slash = path.IndexOf('/');
             string id = slash < 0 ? path : path.Substring(0, slash);
-            if (!_objects.TryGetValue(id, out ExperienceObject built))
+            if (!objects.TryGetValue(id, out ExperienceObject built))
                 return null;
             return slash < 0 ? built : built.FindPart(path.Substring(slash + 1));
         }

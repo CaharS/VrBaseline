@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Objects
@@ -23,8 +22,6 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField, Min(0.5f)] float _interval = 4f;
         [Tooltip("Projectiles that fall below this height (off the field) are put away.")]
         [SerializeField] float _despawnHeight = -10f;
-        [SerializeField] InputAction _fireAction = new InputAction("Fire", InputActionType.Button,
-            "<XRController>{RightHand}/{PrimaryButton}");
 
         [Header("Trajectory")]
         [SerializeField] bool _showTrajectory = true;
@@ -35,8 +32,6 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] float _trajectoryFloor;
         [Tooltip("The path hides once the projectile is this far from it, after a hit.")]
         [SerializeField, Min(0.05f)] float _trajectoryTolerance = 0.4f;
-        [SerializeField] InputAction _trajectoryAction = new InputAction("Toggle Trajectory", InputActionType.Button,
-            "<XRController>{RightHand}/{SecondaryButton}");
 
         IObjectSpawner _spawner;
         string _projectileTemplate;
@@ -92,7 +87,12 @@ namespace VrBaseline.Behaviours.Objects
             ShowTrajectory = launcher.showTrajectory;
         }
 
-        public void CollectPorts(PortMap ports) => ports.Input("fire", (EventSignal signal) => Fire());
+        public void CollectPorts(PortMap ports)
+        {
+            ports.Input("fire", (EventSignal signal) => Fire());
+            ports.Input("autoFire", value => _autoFire = value > 0.5f);
+            ports.Input("showTrajectory", value => ShowTrajectory = value > 0.5f);
+        }
 
         void Awake()
         {
@@ -158,22 +158,6 @@ namespace VrBaseline.Behaviours.Objects
             _nextFireTime = Time.time + _interval;
         }
 
-        void OnEnable()
-        {
-            _fireAction.performed += OnFirePressed;
-            _fireAction.Enable();
-            _trajectoryAction.performed += OnTrajectoryPressed;
-            _trajectoryAction.Enable();
-        }
-
-        void OnDisable()
-        {
-            _fireAction.performed -= OnFirePressed;
-            _fireAction.Disable();
-            _trajectoryAction.performed -= OnTrajectoryPressed;
-            _trajectoryAction.Disable();
-        }
-
         void OnDestroy()
         {
             if (_pool == null)
@@ -214,10 +198,6 @@ namespace VrBaseline.Behaviours.Objects
             Vector3 expected = PointAt(shot.Start, shot.Velocity, shot.Gravity, elapsed);
             return (body.position - expected).sqrMagnitude <= _trajectoryTolerance * _trajectoryTolerance;
         }
-
-        void OnFirePressed(InputAction.CallbackContext context) => Fire();
-
-        void OnTrajectoryPressed(InputAction.CallbackContext context) => ShowTrajectory = !_showTrajectory;
 
         public void Fire()
         {

@@ -58,9 +58,25 @@ namespace VrBaseline.Tests.Experiences
             foreach (KeyValuePair<string, JObject> entry in data.objects)
                 built.Add(entry.Key, builder.Build(entry.Key, resolver.Resolve(entry.Value)));
 
-            ObjectBuilder.Link(_root, id => built.TryGetValue(id, out ExperienceObject found) ? found : null, data.links);
+            ObjectBuilder.Link(_root, path => ExperienceLoader.FindObject(built, path), data.links);
 
             LogAssert.NoUnexpectedReceived();
+        }
+
+        // A ball that comes back out of the net was a goal nobody believes.
+        [Test]
+        public void AbsorbingSurfacesDecideHowMuchThingsBounce()
+        {
+            var resolver = new TemplateResolver(new Dictionary<string, JObject>());
+            var builder = new ObjectBuilder(resolver, _palette, _root.transform);
+            JObject net = JObject.Parse(@"{ 'shape': 'Cube', 'physics': { 'bounciness': 0.05, 'absorbs': true } }");
+            JObject wall = JObject.Parse(@"{ 'shape': 'Cube', 'physics': { 'bounciness': 0.05 } }");
+
+            Collider soft = builder.Build("net", resolver.Resolve(net)).GetComponentInChildren<Collider>(true);
+            Collider hard = builder.Build("wall", resolver.Resolve(wall)).GetComponentInChildren<Collider>(true);
+
+            Assert.AreEqual(PhysicsMaterialCombine.Minimum, soft.sharedMaterial.bounceCombine);
+            Assert.AreEqual(PhysicsMaterialCombine.Average, hard.sharedMaterial.bounceCombine);
         }
 
         // Fails after adding a template: run VrBaseline > Build Museum.

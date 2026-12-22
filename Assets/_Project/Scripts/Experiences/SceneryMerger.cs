@@ -9,20 +9,22 @@ namespace VrBaseline.Experiences
     // colliders stay as they are, only their own renderers are switched off.
     sealed class SceneryMerger
     {
-        // Merged pieces stay small enough to be left out when they are behind the player.
-        const float CellSize = 8f;
+        // Merged pieces stay small enough to be left out when they are behind the player. Things bigger than a
+        // cell, such as distant buildings, share cells of their own size.
+        const float SmallestCell = 8f;
+        const float CellPerSize = 4f;
 
         readonly List<Mesh> _meshes = new List<Mesh>();
 
         public void Merge(IEnumerable<ExperienceObject> objects, Transform parent)
         {
-            var groups = new Dictionary<(Material, int, int), List<MeshRenderer>>();
+            var groups = new Dictionary<(Material, float, int, int), List<MeshRenderer>>();
             foreach (ExperienceObject node in objects)
             {
                 if (IsScenery(node))
                     Collect(node, groups);
             }
-            foreach (KeyValuePair<(Material, int, int), List<MeshRenderer>> group in groups)
+            foreach (KeyValuePair<(Material, float, int, int), List<MeshRenderer>> group in groups)
             {
                 if (group.Value.Count > 1)
                     MergeGroup(group.Key.Item1, group.Value, parent);
@@ -51,20 +53,30 @@ namespace VrBaseline.Experiences
             return true;
         }
 
-        static void Collect(ExperienceObject node, Dictionary<(Material, int, int), List<MeshRenderer>> groups)
+        static void Collect(ExperienceObject node, Dictionary<(Material, float, int, int), List<MeshRenderer>> groups)
         {
             Transform shape = node.transform.Find(ObjectBuilder.ShapeName);
             // See-through surfaces are sorted by distance, which only works one by one.
             if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent)
             {
                 Vector3 at = shape.position;
-                var key = (renderer.sharedMaterial, Mathf.FloorToInt(at.x / CellSize), Mathf.FloorToInt(at.z / CellSize));
+                float cell = CellFor(renderer.bounds.size);
+                var key = (renderer.sharedMaterial, cell, Mathf.FloorToInt(at.x / cell), Mathf.FloorToInt(at.z / cell));
                 if (!groups.TryGetValue(key, out List<MeshRenderer> group))
                     groups.Add(key, group = new List<MeshRenderer>());
                 group.Add(renderer);
             }
             foreach (ExperienceObject part in node.Parts.Values)
                 Collect(part, groups);
+        }
+
+        static float CellFor(Vector3 size)
+        {
+            float wanted = Mathf.Max(size.x, size.y, size.z) * CellPerSize;
+            float cell = SmallestCell;
+            while (cell < wanted)
+                cell *= 4f;
+            return cell;
         }
 
         void MergeGroup(Material material, List<MeshRenderer> renderers, Transform parent)

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ObjectPalette
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Experiences.ObjectPalette
   _colored: {fileID: 2100000, guid: acde12d4ae4c84eb6bd36eb57ad48936, type: 2}
+  _seeThrough: {fileID: 2100000, guid: 7927209ecf9d442de9926e2219e01c55, type: 2}
   _effect: {fileID: 2100000, guid: 34ebacef3f45445a68f87f1d3c691391, type: 2}
   _named:
   - name: concrete

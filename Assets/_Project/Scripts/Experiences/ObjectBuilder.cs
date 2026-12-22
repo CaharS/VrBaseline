@@ -14,7 +14,7 @@ namespace VrBaseline.Experiences
         internal const string ShapeName = "Shape";
 
         static readonly Dictionary<ObjectShape, Mesh> s_Meshes = new Dictionary<ObjectShape, Mesh>();
-        static readonly Dictionary<Vector2, PhysicsMaterial> s_PhysicsMaterials = new Dictionary<Vector2, PhysicsMaterial>();
+        static readonly Dictionary<(float, float, bool), PhysicsMaterial> s_PhysicsMaterials = new Dictionary<(float, float, bool), PhysicsMaterial>();
 
         readonly TemplateResolver _resolver;
         readonly ObjectPalette _palette;
@@ -174,7 +174,7 @@ namespace VrBaseline.Experiences
 
         static PhysicsMaterial PhysicsMaterialFor(PhysicsData data)
         {
-            var key = new Vector2(data.bounciness, data.friction);
+            var key = (data.bounciness, data.friction, data.absorbs);
             if (s_PhysicsMaterials.TryGetValue(key, out PhysicsMaterial material) && material != null)
                 return material;
             material = new PhysicsMaterial($"Bounce {data.bounciness:0.##} Friction {data.friction:0.##}")
@@ -182,6 +182,8 @@ namespace VrBaseline.Experiences
                 bounciness = Mathf.Clamp01(data.bounciness),
                 dynamicFriction = Mathf.Max(0f, data.friction),
                 staticFriction = Mathf.Max(0f, data.friction),
+                bounceCombine = data.absorbs ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average,
+                frictionCombine = data.absorbs ? PhysicsMaterialCombine.Maximum : PhysicsMaterialCombine.Average,
                 hideFlags = HideFlags.DontSave,
             };
             s_PhysicsMaterials[key] = material;

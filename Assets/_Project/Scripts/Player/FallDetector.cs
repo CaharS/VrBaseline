@@ -1,7 +1,5 @@
-using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 using VrBaseline.Core;
 
@@ -17,7 +15,6 @@ namespace VrBaseline.Player
         [SerializeField] PlayerRig _rig;
         [SerializeField] Respawner _respawner;
         [SerializeField] ScreenFader _fader;
-        [SerializeField] TMP_Text _label;
 
         [Header("Detection")]
         [SerializeField] LayerMask _groundMask = 1;
@@ -40,8 +37,6 @@ namespace VrBaseline.Player
         [SerializeField] float _gravity = 10f;
         [Tooltip("Surfaces less than this far below the fall start (the edge just left) are not landed on.")]
         [SerializeField] float _minLandingDrop = 0.3f;
-        [SerializeField] InputAction _cycleAction = new InputAction("Cycle Fall Detection", InputActionType.Button,
-            "<XRController>{RightHand}/{SecondaryButton}");
 
         Transform _originTransform;
         Transform _head;
@@ -49,8 +44,6 @@ namespace VrBaseline.Player
         GravityProvider _gravityProvider;
         int _bodyExcludeLayers;
         bool _gravityProviderEnabled;
-        string[] _labels;
-        FallDetectionMethod _shownMethod;
         Vector3 _bodyForward = Vector3.forward;
         Vector3 _leftFoot;
         Vector3 _rightFoot;
@@ -69,18 +62,10 @@ namespace VrBaseline.Player
             if (_rig == null)
                 _rig = FindAnyObjectByType<PlayerRig>();
             _gravityProvider = _origin.GetComponentInChildren<GravityProvider>(true);
-            string[] names = System.Enum.GetNames(typeof(FallDetectionMethod));
-            _labels = new string[names.Length];
-            for (int i = 0; i < names.Length; i++)
-                _labels[i] = "Fall detection: " + names[i] + "\n<size=60%>right B to switch</size>";
-            // The rig may not have its settings yet: the first Update shows the label.
-            _shownMethod = (FallDetectionMethod)(-1);
         }
 
         void OnEnable()
         {
-            _cycleAction.performed += OnCyclePerformed;
-            _cycleAction.Enable();
             if (_respawner != null)
                 _respawner.Respawned += OnRespawned;
             Arm();
@@ -88,8 +73,6 @@ namespace VrBaseline.Player
 
         void OnDisable()
         {
-            _cycleAction.performed -= OnCyclePerformed;
-            _cycleAction.Disable();
             if (_respawner != null)
                 _respawner.Respawned -= OnRespawned;
             if (_falling)
@@ -105,9 +88,6 @@ namespace VrBaseline.Player
         void Update()
         {
             PlayerSettings settings = _rig.Settings;
-            if (settings.fallDetection != _shownMethod)
-                ShowMethod(settings.fallDetection);
-
             // A hand on a hold or a seat carries the player and also catches a fall.
             bool gravity = GravityActive(settings) && !_rig.IsSupported;
             if (_falling)
@@ -275,19 +255,6 @@ namespace VrBaseline.Player
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f)
                 _bodyForward = look.normalized;
-        }
-
-        void OnCyclePerformed(InputAction.CallbackContext context)
-        {
-            PlayerSettings settings = _rig.Settings;
-            settings.fallDetection = (FallDetectionMethod)(((int)settings.fallDetection + 1) % _labels.Length);
-        }
-
-        void ShowMethod(FallDetectionMethod method)
-        {
-            _shownMethod = method;
-            if (_label != null)
-                _label.text = _labels[(int)method];
         }
 
         void OnDrawGizmosSelected()

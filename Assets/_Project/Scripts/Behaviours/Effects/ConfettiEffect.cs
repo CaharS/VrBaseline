@@ -13,7 +13,6 @@ namespace VrBaseline.Behaviours.Effects
 
         ConfettiSettings _settings;
         Material _material;
-        Transform _transform;
 
         public void SetMaterial(Material material) => _material = material;
 
@@ -27,7 +26,6 @@ namespace VrBaseline.Behaviours.Effects
 
         void Awake()
         {
-            _transform = transform;
             if (_particles == null)
                 _particles = GetComponent<ParticleSystem>();
             if (_particles == null)
@@ -39,14 +37,17 @@ namespace VrBaseline.Behaviours.Effects
         public override void Play(EventSignal signal)
         {
             if (_moveToTrigger)
-                _transform.position = signal.Position;
+                _particles.transform.position = signal.Position;
             _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             _particles.Play(true);
         }
 
         ParticleSystem CreateParticles()
         {
-            var particles = gameObject.AddComponent<ParticleSystem>();
+            // On a child of its own: moving the burst must not move the object.
+            var holder = new GameObject("Confetti");
+            holder.transform.SetParent(transform, false);
+            var particles = holder.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             ParticleSystem.MainModule main = particles.main;
             main.loop = false;
@@ -61,7 +62,7 @@ namespace VrBaseline.Behaviours.Effects
             shape.shapeType = ParticleSystemShapeType.Hemisphere;
             shape.radius = 0.1f;
             shape.rotation = new Vector3(-90f, 0f, 0f);
-            GetComponent<ParticleSystemRenderer>().sharedMaterial = _material;
+            holder.GetComponent<ParticleSystemRenderer>().sharedMaterial = _material;
             return particles;
         }
 
