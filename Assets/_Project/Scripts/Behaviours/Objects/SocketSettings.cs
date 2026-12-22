@@ -6,7 +6,7 @@ using VrBaseline.Behaviours.Filters;
 namespace VrBaseline.Behaviours.Objects
 {
     [Serializable]
-    public class SocketSettings
+    public class SocketSettings : IScaledSettings
     {
         public string[] acceptTags = { TagFilter.AnyTag };
         [Range(0.02f, 1f)] public float radius = 0.08f;
@@ -27,5 +27,11 @@ namespace VrBaseline.Behaviours.Objects
         [Range(0f, 100f)] public float maxKg;
         // Optional: an object of this template is already in the socket at the start.
         [TemplateId] public string startWith = "";
+
+        public void Scale(float factor)
+        {
+            radius *= factor;
+            takeOutAhead *= factor;
+        }
     }
 }

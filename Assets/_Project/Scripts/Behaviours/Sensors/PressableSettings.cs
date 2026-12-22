@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
 using VrBaseline.Behaviours.Filters;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Sensors
 {
     [Serializable]
-    public class PressableSettings
+    public class PressableSettings : IScaledSettings
     {
         public PressMode mode = PressMode.Momentary;
         // Footprint (x, z) and travel (y) of the cap.
@@ -16,5 +17,7 @@ namespace VrBaseline.Behaviours.Sensors
         [Range(0f, 100f)] public float minKg;
         // Off: a hand only presses it while it is solid.
         public bool ghostHands = true;
+
+        public void Scale(float factor) => size *= factor;
     }
 }

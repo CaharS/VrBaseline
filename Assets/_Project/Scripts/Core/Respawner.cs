@@ -29,6 +29,9 @@ namespace VrBaseline.Core
 
         public event Action Respawned;
 
+        // Off while the player may be anywhere, also far below the ground.
+        public bool WatchesHeight { get; set; } = true;
+
         public Transform SpawnPoint
         {
             get => _spawnPoint;
@@ -71,7 +74,7 @@ namespace VrBaseline.Core
 
         void Update()
         {
-            if (_routine == null && _camera.position.y < _fallResetHeight)
+            if (WatchesHeight && _routine == null && _camera.position.y < _fallResetHeight)
                 Respawn();
         }
 
@@ -114,6 +117,8 @@ namespace VrBaseline.Core
             Vector3 position = _spawnPoint != null ? _spawnPoint.position : _startPosition;
             Vector3 forward = _spawnPoint != null ? _spawnPoint.forward : _startForward;
 
+            // An editor looking down on the experience as a giant starts at life size again.
+            _originTransform.localScale = Vector3.one;
             _origin.MatchOriginUpCameraForward(Vector3.up, forward);
             Vector3 head = _camera.position;
             _originTransform.position += new Vector3(

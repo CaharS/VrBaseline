@@ -41,7 +41,7 @@ namespace VrBaseline.Behaviours.Objects
         void Apply()
         {
             PlayerSettings settings = _rig.Settings;
-            bool worn = settings != null && settings.hipSockets && settings.grab;
+            bool worn = settings != null && settings.hipSockets && settings.grab && !_rig.IsEditing;
             for (int i = 0; i < _sockets.Length; i++)
                 _sockets[i].SetActive(worn);
         }

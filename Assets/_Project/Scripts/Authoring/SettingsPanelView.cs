@@ -17,7 +17,8 @@ namespace VrBaseline.Authoring
         const float RowGap = 2f;
         const float ButtonWidth = 40f;
         const float ValueWidth = 104f;
-        const float FooterButtonWidth = 130f;
+        const float FrameRateWidth = 88f;
+        const float FooterButtonWidth = 96f;
         const float HeaderFontSize = 18f;
         const float RowFontSize = 16f;
 
@@ -26,6 +27,8 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _frameRate;
         readonly GameObject _leave;
         readonly GameObject _restart;
+        readonly GameObject _edit;
+        readonly TextMeshProUGUI _editLabel;
 
         sealed class Row
         {
@@ -38,7 +41,7 @@ namespace VrBaseline.Authoring
         }
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
-            Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart)
+            Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit)
         {
             float height = Padding * 3f + HeaderHeight * 2f + (rowCount + 1) * RowGap + rowCount * RowHeight;
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
@@ -60,14 +63,18 @@ namespace VrBaseline.Authoring
             }
 
             y += Padding;
-            _leave = PanelUi.CreateButton(canvas, "Leave", "Back to Hub", new Rect(Padding, y, FooterButtonWidth, HeaderHeight),
+            _leave = PanelUi.CreateButton(canvas, "Leave", "Hub", new Rect(Padding, y, FooterButtonWidth, HeaderHeight),
                 RowFontSize, () => onLeave()).gameObject;
             _restart = PanelUi.CreateButton(canvas, "Restart", "Restart", new Rect(Padding * 2f + FooterButtonWidth, y, FooterButtonWidth, HeaderHeight),
                 RowFontSize, () => onRestart()).gameObject;
-            _frameRate = PanelUi.CreateText(canvas, "Frame Rate", new Rect(Width - Padding - ValueWidth, y, ValueWidth, HeaderHeight),
+            Button edit = PanelUi.CreateButton(canvas, "Edit", "Edit", new Rect(Padding * 3f + FooterButtonWidth * 2f, y, FooterButtonWidth, HeaderHeight),
+                RowFontSize, () => onEdit());
+            _edit = edit.gameObject;
+            _editLabel = edit.GetComponentInChildren<TextMeshProUGUI>();
+            _frameRate = PanelUi.CreateText(canvas, "Frame Rate", new Rect(Width - Padding - FrameRateWidth, y, FrameRateWidth, HeaderHeight),
                 RowFontSize, TextAlignmentOptions.MidlineRight);
             _frameRate.color = PanelUi.DimTextColor;
-            ShowExperienceButtons(false);
+            ShowExperienceButtons(false, false);
         }
 
         public GameObject Root { get; }
@@ -76,10 +83,12 @@ namespace VrBaseline.Authoring
 
         public void SetFrameRate(int framesPerSecond) => _frameRate.SetText("{0} fps", framesPerSecond);
 
-        public void ShowExperienceButtons(bool show)
+        public void ShowExperienceButtons(bool show, bool editing)
         {
             _leave.SetActive(show);
             _restart.SetActive(show);
+            _edit.SetActive(show);
+            _editLabel.text = editing ? "Play" : "Edit";
         }
 
         public void ShowRow(int index, SettingField field, object settings)

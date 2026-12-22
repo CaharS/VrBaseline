@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -145,7 +146,7 @@ namespace VrBaseline.Authoring
             {
                 _source.SettingsApplied -= OnSettingsApplied;
                 _source.SettingsApplied += OnSettingsApplied;
-                _view.ShowExperienceButtons(_session != null && !_session.InHub);
+                _view.ShowExperienceButtons(_session != null && !_session.InHub, _session != null && _session.Editing);
                 ShowPage(_page);
             }
             else if (_source != null)
@@ -173,7 +174,8 @@ namespace VrBaseline.Authoring
 
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
             _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange,
-                () => OnSessionButton(false), () => OnSessionButton(true));
+                () => OnSessionButton(_session.ReturnToHub), () => OnSessionButton(_session.Restart),
+                () => OnSessionButton(() => _session.SetEditing(!_session.Editing)));
             return true;
         }
 
@@ -224,14 +226,11 @@ namespace VrBaseline.Authoring
 
         void OnPageChange(int direction) => ShowPage(_page + direction);
 
-        void OnSessionButton(bool restart)
+        void OnSessionButton(Action action)
         {
             _pinned = false;
             _suppressed = _looking;
-            if (restart)
-                _session.Restart();
-            else
-                _session.ReturnToHub();
+            action();
         }
 
         void OnSettingsApplied()

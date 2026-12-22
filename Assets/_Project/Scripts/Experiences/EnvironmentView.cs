@@ -10,6 +10,20 @@ namespace VrBaseline.Experiences
         [SerializeField] Camera _camera;
         [SerializeField] Material _skybox;
 
+        bool _hasFog;
+        bool _fogVisible = true;
+
+        // Fog is made for people on the ground and would hide the experience from far above.
+        public bool FogVisible
+        {
+            get => _fogVisible;
+            set
+            {
+                _fogVisible = value;
+                RenderSettings.fog = _hasFog && value;
+            }
+        }
+
         public void Apply(EnvironmentData data)
         {
             RenderSettings.skybox = _skybox;
@@ -20,7 +34,8 @@ namespace VrBaseline.Experiences
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = data.ambientColor;
 
-            RenderSettings.fog = data.fog;
+            _hasFog = data.fog;
+            RenderSettings.fog = _hasFog && _fogVisible;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = data.skyColor;
             RenderSettings.fogStartDistance = data.fogStart;

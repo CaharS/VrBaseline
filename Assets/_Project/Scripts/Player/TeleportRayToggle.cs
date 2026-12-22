@@ -11,6 +11,8 @@ namespace VrBaseline.Player
         bool _allowed = true;
         bool _deactivatePending;
 
+        public bool IsAiming => _ray.activeSelf;
+
         public void SetAllowed(bool allowed)
         {
             _allowed = allowed;

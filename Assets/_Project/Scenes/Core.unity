@@ -308,6 +308,148 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &466909580
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 466909584}
+  - component: {fileID: 466909583}
+  - component: {fileID: 466909582}
+  - component: {fileID: 466909581}
+  m_Layer: 0
+  m_Name: Edit Tools
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &466909581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466909580}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09f154cc1ad4e4c58a90800fdb58260b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.EditTools
+  _session: {fileID: 507616486}
+  _loader: {fileID: 156733158}
+  _rig: {fileID: 1135429847}
+  _navigation: {fileID: 466909582}
+  _head: {fileID: 1860993742}
+  _left:
+    _controller: {fileID: 1349426400}
+    _grip: {fileID: -6131295136447488360, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _trigger: {fileID: -5982496924579745919, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _stick: {fileID: -60998027439631388, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _haptics: {fileID: 1349426399}
+  _right:
+    _controller: {fileID: 1349426398}
+    _grip: {fileID: 187161793506945269, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _trigger: {fileID: 83097790271614945, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _stick: {fileID: -8666952849799569744, guid: 34dfe042c24df405592347b8a4303391, type: 3}
+    _haptics: {fileID: 1349426397}
+  _panelRay: {fileID: 1349426396}
+  _panelBeam: {fileID: 1349426395}
+  _overlayMaterial: {fileID: 2100000, guid: 0f6aa0aad3732403b92c5d954edc30f0, type: 2}
+  _beamMaterial: {fileID: 2100000, guid: ee8570a253e8b452ba6133be48c04532, type: 2}
+--- !u!114 &466909582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466909580}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4315af2a7c1ce4db58794f865e3af2e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.EditNavigation
+  _session: {fileID: 507616486}
+  _rig: {fileID: 1135429847}
+  _origin: {fileID: 1135429846}
+  _respawner: {fileID: 1135429844}
+  _fader: {fileID: 1135429845}
+  _environment: {fileID: 507616485}
+  _nextAction:
+    m_Name: Next Travel Mode
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 7bb5b7ed-9f14-44b1-b95b-831bb2075d6c
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 9673ca4c-1ab2-4cab-862d-feb0909ce366
+      m_Path: <XRController>{RightHand}/{PrimaryButton}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Next Travel Mode
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+--- !u!114 &466909583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466909580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5981a60b6c2ac4b068342cd835a7fdf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.EditMode
+  _session: {fileID: 507616486}
+  _navigation: {fileID: 466909582}
+  _tools: {fileID: 466909581}
+  _pointer: {fileID: 1135429848}
+  _camera: {fileID: 1135429843}
+  _leftController: {fileID: 1349426400}
+  _barPosition: {x: 0, y: 0.11, z: 0.02}
+  _barAngles: {x: 50, y: 0, z: 0}
+  _metersPerUnit: 0.0006
+  _toggleAction:
+    m_Name: Edit
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 26092731-ed1b-4194-8386-74017b851598
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: a1de3641-b6c2-4ed2-ba05-7e098b2785cc
+      m_Path: <XRController>{RightHand}/{SecondaryButton}
+      m_Interactions: hold(duration=1)
+      m_Processors: 
+      m_Groups: 
+      m_Action: Edit
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+--- !u!4 &466909584
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466909580}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &507616484
 GameObject:
   m_ObjectHideFlags: 0
@@ -1317,6 +1459,60 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1349426395 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2287243157934826486, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e988983f96fe1dd48800bcdfc82f23e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.XRInteractorLineVisual
+--- !u!114 &1349426396 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1634298465804656552, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6803edce0201f574f923fd9d10e5b30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor
+--- !u!114 &1349426397 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7607297879410575029, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b734f2bd29eeddd4d85afb0c266228c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer
+--- !u!4 &1349426398 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9204326524622691304, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1349426399 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6173861714955926331, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b734f2bd29eeddd4d85afb0c266228c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics.HapticImpulsePlayer
+--- !u!4 &1349426400 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7866607053170514283, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1670586677
 GameObject:
   m_ObjectHideFlags: 0
@@ -1493,3 +1689,4 @@ SceneRoots:
   - {fileID: 311019366}
   - {fileID: 1005083653}
   - {fileID: 507616487}
+  - {fileID: 466909584}

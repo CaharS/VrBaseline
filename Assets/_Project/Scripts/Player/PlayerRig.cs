@@ -10,6 +10,7 @@ namespace VrBaseline.Player
     public class PlayerRig : MonoBehaviour
     {
         const string LayerName = "Player";
+        const float FlySpeed = 4f;
 
         static int s_Layer = -1;
 
@@ -28,6 +29,8 @@ namespace VrBaseline.Player
         PlayerSettings _settings;
         CharacterController _body;
         LayerMask _bodyExcludeLayers;
+        bool _leftStickTaken;
+        bool _rightStickTaken;
 
         public static int Layer => s_Layer >= 0 ? s_Layer : s_Layer = UnityEngine.LayerMask.NameToLayer(LayerName);
         public static int LayerMask => 1 << Layer;
@@ -41,8 +44,14 @@ namespace VrBaseline.Player
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
 
-        // Held up by the hands or a seat, so nothing may drop the player.
-        public bool IsSupported => IsClimbing || IsSeated;
+        public TravelMode Travel { get; private set; }
+        public bool IsEditing => Travel != TravelMode.Play;
+        public bool IsAimingTeleport => _teleport.IsAiming;
+
+        // Held up by the hands, a seat or nothing at all while editing, so nothing may drop the player.
+        public bool IsSupported => IsClimbing || IsSeated || Floats;
+
+        bool Floats => Travel == TravelMode.Fly || Travel == TravelMode.Miniature;
 
         internal void SetClimbing(bool climbing)
         {
@@ -70,12 +79,31 @@ namespace VrBaseline.Player
             ApplyLocomotion();
         }
 
+        // While editing the hands hold tools instead of objects.
+        internal void SetTravel(TravelMode travel)
+        {
+            Travel = travel;
+            _leftStickTaken = _rightStickTaken = false;
+            if (_settings != null)
+                Apply(_settings);
+        }
+
+        // A hand that moves something with its stick must not move the player with it.
+        internal void SetTakenSticks(bool left, bool right)
+        {
+            if (left == _leftStickTaken && right == _rightStickTaken)
+                return;
+            _leftStickTaken = left;
+            _rightStickTaken = right;
+            ApplyLocomotion();
+        }
+
         // The body would be pushed around by the vehicle it sits in, and a fall passes everything on its way.
         // Decided in one place: a fall that ends in a seat must not leave the body hitting nothing for good.
         void ApplyBody()
         {
             if (_body != null)
-                _body.excludeLayers = IsSeated || IsFalling ? ~0 : _bodyExcludeLayers;
+                _body.excludeLayers = IsSeated || IsFalling || Floats ? ~0 : _bodyExcludeLayers;
         }
 
         void Awake()
@@ -101,22 +129,24 @@ namespace VrBaseline.Player
             _settings = settings;
 
             ApplyLocomotion();
-            _move.moveSpeed = settings.moveSpeed;
-            _move.enableFly = settings.fly;
-            _gravity.useGravity = settings.gravity;
+            ApplyBody();
+            bool flies = Travel == TravelMode.Fly;
+            _move.moveSpeed = flies ? Mathf.Max(FlySpeed, settings.moveSpeed) : settings.moveSpeed;
+            _move.enableFly = flies || settings.fly && !Floats;
+            _gravity.useGravity = settings.gravity && !Floats;
 
             _snapTurn.turnAmount = settings.snapTurnAngle;
             _smoothTurn.turnSpeed = settings.smoothTurnSpeed;
 
             for (int i = 0; i < _hands.Length; i++)
-                _hands[i].SetMode(settings.handMode);
+                _hands[i].SetMode(IsEditing ? HandMode.Ghost : settings.handMode);
             for (int i = 0; i < _interactors.Length; i++)
             {
-                _interactors[i].enabled = settings.grab;
+                _interactors[i].enabled = settings.grab && !IsEditing;
                 _interactors[i].enableFarCasting = settings.remoteGrab;
             }
             if (_head != null)
-                _head.gameObject.SetActive(settings.physicalHead);
+                _head.gameObject.SetActive(settings.physicalHead && !IsEditing);
 
             float height = settings.stance == Stance.Seated ? _seatedHeightOffset : 0f;
             _stanceOffset.localPosition = new Vector3(0f, height, 0f);
@@ -129,10 +159,11 @@ namespace VrBaseline.Player
             if (_settings == null)
                 return;
             bool helpless = IsFalling || IsDown;
-            _move.enabled = _settings.smoothMove && !IsSupported && !helpless;
-            _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless);
-            _snapTurn.enabled = _settings.turn == TurnMode.Snap && !IsSeated && !helpless;
-            _smoothTurn.enabled = _settings.turn == TurnMode.Smooth && !IsSeated && !helpless;
+            bool turns = !IsSeated && !helpless && !_rightStickTaken;
+            _move.enabled = (_settings.smoothMove || Floats) && !IsClimbing && !IsSeated && !helpless && !_leftStickTaken;
+            _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless && !_rightStickTaken);
+            _snapTurn.enabled = turns && (_settings.turn == TurnMode.Snap || Floats && _settings.turn == TurnMode.Off);
+            _smoothTurn.enabled = turns && _settings.turn == TurnMode.Smooth;
         }
     }
 }

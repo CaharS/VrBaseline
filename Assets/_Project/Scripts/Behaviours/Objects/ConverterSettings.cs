@@ -7,7 +7,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // A goes in, B comes out; the two need no relation. Every output that is filled in is produced.
     [Serializable]
-    public class ConverterSettings
+    public class ConverterSettings : IScaledSettings
     {
         public ConverterInput input = ConverterInput.Object;
         public string[] inputTags = { TagFilter.AnyTag };
@@ -29,5 +29,11 @@ namespace VrBaseline.Behaviours.Objects
         public float outputAmount = 1f;
         // Optional: the child part receiving the output resource.
         public string outputPart = "";
+
+        public void Scale(float factor)
+        {
+            intakePosition *= factor;
+            outputPosition *= factor;
+        }
     }
 }

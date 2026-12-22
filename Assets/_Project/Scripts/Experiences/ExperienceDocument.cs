@@ -57,6 +57,28 @@ namespace VrBaseline.Experiences
         // The object with everything its templates bring. A copy: use Change to edit it.
         public ObjectData Read(string id) => _resolver.Resolve(Data.objects[id]);
 
+        // What to call it in front of the player: "Crate" for "crate-2", but "Floor" for a floor that is only
+        // known as "Static" by its template.
+        public string NameOf(string id)
+        {
+            JObject placed = Data.objects[id];
+            string name = placed.Value<string>("name");
+            if (!string.IsNullOrEmpty(name))
+                return name;
+            string template = placed.Value<string>("template");
+            if (string.IsNullOrEmpty(template) || !id.Contains(template))
+                return Words(id);
+            try
+            {
+                name = _resolver.ResolveTemplate(template).name;
+            }
+            catch (Exception exception) when (exception is KeyNotFoundException || exception is InvalidOperationException)
+            {
+                // An object whose template is missing can still be talked about, and deleted.
+            }
+            return string.IsNullOrEmpty(name) ? Words(id) : name;
+        }
+
         public string AddFromTemplate(string template, Vector3 position, Vector3 rotation)
         {
             ObjectData data = _resolver.ResolveTemplate(template);
@@ -72,7 +94,7 @@ namespace VrBaseline.Experiences
             data.position = RoundPosition(data.position);
             data.rotation = RoundRotation(data.rotation);
             string id = FreeId(IdFor(data), null);
-            Commit("Add " + NameOf(id, data), new List<EditChange> { new EditChange(EditTarget.Object, id, null, _resolver.Reduce(data)) });
+            Commit("Add " + (data.name.Length > 0 ? data.name : Words(id)), new List<EditChange> { new EditChange(EditTarget.Object, id, null, _resolver.Reduce(data)) });
             return id;
         }
 
@@ -309,21 +331,15 @@ namespace VrBaseline.Experiences
             if (ids.Count != 1)
                 return ids.Count + " objects";
             foreach (string id in ids)
-            {
-                try
-                {
-                    return NameOf(id, Read(id));
-                }
-                catch (Exception exception) when (exception is KeyNotFoundException || exception is InvalidOperationException)
-                {
-                    // An object whose template is missing can still be deleted.
-                    return id;
-                }
-            }
+                return NameOf(id);
             return "";
         }
 
-        static string NameOf(string id, ObjectData data) => string.IsNullOrEmpty(data.name) ? id : data.name;
+        static string Words(string id)
+        {
+            string words = id.Replace('-', ' ');
+            return words.Length > 0 ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;
+        }
 
         // Ids are part of link paths, so only characters without a meaning there are used.
         static string IdFor(ObjectData data)

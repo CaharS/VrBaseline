@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte iki kez denendi ve kabul edildi: ilk testin düzeltmelerinden denenenler çalışıyor, 72 FPS korunuyor. İkinci ve üçüncü testin istekleri (şarjör doldurucu, iki elle tutuş, düşünce karanlık) kabul edildi. Son eklenenler (karanlıkta Y, oku yaydan geri alma, eko mod) Mac'te tamam, **gözlükte henüz denenmedi**. Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları). Yeni aşama: Faz 3b, karakter (5.12).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi, son istekler dahil (karanlıkta Y, oku yaydan geri alma, eko mod). Faz 3'ün 1. adımı (komut katmanı) ve 2. adımı (gözlükte el araçları) Mac'te tamam, el araçları **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -326,6 +326,29 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Bel yuvaları** görünen kemere takılır. Gövdesiz vücutlarda yalnızca kemer çizilir.
 - **Seçim:** oyuncu vücudunu ve renklerini Hub'daki ikizin karşısında seçer, profilinde saklanır. Deneyim isterse belirli bir vücudu zorunlu kılar (ör. drone görevi). Ayarı olmayan eski dosyalar oyuncunun seçimini kullanır.
 
+### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
+
+Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olur. Örnek: vinç operatörü. Oyuncu gerçek koltuğuna oturur, elini uzatınca kabinin konsolu gerçek masanın olduğu yerdedir.
+
+**Ölçülenler.** Hepsi kontrolcüyle, gözlük takılıyken ölçülür:
+
+| Ne | Nasıl ölçülür | Çıkan bilgi |
+|---|---|---|
+| Koltuk | Otur, karşıya bak, tetiğe bas. İstenirse iki kolçağın ucuna dokun | Koltuğun yeri ve yönü, oturma ve göz yüksekliği, kolçak yeri |
+| Masa | Ön kenarın sol ve sağ köşesine, sonra arka kenara dokun | Yer, yön, yükseklik, en ve derinlik |
+| Oyuncu | Ayakta dur, kollarını yana aç | Boy ve kol uzunluğu; karakter (5.12) de bunu kullanır |
+
+**Kurallar:**
+- **Ölçü oyuncunundur, dosyanın değil.** Bu bilgisayardaki profilde saklanır, `.vrb` içine girmez. Aynı deneyim her odada o odanın eşyasına uyar.
+- **Deneyim neyin uyacağını söyler.** Koltuk nesnesi gerçek koltuğa bağlanır. Konsol gibi bir parça "gerçek masaya uy" diye işaretlenir ve sınırları vardır (ör. en fazla 25 cm yükselir ya da kayar). Sınırı aşan masa için parça sınırda durur, oyuncuya söylenir.
+- **Oturunca dünya oyuncuya göre yerleşir.** Bugün koltuk kafanın o anki yerine göre hizalanıyor; öne eğilmiş oturan biri yanlış yere oturuyor. Kalibre edilmiş koltukta gerçek koltuğun yeri esas alınır.
+- **Araç hareket edince hizalama bozulmaz,** çünkü oyuncu ve oyun alanı kabinle birlikte taşınır. Otururken çubukla yürüme ve dönme kapalıdır (bugün de öyle).
+- **Ayaktayken gerçek eşya görünür.** Oturmaya yaklaşınca gerçek koltuk ve masa ince çizgiyle gösterilir; oyuncu gözlüğü çıkarmadan yerini bulur ve çarpmaz.
+- **Kayma:** gözlük yeniden ortalanınca ya da oyun alanı değişince ölçü kayar. Oturma ekranı eşyayı çizgiyle gösterir ve "uyuyor mu?" diye sorar. Uymuyorsa masanın iki köşesine yeniden dokunmak yeter.
+- **Kalibrasyon yoksa** her şey bugünkü gibi çalışır. Hiçbir deneyim gerçek eşya istemez, yalnızca varsa kullanır.
+
+**Sınır:** kontrolcüler elde kalır. Gerçek direksiyon, kol ya da klavyenin oyunda takibi kapsam dışıdır.
+
 ## 6. Etkileşim ve fizik kuralları
 
 - **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
@@ -397,8 +420,9 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
-| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 (komut katmanı) Mac'te tamam |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 (komut katmanı, el araçları) Mac'te tamam |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | |
+| **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -435,7 +459,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 - **`Launcher` ile `Spawner` ayrı kalıyor:** biri oyuncunun kafasını hedefleyip yolu çizer, diğeri baktığı yöne nesne üretir. Birleşince tek panelde 17 ayar olurdu. `Launcher` hep oyuncunun kafasını hedefler, `player.head` gibi adlara şimdilik gerek kalmadı.
 - **Veriye eklenenler:** yarı saydam renk (`#RRGGBBAA`), `physics.absorbs` (file ve kum gibi, çarpan şeyi sektirmeyen yüzey), yuvada `locked` girişi, `Launcher`'da `autoFire` ve `showTrajectory` girişleri.
 - **Mac'te ölçülen:** dört deneyim Hub'dan açılıp Hub'a dönülüyor. 499,7 m düşüş 10 sn, 100 m/s ile sokağa iniş. 8 ve 16 m/s şutlar fileye takılıp kalede kalıyor. Fizik odasında hiçbir nesne kendiliğinden kıpırdamıyor. Çizim çağrısı üç deneyimde 79–90, müzede 250 (yaklaşık 60'ı Mac simülatörünün arayüzü).
-- **Eski sahneler** `PlankWalk` ve `HeadBall`, gözlükte karşılaştırma için duruyor; dosya sürümleri kabul edilince silinecek. O zaman `Launcher`, `AreaSensor` ve `ConfettiEffect` içindeki Inspector alanları da kalkar.
+- **Eski sahneler** `PlankWalk` ve `HeadBall`, dosya sürümleri kabul edilince silindi (2026-12-23, git geçmişinde duruyor). Onlardan kalan ve artık kullanılmayanlar: `Launcher`, `AreaSensor` ve `ConfettiEffect` içindeki Inspector alanları; `Ball.prefab`; `City*`, `Pitch*`, `Goal*` malzemeleri. Faz 3 bitmeden temizlenecek.
 
 **Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
 **Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
@@ -473,7 +497,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 ### Faz 3 — Remix
 
 1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
-2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme.
+2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Mac'te tamam**, kararlar aşağıda.
 3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma.
 4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
@@ -488,8 +512,29 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Silinen nesnenin** bağlantıları da silinir, geri alınca birlikte döner. Kopyalanan nesneler arasındaki bağlantılar da kopyalanır.
 - **Ölçüm:** müzede (158 nesne) tek değişiklik yaklaşık 1,4 ms, Mac'te.
 
+**Adım 2 kararları ve durumu (2026-12-23):**
+
+| Kumanda | Ne yapar |
+|---|---|
+| Sağ B, 1 sn basılı | Oynama ↔ edit. Bilek panelinde "Edit", düzenleme çubuğunda "Play" düğmesi de var. Hub'da çalışmaz |
+| Sağ A | Sıradaki gezinme modu: Walk → Fly → Model |
+| Tetik | Işınla ya da dokunarak seçer, tekrar basınca bırakır. Seçili nesnenin kenarındaki küpleri çeker |
+| Grip | Taşır, yakından ya da ışınla. Model'de boşluğu tutar: tek el kaydırır, iki el çevirir ve büyütür |
+| Taşırken çubuk | Yukarı / aşağı uzaklaştırır, sağ / sol çevirir. O sırada oyuncu yürümez ve dönmez |
+| Taşırken öbür elin grip'i | İki el arasında çevirme ve boyutlandırma, birlikte |
+
+- **Düzenleme çubuğu** sol kumandanın üstünde: Walk / Fly / Model, Snap, Undo / Redo / Copy / Delete, seçili nesnenin adı ve ölçüsü, son adım ya da ipucu, Play.
+- **Yapışma** baştan açık: 5 cm ve 15°, oyuncu büyüdükçe kabalaşır (Model'de 25 cm). Yükseklik, nesnenin en alt noktasına göre yapışır, nesne zemine oturur. Dokunulmayan eksen ve küçük bilek eğimi korunur; uzaktaki nesnede eşik mesafeyle büyür.
+- **Boyutlandırma:** küp tek kenarı çeker, karşı kenar yerinde kalır. Tek parça şekiller tek eksende, çok parçalılar bütün olarak büyür; menzil, buton yolu, tutma noktası gibi ölçüler de birlikte ölçeklenir (`IScaledSettings`). İki elle büyüyen nesne yukarı doğru büyür, zemine batmaz.
+- **Büyük nesneler** (görünen boyu 3 m'den fazla: zemin, duvar) yanlışlıkla taşınmasın diye önce seçilmeli.
+- **Kopya**, boş olan ilk yana konur. Üst üste binen iki fizik nesnesi oynama başlayınca birbirini fırlatıyordu.
+- **Model** oyuncuyu 10 kat büyütür (1,5–100 arası), sis kapanır. Çıkınca oyuncu baktığı yere gerçek boyda iner.
+- **Edit'te görünmeyenler** (alan sensörü, üretici, sadece yazı) seçilebilsin diye yarı saydam işaret ya da dokunma alanı alır.
+- **Çoklu seçim** adım 3'e kaldı; belge katmanı hazır.
+- **Mac'te ölçülen** (müzede, sahte kumandalarla): yukarıdaki her işlem, geri alma, bilek ve çubuk düğmeleri, Hub'da B'nin etkisiz olması. Düzenlerken araçlar kare başına bellek ayırmıyor.
+
 **Sonraki adımlara kalanlar:**
-- Adım 2: sağ B kısayolu el araçlarıyla birlikte bağlanır; araç yokken edit'e yanlışlıkla girmek sadece dünyayı dondururdu. Sürüklerken nesne doğrudan taşınır, komut bırakınca yazılır. Şekli olmayan nesnelere (sadece yazı) dokunma alanı gerekir. Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
+- Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
 - Adım 3: kaydederken kullanılan kişisel şablonlar dosyaya eklenir. Kaydedilmemiş değişiklikle Hub'a dönerken sorulur; şu an sorulmadan kaybolur.
 
 **Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
@@ -506,6 +551,17 @@ Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür
 
 **Bitti:** Hub'da seçilen vücut bütün deneyimlerde görünüyor, sadak kemerde duruyor, drone ve RC araba birer kısa deneyimde oynanıyor, çizim bütçesi korunuyor.
 **Gözlük testinin asıl odağı:** dirsekler gerçek kollara uyuyor mu, aşağı bakınca gövde doğru yerde mi, drone ve RC araba mide bulandırıyor mu.
+
+### Faz 3c — Gerçek eşya kalibrasyonu
+
+Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onunla paylaşır. 1. adım bağımsızdır, istenirse öne alınabilir.
+
+1. **Koltuk ve masa ölçümü:** Hub'da ölçüm ekranı, profilde saklama, eşyayı çizgiyle gösterme, iki noktayla düzeltme. Bütün koltuklar ölçülen koltuğa göre hizalanır.
+2. **Masaya uyan parçalar:** nesnede "gerçek masaya uy" ayarı ve sınırları; uçan platformun konsolu ilk örnek.
+3. **Vinç operatörü:** kabin, iki kol, kanca ve taşınacak yükler. Kabul deneyimi.
+
+**Bitti:** vinç kabininde elini konsola koyunca gerçek masaya dokunuyorsun; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyor.
+**Gözlük testinin asıl odağı:** sanal kenar gerçek kenara kaç cm yakın, ölçüm oturumlar arasında kayıyor mu, ölçmek kaç saniye sürüyor.
 
 ### Faz 4 — Kurallar
 
@@ -544,6 +600,7 @@ Müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses c
 | Kart ve kabloyu birlikte yapmak en pahalı seçenek | Önce kart biter ve tek başına yeter, kablo aynı verinin ikinci görünümüdür |
 | Editörün hissi Mac'te ölçülemiyor | Faz 3'te el araçları panellerden önce yapılır, gerekirse faz ortasında kısa bir ara test istenir |
 | Vücut üç noktadan tahmin ediliyor; dirsek ve bacak gerçeğe uymazsa rahatsız eder | Önce üst vücut denenir. Uymayan parça kapatılabilir, "Hands only" hep kalır |
+| Ölçülen eşya, gözlük yeniden ortalanınca kayar (5.13) | Oturunca çizgiyle gösterilip sorulur, iki noktayla düzeltilir. SteamVR ve Steam Link'te ne kadar kaydığı 3c'nin ilk adımında ölçülür |
 | Oyuncu Quest'i zorlayan deneyimler kurabilir | Bütçe göstergesi Faz 3'ten itibaren görünür |
 
 ### Faz 1 çalışma şekli ve kararları
@@ -621,7 +678,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 
 ### Faz 1b çalışma şekli ve kararları
 
-İki deney sahnesi elle kuruldu, `_Project/Scenes/Sandbox/` altında (build'e eklenmedi). Faz 2'de veri formatına taşınacaklar.
+İki deney sahnesi elle kuruldu. Faz 2'de veri formatına taşındılar (`plank-walk.json`, `head-ball.json`), sahneler silindi.
 
 **Kalasta yürümek (`PlankWalk.unity`):**
 - Gökdelen çatısı y = 0'da. 2 × 1,5 m başlangıç platformu, 2,4 m × 25 cm kalas, ucunda 1 × 0,6 m çıkıntı. Başlangıç noktasından çıkıntının ucuna 3 m var, 3 m'lik odaya sığsın diye. Aşağıda y = -500'de 52 binalık sabit şehir. Yükseklik hissi için çevrede 28 yer tutucu kule daha var (`City/Towers`, sabit tohum): kalastan 23–101 m uzakta, 105–596 m yükseklikte, 7'si oyuncunun çatısından yüksek. Düşerken kule tepeleri farklı seviyelerde yanından geçer. Kalasın 16 m çevresi boş. Kulelerde collider yok. Sis 50–800 m, skybox yerine sis renginde arka plan, prosedürel rüzgâr sesi (`Behaviours/Effects/WindSound`, ses dosyası yok).

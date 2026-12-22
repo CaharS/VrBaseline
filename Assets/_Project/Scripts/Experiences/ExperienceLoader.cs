@@ -98,7 +98,7 @@ namespace VrBaseline.Experiences
                 ObjectBuilder.Link(_root, path => FindObject(_objects, path), data.links);
             ApplySettings(data.settings);
             foreach (ExperienceObject built in _objects.Values)
-                built.gameObject.SetActive(true);
+                Show(built);
             // Objects being edited have to be moved one by one.
             if (!editing)
                 _scenery.Merge(_objects.Values, _root.transform);
@@ -115,9 +115,32 @@ namespace VrBaseline.Experiences
             {
                 RemoveObject(id);
                 if (_data.objects.ContainsKey(id) && BuildObject(id))
-                    _objects[id].gameObject.SetActive(true);
+                    Show(_objects[id]);
             }
             _surfaces.Refresh();
+        }
+
+        void Show(ExperienceObject built)
+        {
+            built.gameObject.SetActive(true);
+            if (Editing)
+                Builder.MakeReachable(built);
+        }
+
+        // The placed object this collider is a part of; null when it does not belong to the experience.
+        public ExperienceObject ObjectOf(Collider collider)
+        {
+            var part = collider.GetComponentInParent<ExperienceObject>();
+            while (part != null)
+            {
+                Transform parent = part.transform.parent;
+                if (parent == null || _root == null)
+                    return null;
+                if (parent == _root.transform)
+                    return part;
+                part = parent.GetComponentInParent<ExperienceObject>();
+            }
+            return null;
         }
 
         bool BuildObject(string id)

@@ -1,0 +1,117 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using VrBaseline.Core;
+using VrBaseline.Player;
+
+namespace VrBaseline.Authoring
+{
+    // The small panel over the left hand while editing: what is selected, how the player gets around, and the
+    // commands for the selection.
+    public sealed class EditBarView
+    {
+        const float Width = 400f;
+        const float Padding = 8f;
+        const float Gap = 4f;
+        const float RowHeight = 36f;
+        const float FontSize = 16f;
+        const float SmallFontSize = 14f;
+
+        static readonly string[] s_ModeNames = { "Walk", "Fly", "Model" };
+
+        readonly TextMeshProUGUI _title;
+        readonly TextMeshProUGUI _size;
+        readonly TextMeshProUGUI _hint;
+        readonly TextMeshProUGUI _snapLabel;
+        readonly Button[] _modes = new Button[s_ModeNames.Length];
+        readonly Button _snap;
+        readonly Button _undo;
+        readonly Button _redo;
+        readonly Button _copy;
+        readonly Button _delete;
+        Vector3 _shownSize = -Vector3.one;
+
+        public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, Action<TravelMode> onMode, Action onSnap,
+            Action onUndo, Action onRedo, Action onCopy, Action onDelete, Action onPlay)
+        {
+            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Padding * 2f + RowHeight * 4f + Gap * 3f), metersPerUnit, eventCamera);
+            Root = canvas.gameObject;
+
+            float y = Padding;
+            _title = PanelUi.CreateText(canvas, "Selected", new Rect(Padding + 4f, y, 190f, RowHeight), FontSize, TextAlignmentOptions.MidlineLeft);
+            _title.fontStyle = FontStyles.Bold;
+            _title.overflowMode = TextOverflowModes.Ellipsis;
+            _size = PanelUi.CreateText(canvas, "Size", new Rect(202f, y, Width - Padding - 206f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineRight);
+            _size.color = PanelUi.DimTextColor;
+
+            y += RowHeight + Gap;
+            for (int i = 0; i < _modes.Length; i++)
+            {
+                TravelMode mode = TravelMode.Walk + i;
+                _modes[i] = PanelUi.CreateButton(canvas, s_ModeNames[i], s_ModeNames[i], Cell(i, y), FontSize, () => onMode(mode));
+            }
+            _snap = PanelUi.CreateButton(canvas, "Snap", "", Cell(3, y), FontSize, () => onSnap());
+            _snapLabel = _snap.GetComponentInChildren<TextMeshProUGUI>();
+
+            y += RowHeight + Gap;
+            _undo = PanelUi.CreateButton(canvas, "Undo", "Undo", Cell(0, y), FontSize, () => onUndo());
+            _redo = PanelUi.CreateButton(canvas, "Redo", "Redo", Cell(1, y), FontSize, () => onRedo());
+            _copy = PanelUi.CreateButton(canvas, "Copy", "Copy", Cell(2, y), FontSize, () => onCopy());
+            _delete = PanelUi.CreateButton(canvas, "Delete", "Delete", Cell(3, y), FontSize, () => onDelete());
+
+            y += RowHeight + Gap;
+            _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding + 4f, y, Cell(3, y).x - Padding - 8f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineLeft);
+            _hint.color = PanelUi.DimTextColor;
+            _hint.textWrappingMode = TextWrappingModes.Normal;
+            PanelUi.CreateButton(canvas, "Play", "Play", Cell(3, y), FontSize, () => onPlay());
+        }
+
+        public GameObject Root { get; }
+
+        public void ShowMode(TravelMode mode)
+        {
+            for (int i = 0; i < _modes.Length; i++)
+                PanelUi.SetColor(_modes[i], mode == TravelMode.Walk + i ? PanelUi.AccentColor : PanelUi.ButtonColor);
+        }
+
+        public void ShowSnap(bool on, float step)
+        {
+            _snapLabel.text = !on ? "Snap off" : step < 1f ? $"Snap {step * 100f:0} cm" : $"Snap {step:0.#} m";
+            PanelUi.SetColor(_snap, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
+        }
+
+        public void ShowSelection(string name)
+        {
+            bool any = !string.IsNullOrEmpty(name);
+            _title.text = any ? name : "Nothing selected";
+            _copy.interactable = any;
+            _delete.interactable = any;
+            _shownSize = -Vector3.one;
+            if (!any)
+                _size.text = "";
+        }
+
+        // Called every frame while something is selected; only writes when the number shown would change.
+        public void ShowSize(Vector3 metres)
+        {
+            if ((metres - _shownSize).sqrMagnitude < 0.004f * 0.004f)
+                return;
+            _shownSize = metres;
+            _size.SetText("{0:2} x {1:2} x {2:2} m", metres.x, metres.y, metres.z);
+        }
+
+        public void ShowSteps(bool canUndo, bool canRedo, string hint)
+        {
+            _undo.interactable = canUndo;
+            _redo.interactable = canRedo;
+            _hint.text = hint;
+        }
+
+        static Rect Cell(int column, float y)
+        {
+            float width = (Width - Padding * 2f - Gap * 3f) / 4f;
+            return new Rect(Padding + column * (width + Gap), y, width, RowHeight);
+        }
+    }
+}

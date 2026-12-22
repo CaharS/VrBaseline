@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using VrBaseline.Experiences;
+using Object = UnityEngine.Object;
+
+namespace VrBaseline.Authoring
+{
+    // Boxes around objects and the handles on them, drawn as one mesh. Lines look equally thin from anywhere.
+    public sealed class EditOverlay : IDisposable
+    {
+        const float LineWidth = 0.0018f;
+        const float HandleSize = 0.011f;
+
+        static readonly int[] s_Edges = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7 };
+        // Outward faces of a box with corners numbered as in ObjectBounds.Corner.
+        static readonly int[] s_Faces =
+        {
+            0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4,
+            2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5,
+        };
+
+        readonly List<Vector3> _vertices = new List<Vector3>(512);
+        readonly List<Color32> _colors = new List<Color32>(512);
+        readonly List<int> _triangles = new List<int>(2048);
+        readonly Vector3[] _corners = new Vector3[8];
+        readonly Mesh _mesh;
+        readonly GameObject _target;
+        Vector3 _eye;
+
+        public EditOverlay(Material material)
+        {
+            _mesh = new Mesh { name = "Edit Overlay" };
+            _mesh.MarkDynamic();
+            _target = new GameObject("Edit Overlay");
+            _target.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            var renderer = _target.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        public void Dispose()
+        {
+            Object.Destroy(_target);
+            Object.Destroy(_mesh);
+        }
+
+        public static float HandleSizeAt(float distance) => HandleSize * distance;
+
+        public void Begin(Vector3 eye)
+        {
+            _eye = eye;
+            _vertices.Clear();
+            _colors.Clear();
+            _triangles.Clear();
+        }
+
+        public void AddBox(Matrix4x4 toWorld, in Bounds bounds, Color32 color)
+        {
+            for (int i = 0; i < 8; i++)
+                _corners[i] = toWorld.MultiplyPoint3x4(ObjectBounds.Corner(bounds, i));
+            for (int i = 0; i < s_Edges.Length; i += 2)
+                AddLine(_corners[s_Edges[i]], _corners[s_Edges[i + 1]], color);
+        }
+
+        public void AddHandle(Vector3 position, Quaternion rotation, float size, Color32 color)
+        {
+            int first = _vertices.Count;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) != 0 ? 1f : -1f, (i & 2) != 0 ? 1f : -1f, (i & 4) != 0 ? 1f : -1f);
+                Add(position + rotation * corner * size, color);
+            }
+            AddFaces(first);
+        }
+
+        public void End()
+        {
+            _mesh.Clear();
+            _mesh.SetVertices(_vertices);
+            _mesh.SetColors(_colors);
+            _mesh.SetTriangles(_triangles, 0, false);
+            // Never culled: it is empty when there is nothing to see.
+            _mesh.bounds = new Bounds(_eye, Vector3.one * 10000f);
+            _target.SetActive(_vertices.Count > 0);
+        }
+
+        void AddLine(Vector3 from, Vector3 to, Color32 color)
+        {
+            Vector3 along = to - from;
+            if (along.sqrMagnitude < 1e-10f)
+                return;
+            // The width follows the distance only at the ends, so a line passing by the eye gets one more there.
+            float nearest = Vector3.Dot(_eye - from, along) / along.sqrMagnitude;
+            if (nearest > 0.02f && nearest < 0.98f)
+            {
+                Vector3 middle = from + along * nearest;
+                AddPiece(from, middle, along, color);
+                AddPiece(middle, to, along, color);
+            }
+            else
+            {
+                AddPiece(from, to, along, color);
+            }
+        }
+
+        void AddPiece(Vector3 from, Vector3 to, Vector3 along, Color32 color)
+        {
+            Vector3 side = Vector3.Cross(along, Mathf.Abs(along.y) > along.magnitude * 0.9f ? Vector3.right : Vector3.up).normalized;
+            Vector3 up = Vector3.Cross(along, side).normalized;
+            float start = LineWidth * 0.5f * Vector3.Distance(_eye, from);
+            float end = LineWidth * 0.5f * Vector3.Distance(_eye, to);
+            int first = _vertices.Count;
+            for (int i = 0; i < 8; i++)
+            {
+                bool far = (i & 4) != 0;
+                Vector3 offset = side * ((i & 1) != 0 ? 1f : -1f) + up * ((i & 2) != 0 ? 1f : -1f);
+                Add((far ? to : from) + offset * (far ? end : start), color);
+            }
+            AddFaces(first);
+        }
+
+        void Add(Vector3 position, Color32 color)
+        {
+            _vertices.Add(position);
+            _colors.Add(color);
+        }
+
+        void AddFaces(int first)
+        {
+            for (int i = 0; i < s_Faces.Length; i++)
+                _triangles.Add(first + s_Faces[i]);
+        }
+    }
+}

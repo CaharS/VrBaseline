@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Effects
 {
     [Serializable]
-    public class TextSettings
+    public class TextSettings : IScaledSettings
     {
         // "#" stands for the number a link sends to it.
         public string text = "Text";
@@ -13,5 +14,11 @@ namespace VrBaseline.Behaviours.Effects
         [Range(0.1f, 20f)] public float width = 1f;
         public Color color = Color.white;
         public bool bold;
+
+        public void Scale(float factor)
+        {
+            size *= factor;
+            width *= factor;
+        }
     }
 }

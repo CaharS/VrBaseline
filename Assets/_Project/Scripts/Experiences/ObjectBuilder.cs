@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
@@ -13,6 +14,10 @@ namespace VrBaseline.Experiences
     public sealed class ObjectBuilder : IObjectSpawner
     {
         internal const string ShapeName = "Shape";
+
+        const float MarkerSize = 0.2f;
+
+        static readonly Color s_MarkerColor = new Color(0.95f, 0.55f, 0.15f, 0.5f);
 
         static readonly Dictionary<ObjectShape, Mesh> s_Meshes = new Dictionary<ObjectShape, Mesh>();
         static readonly Dictionary<(float, float, bool), PhysicsMaterial> s_PhysicsMaterials = new Dictionary<(float, float, bool), PhysicsMaterial>();
@@ -38,6 +43,33 @@ namespace VrBaseline.Experiences
             ExperienceObject built = BuildNode(id, data, _root, true);
             AssignInteractableColliders(built.gameObject);
             return built;
+        }
+
+        // Everything has to be reachable while editing: words get an area to point at, and things nobody sees
+        // (wind, a light, a sensor) a marker as well. The object must be active.
+        internal void MakeReachable(ExperienceObject built)
+        {
+            if (built.GetComponentInChildren<Collider>() != null)
+                return;
+            // Words only get their shape when they are drawn, which is too late here.
+            foreach (TMP_Text text in built.GetComponentsInChildren<TMP_Text>())
+                text.ForceMeshUpdate();
+            if (ObjectBounds.TryMeasure(built.transform, out Bounds bounds))
+            {
+                var area = built.gameObject.AddComponent<BoxCollider>();
+                area.isTrigger = true;
+                area.center = bounds.center;
+                area.size = Vector3.Max(bounds.size, Vector3.one * 0.02f);
+                return;
+            }
+            var marker = new GameObject("Marker");
+            marker.transform.SetParent(built.transform, false);
+            marker.transform.localScale = Vector3.one * MarkerSize;
+            marker.AddComponent<MeshFilter>().sharedMesh = MeshFor(ObjectShape.Sphere);
+            var renderer = marker.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _palette.Get("", s_MarkerColor);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            marker.AddComponent<SphereCollider>().isTrigger = true;
         }
 
         public GameObject Spawn(string templateId, Vector3 position, Quaternion rotation)
@@ -171,7 +203,7 @@ namespace VrBaseline.Experiences
         }
 
         // Unity's cylinder and capsule are 2 m tall and its plane 10 m wide; sizes in data are metres.
-        static Vector3 ScaleFor(ObjectShape shape, Vector3 size)
+        internal static Vector3 ScaleFor(ObjectShape shape, Vector3 size)
         {
             switch (shape)
             {

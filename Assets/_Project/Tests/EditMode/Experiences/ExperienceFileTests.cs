@@ -32,8 +32,9 @@ namespace VrBaseline.Tests.Experiences
             _root = new GameObject("Root");
             _palette = ScriptableObject.CreateInstance<ObjectPalette>();
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            typeof(ObjectPalette).GetField("_colored", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .SetValue(_palette, material);
+            foreach (string field in new[] { "_colored", "_seeThrough" })
+                typeof(ObjectPalette).GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .SetValue(_palette, material);
             _platform = ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates));
         }
 
@@ -111,6 +112,24 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsNotNull(builder.Build("ball", resolver.ResolveTemplate("ball")).GetComponent<EcoMotion>());
             Assert.IsNull(builder.Build("eager", eager).GetComponent<EcoMotion>());
             Assert.IsNull(builder.Build("platform", resolver.ResolveTemplate("hover-platform")).GetComponent<EcoMotion>());
+        }
+
+        [Test]
+        public void ThingsNobodySeesCanBePointedAtWhileEditing()
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            var builder = new ObjectBuilder(resolver, _palette, _root.transform, true);
+            ExperienceObject wind = builder.Build("wind", resolver.Resolve(JObject.Parse(@"{ ""behaviours"": { ""wind"": {} } }")));
+            ExperienceObject words = builder.Build("words", resolver.Resolve(JObject.Parse(@"{ ""behaviours"": { ""text"": { ""settings"": { ""size"": 0.2 } } } }")));
+            foreach (ExperienceObject built in new[] { wind, words })
+            {
+                built.gameObject.SetActive(true);
+                builder.MakeReachable(built);
+                Assert.IsTrue(built.GetComponentInChildren<Collider>().isTrigger);
+            }
+
+            Assert.IsNotNull(wind.GetComponentInChildren<MeshRenderer>());
+            Assert.IsTrue(words.transform.Find("Marker") == null, "Words are visible and need no marker.");
         }
 
         // While editing, nothing may run or fall, but everything visible can be pointed at.
