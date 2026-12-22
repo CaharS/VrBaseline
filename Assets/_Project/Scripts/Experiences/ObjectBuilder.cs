@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 
 namespace VrBaseline.Experiences
@@ -79,7 +80,12 @@ namespace VrBaseline.Experiences
             foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
                 AddBehaviour(node, entry.Key, entry.Value);
             if (target.TryGetComponent(out Rigidbody body))
+            {
                 body.mass = Mathf.Max(0.001f, data.physics.mass);
+                // A vehicle steers itself, and a mechanism is moved, not rolled.
+                if (data.physics.eco && !body.isKinematic && !target.TryGetComponent(out Vehicle _))
+                    target.AddComponent<EcoMotion>();
+            }
 
             foreach (KeyValuePair<string, ObjectData> child in data.children)
             {

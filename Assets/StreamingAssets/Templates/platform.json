@@ -618,7 +618,7 @@
     "hunting-bow": {
       "template": "bow",
       "name": "Hunting bow",
-      "description": "Take an arrow from the quiver and bring it to the string. The string takes it, then pull and let go.",
+      "description": "Take an arrow from the quiver and bring it to the string. The string takes it, then pull and let go. Grab the arrow in front of the bow to take it back.",
       "children": {
         "upper": { "color": "#4F6B3A" },
         "lower": { "color": "#4F6B3A" },
@@ -629,7 +629,7 @@
               "template": "socket",
               "position": [0, 0.02, 0.05],
               "behaviours": {
-                "socket": { "settings": { "acceptTags": ["arrow"], "radius": 0.09, "locked": true, "takesFromHand": true, "onlyFromHand": true } },
+                "socket": { "settings": { "acceptTags": ["arrow"], "radius": 0.09, "takeOutAhead": 0.16, "takesFromHand": true, "onlyFromHand": true } },
                 "socket-launch": { "settings": { "speed": 28 } },
                 "sound": { "settings": { "frequency": 240, "duration": 0.12, "noise": 0.3 } }
               }

@@ -12,6 +12,8 @@ namespace VrBaseline.Experiences
         public bool objectGravity = true;
         public bool objectWeight = true;
         [Range(1f, 50f)] public float oneHandLiftKg = 12f;
+        // Off: no object slows down by itself, whatever its own eco setting says.
+        public bool objectEco = true;
 
         // Fields missing from older files keep their defaults. Older files have enums as numbers, which still load.
         public static ExperienceSettings FromJson(string json)

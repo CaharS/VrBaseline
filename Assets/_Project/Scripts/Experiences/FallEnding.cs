@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using VrBaseline.Core;
 using VrBaseline.Player;
@@ -8,7 +7,7 @@ using VrBaseline.Player;
 namespace VrBaseline.Experiences
 {
     // Where the experience asks for it, a hard landing ends the round: the screen goes dark at the impact, and
-    // after a while words appear in the dark that tell which button starts again.
+    // after a while words appear in the dark that remind of the respawner's button, which works all along.
     public class FallEnding : MonoBehaviour
     {
         const float TextDistance = 1.6f;
@@ -16,6 +15,8 @@ namespace VrBaseline.Experiences
         const float TextTurnTime = 0.25f;
         // Drawn after the dark, which is drawn after everything else.
         const int AfterFade = 4001;
+
+        const string Prompt = "You fell\n<size=60%>Hold Y to restart</size>";
 
         static readonly int s_ZTestId = Shader.PropertyToID("unity_GUIZTestMode");
 
@@ -26,9 +27,6 @@ namespace VrBaseline.Experiences
         [SerializeField] ScreenFader _fader;
         [SerializeField] Transform _head;
         [SerializeField] float _promptDelay = 5f;
-        [SerializeField] string _prompt = "You fell\n<size=60%>Press A to restart</size>";
-        [SerializeField] InputAction _restartAction = new InputAction("Restart", InputActionType.Button,
-            "<XRController>{RightHand}/{PrimaryButton}");
 
         TextMeshPro _text;
         Material _textMaterial;
@@ -41,14 +39,12 @@ namespace VrBaseline.Experiences
         {
             _detector.Landed += OnLanded;
             _respawner.Respawned += OnRespawned;
-            _restartAction.performed += OnRestartPressed;
         }
 
         void OnDisable()
         {
             _detector.Landed -= OnLanded;
             _respawner.Respawned -= OnRespawned;
-            _restartAction.performed -= OnRestartPressed;
             if (!_rig.IsDown)
                 return;
             GetUp();
@@ -90,17 +86,8 @@ namespace VrBaseline.Experiences
         void GetUp()
         {
             _rig.SetDown(false);
-            _restartAction.Disable();
             if (_text != null)
                 _text.gameObject.SetActive(false);
-        }
-
-        void OnRestartPressed(InputAction.CallbackContext context)
-        {
-            if (_session.InHub)
-                _respawner.Respawn();
-            else
-                _session.Restart();
         }
 
         void ShowPrompt()
@@ -109,7 +96,6 @@ namespace VrBaseline.Experiences
                 CreateText();
             _text.gameObject.SetActive(true);
             PlaceText(1f);
-            _restartAction.Enable();
         }
 
         // Follows the view with a delay: words fixed to the head are tiring to read.
@@ -130,7 +116,7 @@ namespace VrBaseline.Experiences
             var target = new GameObject("Fall Prompt");
             target.transform.SetParent(transform, false);
             _text = target.AddComponent<TextMeshPro>();
-            _text.text = _prompt;
+            _text.text = Prompt;
             _text.fontSize = 1.6f;
             _text.alignment = TextAlignmentOptions.Center;
             _text.color = PanelUi.TextColor;

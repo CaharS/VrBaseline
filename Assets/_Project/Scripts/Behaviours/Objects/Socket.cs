@@ -32,6 +32,8 @@ namespace VrBaseline.Behaviours.Objects
         [SerializeField] bool _takesFromHand;
         [Tooltip("Leaves alone what flies or rolls by; only something a hand lets go here goes in.")]
         [SerializeField] bool _onlyFromHand;
+        [Tooltip("Above 0: hands take the object out only this far ahead of the socket or further, so that the handle the socket sits on stays free to grab.")]
+        [SerializeField] float _takeOutAhead;
         [Tooltip("Heavier objects do not fit. 0 = any weight.")]
         [SerializeField] float _maxKg;
 
@@ -53,6 +55,8 @@ namespace VrBaseline.Behaviours.Objects
         Transform _defaultAttach;
         Transform _placedAttach;
         IXRInteractable _brought;
+        // Just taken out by a hand; not taken from it again before it has been away from here.
+        IXRInteractable _takenOut;
 
         public bool Locked { get => _locked; set => _locked = value; }
         public bool PullResistance { get => _pullResistance; set => _pullResistance = value; }
@@ -79,6 +83,7 @@ namespace VrBaseline.Behaviours.Objects
             _keepPlacedPose = socket.keepPlacedPose;
             _takesFromHand = socket.takesFromHand;
             _onlyFromHand = socket.onlyFromHand;
+            _takeOutAhead = socket.takeOutAhead;
             _maxKg = socket.maxKg;
             _startWith = socket.startWith;
             SetAcceptTags(socket.acceptTags);
@@ -162,6 +167,8 @@ namespace VrBaseline.Behaviours.Objects
             }
             _charge.Set(SeatedResource != null ? SeatedResource.Fraction : 0f);
             _amount.Set(SeatedResource != null ? SeatedResource.Amount : 0f);
+            if (_takenOut != null && !unsortedValidTargets.Contains(_takenOut))
+                _takenOut = null;
             if (_takesFromHand && socketActive && !hasSelection && interactablesHovered.Count > 0)
                 TakeFromHand(interactablesHovered[0] as IXRSelectInteractable);
         }
@@ -175,7 +182,8 @@ namespace VrBaseline.Behaviours.Objects
 
         void TakeFromHand(IXRSelectInteractable brought)
         {
-            if (brought == null || !brought.isSelected || brought.interactorsSelecting[0] is XRSocketInteractor)
+            if (brought == null || ReferenceEquals(brought, _takenOut) || !brought.isSelected
+                || brought.interactorsSelecting[0] is XRSocketInteractor)
                 return;
             IXRSelectInteractor hand = brought.interactorsSelecting[0];
             interactionManager.CancelInteractableSelection(brought);
@@ -302,6 +310,8 @@ namespace VrBaseline.Behaviours.Objects
             if (args.interactableObject is XRBaseInteractable seated)
                 seated.selectFilters.Remove(this);
             base.OnSelectExited(args);
+            if (args.interactableObject.isSelected)
+                _takenOut = args.interactableObject;
             SeatedResource = null;
             _seatedLeaving = _seatedBody != null;
             _filled.Set(false);
@@ -311,7 +321,11 @@ namespace VrBaseline.Behaviours.Objects
         }
 
         bool IXRSelectFilter.Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable) =>
-            !_locked || ReferenceEquals(interactor, this) || !IsSelecting(interactable);
+            ReferenceEquals(interactor, this) || !IsSelecting(interactable) || !_locked && CanTakeOut(interactor, interactable);
+
+        bool CanTakeOut(IXRSelectInteractor hand, IXRSelectInteractable seated) =>
+            _takeOutAhead <= 0f || hand.IsSelecting(seated)
+            || transform.InverseTransformPoint(hand.GetAttachTransform(seated).position).z >= _takeOutAhead;
 
         bool Accepts(IXRInteractable interactable)
         {

@@ -2546,7 +2546,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Take an arrow from the quiver and bring it to the string. The string takes it, then pull and let go.",
+                "text": "Take an arrow from the quiver and bring it to the string. The string takes it, then pull and let go. Grab the arrow in front of the bow to take it back.",
                 "size": 0.04,
                 "width": 0.89,
                 "bold": false

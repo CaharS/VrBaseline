@@ -52,7 +52,8 @@ namespace VrBaseline.Experiences
             if (_rig != null)
                 _rig.Apply(_settings.player);
 
-            ObjectRules.Set(_settings.objectPhysics, _settings.objectGravity, _settings.objectWeight, _settings.oneHandLiftKg);
+            ObjectRules.Set(_settings.objectPhysics, _settings.objectGravity, _settings.objectWeight,
+                _settings.oneHandLiftKg, _settings.objectEco);
 
             SettingsApplied?.Invoke();
         }

@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
 using Object = UnityEngine.Object;
@@ -97,6 +98,19 @@ namespace VrBaseline.Tests.Experiences
             ExperienceObject built = new ObjectBuilder(resolver, _palette, _root.transform).Build("x", data);
 
             Assert.IsNotNull(built.GetComponentInChildren<BoxCollider>(true));
+        }
+
+        [Test]
+        public void EcoCanBeTurnedOffPerObject()
+        {
+            var resolver = new TemplateResolver(_platform.templates);
+            var builder = new ObjectBuilder(resolver, _palette, _root.transform);
+
+            ObjectData eager = resolver.Resolve(JObject.Parse(@"{ ""template"": ""ball"", ""physics"": { ""eco"": false } }"));
+
+            Assert.IsNotNull(builder.Build("ball", resolver.ResolveTemplate("ball")).GetComponent<EcoMotion>());
+            Assert.IsNull(builder.Build("eager", eager).GetComponent<EcoMotion>());
+            Assert.IsNull(builder.Build("platform", resolver.ResolveTemplate("hover-platform")).GetComponent<EcoMotion>());
         }
 
         // While editing, nothing may run or fall, but everything visible can be pointed at.

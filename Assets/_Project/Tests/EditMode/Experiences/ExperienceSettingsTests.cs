@@ -23,6 +23,7 @@ namespace VrBaseline.Tests.Experiences
             settings.objectGravity = false;
             settings.objectWeight = false;
             settings.oneHandLiftKg = 25f;
+            settings.objectEco = false;
             settings.player.turn = TurnMode.Smooth;
             settings.player.stance = Stance.Seated;
             settings.player.moveSpeed = 3.5f;
@@ -42,6 +43,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsFalse(loaded.objectGravity);
             Assert.IsFalse(loaded.objectWeight);
             Assert.AreEqual(25f, loaded.oneHandLiftKg);
+            Assert.IsFalse(loaded.objectEco);
             Assert.AreEqual(TurnMode.Smooth, loaded.player.turn);
             Assert.AreEqual(Stance.Seated, loaded.player.stance);
             Assert.AreEqual(3.5f, loaded.player.moveSpeed);
@@ -71,6 +73,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsTrue(loaded.objectGravity);
             Assert.IsTrue(loaded.objectWeight);
             Assert.AreEqual(12f, loaded.oneHandLiftKg);
+            Assert.IsTrue(loaded.objectEco);
         }
 
         [TestCase(null)]

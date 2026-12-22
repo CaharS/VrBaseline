@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte iki kez denendi ve kabul edildi: ilk testin düzeltmelerinden denenenler çalışıyor, 72 FPS korunuyor. İkinci testten çıkan üç küçük iş (şarjör doldurucu, iki elle tutuş, düşünce karanlık ve yeniden başlatma) Mac'te tamam, **gözlükte henüz denenmedi**. Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları). Yeni aşama: Faz 3b, karakter (5.12).
+> Durum: Faz 0, 1 ve 1b gözlükte kabul edildi. Faz 2 gözlükte iki kez denendi ve kabul edildi: ilk testin düzeltmelerinden denenenler çalışıyor, 72 FPS korunuyor. İkinci ve üçüncü testin istekleri (şarjör doldurucu, iki elle tutuş, düşünce karanlık) kabul edildi. Son eklenenler (karanlıkta Y, oku yaydan geri alma, eko mod) Mac'te tamam, **gözlükte henüz denenmedi**. Faz 3'ün gözlük gerektirmeyen ilk adımı (komut katmanı) Mac'te tamam. Sıradaki: Faz 3 adım 2 (el araçları). Yeni aşama: Faz 3b, karakter (5.12).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -121,8 +121,9 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
 | Araçta kenar karartma | Açık / kapalı | Açık |
 | Düşüş efektleri (rüzgâr, çizgiler, titreşim, yere çarpınca karartma) | Açık / kapalı | Açık |
-| Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Press A to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
+| Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Hold Y to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
 | Bel yuvaları | Açık / kapalı | Açık |
+| Eko mod (yuvarlanan nesneler yavaşlayıp durur; ayrıca nesne bazında) | Açık / kapalı | Açık |
 | Vücut (Faz 3b) | Oyuncunun seçimi / belirli bir vücut | Oyuncunun seçimi |
 
 ### 5.5 Kurallar: "bir şey olunca bir şey olsun"
@@ -336,6 +337,7 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Fırlatma:** kontrolcünün son karelerdeki hızı yumuşatılarak nesneye aktarılır. Steam Link titremesine karşı ayarlanır.
 - **Ağırlık:** kütle tutuşu etkiler. Ağır nesne elin gerisinden gelir, tek elle zor kalkar. İki elle tutma ancak ağırlık deneyimi tasarlanmışsa anlam kazanır.
 - **Yerleştirme:** yuva varsa nesne yuvaya oturur, yoksa havada da bırakılabilir.
+- **Eko mod:** bir yere değerek yuvarlanan ya da dönen nesne yavaşça durur ve uyur. Havadaki, itilen, devrilen nesneye karışmaz. Nesnede `physics.eco`, deneyimde `objectEco`; ikisi de varsayılan olarak açıktır.
 - **Hızlı nesneler** (top gibi) için sürekli çarpışma algılama kullanılır.
 - **Fiziksel vücut parçaları** (el, kafa) ortak bir bileşendir. Gözlük veya kontrolcü takip edilir, çarpma hızı aktarılır.
 
@@ -362,7 +364,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
 - Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
 - Düşerken yürüme, teleport ve dönüş kapalıdır.
-- Yere çarpınca ekran kararır, 5 sn sonra "Press A to restart" yazar; A deneyimi baştan başlatır.
+- Yere çarpınca ekran kararır, 5 sn sonra "Hold Y to restart" yazar. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
 ### 7.2 Eşyalarla fizik
@@ -461,6 +463,12 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **İki elle tutuş:** tutamaktaki el bırakınca diğer el tutamağa atlıyordu (ölçüm: 23 cm sıçrama, şimdi 0).
 - **Düşünce karanlık:** `restartAfterFall` ayarı, `FallEnding`. Sert iniş 8 m/s üstüdür (yaklaşık bir kat). Karanlıkta hareket kapalıdır, sol Y reset'i çalışır. Edit mode'da devreye girmez.
 - **Karakter:** oyuncu sadağı denerken kendini göremediğini fark etti; 5.12 ve Faz 3b eklendi.
+
+**Üçüncü gözlük testi (2026-12-23):** iki elle tutuş, şarjör doldurucu ve sadak kabul edildi. İstenen ve yapılanlar:
+
+- **Karanlıkta A yerine Y:** başa dönmek zaten sol Y'yi basılı tutmaktı; ikinci bir tuş kaldırıldı.
+- **Takılı oku geri alma:** ok, yayın önünden tutulup kirişten çıkarılır. Yuvada `takeOutAhead`: el nesneyi ancak yuvanın bu kadar önünden alabilir, böylece kiriş tutulabilir kalır. Elle çıkarılan nesneyi yuva, uzaklaşmadan elden geri almaz.
+- **Eko mod** (`EcoMotion`): 2,5 m/s ile itilen top eskiden 9 sn sonra hâlâ 1,6 m/s ile gidiyordu, şimdi 3,2 m'de ve 6 sn'de duruyor. Nesne bazındaki tik, Faz 3'ün özellik paneliyle gözlükten değiştirilebilir olacak; deneyim ayarı bilek panelinde.
 
 ### Faz 3 — Remix
 
@@ -621,7 +629,7 @@ Faz 1 dört dilimde yapılır. Her dilimden sonra push edilir ve Windows'ta göz
 - **Karar:** düşme deneyim ayarlarına uyar. Yerçekimi kapalıysa (ya da joystick ile uçuş açıksa) algılama yapılmaz, oyuncu boşlukta durur. Algılama yöntemi (`fallDetection`) ve düşüşte karartma (`fadeOnFall`, varsayılan kapalı) oyuncu ayarlarına taşındı, bilek panelinde görünür. `FallDetector` şimdilik sahne bileşeni, Core iskeletinde rig'e geçecek.
 - Düşme algılama (`Player/FallDetector`, sahne bileşeni): a) `HeadRay`: kafadan aşağı ışın. b) `FootEstimate`: göz → boyun ofsetinden iki ayak noktası. Gövde yönü kafayı ancak 45°'yi aşınca izler. Bir ayak zemindeyse düşülmez. c) `Combined`: a ve b ikisi birden 0,25 sn boyunca zemin bulamazsa düşülür (varsayılan). a ve b anında tetikler.
 - Yöntem bilek panelinden değişir (sağ B kısayolu Faz 2'de kaldırıldı). Her düşüş ve iniş konsola yazılır.
-- **Karar:** düşüş deneyimin kendisi, yarıda kesilmez. Oyuncu hava direnci olmadan 10 m/s² ile (hız sınırı yok) 500 m yere kadar düşer: yaklaşık 10 sn, inişte 100 m/s, iner ve orada kalır. Başa dönüş yalnızca oyuncunun kendi reset'iyle (sol Y basılı tut) olur. (2026-12-23'te değişti: Kalasta yürümek'te inişte ekran kararır ve A ile baştan başlanır.) Düşerken gövde hiçbir şeye çarpmaz ve XRI yerçekimi durdurulur. Kafanın altındaki ilk zemine (çıkılan kenarın 30 cm altından itibaren) inilir, sonra gövde çarpışması ve XRI yerçekimi geri gelir. Karartma açıksa ekran düşüşte kararır, inişte açılır. Sokağa collider eklendi. `Respawner`'ın güvenlik yüksekliği -530 m (zeminin altı). İniş ya da reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
+- **Karar:** düşüş deneyimin kendisi, yarıda kesilmez. Oyuncu hava direnci olmadan 10 m/s² ile (hız sınırı yok) 500 m yere kadar düşer: yaklaşık 10 sn, inişte 100 m/s, iner ve orada kalır. Başa dönüş yalnızca oyuncunun kendi reset'iyle (sol Y basılı tut) olur. (2026-12-23'te değişti: Kalasta yürümek'te inişte ekran kararır ve sol Y ile başa dönülür.) Düşerken gövde hiçbir şeye çarpmaz ve XRI yerçekimi durdurulur. Kafanın altındaki ilk zemine (çıkılan kenarın 30 cm altından itibaren) inilir, sonra gövde çarpışması ve XRI yerçekimi geri gelir. Karartma açıksa ekran düşüşte kararır, inişte açılır. Sokağa collider eklendi. `Respawner`'ın güvenlik yüksekliği -530 m (zeminin altı). İniş ya da reset sonrası 1 sn algılama yok (takip otursun diye). `Respawner` artık `Respawned` olayı veriyor.
 - Mac'te ölçülen: kalas ortasından 35 cm yana çıkınca HeadRay düşürdü. 20 cm'de (kafa boşlukta, bir ayak kalasta) Combined ve FootEstimate düşürmedi. 45 cm'de Combined düşürdü. Yerçekimi kapalıyken kalas dışında havada kaldı. Açılınca 5,5 sn'de 151 m düştü (½·10·t² ile uyumlu), 499 m sonra 99,9 m/s ile sokağa indi, kendiliğinden başa dönmedi. Karartma düşüşte 1, inişte 0 oldu.
 
 **Ortaya kafa vurmak (`HeadBall.unity`):**

@@ -11,15 +11,17 @@ namespace VrBaseline.Behaviours.Objects
         public static bool Gravity { get; private set; } = true;
         public static bool Weight { get; private set; } = true;
         public static float OneHandLiftKg { get; private set; } = 12f;
+        public static bool Eco { get; private set; } = true;
 
         public static event Action Changed;
 
-        public static void Set(bool simulate, bool gravity, bool weight, float oneHandLiftKg)
+        public static void Set(bool simulate, bool gravity, bool weight, float oneHandLiftKg, bool eco)
         {
             Simulate = simulate;
             Gravity = gravity;
             Weight = weight;
             OneHandLiftKg = oneHandLiftKg;
+            Eco = eco;
             Changed?.Invoke();
         }
 
@@ -28,7 +30,7 @@ namespace VrBaseline.Behaviours.Objects
         static void ResetRules()
         {
             Changed = null;
-            Set(true, true, true, 12f);
+            Set(true, true, true, 12f, true);
         }
     }
 }

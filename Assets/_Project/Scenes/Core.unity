@@ -395,6 +395,7 @@ MonoBehaviour:
     objectGravity: 1
     objectWeight: 1
     oneHandLiftKg: 12
+    objectEco: 1
   _hubEnvironment:
     sky: 0
     skyColor: {r: 0.72156864, g: 0.78039217, b: 0.8509804, a: 1}
@@ -830,27 +831,6 @@ MonoBehaviour:
   _fader: {fileID: 1135429845}
   _head: {fileID: 1860993742}
   _promptDelay: 5
-  _prompt: 'You fell
-
-    <size=60%>Press A to restart</size>'
-  _restartAction:
-    m_Name: Restart
-    m_Type: 1
-    m_ExpectedControlType: 
-    m_Id: 6e08bfc3-ae48-4481-a188-6312796ad861
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: 
-      m_Id: bda66f01-8aa3-4c36-966b-b3159f04ed75
-      m_Path: <XRController>{RightHand}/{PrimaryButton}
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Restart
-      m_Flags: 0
-    m_Flags: 0
-    m_Priority: 0
 --- !u!1 &1073576768
 GameObject:
   m_ObjectHideFlags: 0
@@ -911,6 +891,7 @@ MonoBehaviour:
     objectGravity: 1
     objectWeight: 1
     oneHandLiftKg: 12
+    objectEco: 1
 --- !u!4 &1073576770
 Transform:
   m_ObjectHideFlags: 0
