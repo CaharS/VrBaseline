@@ -11,6 +11,7 @@ namespace VrBaseline.Experiences
     {
         const string Drone = "drone";
         const string Car = "rc-car";
+        const string CameraDrone = "camera-drone";
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] ExperienceLoader _loader;
@@ -44,7 +45,7 @@ namespace VrBaseline.Experiences
         void Update()
         {
             BodyKind kind = _rig.Settings.body;
-            if (!_session.Editing && (kind == BodyKind.Drone || kind == BodyKind.Car))
+            if (!_session.Editing && kind >= BodyKind.Drone)
             {
                 if (kind != _kind)
                 {
@@ -68,7 +69,7 @@ namespace VrBaseline.Experiences
             VehicleBody placed = FindPlaced();
             if (placed == null && _made == null)
             {
-                _made = _loader.Spawn(_kind == BodyKind.Car ? Car : Drone, _head.position, Quaternion.identity);
+                _made = _loader.Spawn(_kind == BodyKind.Car ? Car : _kind == BodyKind.CameraDrone ? CameraDrone : Drone, _head.position, Quaternion.identity);
                 _missing = _made == null;
                 _builtAt = Time.frameCount;
                 return;
@@ -85,7 +86,7 @@ namespace VrBaseline.Experiences
         {
             foreach (ExperienceObject placed in _loader.Objects.Values)
             {
-                if (placed != null && placed.TryGetComponent(out VehicleBody vehicle) && vehicle.Flies == (_kind == BodyKind.Drone))
+                if (placed != null && placed.TryGetComponent(out VehicleBody vehicle) && vehicle.Kind == _kind)
                     return vehicle;
             }
             return null;

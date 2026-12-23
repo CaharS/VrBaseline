@@ -49,6 +49,10 @@ namespace VrBaseline.Player
         public bool IsSeated => Seat != null;
         // The player is the vehicle itself, without hands and legs.
         public bool IsVehicle { get; private set; }
+        // Where the body stays behind that the player goes back to after being a vehicle. Null when there is none.
+        public Pose? OwnPlace { get; private set; }
+        // What that body holds then, if anything.
+        public IRemoteControl Remote { get; private set; }
         public bool IsFalling { get; private set; }
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
@@ -70,9 +74,11 @@ namespace VrBaseline.Player
             ApplyLocomotion();
         }
 
-        internal void SetSeat(ISeat seat)
+        internal void SetSeat(ISeat seat, Pose? ownPlace = null, IRemoteControl remote = null)
         {
             _seat = seat;
+            OwnPlace = ownPlace;
+            Remote = remote;
             bool isVehicle = seat is IVehicleBody;
             if (isVehicle != IsVehicle)
             {
@@ -82,6 +88,15 @@ namespace VrBaseline.Player
             }
             ApplyLocomotion();
             ApplyBody();
+        }
+
+        // Where a part of the rig is seen on the body that stayed behind: it does all that the player does.
+        public Pose AtOwnPlace(Transform part)
+        {
+            Pose place = OwnPlace.Value;
+            Transform rig = transform;
+            return new Pose(place.position + place.rotation * rig.InverseTransformPoint(part.position),
+                place.rotation * Quaternion.Inverse(rig.rotation) * part.rotation);
         }
 
         internal void SetFalling(bool falling)

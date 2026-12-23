@@ -54,6 +54,41 @@ namespace VrBaseline.Tests.Behaviours
         }
 
         [Test]
+        public void BelowAGimbalOnlyTheFrameLeans()
+        {
+            Transform frame = new GameObject("frame").transform;
+            frame.SetParent(_object.transform, false);
+            _object.AddComponent<Vehicle>();
+            var body = _object.AddComponent<VehicleBody>();
+            body.Configure(new VehicleBodySettings { eyeHeight = 0.1f, fixedCamera = true, lean = 20f, gimbal = true });
+            Wake(_object.GetComponent<Vehicle>());
+            Wake(body);
+            body.Drive(new VehicleControls(new Vector2(1f, 0f), Vector2.zero, 0f, 0f));
+            body.Follow(10f);
+
+            Assert.AreEqual(20f, Vector3.Angle(Vector3.up, frame.up), 0.1f);
+            Assert.AreEqual(0f, Vector3.Angle(Vector3.up, body.Frame.up), 0.01f);
+            Assert.Less((frame.TransformPoint(0f, 0.1f, 0f) - body.Frame.TransformPoint(0f, 0.1f, 0f)).magnitude, 1e-5f, "the frame leans around the camera");
+        }
+
+        [Test]
+        public void TheGimbalFollowsATurnSoftly()
+        {
+            _object.AddComponent<Vehicle>();
+            var body = _object.AddComponent<VehicleBody>();
+            body.Configure(new VehicleBodySettings { gimbal = true });
+            Wake(_object.GetComponent<Vehicle>());
+            Wake(body);
+            _object.transform.rotation = Quaternion.Euler(0f, 40f, 0f);
+            body.Follow(0.05f);
+            float soon = Mathf.DeltaAngle(0f, body.Frame.eulerAngles.y);
+            body.Follow(10f);
+
+            Assert.That(soon, Is.InRange(1f, 20f));
+            Assert.AreEqual(40f, body.Frame.eulerAngles.y, 0.1f);
+        }
+
+        [Test]
         public void ALargerVehicleHasALargerPlayer()
         {
             var settings = new VehicleBodySettings { playerSize = 0.25f, eyeHeight = 0.1f, room = Vector3.one, enterRadius = 1f };

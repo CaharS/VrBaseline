@@ -243,23 +243,25 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
-        public void ProfileKeepsTheBody()
+        public void ProfileKeepsTheBodyAndTheVolume()
         {
             PlayerProfile profile = PlayerProfile.Load(_root);
             Assert.AreEqual(BodyKind.FullBody, profile.body.kind);
             profile.body.kind = BodyKind.Armless;
             profile.body.shirt = Color.red;
+            profile.volume = 0.3f;
             profile.Save();
 
             PlayerProfile loaded = PlayerProfile.Load(_root);
             Assert.AreEqual(profile.id, loaded.id);
             Assert.AreEqual(BodyKind.Armless, loaded.body.kind);
             Assert.AreEqual(Color.red, loaded.body.shirt);
+            Assert.AreEqual(0.3f, loaded.volume);
             Assert.AreEqual(new BodyLook().trousers, loaded.body.trousers);
         }
 
         [Test]
-        public void OlderProfileGetsTheUsualBody()
+        public void OlderProfileGetsTheUsualBodyAndVolume()
         {
             Directory.CreateDirectory(_root);
             File.WriteAllText(Path.Combine(_root, "profile.json"), "{ \"id\": \"abc\", \"name\": \"Somebody\" }");
@@ -267,6 +269,7 @@ namespace VrBaseline.Tests.Experiences
             PlayerProfile loaded = PlayerProfile.Load(_root);
             Assert.AreEqual("abc", loaded.id);
             Assert.AreEqual(BodyKind.FullBody, loaded.body.kind);
+            Assert.AreEqual(1f, loaded.volume);
         }
     }
 }

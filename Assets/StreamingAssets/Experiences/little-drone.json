@@ -759,6 +759,47 @@
         "chime": { "type": "sound", "settings": { "frequency": 880, "duration": 0.18, "volume": 0.35 } },
         "fanfare": { "type": "sound", "settings": { "frequency": 1320, "duration": 0.9, "volume": 0.4 } }
       }
+    },
+    "pad-2": {
+      "template": "static",
+      "name": "Second pad",
+      "position": [1.15, 0.015, -2.2],
+      "shape": "Cylinder",
+      "size": [0.6, 0.03, 0.6],
+      "color": "#33373D",
+      "children": {
+        "ring": { "shape": "Cylinder", "size": [0.5, 0.004, 0.5], "position": [0, 0.016, 0], "color": "#7FC4E8", "solid": false },
+        "inner": { "shape": "Cylinder", "size": [0.44, 0.004, 0.44], "position": [0, 0.018, 0], "color": "#33373D", "solid": false }
+      }
+    },
+    "camera-drone": {
+      "template": "camera-drone",
+      "position": [1.15, 0.036, -2.2],
+      "behaviours": {
+        "chime": { "type": "sound", "settings": { "frequency": 880, "duration": 0.18, "volume": 0.35 } },
+        "fanfare": { "type": "sound", "settings": { "frequency": 1320, "duration": 0.9, "volume": 0.4 } }
+      }
+    },
+    "steadier": {
+      "template": "sign",
+      "position": [1.25, 0.62, -0.75],
+      "rotation": [0, 160, 0],
+      "size": [0.8, 0.36, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.105, 0.012],
+          "behaviours": {
+            "text": { "settings": { "text": "Camera drone", "size": 0.07, "width": 0.74, "bold": true } }
+          }
+        },
+        "text": {
+          "position": [0, -0.045, 0.012],
+          "behaviours": {
+            "text": { "settings": { "text": "Level view, softer turns.\nChoose it as your body\non your wrist (X)", "size": 0.042, "width": 0.74, "bold": false } }
+          }
+        }
+      }
     }
   },
   "links": {
@@ -836,6 +877,39 @@
     "start-10": { "from": "drone:vehicle-body.entered", "to": "gate-10:visibility.hide" },
     "start-soon-10": { "from": "drone:vehicle-body.entered", "to": "soon-10:visibility.hide" },
     "start-11": { "from": "drone:vehicle-body.entered", "to": "gate-11:visibility.hide" },
-    "start-soon-11": { "from": "drone:vehicle-body.entered", "to": "soon-11:visibility.hide" }
+    "start-soon-11": { "from": "drone:vehicle-body.entered", "to": "soon-11:visibility.hide" },
+    "camera-chime-1": { "from": "gate-1:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-2": { "from": "gate-2:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-3": { "from": "gate-3:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-4": { "from": "gate-4:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-5": { "from": "gate-5:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-6": { "from": "gate-6:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-7": { "from": "gate-7:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-8": { "from": "gate-8:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-9": { "from": "gate-9:area.entered", "to": "camera-drone:chime.play" },
+    "camera-chime-10": { "from": "gate-10:area.entered", "to": "camera-drone:chime.play" },
+    "camera-fanfare": { "from": "gate-11:area.entered", "to": "camera-drone:fanfare.play" },
+    "camera-start-1": { "from": "camera-drone:vehicle-body.entered", "to": "gate-1:visibility.show" },
+    "camera-start-soon-2": { "from": "camera-drone:vehicle-body.entered", "to": "soon-2:visibility.show" },
+    "camera-start-done": { "from": "camera-drone:vehicle-body.entered", "to": "done:visibility.hide" },
+    "camera-start-2": { "from": "camera-drone:vehicle-body.entered", "to": "gate-2:visibility.hide" },
+    "camera-start-3": { "from": "camera-drone:vehicle-body.entered", "to": "gate-3:visibility.hide" },
+    "camera-start-soon-3": { "from": "camera-drone:vehicle-body.entered", "to": "soon-3:visibility.hide" },
+    "camera-start-4": { "from": "camera-drone:vehicle-body.entered", "to": "gate-4:visibility.hide" },
+    "camera-start-soon-4": { "from": "camera-drone:vehicle-body.entered", "to": "soon-4:visibility.hide" },
+    "camera-start-5": { "from": "camera-drone:vehicle-body.entered", "to": "gate-5:visibility.hide" },
+    "camera-start-soon-5": { "from": "camera-drone:vehicle-body.entered", "to": "soon-5:visibility.hide" },
+    "camera-start-6": { "from": "camera-drone:vehicle-body.entered", "to": "gate-6:visibility.hide" },
+    "camera-start-soon-6": { "from": "camera-drone:vehicle-body.entered", "to": "soon-6:visibility.hide" },
+    "camera-start-7": { "from": "camera-drone:vehicle-body.entered", "to": "gate-7:visibility.hide" },
+    "camera-start-soon-7": { "from": "camera-drone:vehicle-body.entered", "to": "soon-7:visibility.hide" },
+    "camera-start-8": { "from": "camera-drone:vehicle-body.entered", "to": "gate-8:visibility.hide" },
+    "camera-start-soon-8": { "from": "camera-drone:vehicle-body.entered", "to": "soon-8:visibility.hide" },
+    "camera-start-9": { "from": "camera-drone:vehicle-body.entered", "to": "gate-9:visibility.hide" },
+    "camera-start-soon-9": { "from": "camera-drone:vehicle-body.entered", "to": "soon-9:visibility.hide" },
+    "camera-start-10": { "from": "camera-drone:vehicle-body.entered", "to": "gate-10:visibility.hide" },
+    "camera-start-soon-10": { "from": "camera-drone:vehicle-body.entered", "to": "soon-10:visibility.hide" },
+    "camera-start-11": { "from": "camera-drone:vehicle-body.entered", "to": "gate-11:visibility.hide" },
+    "camera-start-soon-11": { "from": "camera-drone:vehicle-body.entered", "to": "soon-11:visibility.hide" }
   }
 }

@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VrBaseline.Core;
 using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
 {
-    // The library on the hub wall: browse, play, edit, rename, copy and delete experiences.
+    // The library on the hub wall: browse, play, edit, rename, copy and delete experiences. And how loud everything is.
     public class HubPanel : MonoBehaviour
     {
         [SerializeField] ExperienceSession _session;
@@ -14,9 +15,13 @@ namespace VrBaseline.Experiences
         [SerializeField] Camera _camera;
         [SerializeField] float _metersPerUnit = 0.0026f;
 
+        const float VolumeStep = 0.1f;
+
         readonly Texture2D[] _covers = new Texture2D[HubPanelView.CardsPerPage];
         readonly LibraryEntry[] _shown = new LibraryEntry[HubPanelView.CardsPerPage];
         HubPanelView _view;
+        AudioSource _sample;
+        AudioClip _sampleClip;
         // By file, because every refresh makes new entries.
         string _selected;
         string _notice;
@@ -32,6 +37,7 @@ namespace VrBaseline.Experiences
             _view ??= new HubPanelView(transform, _metersPerUnit, _camera, this);
             _pointer.SetInUse(this, true);
             _session.Changed += OnChanged;
+            _view.ShowVolume(Loudness.Volume);
             _notice = null;
             _confirmDelete = false;
             _selected = _session.LastLocation ?? _selected;
@@ -45,6 +51,40 @@ namespace VrBaseline.Experiences
             _session.Changed -= OnChanged;
             _pointer.SetInUse(this, false);
             ReleaseCovers();
+        }
+
+        void OnDestroy() => Destroy(_sampleClip);
+
+        // With a sound to hear how loud that is.
+        public void ChangeVolume(int direction)
+        {
+            Loudness.Volume = Mathf.Round(Loudness.Volume / VolumeStep + direction) * VolumeStep;
+            _view.ShowVolume(Loudness.Volume);
+            PlayerProfile profile = _session.Library.Profile;
+            profile.volume = Loudness.Volume;
+            profile.Save();
+            if (_sample == null)
+            {
+                _sampleClip = CreateSample();
+                _sample = gameObject.AddComponent<AudioSource>();
+                _sample.playOnAwake = false;
+                _sample.clip = _sampleClip;
+            }
+            _sample.Play();
+        }
+
+        static AudioClip CreateSample()
+        {
+            const int Rate = 22050;
+            var data = new float[Rate / 5];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                data[i] = Mathf.Sin(t * 660f * Mathf.PI * 2f) * Mathf.Exp(-t * 22f) * Mathf.Clamp01(t * 200f) * 0.6f;
+            }
+            AudioClip clip = AudioClip.Create("Volume Sample", data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         void OnChanged()

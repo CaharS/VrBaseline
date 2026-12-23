@@ -60,6 +60,7 @@ namespace VrBaseline.Tests.Experiences
 
         // An experience that makes the player a vehicle builds this one when it has none of its own.
         [TestCase("drone", "vehicle", new[] { "frame" })]
+        [TestCase("camera-drone", "vehicle", new[] { "frame", "camera" })]
         [TestCase("rc-car", "car", new[] { "front-left", "front-right", "back-left", "back-right" })]
         public void ThePlayerCanBe(string template, string drives, string[] parts)
         {
@@ -67,7 +68,18 @@ namespace VrBaseline.Tests.Experiences
             CollectionAssert.IsSubsetOf(new[] { drives, "vehicle-body" }, vehicle.behaviours.Keys);
             CollectionAssert.IsSubsetOf(parts, vehicle.children.Keys, "parts that move on their own");
             var body = ExperienceJson.To(vehicle.behaviours["vehicle-body"].settings, typeof(VehicleBodySettings)) as VehicleBodySettings;
-            Assert.AreEqual(template == "drone", body.fixedCamera);
+            Assert.AreEqual(template != "rc-car", body.fixedCamera);
+            Assert.AreEqual(template == "camera-drone", body.gimbal);
+        }
+
+        [TestCase("drone-remote", "drone", "camera-drone")]
+        [TestCase("car-remote", "rc-car")]
+        public void ARemoteSteersWhatItIsMadeFor(string remote, params string[] vehicles)
+        {
+            var resolver = new TemplateResolver(Templates());
+            var settings = ExperienceJson.To(resolver.ResolveTemplate(remote).behaviours["remote-control"].settings, typeof(RemoteControlSettings)) as RemoteControlSettings;
+            foreach (string vehicle in vehicles)
+                CollectionAssert.Contains(resolver.ResolveTemplate(vehicle).tags, settings.vehicleTag);
         }
 
         // Every gate brings out the next, and starting over brings back the first. The rally goes round and round.

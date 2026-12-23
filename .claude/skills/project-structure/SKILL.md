@@ -19,6 +19,7 @@ Assets/
 │  ├─ Scripts/                    VrBaseline.Runtime   (namespace VrBaseline.<Module>)
 │  │  ├─ Core/                    always-on platform: rig bootstrap, input, fade/comfort, haptics,
 │  │  │                           spatial audio, reset/respawn, in-headset debug overlay, platform checks
+│  │  │  └─ Lens/                 view zoom; compiled into URP's core assembly (.asmref), nothing else goes here
 │  │  ├─ Player/                  locomotion, turning, stance, hand modes, grab, throw, weight,
 │  │  │                           two-hand grab, physical body parts (head, hands), the visible body,
 │  │  │                           its measuring and its mirror image

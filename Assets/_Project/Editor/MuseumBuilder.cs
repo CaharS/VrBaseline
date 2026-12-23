@@ -46,8 +46,14 @@ namespace VrBaseline.Editor
             ["goal"] = new[] { "ball", "ball" },
             ["hunting-bow"] = new[] { "quiver" },
             ["pressure-plate"] = new[] { "crate" },
+            ["drone"] = new[] { "drone-remote" },
+            ["camera-drone"] = new[] { "drone-remote" },
+            ["rc-car"] = new[] { "car-remote" },
         };
 
+        // Belongs in a hand, even when what it is for stands on the floor.
+        const string RaisedExtra = "car-remote";
+        const float RaisedWidth = 0.24f;
         const float ExtraGap = 0.12f;
 
         // Not a template: a magazine with nothing in it, so that there is something to load.
@@ -207,10 +213,16 @@ namespace VrBaseline.Editor
             {
                 Bounds extra = extraBounds[i];
                 z += ExtraGap + extra.size.z * 0.5f;
+                bool raised = onFloor && extras[i] == RaisedExtra;
+                float below = raised ? PedestalHeight + 0.005f : ground;
+                // Against the wall, out of the way of a car.
+                float extraX = raised ? side.X + side.Outward.x * (RaisedWidth * 0.5f + 0.03f) : onFloor ? x + side.Outward.x * 0.5f : x;
+                if (raised)
+                    museum.objects[$"pedestal-{id}-{i + 1}"] = Block(new Vector3(extraX, PedestalHeight * 0.5f, z), new Vector3(RaisedWidth, PedestalHeight, RaisedWidth), PedestalColor);
                 var companion = new JObject
                 {
                     ["template"] = TemplateOf(extras[i]),
-                    ["position"] = Vector(new Vector3(x + (onFloor ? side.Outward.x * 0.5f : 0f) - extra.center.x, ground - extra.min.y + 0.01f, z - extra.center.z)),
+                    ["position"] = Vector(new Vector3(extraX - extra.center.x, below - extra.min.y + 0.01f, z - extra.center.z)),
                 };
                 if (extras[i] == EmptyMagazine)
                     companion["behaviours"] = JObject.Parse("{ \"resource\": { \"settings\": { \"amount\": 0 } } }");

@@ -51,6 +51,7 @@ namespace VrBaseline.Experiences
         {
             Library = new ExperienceLibrary(ContentFiles.LibraryFolder, PlayerProfile.Load(Application.persistentDataPath));
             _body.SetLook(Library.Profile.body);
+            Loudness.Volume = Library.Profile.volume;
         }
 
         async void Start()

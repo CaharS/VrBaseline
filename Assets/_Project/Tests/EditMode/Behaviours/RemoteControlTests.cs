@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using VrBaseline.Behaviours.Objects;
+using VrBaseline.Core;
+
+namespace VrBaseline.Tests.Behaviours
+{
+    public class RemoteControlTests
+    {
+        readonly List<GameObject> _objects = new List<GameObject>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (GameObject made in _objects)
+            {
+                if (made.TryGetComponent(out RemoteControl remote))
+                    Call(remote, "OnDisable");
+                if (made.TryGetComponent(out VehicleBody body))
+                    Call(body, "OnDisable");
+                Object.DestroyImmediate(made);
+            }
+            _objects.Clear();
+        }
+
+        // Edit mode wakes nothing up, so this does what the first frame would.
+        static void Call(Component component, string message) =>
+            component.GetType().GetMethod(message, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(component, null);
+
+        GameObject Make(string name, float x)
+        {
+            var made = new GameObject(name);
+            made.transform.position = new Vector3(x, 0f, 0f);
+            _objects.Add(made);
+            return made;
+        }
+
+        VehicleBody Vehicle(string tag, float x)
+        {
+            GameObject made = Make(tag, x);
+            made.AddComponent<ObjectTags>().SetTags(new[] { tag });
+            made.AddComponent<Vehicle>();
+            var body = made.AddComponent<VehicleBody>();
+            body.Configure(new VehicleBodySettings { enterRadius = 1f });
+            Call(made.GetComponent<Vehicle>(), "Awake");
+            Call(body, "Awake");
+            Call(body, "OnEnable");
+            return body;
+        }
+
+        void Remote(string tag, float x)
+        {
+            GameObject made = Make("Remote", x);
+            made.AddComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+            var remote = made.AddComponent<RemoteControl>();
+            remote.Configure(new RemoteControlSettings { vehicleTag = tag });
+            Call(remote, "Awake");
+            Call(remote, "OnEnable");
+            Call(remote, "Start");
+        }
+
+        [Test]
+        public void ItBelongsToTheNearestVehicleOfItsKind()
+        {
+            VehicleBody car = Vehicle("car", 1f);
+            VehicleBody near = Vehicle("drone", 3f);
+            VehicleBody far = Vehicle("drone", 9f);
+            Remote("drone", 0f);
+
+            Assert.IsTrue(RemoteControl.IsFor(near));
+            Assert.IsFalse(RemoteControl.IsFor(far));
+            Assert.IsFalse(RemoteControl.IsFor(car));
+            Assert.AreEqual(0f, near.EnterRadius, "only its remote starts it");
+            Assert.AreEqual(1f, far.EnterRadius);
+        }
+
+        [Test]
+        public void WithoutATagItTakesTheNearestOfAll()
+        {
+            VehicleBody car = Vehicle("car", 1f);
+            Vehicle("drone", 3f);
+            Remote("", 0f);
+            Assert.IsTrue(RemoteControl.IsFor(car));
+        }
+    }
+}

@@ -3,8 +3,9 @@ using UnityEngine;
 namespace VrBaseline.Player
 {
     // Draws the player's own body: one mesh that the shader bends. It only shows; nothing collides with it. Hidden
-    // while editing, where it would stand between the player and the things being built. Which parts there are is the
-    // player's choice, unless the experience asks for a certain body.
+    // while editing, where it would stand between the player and the things being built. While the player is a vehicle, it
+    // stays behind where they left it and is seen as anybody else, still doing all that they do. Which parts there are is
+    // the player's choice, unless the experience asks for a certain body.
     // Runs after the hands have been put outside walls.
     [DefaultExecutionOrder(200)]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -38,6 +39,7 @@ namespace VrBaseline.Player
         readonly Vector3[] _elbows = new Vector3[2];
         readonly Vector4[] _colors = new Vector4[BodyMesh.ColorCount];
         Footwork _feet;
+        Transform _transform;
         Transform _space;
         MeshRenderer _renderer;
         MaterialPropertyBlock _block;
@@ -49,14 +51,18 @@ namespace VrBaseline.Player
         bool _hasLegs;
         bool _hasHead;
         bool _handsShown = true;
+        bool _leftBehind;
 
         public bool IsShown => _renderer.enabled;
         // What the player looks like instead; null while they are themselves.
         public Transform Vehicle => _rig.IsVehicle && _rig.Seat is IVehicleBody vehicle ? vehicle.Whole : null;
+        // What it holds while it stays behind.
+        public Transform Remote => _rig.Remote as Object != null ? _rig.Remote.Whole : null;
         public Mesh Mesh => _mesh;
 
         void Awake()
         {
+            _transform = transform;
             _space = _rig.transform;
             _feet = new Footwork(FindGround);
             _renderer = GetComponent<MeshRenderer>();
@@ -95,7 +101,7 @@ namespace VrBaseline.Player
         {
             PlayerSettings settings = _rig.Settings;
             BodyLook look = _body.Look;
-            BodyKind kind = settings.body is BodyKind.PlayersChoice or BodyKind.Drone or BodyKind.Car ? look.kind : settings.body;
+            BodyKind kind = settings.body is BodyKind.PlayersChoice or >= BodyKind.Drone ? look.kind : settings.body;
             _hasTrunk = kind != BodyKind.HeadAndArms && kind != BodyKind.HandsOnly;
             _hasArms = kind != BodyKind.Armless && kind != BodyKind.HandsOnly;
             _hasLegs = _hasTrunk && kind != BodyKind.Legless;
@@ -110,7 +116,13 @@ namespace VrBaseline.Player
             _colors[(int)BodyColor.Head] = look.head.linear;
             _block.SetVectorArray(ColorsId, _colors);
 
-            _renderer.enabled = !_rig.IsEditing && !_rig.IsVehicle;
+            _leftBehind = _rig.OwnPlace.HasValue;
+            if (!_leftBehind)
+            {
+                _transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                _transform.localScale = Vector3.one;
+            }
+            _renderer.enabled = !_rig.IsEditing && (!_rig.IsVehicle || _leftBehind);
             _elbowsKnown = false;
             _feet.Forget();
         }
@@ -150,7 +162,7 @@ namespace VrBaseline.Player
 
         void DrawLegs(BodyEstimate body)
         {
-            ISeat seat = _rig.Seat;
+            ISeat seat = _leftBehind ? null : _rig.Seat;
             LegSupport support = seat != null ? LegSupport.Seat : _rig.IsClimbing ? LegSupport.Hands : _rig.IsFalling ? LegSupport.Nothing : LegSupport.Ground;
             float seatFloor = seat != null ? _space.InverseTransformPoint(seat.Frame.position).y : 0f;
             var hands = new ClimbingHands { LeftHolds = _rig.LeftHandHolds, RightHolds = _rig.RightHandHolds };
@@ -159,10 +171,14 @@ namespace VrBaseline.Player
                 hands.Left = InRig(_leftHand);
                 hands.Right = InRig(_rightHand);
             }
-            _feet.Move(body, new Pose(_space.position, _space.rotation), support, seatFloor, Time.deltaTime, hands);
-            Leg(-1f, (int)BodyPart.LeftThigh, body);
-            Leg(1f, (int)BodyPart.RightThigh, body);
+            Pose place = Place;
+            _feet.Move(body, place, support, seatFloor, Time.deltaTime, hands);
+            Leg(-1f, (int)BodyPart.LeftThigh, body, place);
+            Leg(1f, (int)BodyPart.RightThigh, body, place);
         }
+
+        // What the rig's own space is drawn at.
+        Pose Place => _rig.OwnPlace ?? new Pose(_space.position, _space.rotation);
 
         Vector3 InRig(PhysicsHand hand)
         {
@@ -170,10 +186,11 @@ namespace VrBaseline.Player
             return _space.InverseTransformPoint(position);
         }
 
-        void Leg(float side, int part, BodyEstimate body)
+        void Leg(float side, int part, BodyEstimate body, Pose place)
         {
             Pose ankle = _feet.Ankle(side);
-            LegPose leg = LegPose.Solve(body, side, _space.InverseTransformPoint(ankle.position), Quaternion.Inverse(_space.rotation) * ankle.rotation);
+            Quaternion toBody = Quaternion.Inverse(place.rotation);
+            LegPose leg = LegPose.Solve(body, side, toBody * (ankle.position - place.position), toBody * ankle.rotation);
             _parts[part] = Limb(leg.Hip, leg.Knee, LegPose.Thigh, body.Size);
             _parts[part + 1] = Limb(leg.Knee, leg.Ankle, LegPose.Shin, body.Size);
             _parts[part + 2] = Matrix4x4.TRS(leg.Ankle, leg.FootTurn, Vector3.one * body.Size);
@@ -205,6 +222,11 @@ namespace VrBaseline.Player
                 Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], elbowBlend);
                 Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], elbowBlend);
             }
+            if (_leftBehind)
+            {
+                DrawLeftBehind();
+                return;
+            }
 
             for (int i = 0; i < _parts.Length; i++)
                 _ownParts[i] = _parts[i];
@@ -216,6 +238,27 @@ namespace VrBaseline.Player
             }
             _block.SetMatrixArray(PartsId, _ownParts);
             _renderer.SetPropertyBlock(_block);
+        }
+
+        // Life size and with its head on, wherever the rig has gone and however small it is.
+        void DrawLeftBehind()
+        {
+            Pose place = Place;
+            _transform.SetPositionAndRotation(place.position, place.rotation);
+            _transform.localScale = Vector3.one / _space.lossyScale.x;
+            ShowHand(_leftHand, (int)BodyPart.LeftHand);
+            ShowHand(_rightHand, (int)BodyPart.RightHand);
+            _block.SetMatrixArray(PartsId, _parts);
+            _renderer.SetPropertyBlock(_block);
+        }
+
+        // Unless the arm has lost it and hangs down.
+        void ShowHand(PhysicsHand hand, int part)
+        {
+            if (_hasArms && _parts[part] != Matrix4x4.zero)
+                return;
+            hand.GetShownPose(out Vector3 position, out Quaternion turn);
+            _parts[part] = Matrix4x4.TRS(_space.InverseTransformPoint(position), Quaternion.Inverse(_space.rotation) * turn, Vector3.one);
         }
 
         void Arm(float side, PhysicsHand hand, int part, ref Vector3 elbow, float elbowBlend)

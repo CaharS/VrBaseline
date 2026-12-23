@@ -6,8 +6,8 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
 {
-    // Who this player is in the files they save, and what they look like. The id is random and says nothing about the
-    // person.
+    // Who this player is in the files they save, what they look like and how loud they like it. The id is random and says
+    // nothing about the person.
     public class PlayerProfile
     {
         public const string DefaultName = "Player";
@@ -16,6 +16,7 @@ namespace VrBaseline.Experiences
         public string id = "";
         public string name = DefaultName;
         public BodyLook body = new BodyLook();
+        public float volume = 1f;
 
         string _path;
 

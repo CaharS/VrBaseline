@@ -1,7 +1,7 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) de gözlükte kabul edildi. Bu testte istenen tırmanma, yürüme yönü ve koltuk duruşu da kabul edildi. 3. adım (drone ve "Little Drone" parkuru) ile 4. adım (RC araba ve "Tabletop Rally" pisti) yapıldı; gözlükte denendi. İstenenler (FPV gibi drone, tetiklerle sürülen araba, yüzüstü düşüş, çarpınca sessizlik, küçülünce kaybolan panel yazıları) yapıldı ve ikinci testi bekliyor. Vücut seçiminin kalıcılığı da o testte denenecek.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
-> Son güncelleme: 2026-12-23
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) de gözlükte kabul edildi. Bu testte istenen tırmanma, yürüme yönü ve koltuk duruşu da kabul edildi. 3. adım (drone ve "Little Drone" parkuru) ile 4. adım (RC araba ve "Tabletop Rally" pisti) yapıldı; gözlükte denendi. İkinci testte drone'un sürüşü ve düzenlemeden oynamaya geçiş kabul edildi. İstenenler (sağa dönerken kararma, gimballı drone, uzaktan kumandalar ve geride kalan vücut, görüş açısı ayarı, çarpma sesi, Hub'da ses ayarı) yapıldı, üçüncü testi bekliyor. Vücut seçiminin kalıcılığı da o testte denenecek.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Son güncelleme: 2026-12-24
 
 ## 1. Amaç
 
@@ -82,6 +82,7 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 - **Core (hep açık kalan sahne):** XR rig, giriş, ekran karartma, deneyim yükleyici, sıfırlama, titreşim, yönlü ses, gözlük içi debug bilgisi (FPS, log).
 - **Hub:** oyunun açıldığı küçük oda. Duvarında **kütüphane** vardır: her deneyim kapak resmi, ad, yapımcı ve kaynak etiketiyle (Built-in / Mine / Imported) bir karttır.
 - **Kart işlemleri:** Play, Edit, Copy, Rename, Delete, Show File (PC'de klasörü açar). Hazır deneyimlerde Rename ve Delete yoktur.
+- **Ses ayarı** kütüphanenin üst kenarındadır, %10'luk adımlarla. Oyuncunundur, `profile.json` içinde saklanır, her deneyimde geçerlidir.
 - **Sol duvarda ayna** vardır: oyuncu kendini, elindekini ve belindekini görür (5.12).
 - **İlk açılışta** oyun bir kez T-poz ister ve oyuncunun boyunu ölçer (5.12). Skip denebilir.
 - Kütüphane açılınca klasör yeniden taranır, sonradan atılan dosya yeniden başlatmadan görünür.
@@ -127,7 +128,8 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Hold Y to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
 | Bel yuvaları | Açık / kapalı | Açık |
 | Eko mod (yuvarlanan nesneler yavaşlayıp durur; ayrıca nesne bazında) | Açık / kapalı | Açık |
-| Vücut | Oyuncunun seçimi / belirli bir vücut / drone / araba (5.12) | Oyuncunun seçimi |
+| Vücut | Oyuncunun seçimi / belirli bir vücut / drone / araba / gimballı drone (5.12) | Oyuncunun seçimi |
+| Görüş açısı ("Zoom", 5.14) | 0,4 (geniş açı) – 4 (dürbün) | 1 (göz gibi) |
 
 ### 5.5 Kurallar: "bir şey olunca bir şey olsun"
 
@@ -154,7 +156,7 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
 
 **Değişkenler:** deneyimin kendi sayı ve açık/kapalı değerleri (skor, can, `kapıAçıldı`). Oynamaya her başlayışta ilk değerlerine döner. Bir yazı nesnesinde gösterilebilir.
 
-**Eylemler:** nesneyi göster/gizle, taşı, it, üret, yok et, renk değiştir, sıfırla; mekanizmayı sür (kapıyı aç); ses, ışık, konfeti, patlama; oyuncuyu ışınla, kontrol noktası koy, titreşim ver, yazı göster; değişkeni değiştir; bekle; deneyimi bitir. Hedef olarak "tetikleyen nesne" de seçilebilir (alana giren topu yok et).
+**Eylemler:** nesneyi göster/gizle, taşı, it, üret, yok et, renk değiştir, sıfırla; mekanizmayı sür (kapıyı aç); ses, ışık, konfeti, patlama; kamera efekti ve filtresi (5.14); oyuncuyu ışınla, kontrol noktası koy, titreşim ver, yazı göster; değişkeni değiştir; bekle; deneyimi bitir. Hedef olarak "tetikleyen nesne" de seçilebilir (alana giren topu yok et).
 
 **Teknik kararlar:**
 - Kurallar bugünkü bağlantı altyapısının (port, olay, etiket) üstüne kurulur. Bağlantılar şablon içi kablolama ve sürekli değerler (gaz kolu → araç hızı) için kalır, eski dosyalar açılmaya devam eder.
@@ -369,24 +371,28 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
   - **Avatar yüzüstü yatar:** yarım saniye düştükten sonra yatmaya başlar, dizleri bükük, ayakları yukarıdadır. Oyuncunun bakışı kendiliğinden dönmez, yalnız çizilen vücut yatar.
   - **Yön, kolların havayı nasıl kestiğinden gelir:** geriye toplanan kollar ileri daldırır, öne uzanan kollar geri iter (daha yavaş), bir el ötekinden alçaksa o yana kayılır. İki yana eşit açık ya da sarkan kollar etkisizdir.
   - 4 m/s altında etkisi yoktur, hız arttıkça artar, en çok 12 m/s. Duvarların içine girmez, boyunca kayar. Düşüş hızı değişmez.
-  - **Yere sert çarpınca bütün sesler aynı anda kesilir.** Çarpma sesi de kaldırıldı. Ses, ekran aydınlanırken geri gelir.
+  - **Yere sert çarpınca bütün sesler aynı anda kesilir, en son yalnız çarpma sesi duyulur.** Çarpma sesi bir ara kaldırılmıştı, istenmedi. Ses, ekran aydınlanırken geri gelir.
 
-**3. adımda verilen kararlar (gözlükte denendi, sürüş ve kamera yenilendi, ikinci test bekliyor):**
+**3. adımda verilen kararlar (sürüş ve kamera gözlükte kabul edildi; kumanda ve gimballı drone üçüncü testi bekliyor):**
 - **Oyuncu drone'un kendisidir** (`vehicle-body`): boyu dörtte bire iner, gözleri drone'un gözündedir. Elleri, tutması, bel yuvaları ve fiziksel kafası yoktur; kontrolcüler yalnız bir panele bakarken görünür.
 - **FPV gibidir, kamera drone'a sabittir** (`fixedCamera`): oyuncunun başı yalnız etrafa bakar. Odada eğilmek ya da yürümek hiçbir şey yapmaz, bakmak drone'u döndürmez. İlk sürümde drone bakılan yöne uçuyordu ve oyuncu odada kayabiliyordu, istenmedi.
 - **Sürüş:** sol çubuk drone'un kendi yönüne göre ileri, geri ve yana uçurur. Sağ çubuk aynı anda hem döndürür hem yükseltir ya da alçaltır. Deneyimin dönüş ayarı drone'da geçmez, dönüş hep akıcıdır (saniyede 120°). En çok 3 m/s; dönerken hızını eski yönünde korur (`drift`), bırakınca yarım saniyede durur.
-- **Eğilerek uçar** (`lean`, en çok 20°): görüntü de drone'la birlikte, gözün çevresinde yatar. Mide bulandırırsa bu değer şablondan küçültülür. "Araçta kenar karartma" ayarı burada da geçerlidir.
+- **Eğilerek uçar** (`lean`, en çok 20°): görüntü de drone'la birlikte, gözün çevresinde yatar. Mide bulandırırsa bu değer şablondan küçültülür. "Araçta kenar karartma" ayarı burada da geçerlidir, ama yalnız hıza bakar. Dönüş karartmaz: oyuncu aracı kendisi döndürür ve nereye döndüğünü görmek ister. (İlk sürümde bir işaret hatası yüzünden yalnız sağa dönüş karartıyordu.)
+- **Gimballı drone** (`camera-drone`, ayar `gimbal`): kamera gövdenin altında asılıdır. Görüntü hep düz kalır ve dönüşü yumuşak izler, yalnız gövde yatar. Daha yavaştır (2,5 m/s, saniyede 70°), savrulmaz, çubuk bırakılınca yumuşakça durur. "Body" ayarında ayrı seçenektir; Little Drone'da ikinci pistte bekler.
 - **Duvarlar:** çarpan, gözün çevresindeki kutudur (40 × 30 × 40 cm). Eğilmez, hep düz durur. Göz duvara en çok 16 cm yaklaşır.
-- **İki giriş yolu:** (a) sahnedeki bir drone'un yanında tetiğe basmak; sağ kumandanın A düğmesi oyuncuyu kendi vücuduna, bıraktığı yere döndürür ve drone başlangıcına gider. Eldeki ve beldeki eşyalar o vücudun dibine düşer. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, A onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
+- **İki giriş yolu:** (a) aracın **uzaktan kumandasını** elde tutup tetiğe basmak; A oyuncuyu kendi vücuduna döndürür. Kumandası olmayan araca yanında tetiğe basarak girilir. Öteki eldeki ve beldeki eşyalar vücudun dibine düşer. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, A onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
 - **Düzenleme modunda** oyuncu kendi boyuna döner; oynayınca drone, oyuncunun durduğu yerden devam eder. Y'yi basılı tutmak kalkış pistine döndürür.
 - **Little Drone** parkuru: bir oda ve bahçe, sırayla yanan 11 kapı (masanın altı, pencere, boru, bank...). Sıradaki kapı turuncu, ondan sonraki soluktur. Bütün sıra görünürlük bağlantılarıyla kurulu, kod yoktur. Bir tur yaklaşık 25 saniye. **Süre ölçümü** Faz 4'ün zamanlayıcısını ve yazı nesnesini bekler.
+- **Uzaktan kumanda** (`remote-control`; `drone-remote` ve `car-remote`): başlangıçta kendisine en yakın duran, etiketi uyan araca aittir. Araç nereye giderse gitsin oradan devam edilir.
+- **Araç bırakıldığı yerde kalır.** Drone olduğu yerde yavaşça yere iner, pervaneleri inince durur. Kumandası olmayan araç başlangıcına döner, çünkü yoksa ona ulaşılamazdı.
+- **Oyuncunun vücudu geride kalır** ve aracın kamerasından görünür: başı, elleri ve elinde kumandasıyla. Oyuncu gözlükle adım atınca adım atar, kollarını sallayınca sallar. Grip bırakılsa da kumanda elinden düşmez; dönünce el hâlâ kapalıysa kumanda eldedir, açıksa düşer.
 - **Maliyet:** parkurda en çok 76 çizim. Sürüş kare başına yaklaşık 2 µs (Mac'te), bellek ayırmaz.
 
-**4. adımda verilen kararlar (gözlükte denendi, kumanda yenilendi, ikinci test bekliyor):**
+**4. adımda verilen kararlar (gözlükte denendi, tetiklere geçti; uzaktan kumanda üçüncü testi bekliyor):**
 - **Araba gerçek fizikle gider** (`car`): gövdesi dört yayın üstünde durur, yaylar zemini tekerlek kalınlığında arar. Rampadan atlar, gevşek nesneleri iter, devrilebilir. `front-left`, `front-right`, `back-left` ve `back-right` adlı parçalar tekerlekleridir. Kol ve direksiyon da bağlanabilir (`throttle`, `steer`, `brake`).
 - **Sürüş:** sağ tetik gaz, sol tetik fren ve geri. Direksiyon iki çubuktan herhangi biridir. Tetikler, arabaya binince bir kez bırakılana kadar ve bir panele bakarken çalışmaz. Arabadan A ile inilir. En çok 1,4 m/s ve saniyede 120°; oyuncu onda bir boyda olduğu için 14 m/s gibi görünür.
 - **Ufuk düz kalır:** araba rampada ve takla atarken yatsa da oyuncunun gözü arabanın üstünde düz durur.
-- **Bakış arabayla döner,** deneyimin dönüş ayarına göre: Smooth'ta birlikte, Snap'te arabayı ortalayan adımlarla, Off'ta hiç (oyuncu kendisi döner). Oyuncunun kendi dönüş çubuğu arabada kapalıdır. Dönerken kenarlar kararır.
+- **Bakış arabayla döner,** deneyimin dönüş ayarına göre: Smooth'ta birlikte, Snap'te arabayı ortalayan adımlarla, Off'ta hiç (oyuncu kendisi döner). Oyuncunun kendi dönüş çubuğu arabada kapalıdır. Hız kenarları karartır, dönüş karartmaz.
 - **Hiçbir yerde kalmaz:** devrilip kalırsa bir saniye sonra en son düzgün durduğu yere, 40 cm'den fazla düşerse hatırladığı son yere döner. Hatırlanan yer bağlantıyla verilir (`remember`); pistte her kapı bunu yapar. Dönüş kısa bir karartmayla olur.
 - **Deneyimin "Body" ayarı Car,** drone'unki gibi çalışır. Oynayınca araba, oyuncunun altındaki zemine konur.
 - **Tabletop Rally** pisti: 4,6 × 2,8 m'lik masada 18 m'lik bir tur; domino duvarı, kitaptan rampa, mısır gevreği kutusundan tünel, slalom. Tur bitince ilk kapı yeniden yanar, dominolar kalkar. Süre ve tur sayacı Faz 4'ü bekler.
@@ -416,6 +422,36 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - **Kalibrasyon yoksa** her şey bugünkü gibi çalışır. Hiçbir deneyim gerçek eşya istemez, yalnızca varsa kullanır.
 
 **Sınır:** kontrolcüler elde kalır. Gerçek direksiyon, kol ya da klavyenin oyunda takibi kapsam dışıdır.
+
+### 5.14 Kamera: görüş açısı, efektler ve filtreler
+
+**Görüş açısı (yapıldı, gözlük testi bekliyor).** Deneyim ayarı `player.zoom`: 1 göz gibidir, 0,4'e kadar geniş açı, 4'e kadar dürbün. Dosyada saklanır.
+- **Gözlüğün lensi değişmez, çizilen açı değişir.** Bu yüzden dürbünde baş hareketi büyür, geniş açıda küçülür. Mide bulandırabilir; varsayılan 1'dir.
+- **Kendi merceğimiz** (`Core/Lens/HeadsetLens`): Unity'nin hazır ayarı (`XRDevice.fovZoomFactor`) geniş açıyı desteklemiyor ve iki gözün merkezini kaydırıp şaşılatıyor. Bizimki ek çizim getirmez. URP'nin dışarıya kapalı bir kapısını kullanır; paket güncellenince bir test bunu denetler.
+- **Bilek paneli açıkken** 0,7–1,5 arasında kalır, okunsun ve basılabilsin. **Düzenleme modunda** 1'dir, ölçüler gerçek görünsün.
+- **Kenarları bükülen gerçek balık gözü** bütün ekranı yeniden çizmek ister, filtrelerle birlikte yapılır.
+
+**Kamera efektleri (Faz 4).** Görüntüyü kenarlardan değiştirir, orta açık kalır:
+- **İlk set:** kanlı, kararmış, toksik, radyasyonlu. Sonra: donmuş, ıslak, yanık.
+- Her birinin **gücü** vardır (0–1) ve yumuşak değişir. Kurallar sürer: "varile çarpınca kanlı 0,6", "zehirli alanda toksik artsın".
+- **Teknik:** karartma halkası gibi gözün önünde tek mesh. Ekranı okumaz, tek çizimdir, Quest'te de ucuzdur.
+
+**Filtreler (Faz 4).** Bütün görüntüyü değiştirir, aynı anda biri açıktır:
+
+| Filtre | Not |
+|---|---|
+| Gece görüşü | Yeşil ve tonları, karanlığı aydınlatır, hafif kumlu |
+| Pikselli | Piksel boyu ayarlanır |
+| Siyah beyaz | |
+| Sabit renk kayması | Kaç derece kayacağı ayarlanır |
+| Sürekli renk kayması | Hızı ayarlanır |
+| X-ray | Ekran filtresi değil: seçilen etiketteki nesneler duvarların arkasından görünür |
+| Balık gözü | Kenarları büker, görüş açısıyla birlikte çalışır |
+| Sonraki adaylar | Termal, sepya, ters renk, eski film, su altı dalgası, çizgi film |
+
+- **Üç kullanım yolu:** deneyim ayarı (hep açık), kural eylemi (geçici), takılan ya da bakılan nesne (gece görüş gözlüğü, dürbün).
+- **Bütçe:** renk filtreleri, pikselli ve balık gözü ekranı okuyan tek bir ek geçiş ister. "Post-processing yok" kuralı bozulmasın diye geçiş yalnız filtre açıkken çalışır ve hepsi aynı geçişte yapılır. Quest 2'de ölçülür; pahalıysa renk filtreleri orada nesnelerin kendi shader'ına taşınır, ötekiler PC'ye özel kalır.
+- **Konfor:** panel ve eller okunur kalır. Hızlı yanıp sönme yoktur (ışığa duyarlı epilepsi).
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -455,7 +491,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
 - Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
 - Düşerken yürüme, teleport ve dönüş kapalıdır. Yön kollarla verilir (5.12).
-- Yere çarpınca ekran kararır ve bütün sesler kesilir, 5 sn sonra "Hold Y to restart" yazar. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
+- Yere çarpınca ekran kararır ve bütün sesler kesilir, 5 sn sonra "Hold Y to restart" yazar. En son duyulan ses çarpmadır. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
 ### 7.2 Eşyalarla fizik
@@ -683,8 +719,8 @@ Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür
 
 1. **Üst vücut (yapıldı, gözlükte kabul edildi):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
 2. **Bacaklar ve seçim (yapıldı, gözlükte kabul edildi; yüzüstü düşüş ve seçimin kalıcılığı ikinci testte denenecek):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
-3. **Drone (yapıldı, ilk testin ardından FPV'ye çevrildi, ikinci test bekliyor):** çubukla sürülen araç vücut, "Little Drone" uçuş parkuru, müzede bir drone.
-4. **RC car (yapıldı, ilk testin ardından tetiklere geçti, ikinci test bekliyor):** yerde giden araç fiziği, "Tabletop Rally" masa üstü pisti, müzede bir araba. Oyuncunun küçülmesi ve araca geçişi drone'unkiyle ortaktır (`vehicle-body`).
+3. **Drone (yapıldı, sürüşü gözlükte kabul edildi; uzaktan kumandası ve gimballı drone üçüncü testi bekliyor):** çubukla sürülen araç vücut, "Little Drone" uçuş parkuru, müzede iki drone ve kumandaları.
+4. **RC car (yapıldı, ilk testin ardından tetiklere geçti; uzaktan kumandası üçüncü testi bekliyor):** yerde giden araç fiziği, "Tabletop Rally" masa üstü pisti, müzede bir araba. Oyuncunun küçülmesi ve araca geçişi drone'unkiyle ortaktır (`vehicle-body`).
 
 **Bitti:** Hub'da seçilen vücut bütün deneyimlerde görünüyor, sadak kemerde duruyor, drone ve RC araba birer kısa deneyimde oynanıyor, çizim bütçesi korunuyor.
 **Gözlük testinin asıl odağı:** dirsekler gerçek kollara uyuyor mu, aşağı bakınca gövde doğru yerde mi, drone ve RC araba mide bulandırıyor mu.
@@ -705,7 +741,8 @@ Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onun
 1. **Çalışma tarafı:** kural verisi, koşullar, değişkenler, zamanlayıcı, zincir sınırı; yeni tetikleyiciler (alan çıkışı ve oyuncu, çarpma, görme, durum); yeni eylemler.
 2. **Patlama** (5.10) ve yazı nesnesi.
 3. **Kural kartları,** ardından **kablolar.** Kart tek başına yeterli olmalı, kablo üstüne gelir.
-4. **Atış poligonu ve kaçış odası,** müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
+4. **Kamera efektleri ve filtreler** (5.14): önce kenar efektleri, sonra tek ek geçişle filtreler. Quest maliyeti ölçülür.
+5. **Atış poligonu ve kaçış odası,** müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
 
 **Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; iki yeni deneyim oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
 **Gözlük testinin asıl odağı:** kural kurmak anlaşılır mı, kablolar sahneyi karıştırıyor mu, görme algısı doğru mu.

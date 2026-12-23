@@ -21,6 +21,10 @@ namespace VrBaseline.Experiences
         const float DetailCoverHeight = DetailWidth * CoverImage.Height / CoverImage.Width;
         const float ButtonHeight = 48f;
         const float CardsWidth = Columns * CardWidth + (Columns - 1) * Gap;
+        const float VolumeButton = 48f;
+        const float VolumeWidth = 130f;
+        // Beside the buttons that turn the pages.
+        const float VolumeLeft = Padding + CardsWidth - 2f * 60f - 3f * Gap - 2f * VolumeButton - VolumeWidth;
         const float CardsHeight = CardsPerPage / Columns * (CardHeight + Gap) - Gap;
         const float Width = Padding * 3f + CardsWidth + DetailWidth;
         const float Height = Padding * 2f + HeaderHeight + Gap + CardsHeight;
@@ -46,6 +50,7 @@ namespace VrBaseline.Experiences
         readonly Button _delete;
         readonly TextMeshProUGUI _deleteLabel;
         readonly TextMeshProUGUI _hint;
+        readonly TextMeshProUGUI _volume;
 
         sealed class Card
         {
@@ -60,11 +65,15 @@ namespace VrBaseline.Experiences
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
 
-            _title = PanelUi.CreateText(canvas, "Title", new Rect(Padding, Padding, CardsWidth - 140f, HeaderHeight), 30f, TextAlignmentOptions.MidlineLeft);
+            _title = PanelUi.CreateText(canvas, "Title", new Rect(Padding, Padding, VolumeLeft - Padding - Gap, HeaderHeight), 30f, TextAlignmentOptions.MidlineLeft);
             _title.fontStyle = FontStyles.Bold;
             float right = Padding + CardsWidth;
             _previous = PanelUi.CreateButton(canvas, "Previous", "<", new Rect(right - 2f * 60f - Gap, Padding, 60f, HeaderHeight), 28f, () => panel.TurnPage(-1)).gameObject;
             _next = PanelUi.CreateButton(canvas, "Next", ">", new Rect(right - 60f, Padding, 60f, HeaderHeight), 28f, () => panel.TurnPage(1)).gameObject;
+
+            _volume = PanelUi.CreateText(canvas, "Volume", new Rect(VolumeLeft + VolumeButton, Padding, VolumeWidth, HeaderHeight), 20f, TextAlignmentOptions.Center);
+            CreateRepeat(canvas, "Quieter", "-", VolumeLeft, () => panel.ChangeVolume(-1));
+            CreateRepeat(canvas, "Louder", "+", VolumeLeft + VolumeButton + VolumeWidth, () => panel.ChangeVolume(1));
 
             float top = Padding + HeaderHeight + Gap;
             for (int i = 0; i < CardsPerPage; i++)
@@ -110,6 +119,12 @@ namespace VrBaseline.Experiences
             _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding, top, CardsWidth, CardsHeight), 22f, TextAlignmentOptions.Center);
             _hint.color = PanelUi.DimTextColor;
         }
+
+        static void CreateRepeat(RectTransform canvas, string name, string label, float left, Action onPress) =>
+            PanelUi.CreateButton(canvas, name, label, new Rect(left, Padding, VolumeButton, HeaderHeight), 28f, () => { })
+                .gameObject.AddComponent<RepeatButton>().Pressed += onPress;
+
+        public void ShowVolume(float volume) => _volume.SetText($"Sound {Mathf.RoundToInt(volume * 100f)}%");
 
         public void ShowPage(int page, int pageCount, string hint)
         {

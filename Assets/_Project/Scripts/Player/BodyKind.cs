@@ -13,5 +13,6 @@ namespace VrBaseline.Player
         // Not looks but vehicles: only for an experience.
         Drone,
         Car,
+        CameraDrone,
     }
 }

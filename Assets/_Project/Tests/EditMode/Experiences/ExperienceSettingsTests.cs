@@ -27,7 +27,8 @@ namespace VrBaseline.Tests.Experiences
             settings.player.turn = TurnMode.Smooth;
             settings.player.stance = Stance.Seated;
             settings.player.moveSpeed = 3.5f;
-            settings.player.body = BodyKind.HandsOnly;
+            settings.player.body = BodyKind.CameraDrone;
+            settings.player.zoom = 2.5f;
 
             ExperienceSettings loaded = ExperienceSettings.FromJson(settings.ToJson());
 
@@ -48,7 +49,8 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(TurnMode.Smooth, loaded.player.turn);
             Assert.AreEqual(Stance.Seated, loaded.player.stance);
             Assert.AreEqual(3.5f, loaded.player.moveSpeed);
-            Assert.AreEqual(BodyKind.HandsOnly, loaded.player.body);
+            Assert.AreEqual(BodyKind.CameraDrone, loaded.player.body);
+            Assert.AreEqual(2.5f, loaded.player.zoom);
         }
 
         [Test]
@@ -66,6 +68,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(defaults.fly, loaded.player.fly);
             Assert.AreEqual(defaults.handMode, loaded.player.handMode);
             Assert.AreEqual(BodyKind.PlayersChoice, loaded.player.body);
+            Assert.AreEqual(1f, loaded.player.zoom);
             Assert.AreEqual(defaults.grab, loaded.player.grab);
             Assert.AreEqual(defaults.remoteGrab, loaded.player.remoteGrab);
             Assert.IsFalse(loaded.player.physicalHead);

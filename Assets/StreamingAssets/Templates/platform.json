@@ -1377,7 +1377,7 @@
     "drone": {
       "template": "vehicle",
       "name": "Drone",
-      "description": "Trigger: be the drone. A: go back. Left stick flies, right stick turns, rises and sinks.",
+      "description": "Fly it with a remote. Left stick flies, right stick turns, rises and sinks. The view leans along.",
       "tags": ["drone"],
       "behaviours": {
         "vehicle": {
@@ -1439,9 +1439,56 @@
         "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" }
       }
     },
+    "camera-drone": {
+      "template": "drone",
+      "name": "Camera drone",
+      "description": "Its camera hangs from a gimbal: the view stays level and turns softly. It stops where the sticks are let go.",
+      "behaviours": {
+        "vehicle": {
+          "settings": { "speed": 2.5, "liftSpeed": 1.2, "turnSpeed": 70, "easeTime": 1, "turnTime": 0.5, "drift": 0 }
+        },
+        "vehicle-body": {
+          "settings": { "eyeHeight": 0.1, "room": [0.4, 0.18, 0.4], "lean": 16, "gimbal": true }
+        },
+        "motor": { "settings": { "volume": 0.12 } }
+      },
+      "children": {
+        "frame": {
+          "children": {
+            "body": { "size": [0.1, 0.05, 0.2], "position": [0, 0.165, -0.01], "color": "#D9DEE3" },
+            "shell": { "size": [0.07, 0.016, 0.13], "position": [0, 0.196, -0.02], "color": "#5D6670" },
+            "skid-left": { "size": [0.01, 0.15, 0.01], "position": [-0.075, 0.075, -0.05], "color": "#D9DEE3" },
+            "skid-right": { "size": [0.01, 0.15, 0.01], "position": [0.075, 0.075, -0.05], "color": "#D9DEE3" },
+            "foot-left": { "shape": "Cube", "size": [0.01, 0.01, 0.17], "position": [-0.075, 0.005, -0.03], "color": "#5D6670", "solid": false },
+            "foot-right": { "shape": "Cube", "size": [0.01, 0.01, 0.17], "position": [0.075, 0.005, -0.03], "color": "#5D6670", "solid": false },
+            "lens": { "size": [0.02, 0.02, 0.02], "position": [0, 0.165, 0.09] },
+            "hanger": { "shape": "Cube", "size": [0.02, 0.024, 0.02], "position": [0, 0.131, -0.004], "color": "#5D6670", "solid": false },
+            "arm-1": { "position": [0, 0.18, 0], "color": "#D9DEE3" },
+            "arm-2": { "position": [0, 0.18, 0], "color": "#D9DEE3" },
+            "blades": {
+              "children": {
+                "front-left": { "position": [-0.13, 0.196, 0.13] },
+                "front-right": { "position": [0.13, 0.196, 0.13] },
+                "back-left": { "position": [-0.13, 0.196, -0.13] },
+                "back-right": { "position": [0.13, 0.196, -0.13] }
+              }
+            },
+            "spinning": {
+              "children": {
+                "front-left": { "position": [-0.13, 0.196, 0.13] },
+                "front-right": { "position": [0.13, 0.196, 0.13] },
+                "back-left": { "position": [-0.13, 0.196, -0.13] },
+                "back-right": { "position": [0.13, 0.196, -0.13] }
+              }
+            }
+          }
+        },
+        "camera": { "shape": "Sphere", "size": [0.05, 0.05, 0.05], "position": [0, 0.1, 0], "color": "#15181C", "solid": false }
+      }
+    },
     "rc-car": {
       "name": "RC car",
-      "description": "Trigger: be the car. A: go back. Right trigger is gas, left trigger brakes and reverses, either stick steers.",
+      "description": "Drive it with a remote. Right trigger is gas, left trigger brakes and reverses, either stick steers.",
       "tags": ["car"],
       "physics": { "mass": 0.8 },
       "behaviours": {
@@ -1499,6 +1546,47 @@
         "hum": { "from": ":vehicle-body.occupied", "to": ":motor.running" },
         "pitch": { "from": ":car.speed", "to": ":motor.speed" },
         "bump": { "from": ":car.bumped", "to": ":knock.play" }
+      }
+    },
+    "drone-remote": {
+      "template": "grabbable",
+      "name": "Drone remote",
+      "description": "Hold it and pull the trigger to fly the drone that stood nearest to it. A: back to yourself, and it lands.",
+      "shape": "None",
+      "physics": { "mass": 0.3 },
+      "tags": ["remote"],
+      "behaviours": {
+        "grabbable": { "settings": { "throwable": false, "fixedGrip": true, "gripPosition": [0, -0.005, -0.03] } },
+        "remote-control": { "settings": { "vehicleTag": "drone" } }
+      },
+      "children": {
+        "body": { "shape": "Cube", "size": [0.17, 0.03, 0.1], "position": [0, 0, 0.02], "color": "#2B2F36" },
+        "front": { "shape": "Cube", "size": [0.1, 0.006, 0.04], "position": [0, 0.016, 0.042], "color": "#7FC4E8", "solid": false },
+        "stick-left": { "shape": "Cylinder", "size": [0.007, 0.028, 0.007], "position": [-0.06, 0.028, 0.02], "color": "#8C949E", "solid": false },
+        "stick-right": { "shape": "Cylinder", "size": [0.007, 0.028, 0.007], "position": [0.06, 0.028, 0.02], "color": "#8C949E", "solid": false },
+        "knob-left": { "shape": "Sphere", "size": [0.016, 0.016, 0.016], "position": [-0.06, 0.044, 0.02], "color": "#E0662E", "solid": false },
+        "knob-right": { "shape": "Sphere", "size": [0.016, 0.016, 0.016], "position": [0.06, 0.044, 0.02], "color": "#E0662E", "solid": false },
+        "antenna": { "shape": "Cylinder", "size": [0.006, 0.11, 0.006], "position": [0.065, 0.03, 0.105], "rotation": [60, 0, 0], "color": "#8C949E", "solid": false }
+      }
+    },
+    "car-remote": {
+      "template": "grabbable",
+      "name": "Car remote",
+      "description": "Hold it and pull the trigger to drive the car that stood nearest to it. A: back to yourself.",
+      "shape": "None",
+      "physics": { "mass": 0.3 },
+      "tags": ["remote"],
+      "behaviours": {
+        "grabbable": { "settings": { "throwable": false, "fixedGrip": true, "gripPosition": [0, -0.055, -0.01] } },
+        "remote-control": { "settings": { "vehicleTag": "car" } }
+      },
+      "children": {
+        "handle": { "shape": "Cube", "size": [0.032, 0.1, 0.045], "position": [0, -0.055, -0.01], "color": "#22262B" },
+        "foot": { "shape": "Cube", "size": [0.07, 0.02, 0.08], "position": [0, -0.112, 0], "color": "#22262B" },
+        "head": { "shape": "Cube", "size": [0.05, 0.05, 0.13], "position": [0, 0.018, 0.03], "color": "#C8372D" },
+        "wheel": { "shape": "Cylinder", "size": [0.06, 0.02, 0.06], "position": [0.036, 0.02, 0.05], "rotation": [0, 0, 90], "color": "#1B1D20", "solid": false },
+        "hub": { "shape": "Cylinder", "size": [0.026, 0.024, 0.026], "position": [0.036, 0.02, 0.05], "rotation": [0, 0, 90], "color": "#C9D3DC", "solid": false },
+        "antenna": { "shape": "Cylinder", "size": [0.005, 0.14, 0.005], "position": [-0.016, 0.11, 0.02], "color": "#8C949E", "solid": false }
       }
     },
     "table": {

@@ -23,8 +23,18 @@ namespace VrBaseline.Core
         Transform _transform;
         float _target;
         float _strength;
+        float _zoom = 1f;
 
         public float Strength => _strength;
+        // Of the view behind it. The ring is as wide to the eyes as ever.
+        public float Zoom
+        {
+            set
+            {
+                _zoom = value;
+                Place();
+            }
+        }
 
         void Awake()
         {
@@ -46,7 +56,12 @@ namespace VrBaseline.Core
                 return;
             _strength = Mathf.MoveTowards(_strength, _target, Time.deltaTime / _responseTime);
             _renderer.enabled = _strength > 0f;
-            float scale = Mathf.Lerp(OpenScale, 1f, _strength) * _distance;
+            Place();
+        }
+
+        void Place()
+        {
+            float scale = Mathf.Lerp(OpenScale, 1f, _strength) * _distance / _zoom;
             _transform.localPosition = new Vector3(0f, 0f, _distance);
             _transform.localScale = new Vector3(scale, scale, 1f);
         }

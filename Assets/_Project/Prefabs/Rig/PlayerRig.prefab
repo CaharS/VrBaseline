@@ -1426,6 +1426,7 @@ GameObject:
   - component: {fileID: 2410650741208205147}
   - component: {fileID: 7558919611324479885}
   - component: {fileID: 7862672019510347244}
+  - component: {fileID: 2621436927884952519}
   m_Layer: 8
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1627,6 +1628,22 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &2621436927884952519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3406672534853864562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20dab892fd8864f518ff48cc3f3a16ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.ViewZoom
+  _rig: {fileID: 7427237011477908017}
+  _pointer: {fileID: 4160990780790224353}
+  _camera: {fileID: 5580767068250338068}
+  _vignette: {fileID: 7952556351597124288}
 --- !u!1 &3657850550065611385
 GameObject:
   m_ObjectHideFlags: 0
@@ -3919,7 +3936,7 @@ MonoBehaviour:
   - {fileID: 8148702831245592697}
   - {fileID: 7526584197114182007}
   _pointer: {fileID: 4160990780790224353}
-  _flyAction:
+  _leftStick:
     m_Name: Fly
     m_Type: 0
     m_ExpectedControlType: 
@@ -3937,7 +3954,7 @@ MonoBehaviour:
       m_Flags: 0
     m_Flags: 0
     m_Priority: 0
-  _riseAction:
+  _rightStick:
     m_Name: Rise
     m_Type: 0
     m_ExpectedControlType: 
@@ -3952,6 +3969,60 @@ MonoBehaviour:
       m_Processors: 
       m_Groups: 
       m_Action: Rise
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  _leftTrigger:
+    m_Name: Brake
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 9081f418-4dd3-4032-acf7-d00fd7767025
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 6d46963c-1e4d-4c7c-ab7d-a414666fcd26
+      m_Path: <XRController>{LeftHand}/{Trigger}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Brake
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  _rightTrigger:
+    m_Name: Gas
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: f1b41e50-cb0e-4e4f-a18e-9d5f65549c61
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 08544b19-a5ee-4409-87f5-1326558d71df
+      m_Path: <XRController>{RightHand}/{Trigger}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Gas
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  _leaveAction:
+    m_Name: Leave Vehicle
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 1cecbb21-75ce-4fba-be86-6a77f293094c
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 4cbe1f0d-9b23-428e-8c58-a7f41fcafbed
+      m_Path: <XRController>{RightHand}/{PrimaryButton}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Leave Vehicle
       m_Flags: 0
     m_Flags: 0
     m_Priority: 0
