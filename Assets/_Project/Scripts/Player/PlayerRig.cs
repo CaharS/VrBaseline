@@ -24,6 +24,7 @@ namespace VrBaseline.Player
         [Tooltip("Starts inactive; the physicalHead setting turns it on.")]
         [SerializeField] PhysicsHead _head;
         [SerializeField] NearFarInteractor[] _interactors;
+        [SerializeField] PlayerBody _playerBody;
         [SerializeField] float _seatedHeightOffset = 0.5f;
 
         PlayerSettings _settings;
@@ -38,6 +39,7 @@ namespace VrBaseline.Player
         public event Action SettingsApplied;
 
         public PlayerSettings Settings => _settings;
+        public PlayerBody Body => _playerBody;
         public bool IsClimbing { get; private set; }
         public bool IsSeated { get; private set; }
         public bool IsFalling { get; private set; }

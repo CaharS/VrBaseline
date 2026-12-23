@@ -164,7 +164,10 @@ namespace VrBaseline.Authoring
             if (_view != null)
                 _view.Root.SetActive(visible);
             if (_pointer != null)
+            {
                 _pointer.SetInUse(this, visible);
+                _pointer.PanelAtWrist = visible;
+            }
 
             if (visible)
             {

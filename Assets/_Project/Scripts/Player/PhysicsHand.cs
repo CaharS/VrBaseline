@@ -46,6 +46,13 @@ namespace VrBaseline.Player
         public HandMode Mode => _mode;
         public bool IsSolid => _solid;
 
+        // Where the hand is seen: with the controller, or outside the wall that holds it back.
+        public void GetShownPose(out Vector3 position, out Quaternion rotation)
+        {
+            rotation = _visual.rotation * Quaternion.Inverse(_visualLocalRotation);
+            position = _visual.position - rotation * _visualLocalPosition;
+        }
+
         public void SetMode(HandMode mode) => _mode = mode;
 
         // Other body parts of the player (head) that this hand never hits. The caller must pass an enabled collider.

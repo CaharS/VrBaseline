@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) gözlükte kabul edildi, sonradan istenen seçimden çıkarma da. 3. adımın ikinci yarısı (özellik paneli, davranış ekleme, eko tiki, bütçe göstergesi) da gözlükte kabul edildi. 4. adım (hassas yerleştirme: ızgara ve eksen okları) gözlükte kabul edildi; ızgaranın nesnelerin arkasında gizlenmesi sonradan istendi ve Mac'te tamam. 5. adım (el hareketiyle ayar) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: 6. adım (dağıtım). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut yapıldı, gözlük testi bekliyor; sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -64,7 +64,7 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 - Steam Link gecikmesi fırlatma ve kafa vuruşu hissini etkiler. Erken test edilmeli, kontrolcü hızı yumuşatılmalı.
 - Windows'ta ilk açılış uzun sürer çünkü `Library/` sıfırdan oluşur.
 - Mac'te **Android Build Support** kurulu değil, APK aşamasında kurulacak. Git LFS 3.8.1 `~/.local/bin` altına kuruldu (PATH: `~/.zshrc`, `~/.zprofile`).
-- Dağıtılacak Windows sürümü Mac'te alınamaz: arka uç IL2CPP ve Mac'te Windows build modülü yok. Sürümü Windows makinesinde kullanıcı alır; Claude tek menü komutunu ve kısa adım listesini hazırlar (Faz 3).
+- Dağıtılacak Windows sürümü Mac'te alınamaz: arka uç IL2CPP ve Mac'te Windows build modülü yok. Sürümü Windows makinesinde kullanıcı alır; Claude tek menü komutunu ve kısa adım listesini hazırlar (Faz 6, istenirse daha önce).
 - Windows kurulumu ve test döngüsü: `Docs/WINDOWS_SETUP.md`.
 
 ### Git kuralları
@@ -187,7 +187,7 @@ Tek dosya, içinde zip:
 
 - **Yer:** PC'de `Belgeler/VrBaseline/Experiences`, Quest'te uygulamanın kendi klasörü. Kaydetmek doğrudan `.vrb` üretir, ayrıca dışa aktarma adımı yok.
 - **Hazır deneyimler** repoda düz JSON kalır (git'te okunabilsin diye). Oyuna ikisi de aynı kütüphane üzerinden görünür.
-- **Paylaşma:** dosyayı klasöre atmak yeter. PC'de çift tıklama da çalışır: oyun dosyayı klasöre kopyalar. Oyun zaten açıksa ikinci kopya sadece dosyayı klasöre atıp kapanır.
+- **Paylaşma:** dosyayı klasöre atmak yeter. Dağıtım adımıyla (Faz 6) PC'de çift tıklama da çalışır: oyun dosyayı klasöre kopyalar. Oyun zaten açıksa ikinci kopya sadece dosyayı klasöre atıp kapanır.
 - **Sınır:** dosyada kod olamaz. Bilinmeyen davranış varsa deneyim açılır, davranış verisi korunur ve "needs a newer version" uyarısı çıkar.
 - **Yabancı dosya güvenilmezdir:** yalnızca bilinen üç ad okunur, içerik diske açılmaz, açılmış boyut ve nesne sayısı sınırlıdır, adlardaki biçim etiketleri yok sayılır. Bozuk dosya Hub'ı çökertmez, kartında hata gösterir.
 
@@ -328,6 +328,17 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Bel yuvaları** görünen kemere takılır. Gövdesiz vücutlarda yalnızca kemer çizilir.
 - **Seçim:** oyuncu vücudunu ve renklerini Hub'daki ikizin karşısında seçer, profilinde saklanır. Deneyim isterse belirli bir vücudu zorunlu kılar (ör. drone görevi). Ayarı olmayan eski dosyalar oyuncunun seçimini kullanır.
 
+**1. adımda verilen kararlar:**
+- **Boy:** ayakta en çok durulan göz yüksekliğinden öğrenilir, uzuvlar buna oranlanır. Gözlüğü başın üstüne kaldırmak birkaç saniye içinde unutulur, çömelmek ve yere bakmak boyu değiştirmez. Kesin ölçü Faz 3c'de gelir.
+- **Gövde** boynun altında asılıdır. Başı eğmek onu oynatmaz; çömelince hem alçalır hem öne eğilir (en çok 40°).
+- **Yön:** gövde başı 15° geriden izler, önde tutulan eller göğsün yönünü belirler. Aşağı bakarken ve el kalçadayken dönmez, yoksa sadak elden kaçar.
+- **Dirsek** ölçülmez, tahmin edilir: aşağı ve dışa sarkar, başparmağın ters yanında ve elin doğrultusunda durur. Bilinen on duruşta, bilek düzken gerçek yerinden en çok 12 cm sapar.
+- **Kol her zaman kontrolcüde biter.** Oyuncunun kolu uzunsa çizilen kol esner. Duvara takılan elde kol da duvarın dışında kalır.
+- **Eller eldivenlidir** ve kontrolcüyü tutar; kontrolcü ile düğmeleri görünür kalır.
+- **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır.
+- **Ayaklar** şimdilik boynun altındadır, düşme eskisi gibi çalışır. Basan gerçek ayaklar 2. adımda gelir.
+- **Maliyet:** 1 çizim, 1.747 köşe, kare başına bellek ayırmaz. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve ikiz aynı verinin ikinci çizimi olur.
+
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
 Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olur. Örnek: vinç operatörü. Oyuncu gerçek koltuğuna oturur, elini uzatınca kabinin konsolu gerçek masanın olduğu yerdedir.
@@ -422,12 +433,12 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
-| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 gözlükte kabul edildi (komut katmanı, el araçları). 3a (kaydetme, klavye, raf, çoklu seçim) da kabul edildi |
-| **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
+| **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Sırada |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
-| **6 — PC sürümü 1.0** | Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
+| **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
 | **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
 | **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması, kendi modelini yükleme | Kapsam dışı |
@@ -435,7 +446,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 ### Teslim düzeni
 
 - Faz içi kararlar Claude'a aittir ve buraya yazılır. Sana yalnızca hedefi, kapsamı ya da maliyeti değiştiren konular sorulur.
-- Her faz sonunda Claude derler, testleri çalıştırır, Mac'te dener, commit'ler ve push'lar.
+- Her faz sonunda Claude derler, testleri çalıştırır, Mac'te dener ve commit'ler. Push'u kullanıcı yapar.
 - Ardından gözlük için bir test listesi verilir: önce **asıl odak** (en çok merak edilen 1–3 şey), sonra kısa kontrol listesi. Hedef süre 10–15 dakika. Liste dışında gördüğün tuhaflıkları da yaz.
 - Gözlükte çıkan sorunlar bir sonraki fazdan önce düzeltilir.
 
@@ -461,7 +472,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 - **`Launcher` ile `Spawner` ayrı kalıyor:** biri oyuncunun kafasını hedefleyip yolu çizer, diğeri baktığı yöne nesne üretir. Birleşince tek panelde 17 ayar olurdu. `Launcher` hep oyuncunun kafasını hedefler, `player.head` gibi adlara şimdilik gerek kalmadı.
 - **Veriye eklenenler:** yarı saydam renk (`#RRGGBBAA`), `physics.absorbs` (file ve kum gibi, çarpan şeyi sektirmeyen yüzey), yuvada `locked` girişi, `Launcher`'da `autoFire` ve `showTrajectory` girişleri.
 - **Mac'te ölçülen:** dört deneyim Hub'dan açılıp Hub'a dönülüyor. 499,7 m düşüş 10 sn, 100 m/s ile sokağa iniş. 8 ve 16 m/s şutlar fileye takılıp kalede kalıyor. Fizik odasında hiçbir nesne kendiliğinden kıpırdamıyor. Çizim çağrısı üç deneyimde 79–90, müzede 250 (yaklaşık 60'ı Mac simülatörünün arayüzü).
-- **Eski sahneler** `PlankWalk` ve `HeadBall`, dosya sürümleri kabul edilince silindi (2026-12-23, git geçmişinde duruyor). Onlardan kalan ve artık kullanılmayanlar: `Launcher`, `AreaSensor` ve `ConfettiEffect` içindeki Inspector alanları; `Ball.prefab`; `City*`, `Pitch*`, `Goal*` malzemeleri. Faz 3 bitmeden temizlenecek.
+- **Eski sahneler** `PlankWalk` ve `HeadBall`, dosya sürümleri kabul edilince silindi (2026-12-23, git geçmişinde duruyor). Onlardan kalan ve artık kullanılmayanlar: `Launcher`, `AreaSensor` ve `ConfettiEffect` içindeki Inspector alanları; `Ball.prefab`; `City*`, `Pitch*`, `Goal*` malzemeleri. Faz 3b'nin başında temizlendi (`City.mat` paletten kullanılıyor, kaldı).
 
 **Bitti:** dört deneyim Hub'dan açılıp oynanıyor ve Hub'a dönülüyor. Kaydet → yükle aynı veriyi veriyor. Bozuk dosya Hub'ı düşürmüyor.
 **Gözlük testinin asıl odağı:** hiç denenmemiş base objelerin hissi (mekanizma, tırmanma, araç, yuva). Editör bunların üstüne kurulacak.
@@ -498,16 +509,15 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 
 ### Faz 3 — Remix
 
-1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
+1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Tamam**, sonraki adımların içinde gözlükte kullanıldı; kararlar aşağıda.
 2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Gözlükte kabul edildi**, kararlar aşağıda.
 3. **Paneller**, iki yarıda:
    - **3a:** kaydet / farklı kaydet, yeniden adlandırma, VR klavyesi, nesne rafı ve çoklu seçim (birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak). **Gözlükte kabul edildi**, kararlar aşağıda.
    - **3b:** özellik paneli ve eksik alan türleri (renk, yazı, boyut, etiket, şablon ve nesne seçimi), katalogdan davranış ekleme, nesne bazında eko mod tiki, bütçe göstergesi. **Gözlükte kabul edildi**, kararlar aşağıda. Yerleştirilmiş bir nesneyi göstererek seçme Faz 4'e kaldı: bugün onu kullanan bir ayar yok, bağlantılarla birlikte gelir.
 4. **Hassas yerleştirme** (altıncı gözlük testinde istendi): seçili nesnede eksen okları, oyuncunun seçtiği yapışma adımı ve taşırken görünen ızgara. **Gözlükte kabul edildi**, kararlar aşağıda.
-5. **El hareketiyle ayar** (yedinci gözlük testinde istendi): özellik panelindeki sayılar ve listeler tutup kaydırarak ya da bileği çevirerek değişir. **Mac'te tamam**, gözlük testi bekliyor; kararlar aşağıda.
-6. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
-   - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
-   - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
+5. **El hareketiyle ayar** (yedinci gözlük testinde istendi): özellik panelindeki sayılar ve listeler tutup kaydırarak ya da bileği çevirerek değişir. **Gözlükte kabul edildi**, kararlar aşağıda.
+
+Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter ona bağlı değil, gözlük testleri de Unity'den yapılıyor. Oyunu daha önce birine vermek istersen öne alınır.
 
 **Adım 1 kararları ve durumu (2026-12-22):**
 - **Belge:** açık deneyim `ExperienceDocument`'tır. Bütün düzenlemeler (nesne, bağlantı, deneyim ayarı, başlangıç noktası, ortam) buradan geçer ve önceki / sonraki hâliyle bir adım olur. Son 200 adım geri alınabilir. Bir sürükleme ya da çoklu işlem `Group` ile tek adım olur.
@@ -592,10 +602,9 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Izgara** (`EditGrid`): dünyaya sabittir. Taşırken nesnenin tabanında, yukarı aşağı çekerken arka yüzünde görünür ve kenarlara doğru söner. Arka yüz, göze uzak iki yan yüzden geniş görünenidir; çekmenin başında seçilir ve çekerken değişmez. Öteki çizimlerin tersine nesnelerin arkasında gizlenir: her şeyin üstünde görünmesi derinlik algısını zayıflatıyordu (sekizinci gözlük testi). Bu yüzden nesnenin çevresine daha geniş yayılır. Çizgiler gözün ayıramayacağı kadar sıklaşınca yalnızca her ikinci, beşinci, onuncu... çizgi çizilir; yapışma yine seçilen adımdadır.
 - **Grip'le taşırken dönmeyi kapatan anahtar** eklenmedi: bu işi oklar görüyor. Gözlük testinde eksikliği hissedilirse eklenir.
 - **Mac'te ölçülen:** üç eksende dönme 0, oklar noktadan 0 mm uzakta, 1 cm'den 25 cm'ye adımlar, elle dokunarak çekme, grup ve Model. Araçlar ızgara açıkken de kare başına bellek ayırmıyor.
-
 - **Yedinci gözlük testi (2026-12-23):** küçük nesneyi okla taşımak rahat bulundu. İstenen üç düzeltme yapıldı: çoklu seçimde oku çekerken arkadaki nesnenin seçimden çıkması (artık okun kalın kısmı nesneden önce gelir), ince ok gövdesi ve dikey ızgaranın nesnenin ortasından geçmesi.
 
-**Adım 5 kararları ve durumu (2026-12-23, Mac'te tamam):**
+**Adım 5 kararları ve durumu (2026-12-23, gözlükte kabul edildi):**
 - **Tutma** (`ValueTurn`): değerin üstünde tetik basılı tutulur. Kıpırdatmadan bırakınca eskisi gibi klavye ya da liste açılır; - / + düğmeleri kalır. Tetiğe basarken elin oynaması (2,5 cm ya da 10°'ye kadar) hareket sayılmaz.
 - **Hareket** (`HandTurn`): sağa ve yukarı artırır, sola ve aşağı azaltır. Bileği saat yönünde çevirmek artırır, tersi azaltır. Hangisi önce belirginleşirse bırakana kadar o geçerlidir. Işının gösterdiği nokta ölçülür, yani eli kaydırmak ile bileği bükmek aynı işi görür. Bilek çevirirken ışının savrulması kaydırma sayılmaz.
 - **Hız:** yavaş el adımın onda biriyle, hızlı el birkaç adım birden değiştirir. El durunca değer de durur; bırakıp yeniden tutarak devam edilir. Sayı büyüdükçe adım da büyür, ama bir tutuşta en çok on katına.
@@ -604,20 +613,20 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Ağır nesneler:** her değişiklik nesneyi yeniden kurar. 6 ms'den uzun sürüyorsa (54 parçalı uçan platform, Mac'te 30 ms) el hareket ederken yalnızca paneldeki sayı değişir, nesne el durunca güncellenir. Sıradan nesnelerde 1-4 ms sürer ve nesne anında değişir.
 - **Sınırlar:** her ayarın kendi alt ve üst sınırı geçerlidir. Snap açıkken konum ızgara çizgilerinde ilerler.
 - **Bilek ayar panelindeki** sayılar ve seçenekler de aynı hareketle değişir, oynarken de.
-- **Gözlükte ayarlanacak:** hız eğrisi, bir tık için gereken yol ve açı (`HandTurn`'ün başındaki sayılar).
+- **Dokuzuncu gözlük testi (2026-12-23):** hız, bilek çevirmenin algılanması, kısa basış ve listelerde gezme olduğu gibi kabul edildi; arkada gizlenen ızgara da. Hız ve tık sayıları `HandTurn`'ün başındadır.
 
 **Sonraki adımlara kalanlar:**
 - Yuvalar edit'te çalışmaz: fizik açıkken bir yuvanın içine havada bırakılan nesne düşer. Yuvaya yerleştirirken fizik kapalı olmalı.
 - Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
 
-**Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
+**Bitti:** hazır bir deneyim gözlükte değiştirilip farklı kaydediliyor ve kütüphaneden oynanıyor.
 **Gözlük testinin asıl odağı:** taşıma ve boyutlandırma isabeti, Miniature modunun konforu, panelin okunurluğu.
 
 ### Faz 3b — Karakter
 
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
-1. **Üst vücut:** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçer.
+1. **Üst vücut (yapıldı, gözlük testi bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. Ayrıntılar 5.12'nin sonunda.
 2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da ikiz ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
@@ -655,9 +664,14 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 
 ### Faz 6 — PC sürümü 1.0
 
-Müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses cilası, vakit kalırsa tırmanma parkuru ve uçan platform görevi.
+1. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
+   - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
+   - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
+2. **Cila:** müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses cilası, vakit kalırsa tırmanma parkuru ve uçan platform görevi.
 
-**Bitti:** projeyi bilmeyen biri kurup oynuyor ve yardım almadan ilk remix'ini kaydediyor.
+1. adım öncekilere bağlı değil, istenirse öne alınabilir.
+
+**Bitti:** gözlükte değiştirilmiş bir deneyimin dosyası ikinci bir PC'de çift tıklamayla açılıp oynanıyor; projeyi bilmeyen biri kurup oynuyor ve yardım almadan ilk remix'ini kaydediyor.
 
 ### Faz 7 — Quest APK ve Faz 8 — Monitör editörü
 
@@ -671,6 +685,7 @@ Müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses c
 | Base objeler gözlükte hiç denenmedi, üstlerine çok şey kurulacak | Faz 2 testinin asıl odağı. Sorun çıkarsa Faz 3'ten önce düzeltilir |
 | Çizim sayısı: bugünkü 35 nesnelik deneme dosyası 82 ayrı parça çiziyor (uçan platform tek başına 24). Bütçe 100–200, müze bunu aşabilir | Müzeyle birlikte ölçülür. Aynı gövdenin parçaları tek mesh'te birleştirilir, müze odalara bölünür |
 | Kart ve kabloyu birlikte yapmak en pahalı seçenek | Önce kart biter ve tek başına yeter, kablo aynı verinin ikinci görünümüdür |
+| Yalnızca Windows build'inde çıkan sorunlar (IL2CPP'nin kullanılmıyor sandığı kodu atması gibi) geç görülür, çünkü dağıtım Faz 6'da | Dağıtım adımı bağımsız tutulur, istenen anda öne alınır. İlk build çıkar çıkmaz dört hazır deneyim ve kaydetme onunla denenir |
 | Editörün hissi Mac'te ölçülemiyor | Faz 3'te el araçları panellerden önce yapılır, gerekirse faz ortasında kısa bir ara test istenir |
 | Vücut üç noktadan tahmin ediliyor; dirsek ve bacak gerçeğe uymazsa rahatsız eder | Önce üst vücut denenir. Uymayan parça kapatılabilir, "Hands only" hep kalır |
 | Ölçülen eşya, gözlük yeniden ortalanınca kayar (5.13) | Oturunca çizgiyle gösterilip sorulur, iki noktayla düzeltilir. SteamVR ve Steam Link'te ne kadar kaydığı 3c'nin ilk adımında ölçülür |

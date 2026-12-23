@@ -8,31 +8,27 @@ namespace VrBaseline.Behaviours.Objects
     [CatalogBehaviour("launcher", typeof(LauncherSettings), Description = "Keeps throwing objects at a spot.")]
     public class Launcher : MonoBehaviour, ICatalogBehaviour, INeedsSpawner, INeedsMaterial, IPortProvider
     {
-        [SerializeField] Rigidbody _projectile;
-        [SerializeField, Range(1, 8)] int _poolSize = 3;
-        [SerializeField] Transform _muzzle;
-        [Tooltip("Optional. When empty, the main camera (the player's head) is the target.")]
-        [SerializeField] Transform _target;
-        [SerializeField] Vector3 _targetOffset;
-        [SerializeField, Min(0f)] float _landingRadius = 0.7f;
-        [SerializeField, Min(0f)] float _heightSpread = 0.15f;
-        [SerializeField] Vector2 _flightTime = new Vector2(1.3f, 1.8f);
-        [SerializeField, Min(0f)] float _maxSpin = 6f;
-        [SerializeField] bool _autoFire = true;
-        [SerializeField, Min(0.5f)] float _interval = 4f;
-        [Tooltip("Projectiles that fall below this height (off the field) are put away.")]
-        [SerializeField] float _despawnHeight = -10f;
+        const float TrajectoryWidth = 0.02f;
+        const int TrajectorySegments = 32;
+        // The path hides once the projectile is this far from it, after a hit.
+        const float TrajectoryTolerance = 0.4f;
 
-        [Header("Trajectory")]
-        [SerializeField] bool _showTrajectory = true;
-        [SerializeField] Material _trajectoryMaterial;
-        [SerializeField, Min(0.001f)] float _trajectoryWidth = 0.02f;
-        [SerializeField, Range(8, 64)] int _trajectorySegments = 32;
-        [Tooltip("The path is drawn down to this height (the field).")]
-        [SerializeField] float _trajectoryFloor;
-        [Tooltip("The path hides once the projectile is this far from it, after a hit.")]
-        [SerializeField, Min(0.05f)] float _trajectoryTolerance = 0.4f;
+        int _poolSize;
+        Vector3 _targetOffset;
+        float _landingRadius;
+        float _heightSpread;
+        Vector2 _flightTime;
+        float _maxSpin;
+        bool _autoFire;
+        float _interval;
+        float _despawnHeight;
+        bool _showTrajectory;
+        // The path is drawn down to this height (the field).
+        float _trajectoryFloor;
 
+        Transform _muzzle;
+        Transform _target;
+        Material _trajectoryMaterial;
         IObjectSpawner _spawner;
         string _projectileTemplate;
         Rigidbody[] _pool;
@@ -96,16 +92,11 @@ namespace VrBaseline.Behaviours.Objects
 
         void Awake()
         {
-            if (_muzzle == null)
-                _muzzle = transform;
-            if (_projectile != null)
-                CreatePool();
+            _muzzle = transform;
         }
 
         Rigidbody CreateProjectile()
         {
-            if (_projectile != null)
-                return Instantiate(_projectile, _muzzle.position, Quaternion.identity);
             GameObject created = _spawner?.Spawn(_projectileTemplate, _muzzle.position, Quaternion.identity);
             return created != null ? created.GetComponent<Rigidbody>() : null;
         }
@@ -115,7 +106,7 @@ namespace VrBaseline.Behaviours.Objects
             _pool = new Rigidbody[_poolSize];
             _lines = new LineRenderer[_poolSize];
             _shots = new Shot[_poolSize];
-            _points = new Vector3[_trajectorySegments + 1];
+            _points = new Vector3[TrajectorySegments + 1];
             for (int i = 0; i < _pool.Length; i++)
             {
                 _pool[i] = CreateProjectile();
@@ -137,7 +128,7 @@ namespace VrBaseline.Behaviours.Objects
             var line = new GameObject("Trajectory " + index).AddComponent<LineRenderer>();
             line.transform.SetParent(transform, false);
             line.sharedMaterial = _trajectoryMaterial;
-            line.widthMultiplier = _trajectoryWidth;
+            line.widthMultiplier = TrajectoryWidth;
             line.positionCount = _points.Length;
             line.useWorldSpace = true;
             line.numCapVertices = 2;
@@ -151,9 +142,8 @@ namespace VrBaseline.Behaviours.Objects
 
         void Start()
         {
-            if (_pool == null)
-                CreatePool();
-            if (_target == null && Camera.main != null)
+            CreatePool();
+            if (Camera.main != null)
                 _target = Camera.main.transform;
             _nextFireTime = Time.time + _interval;
         }
@@ -196,7 +186,7 @@ namespace VrBaseline.Behaviours.Objects
             if (elapsed > shot.Duration)
                 return false;
             Vector3 expected = PointAt(shot.Start, shot.Velocity, shot.Gravity, elapsed);
-            return (body.position - expected).sqrMagnitude <= _trajectoryTolerance * _trajectoryTolerance;
+            return (body.position - expected).sqrMagnitude <= TrajectoryTolerance * TrajectoryTolerance;
         }
 
         public void Fire()

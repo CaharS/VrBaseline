@@ -35,6 +35,9 @@ namespace VrBaseline.Player
         // While a question waits for its answer, the other panels and the pointing hand's tools stay out of the way.
         public bool HasQuestion { get; set; }
 
+        // The panel at the wrist is open, right where the player's own forearm would cover it.
+        public bool PanelAtWrist { get; set; }
+
         // The controller whose ray points at them.
         public Transform PointingHand => _ray.transform.parent;
 

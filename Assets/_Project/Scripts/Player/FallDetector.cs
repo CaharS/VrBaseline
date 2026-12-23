@@ -24,11 +24,6 @@ namespace VrBaseline.Player
 
         [Header("Detection")]
         [SerializeField] LayerMask _groundMask = 1;
-        [SerializeField] float _footSpacing = 0.1f;
-        [Tooltip("Eye to neck offset in head space.")]
-        [SerializeField] Vector3 _neckOffset = new Vector3(0f, -0.12f, -0.09f);
-        [Tooltip("The body turns with the head only beyond this yaw difference.")]
-        [SerializeField, Range(0f, 90f)] float _bodyYawDeadZone = 45f;
         [SerializeField] float _footProbeHeight = 0.3f;
         [Tooltip("Combined: both methods must report no ground this long.")]
         [SerializeField] float _graceTime = 0.25f;
@@ -48,9 +43,6 @@ namespace VrBaseline.Player
         CharacterController _body;
         GravityProvider _gravityProvider;
         bool _gravityProviderEnabled;
-        Vector3 _bodyForward = Vector3.forward;
-        Vector3 _leftFoot;
-        Vector3 _rightFoot;
         float _armedAt;
         float _unsupportedTime;
         bool _falling;
@@ -108,7 +100,6 @@ namespace VrBaseline.Player
                 return;
             }
 
-            UpdateFeet();
             if (!gravity || Time.time < _armedAt)
             {
                 _unsupportedTime = 0f;
@@ -145,39 +136,10 @@ namespace VrBaseline.Player
             return Physics.Raycast(head, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore);
         }
 
-        bool FeetSupported()
-        {
-            float distance = _footProbeHeight + _stepHeight;
-            return Physics.Raycast(_leftFoot, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore)
-                || Physics.Raycast(_rightFoot, Vector3.down, distance, _groundMask, QueryTriggerInteraction.Ignore);
-        }
+        bool FeetSupported() => FootSupported(-1f) || FootSupported(1f);
 
-        void UpdateFeet()
-        {
-            Quaternion headRotation = _head.rotation;
-            Vector3 look = headRotation * Vector3.forward;
-            Vector3 flat = new Vector3(look.x, 0f, look.z);
-            // Looking straight up or down: the head's up vector still points along the body.
-            if (flat.sqrMagnitude < 0.25f)
-            {
-                Vector3 up = headRotation * Vector3.up;
-                flat = look.y < 0f ? new Vector3(up.x, 0f, up.z) : new Vector3(-up.x, 0f, -up.z);
-            }
-            if (flat.sqrMagnitude > 0.0001f)
-            {
-                flat.Normalize();
-                float angle = Vector3.SignedAngle(_bodyForward, flat, Vector3.up);
-                float excess = Mathf.Abs(angle) - _bodyYawDeadZone;
-                if (excess > 0f)
-                    _bodyForward = Quaternion.AngleAxis(Mathf.Sign(angle) * excess, Vector3.up) * _bodyForward;
-            }
-
-            Vector3 neck = _head.position + headRotation * _neckOffset;
-            neck.y = _originTransform.position.y + _footProbeHeight;
-            Vector3 side = Vector3.Cross(Vector3.up, _bodyForward) * _footSpacing;
-            _leftFoot = neck - side;
-            _rightFoot = neck + side;
-        }
+        bool FootSupported(float side) =>
+            Physics.Raycast(_rig.Body.Foot(side) + Vector3.up * _footProbeHeight, Vector3.down, _footProbeHeight + _stepHeight, _groundMask, QueryTriggerInteraction.Ignore);
 
         void StartFalling(PlayerSettings settings)
         {
@@ -269,10 +231,6 @@ namespace VrBaseline.Player
         {
             _armedAt = Time.time + _armDelay;
             _unsupportedTime = 0f;
-            Vector3 look = _head.forward;
-            look.y = 0f;
-            if (look.sqrMagnitude > 0.01f)
-                _bodyForward = look.normalized;
         }
 
         void OnDrawGizmosSelected()
@@ -280,8 +238,8 @@ namespace VrBaseline.Player
             if (!Application.isPlaying)
                 return;
             Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(_leftFoot, 0.04f);
-            Gizmos.DrawWireSphere(_rightFoot, 0.04f);
+            Gizmos.DrawWireSphere(_rig.Body.Foot(-1f), 0.04f);
+            Gizmos.DrawWireSphere(_rig.Body.Foot(1f), 0.04f);
             Gizmos.DrawLine(_head.position, _head.position + Vector3.down * 3f);
         }
     }

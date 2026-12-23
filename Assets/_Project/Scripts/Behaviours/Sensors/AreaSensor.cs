@@ -3,25 +3,22 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
-using VrBaseline.Behaviours.Effects;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Sensors
 {
-    // Trigger volume: an object passing the filter plays the effects. Cooldown keeps a bouncing ball to one hit.
+    // Trigger volume: an object passing the filter raises the event. Cooldown keeps a bouncing ball to one hit.
     [CatalogBehaviour("area", typeof(AreaSettings), Description = "An invisible space that notices what comes into it.")]
     public class AreaSensor : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour
     {
-        [SerializeField] TagFilter _filter = new TagFilter();
-        [SerializeField] float _cooldown = 1f;
-        [SerializeField] Effect[] _effects = Array.Empty<Effect>();
-
+        readonly TagFilter _filter = new TagFilter();
         readonly EventPort _entered = new EventPort();
 
         // Colliders of held objects inside the area, waiting to be let go.
         readonly List<Held> _held = new List<Held>();
 
+        float _cooldown;
         float _readyTime;
         bool _ignoreHeld;
 
@@ -102,11 +99,6 @@ namespace VrBaseline.Behaviours.Sensors
 
             _readyTime = Time.time + _cooldown;
             var signal = new EventSignal(owner, body != null ? body.position : other.bounds.center);
-            for (int i = 0; i < _effects.Length; i++)
-            {
-                if (_effects[i] != null)
-                    _effects[i].Play(signal);
-            }
             _entered.Raise(signal);
             Triggered?.Invoke(other);
         }

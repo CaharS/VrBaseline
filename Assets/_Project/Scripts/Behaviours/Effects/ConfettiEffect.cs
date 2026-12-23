@@ -3,14 +3,11 @@ using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Effects
 {
-    // Replays the particle system's burst. Use world simulation space so a running burst stays put when it moves.
+    // Replays one burst. It is simulated in world space, so a running burst stays put when the object moves.
     [CatalogBehaviour("confetti", typeof(ConfettiSettings), Description = "Throws confetti when it is told to.")]
     public class ConfettiEffect : Effect, ICatalogBehaviour, INeedsMaterial
     {
-        [SerializeField] ParticleSystem _particles;
-        [Tooltip("On: the burst appears where the trigger happened. Off: it stays at this object's position.")]
-        [SerializeField] bool _moveToTrigger;
-
+        ParticleSystem _particles;
         ConfettiSettings _settings;
         Material _material;
 
@@ -19,24 +16,20 @@ namespace VrBaseline.Behaviours.Effects
         public void Configure(object settings)
         {
             _settings = (ConfettiSettings)settings;
-            _moveToTrigger = _settings.moveToTrigger;
             if (_particles != null)
                 ApplySettings();
         }
 
         void Awake()
         {
-            if (_particles == null)
-                _particles = GetComponent<ParticleSystem>();
-            if (_particles == null)
-                _particles = CreateParticles();
+            _particles = CreateParticles();
             if (_settings != null)
                 ApplySettings();
         }
 
         public override void Play(EventSignal signal)
         {
-            if (_moveToTrigger)
+            if (_settings.moveToTrigger)
                 _particles.transform.position = signal.Position;
             _particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             _particles.Play(true);
