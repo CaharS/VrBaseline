@@ -56,6 +56,10 @@ namespace VrBaseline.Player
         readonly bool[] _pressed = new bool[PartCount];
         bool _solid = true;
 
+        // How far they are pressed, 0 to 1.
+        public float TriggerValue { get; private set; }
+        public float GripValue { get; private set; }
+
         void Awake()
         {
             _parts[Trigger] = _trigger;
@@ -127,11 +131,11 @@ namespace VrBaseline.Player
 
         void Update()
         {
-            float trigger = Read(_triggerValue);
+            float trigger = TriggerValue = Read(_triggerValue);
             Rotate(Trigger, Quaternion.Euler(-_triggerAngle * trigger, 0f, 0f));
             SetPressed(Trigger, trigger > PressThreshold);
 
-            float grip = Read(_gripValue);
+            float grip = GripValue = Read(_gripValue);
             Move(Grip, new Vector3(_gripTravel * grip, 0f, 0f));
             SetPressed(Grip, grip > PressThreshold);
 

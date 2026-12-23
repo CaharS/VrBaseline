@@ -10,6 +10,8 @@ namespace VrBaseline.Player
     public class BodyView : MonoBehaviour
     {
         const float ElbowTime = 0.05f;
+        const float FingerTime = 0.07f;
+        const int ArmParts = BodyPart.RightUpperArm - BodyPart.LeftUpperArm;
 
         static readonly int PartsId = Shader.PropertyToID("_Parts");
 
@@ -26,6 +28,8 @@ namespace VrBaseline.Player
         readonly Matrix4x4[] _ownParts = new Matrix4x4[BodyMesh.PartCount];
         // How far each elbow is beside the middle of its arm; follows with a little delay so it never jumps.
         readonly Vector3[] _elbows = new Vector3[2];
+        // How far the index finger (x) and the other fingers (y) of each hand are closed.
+        readonly Vector2[] _fingers = new Vector2[2];
         Transform _space;
         MeshRenderer _renderer;
         MaterialPropertyBlock _block;
@@ -79,6 +83,8 @@ namespace VrBaseline.Player
             _parts[(int)BodyPart.Pelvis] = Matrix4x4.TRS(body.Waist, body.WaistTurn, scale);
             _parts[(int)BodyPart.Chest] = Matrix4x4.TRS(body.Waist, body.ChestTurn, scale);
             _parts[(int)BodyPart.Head] = Matrix4x4.TRS(_space.InverseTransformPoint(_head.position), Quaternion.Inverse(_space.rotation) * _head.rotation, scale);
+            CloseFingers(_leftHand, ref _fingers[0]);
+            CloseFingers(_rightHand, ref _fingers[1]);
             Draw(_elbowsKnown ? 1f - Mathf.Exp(-Time.deltaTime / ElbowTime) : 1f);
             _elbowsKnown = true;
         }
@@ -91,10 +97,17 @@ namespace VrBaseline.Player
                 Draw(0f);
         }
 
+        static void CloseFingers(PhysicsHand hand, ref Vector2 fingers)
+        {
+            float step = Time.deltaTime / FingerTime;
+            fingers.x = Mathf.MoveTowards(fingers.x, hand.Trigger, step);
+            fingers.y = Mathf.MoveTowards(fingers.y, hand.Grip, step);
+        }
+
         void Draw(float elbowBlend)
         {
-            Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], elbowBlend);
-            Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], elbowBlend);
+            Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], _fingers[0], elbowBlend);
+            Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], _fingers[1], elbowBlend);
 
             for (int i = 0; i < _parts.Length; i++)
                 _ownParts[i] = _parts[i];
@@ -102,13 +115,14 @@ namespace VrBaseline.Player
             if (_pointer.PanelAtWrist)
             {
                 int arm = (int)(_pointer.PanelsOnRight ? BodyPart.RightUpperArm : BodyPart.LeftUpperArm);
-                _ownParts[arm] = _ownParts[arm + 1] = _ownParts[arm + 2] = Matrix4x4.zero;
+                for (int i = 0; i < ArmParts; i++)
+                    _ownParts[arm + i] = Matrix4x4.zero;
             }
             _block.SetMatrixArray(PartsId, _ownParts);
             _renderer.SetPropertyBlock(_block);
         }
 
-        void Arm(float side, PhysicsHand hand, int part, ref Vector3 elbow, float elbowBlend)
+        void Arm(float side, PhysicsHand hand, int part, ref Vector3 elbow, Vector2 fingers, float elbowBlend)
         {
             hand.GetShownPose(out Vector3 position, out Quaternion turn);
             position = _space.InverseTransformPoint(position);
@@ -121,8 +135,12 @@ namespace VrBaseline.Player
             Vector3 bend = middle + elbow;
             _parts[part] = Limb(arm.Shoulder, bend, ArmPose.UpperArm, body.Size);
             _parts[part + 1] = Limb(bend, arm.Wrist, ArmPose.Forearm, body.Size);
-            _parts[part + 2] = Matrix4x4.TRS(arm.Wrist,
-                arm.HoldsHand ? turn * BodyMesh.HandTurn : Quaternion.LookRotation(arm.Wrist - bend, body.Facing * new Vector3(-side, 0f, 0f)), Vector3.one);
+            // A hanging hand has its thumb in front.
+            Matrix4x4 glove = Matrix4x4.TRS(arm.Wrist,
+                arm.HoldsHand ? turn * BodyMesh.HandTurn : Quaternion.LookRotation(arm.Wrist - bend, body.Facing * Vector3.forward), Vector3.one);
+            _parts[part + 2] = glove;
+            _parts[part + 3] = glove * GloveShape.Index(side, fingers.x);
+            _parts[part + 4] = glove * GloveShape.Fingers(side, fingers.y);
         }
 
         // From one joint to the next, as long as they are apart.

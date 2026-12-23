@@ -27,7 +27,7 @@ Shader "VrBaseline/PlayerBody"
             #include "Mirror.hlsl"
 
             // As many as BodyMesh.PartCount.
-            float4x4 _Parts[9];
+            float4x4 _Parts[13];
 
             struct Attributes
             {
