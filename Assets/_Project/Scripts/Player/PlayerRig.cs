@@ -173,13 +173,13 @@ namespace VrBaseline.Player
         }
 
         // Sticks and teleport rest while the player is climbing, seated, falling or down; a seat also keeps its own
-        // direction, but a vehicle body turns as the player does.
+        // direction, unless the player is a vehicle without one.
         void ApplyLocomotion()
         {
             if (_settings == null)
                 return;
             bool helpless = IsFalling || IsDown;
-            bool turns = (!IsSeated || IsVehicle) && !helpless && !_rightStickTaken;
+            bool turns = (!IsSeated || _seat is IVehicleBody { TurnsPlayer: false }) && !helpless && !_rightStickTaken;
             _move.enabled = (_settings.smoothMove || Floats) && !IsClimbing && !IsSeated && !helpless && !_leftStickTaken;
             _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless && !_rightStickTaken);
             _snapTurn.enabled = turns && (_settings.turn == TurnMode.Snap || Floats && _settings.turn == TurnMode.Off);

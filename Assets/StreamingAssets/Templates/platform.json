@@ -1434,6 +1434,68 @@
         "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" }
       }
     },
+    "rc-car": {
+      "name": "RC car",
+      "description": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+      "tags": ["car"],
+      "physics": { "mass": 0.8 },
+      "behaviours": {
+        "car": {},
+        "vehicle-body": {
+          "settings": { "playerSize": 0.1, "eyeHeight": 0.095, "room": [0.09, 0.07, 0.1] }
+        },
+        "motor": { "settings": { "frequency": 170, "rise": 1.1, "volume": 0.16 } },
+        "knock": { "type": "sound", "settings": { "frequency": 95, "duration": 0.12, "volume": 0.35 } }
+      },
+      "children": {
+        "chassis": { "shape": "Cube", "size": [0.07, 0.014, 0.18], "position": [0, 0.028, 0], "color": "#22262B", "solid": false },
+        "nose": { "shape": "Cube", "size": [0.06, 0.02, 0.075], "position": [0, 0.045, 0.053], "color": "#C8372D", "solid": false },
+        "stripe": { "shape": "Cube", "size": [0.014, 0.001, 0.075], "position": [0, 0.0555, 0.053], "color": "#F1F3F5", "solid": false },
+        "side-left": { "shape": "Cube", "size": [0.01, 0.018, 0.07], "position": [-0.033, 0.044, -0.02], "color": "#C8372D", "solid": false },
+        "side-right": { "shape": "Cube", "size": [0.01, 0.018, 0.07], "position": [0.033, 0.044, -0.02], "color": "#C8372D", "solid": false },
+        "tail": { "shape": "Cube", "size": [0.066, 0.026, 0.04], "position": [0, 0.048, -0.072], "color": "#C8372D", "solid": false },
+        "bar-left": { "shape": "Cube", "size": [0.004, 0.032, 0.004], "position": [-0.028, 0.072, -0.058], "color": "#22262B", "solid": false },
+        "bar-right": { "shape": "Cube", "size": [0.004, 0.032, 0.004], "position": [0.028, 0.072, -0.058], "color": "#22262B", "solid": false },
+        "bar-top": { "shape": "Cube", "size": [0.06, 0.004, 0.004], "position": [0, 0.088, -0.058], "color": "#22262B", "solid": false },
+        "lamp-left": { "shape": "Sphere", "size": [0.013, 0.013, 0.013], "position": [-0.02, 0.045, 0.09], "color": "#FFF1C2", "solid": false },
+        "lamp-right": { "shape": "Sphere", "size": [0.013, 0.013, 0.013], "position": [0.02, 0.045, 0.09], "color": "#FFF1C2", "solid": false },
+        "antenna": { "shape": "Cylinder", "size": [0.002, 0.1, 0.002], "position": [-0.024, 0.11, -0.082], "color": "#8C949E", "solid": false },
+        "flag": { "shape": "Cube", "size": [0.001, 0.014, 0.022], "position": [-0.024, 0.152, -0.094], "color": "#FFC83D", "solid": false },
+        "front-left": {
+          "position": [-0.042, 0.022, 0.065],
+          "children": {
+            "tire": { "shape": "Cylinder", "size": [0.044, 0.02, 0.044], "rotation": [0, 0, 90], "color": "#1B1D20", "solid": false },
+            "hub": { "shape": "Cube", "size": [0.021, 0.02, 0.006], "color": "#C9D3DC", "solid": false }
+          }
+        },
+        "front-right": {
+          "position": [0.042, 0.022, 0.065],
+          "children": {
+            "tire": { "shape": "Cylinder", "size": [0.044, 0.02, 0.044], "rotation": [0, 0, 90], "color": "#1B1D20", "solid": false },
+            "hub": { "shape": "Cube", "size": [0.021, 0.02, 0.006], "color": "#C9D3DC", "solid": false }
+          }
+        },
+        "back-left": {
+          "position": [-0.042, 0.022, -0.065],
+          "children": {
+            "tire": { "shape": "Cylinder", "size": [0.044, 0.02, 0.044], "rotation": [0, 0, 90], "color": "#1B1D20", "solid": false },
+            "hub": { "shape": "Cube", "size": [0.021, 0.02, 0.006], "color": "#C9D3DC", "solid": false }
+          }
+        },
+        "back-right": {
+          "position": [0.042, 0.022, -0.065],
+          "children": {
+            "tire": { "shape": "Cylinder", "size": [0.044, 0.02, 0.044], "rotation": [0, 0, 90], "color": "#1B1D20", "solid": false },
+            "hub": { "shape": "Cube", "size": [0.021, 0.02, 0.006], "color": "#C9D3DC", "solid": false }
+          }
+        }
+      },
+      "links": {
+        "hum": { "from": ":vehicle-body.occupied", "to": ":motor.running" },
+        "pitch": { "from": ":car.speed", "to": ":motor.speed" },
+        "bump": { "from": ":car.bumped", "to": ":knock.play" }
+      }
+    },
     "table": {
       "template": "static",
       "name": "Table",

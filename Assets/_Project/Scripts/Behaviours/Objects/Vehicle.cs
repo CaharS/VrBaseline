@@ -10,7 +10,7 @@ namespace VrBaseline.Behaviours.Objects
     [CatalogBehaviour("vehicle", typeof(VehicleSettings), Description = "Hovers and carries whoever is on it. Levers and wheels steer it.",
         Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody))]
-    public class Vehicle : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Vehicle : MonoBehaviour, ICatalogBehaviour, IPortProvider, IDrivable
     {
         const float Skin = 0.02f;
         const int MaxSlides = 3;
@@ -44,6 +44,9 @@ namespace VrBaseline.Behaviours.Objects
         float _turnSpeed;
         bool _touching;
 
+        public bool Flies => true;
+        public int Jumps => 0;
+
         public void Configure(object settings) => _settings = (VehicleSettings)settings;
 
         public void CollectPorts(PortMap ports)
@@ -58,15 +61,16 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("bumped", _bumped);
         }
 
-        // Right, up and forward as seen from the vehicle, each from -1 to 1. Whoever calls this sees to the dead zone.
-        public void Steer(Vector3 way)
+        // Goes where the player looks, without turning itself.
+        public void Drive(in VehicleControls controls)
         {
+            Vector3 way = controls.Ahead * new Vector3(controls.Left.x, 0f, controls.Left.y) + Vector3.up * controls.Right.y;
+            way = Quaternion.Inverse(_transform.rotation) * way;
             _strafe = way.x;
             _lift = way.y;
             _throttle = way.z;
         }
 
-        // At once and standing still.
         public void Place(Vector3 position, Quaternion rotation)
         {
             _forwardSpeed = _sideSpeed = _upSpeed = _turnSpeed = 0f;

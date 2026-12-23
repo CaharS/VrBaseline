@@ -28,6 +28,15 @@
       }
     },
     {
+      "file": "tabletop-rally",
+      "manifest": {
+        "id": "builtin-tabletop-rally",
+        "name": "Tabletop Rally",
+        "author": "VrBaseline",
+        "description": "You are a toy car on a big table. Crash through dominoes, jump off a book and race through a cereal box."
+      }
+    },
+    {
       "file": "head-ball",
       "manifest": {
         "id": "builtin-head-ball",

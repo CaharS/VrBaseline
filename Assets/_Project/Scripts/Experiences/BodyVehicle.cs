@@ -10,6 +10,7 @@ namespace VrBaseline.Experiences
     public class BodyVehicle : MonoBehaviour
     {
         const string Drone = "drone";
+        const string Car = "rc-car";
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] ExperienceLoader _loader;
@@ -19,6 +20,7 @@ namespace VrBaseline.Experiences
         [SerializeField] Transform _head;
 
         IVehicleBody _vehicle;
+        BodyKind _kind;
         // Only when none was placed.
         GameObject _made;
         bool _fromStart;
@@ -41,8 +43,16 @@ namespace VrBaseline.Experiences
 
         void Update()
         {
-            if (!_session.Editing && _rig.Settings.body == BodyKind.Drone)
+            BodyKind kind = _rig.Settings.body;
+            if (!_session.Editing && (kind == BodyKind.Drone || kind == BodyKind.Car))
             {
+                if (kind != _kind)
+                {
+                    if (_vehicle != null)
+                        StepOut();
+                    _kind = kind;
+                    _missing = false;
+                }
                 // What has just been built wakes up first.
                 if (_seating.Vehicle == null && !_missing && Time.frameCount > _builtAt)
                     Become();
@@ -58,7 +68,7 @@ namespace VrBaseline.Experiences
             VehicleBody placed = FindPlaced();
             if (placed == null && _made == null)
             {
-                _made = _loader.Spawn(Drone, _head.position, Quaternion.identity);
+                _made = _loader.Spawn(_kind == BodyKind.Car ? Car : Drone, _head.position, Quaternion.identity);
                 _missing = _made == null;
                 _builtAt = Time.frameCount;
                 return;
@@ -66,7 +76,7 @@ namespace VrBaseline.Experiences
             _vehicle = placed != null ? placed : _made.GetComponent<VehicleBody>();
             // Goes on from where the player is after editing, or when it is chosen in the middle of a game.
             if (placed == null || !_fromStart)
-                _vehicle.PlaceEyes(_head.position);
+                _vehicle.PlaceAt(_head.position, PlayerSeating.Ahead(_head.rotation));
             _seating.Become(_vehicle);
             _fromStart = false;
         }
@@ -75,7 +85,7 @@ namespace VrBaseline.Experiences
         {
             foreach (ExperienceObject placed in _loader.Objects.Values)
             {
-                if (placed != null && placed.TryGetComponent(out VehicleBody vehicle))
+                if (placed != null && placed.TryGetComponent(out VehicleBody vehicle) && vehicle.Flies == (_kind == BodyKind.Drone))
                     return vehicle;
             }
             return null;
@@ -88,6 +98,7 @@ namespace VrBaseline.Experiences
             _vehicle = null;
             if (_made != null)
                 Destroy(_made);
+            _made = null;
         }
 
         // While the old world is still there to stand on.

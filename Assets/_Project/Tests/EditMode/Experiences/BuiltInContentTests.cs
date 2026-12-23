@@ -57,30 +57,32 @@ namespace VrBaseline.Tests.Experiences
         public void LooseObjectsHaveWeightWhileEditing(string template, bool loose) =>
             Assert.AreEqual(loose, ObjectBuilder.IsLoose(new TemplateResolver(Templates()).ResolveTemplate(template)));
 
-        // An experience that makes the player a drone builds this one when it has none of its own.
-        [Test]
-        public void ThePlayerCanBeTheDrone()
+        // An experience that makes the player a vehicle builds this one when it has none of its own.
+        [TestCase("drone", "vehicle", new[] { "frame" })]
+        [TestCase("rc-car", "car", new[] { "front-left", "front-right", "back-left", "back-right" })]
+        public void ThePlayerCanBe(string template, string drives, string[] parts)
         {
-            ObjectData drone = new TemplateResolver(Templates()).ResolveTemplate("drone");
-            CollectionAssert.IsSubsetOf(new[] { "vehicle", "vehicle-body" }, drone.behaviours.Keys);
-            Assert.IsTrue(drone.children.ContainsKey("frame"), "the part that turns with the player");
+            ObjectData vehicle = new TemplateResolver(Templates()).ResolveTemplate(template);
+            CollectionAssert.IsSubsetOf(new[] { drives, "vehicle-body" }, vehicle.behaviours.Keys);
+            CollectionAssert.IsSubsetOf(parts, vehicle.children.Keys, "parts that move on their own");
         }
 
-        // Every gate brings out the next, and starting over brings back the first.
-        [Test]
-        public void TheDroneCourseLeadsFromGateToGate()
+        // Every gate brings out the next, and starting over brings back the first. The rally goes round and round.
+        [TestCase("little-drone", BodyKind.Drone, "drone", "done")]
+        [TestCase("tabletop-rally", BodyKind.Car, "car", "gate-1")]
+        public void TheCourseLeadsFromGateToGate(string file, BodyKind body, string vehicle, string afterLast)
         {
-            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("little-drone")));
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile(file)));
             int gates = data.objects.Keys.Count(id => id.StartsWith("gate-"));
             bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
 
-            Assert.AreEqual(BodyKind.Drone, data.settings.player.body);
+            Assert.AreEqual(body, data.settings.player.body);
             Assert.Greater(gates, 5);
             for (int i = 1; i <= gates; i++)
             {
                 Assert.IsTrue(Linked($"gate-{i}:area.entered", $"gate-{i}:visibility.hide"), i + " stays");
-                Assert.IsTrue(Linked($"gate-{i}:area.entered", i < gates ? $"gate-{i + 1}:visibility.show" : "done:visibility.show"), i + " leads nowhere");
-                Assert.IsTrue(Linked("drone:vehicle-body.entered", $"gate-{i}:visibility.{(i == 1 ? "show" : "hide")}"), i + " is not put back");
+                Assert.IsTrue(Linked($"gate-{i}:area.entered", (i < gates ? $"gate-{i + 1}" : afterLast) + ":visibility.show"), i + " leads nowhere");
+                Assert.IsTrue(Linked(vehicle + ":vehicle-body.entered", $"gate-{i}:visibility.{(i == 1 ? "show" : "hide")}"), i + " is not put back");
             }
         }
 

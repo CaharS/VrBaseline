@@ -52,7 +52,7 @@ namespace VrBaseline.Player
 
         public bool IsShown => _renderer.enabled;
         // What the player looks like instead; null while they are themselves.
-        public Transform Vehicle => _rig.IsVehicle && _rig.Seat != null ? _rig.Seat.Frame : null;
+        public Transform Vehicle => _rig.IsVehicle && _rig.Seat is IVehicleBody vehicle ? vehicle.Whole : null;
         public Mesh Mesh => _mesh;
 
         void Awake()
@@ -95,7 +95,7 @@ namespace VrBaseline.Player
         {
             PlayerSettings settings = _rig.Settings;
             BodyLook look = _body.Look;
-            BodyKind kind = settings.body == BodyKind.PlayersChoice || settings.body == BodyKind.Drone ? look.kind : settings.body;
+            BodyKind kind = settings.body is BodyKind.PlayersChoice or BodyKind.Drone or BodyKind.Car ? look.kind : settings.body;
             _hasTrunk = kind != BodyKind.HeadAndArms && kind != BodyKind.HandsOnly;
             _hasArms = kind != BodyKind.Armless && kind != BodyKind.HandsOnly;
             _hasLegs = _hasTrunk && kind != BodyKind.Legless;

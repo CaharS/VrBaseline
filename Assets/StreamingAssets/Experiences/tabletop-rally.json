@@ -1,0 +1,1306 @@
+{
+  "format": 1,
+  "name": "Tabletop Rally",
+  "settings": { "player": { "body": "Car", "turn": "Smooth" } },
+  "spawn": { "position": [-0.9, 0, -2.1], "facing": 0, "resetHeight": -20 },
+  "environment": { "sunColor": "#FFF3DE", "sunIntensity": 1.1 },
+  "objects": {
+    "floor": { "template": "static", "position": [0.0, -0.05, 0.0], "size": [8.64, 0.1, 7.84], "color": "#8C6A4A" },
+    "ceiling": { "template": "static", "position": [0.0, 2.75, 0.0], "size": [8.64, 0.1, 7.84], "color": "#F4F5F2" },
+    "wall-west": { "template": "static", "position": [-4.26, 1.35, 0.0], "size": [0.12, 2.7, 7.6], "color": "#DDE4EA" },
+    "wall-east": { "template": "static", "position": [4.26, 1.35, 0.0], "size": [0.12, 2.7, 7.6], "color": "#DDE4EA" },
+    "wall-south": { "template": "static", "position": [0.0, 1.35, -3.86], "size": [8.4, 2.7, 0.12], "color": "#DDE4EA" },
+    "north-1": { "template": "static", "position": [-2.75, 1.35, 3.86], "size": [2.9, 2.7, 0.12], "color": "#DDE4EA" },
+    "north-2": { "template": "static", "position": [2.75, 1.35, 3.86], "size": [2.9, 2.7, 0.12], "color": "#DDE4EA" },
+    "north-3": { "template": "static", "position": [0.0, 0.475, 3.86], "size": [2.6, 0.95, 0.12], "color": "#DDE4EA" },
+    "north-4": { "template": "static", "position": [0.0, 2.425, 3.86], "size": [2.6, 0.55, 0.12], "color": "#DDE4EA" },
+    "window-left": { "template": "static", "position": [-1.33, 1.55, 3.86], "size": [0.06, 1.32, 0.18], "color": "#FFFFFF" },
+    "window-right": { "template": "static", "position": [1.33, 1.55, 3.86], "size": [0.06, 1.32, 0.18], "color": "#FFFFFF" },
+    "window-top": { "template": "static", "position": [0.0, 2.18, 3.86], "size": [2.6, 0.06, 0.18], "color": "#FFFFFF" },
+    "window-sill": { "template": "static", "position": [0.0, 0.92, 3.86], "size": [2.8, 0.06, 0.28], "color": "#FFFFFF" },
+    "window-bar": { "template": "static", "position": [0.0, 1.55, 3.85], "size": [0.04, 1.2, 0.04], "color": "#FFFFFF" },
+    "rug": { "template": "static", "position": [0.0, 0.006, 0.0], "size": [5.6, 0.012, 4], "color": "#3F5C74" },
+    "poster": { "template": "static", "position": [-2.95, 1.55, 3.785], "size": [1.3, 0.9, 0.03], "color": "#C8372D" },
+    "poster-stripe": { "template": "static", "position": [-2.95, 1.55, 3.7675], "size": [1.1, 0.2, 0.005], "color": "#F1F3F5" },
+    "poster-2": { "template": "static", "position": [2.8, 1.55, 3.785], "size": [1.2, 0.8, 0.03], "color": "#E0B23C" },
+    "poster-2-hill": { "template": "static", "position": [2.8, 1.35, 3.7675], "size": [1.1, 0.3, 0.005], "color": "#4B7F52" },
+    "lawn": { "template": "static", "position": [0, -0.4, 30], "size": [90, 0.2, 50], "color": "#6E9E52" },
+    "tree": {
+      "template": "static",
+      "name": "Tree",
+      "shape": "Cylinder",
+      "position": [-3, 1.2, 11],
+      "size": [0.45, 3, 0.45],
+      "color": "#75553A",
+      "children": {
+        "crown": { "shape": "Sphere", "size": [3, 2.55, 3], "position": [0, 2.4, 0], "color": "#4F8A45" },
+        "crown2": { "shape": "Sphere", "size": [2.1, 2.1, 2.1], "position": [1.05, 1.65, 0.6], "color": "#5B9A4E" }
+      }
+    },
+    "tree-2": {
+      "template": "static",
+      "name": "Tree",
+      "shape": "Cylinder",
+      "position": [3.4, 1.5, 14],
+      "size": [0.45, 3.6, 0.45],
+      "color": "#75553A",
+      "children": {
+        "crown": { "shape": "Sphere", "size": [3.8, 3.23, 3.8], "position": [0, 2.94, 0], "color": "#4F8A45" },
+        "crown2": { "shape": "Sphere", "size": [2.66, 2.66, 2.66], "position": [1.33, 1.99, 0.76], "color": "#5B9A4E" }
+      }
+    },
+    "tree-3": {
+      "template": "static",
+      "name": "Tree",
+      "shape": "Cylinder",
+      "position": [-0.5, 1.4, 20],
+      "size": [0.45, 3.4, 0.45],
+      "color": "#75553A",
+      "children": {
+        "crown": { "shape": "Sphere", "size": [4.2, 3.57, 4.2], "position": [0, 2.96, 0], "color": "#4F8A45" },
+        "crown2": { "shape": "Sphere", "size": [2.94, 2.94, 2.94], "position": [1.47, 1.91, 0.84], "color": "#5B9A4E" }
+      }
+    },
+    "shelf": {
+      "name": "Shelf",
+      "position": [-4.04, 0.9, 0.3],
+      "children": {
+        "board0": { "shape": "Cube", "size": [0.3, 0.03, 1.8], "position": [0, -0.88, 0], "color": "#C79A66", "template": "static" },
+        "board1": { "shape": "Cube", "size": [0.3, 0.03, 1.8], "position": [0, -0.45, 0], "color": "#C79A66", "template": "static" },
+        "board2": { "shape": "Cube", "size": [0.3, 0.03, 1.8], "position": [0, 0, 0], "color": "#C79A66", "template": "static" },
+        "board3": { "shape": "Cube", "size": [0.3, 0.03, 1.8], "position": [0, 0.45, 0], "color": "#C79A66", "template": "static" },
+        "board4": { "shape": "Cube", "size": [0.3, 0.03, 1.8], "position": [0, 0.88, 0], "color": "#C79A66", "template": "static" },
+        "book00": { "shape": "Cube", "size": [0.2, 0.32, 0.07], "position": [-0.02, -0.705, -0.785], "color": "#2F5D7C", "template": "static" },
+        "book01": { "shape": "Cube", "size": [0.2, 0.24, 0.09], "position": [-0.02, -0.745, -0.695], "color": "#4B7F52", "template": "static" },
+        "book02": { "shape": "Cube", "size": [0.2, 0.28, 0.05], "position": [-0.02, -0.725, -0.425], "color": "#7A5A8C", "template": "static" },
+        "book03": { "shape": "Cube", "size": [0.2, 0.32, 0.05], "position": [-0.02, -0.705, -0.175], "color": "#E6E0D0", "template": "static" },
+        "book04": { "shape": "Cube", "size": [0.2, 0.28, 0.09], "position": [-0.02, -0.725, -0.085], "color": "#2F5D7C", "template": "static" },
+        "book05": { "shape": "Cube", "size": [0.2, 0.24, 0.05], "position": [-0.02, -0.745, -0.005], "color": "#7A5A8C", "template": "static" },
+        "book06": { "shape": "Cube", "size": [0.2, 0.28, 0.09], "position": [-0.02, -0.725, 0.075], "color": "#A33B32", "template": "static" },
+        "book07": { "shape": "Cube", "size": [0.2, 0.32, 0.05], "position": [-0.02, -0.705, 0.165], "color": "#4B7F52", "template": "static" },
+        "book10": { "shape": "Cube", "size": [0.2, 0.24, 0.07], "position": [-0.02, -0.315, -0.785], "color": "#D9A441", "template": "static" },
+        "book13": { "shape": "Cube", "size": [0.2, 0.24, 0.05], "position": [-0.02, -0.315, -0.585], "color": "#A33B32", "template": "static" },
+        "book14": { "shape": "Cube", "size": [0.2, 0.24, 0.05], "position": [-0.02, -0.315, -0.335], "color": "#2F5D7C", "template": "static" },
+        "book16": { "shape": "Cube", "size": [0.2, 0.24, 0.09], "position": [-0.02, -0.315, -0.175], "color": "#7A5A8C", "template": "static" },
+        "book17": { "shape": "Cube", "size": [0.2, 0.24, 0.09], "position": [-0.02, -0.315, -0.065], "color": "#4B7F52", "template": "static" },
+        "book20": { "shape": "Cube", "size": [0.2, 0.24, 0.09], "position": [-0.02, 0.135, -0.775], "color": "#2F5D7C", "template": "static" },
+        "book22": { "shape": "Cube", "size": [0.2, 0.32, 0.07], "position": [-0.02, 0.175, -0.585], "color": "#2F5D7C", "template": "static" },
+        "book24": { "shape": "Cube", "size": [0.2, 0.32, 0.05], "position": [-0.02, 0.175, -0.245], "color": "#2F5D7C", "template": "static" },
+        "book25": { "shape": "Cube", "size": [0.2, 0.32, 0.09], "position": [-0.02, 0.175, -0.165], "color": "#D9A441", "template": "static" },
+        "book26": { "shape": "Cube", "size": [0.2, 0.32, 0.09], "position": [-0.02, 0.175, 0.125], "color": "#E6E0D0", "template": "static" },
+        "book30": { "shape": "Cube", "size": [0.2, 0.28, 0.07], "position": [-0.02, 0.605, -0.785], "color": "#2F5D7C", "template": "static" },
+        "book31": { "shape": "Cube", "size": [0.2, 0.24, 0.09], "position": [-0.02, 0.585, -0.505], "color": "#7A5A8C", "template": "static" },
+        "book32": { "shape": "Cube", "size": [0.2, 0.28, 0.05], "position": [-0.02, 0.605, -0.415], "color": "#2F5D7C", "template": "static" },
+        "book34": { "shape": "Cube", "size": [0.2, 0.28, 0.09], "position": [-0.02, 0.605, -0.235], "color": "#A33B32", "template": "static" },
+        "book36": { "shape": "Cube", "size": [0.2, 0.32, 0.07], "position": [-0.02, 0.625, -0.055], "color": "#7A5A8C", "template": "static" },
+        "book37": { "shape": "Cube", "size": [0.2, 0.28, 0.05], "position": [-0.02, 0.605, 0.205], "color": "#A33B32", "template": "static" },
+        "side-1": { "shape": "Cube", "size": [0.3, 1.8, 0.03], "position": [0, 0, -0.9], "color": "#C79A66", "template": "static" },
+        "side-2": { "shape": "Cube", "size": [0.3, 1.8, 0.03], "position": [0, 0, 0.9], "color": "#C79A66", "template": "static" }
+      }
+    },
+    "sofa": {
+      "template": "static",
+      "name": "Sofa",
+      "position": [3.7, 0.22, 0],
+      "size": [0.9, 0.36, 2],
+      "color": "#7C6A8E",
+      "children": {
+        "back": { "shape": "Cube", "size": [0.22, 0.5, 2], "position": [0.35, 0.38, 0], "color": "#7C6A8E" },
+        "arm-1": { "shape": "Cube", "size": [0.9, 0.24, 0.2], "position": [0, 0.27, -0.9], "color": "#7C6A8E" },
+        "arm-2": { "shape": "Cube", "size": [0.9, 0.24, 0.2], "position": [0, 0.27, 0.9], "color": "#7C6A8E" }
+      }
+    },
+    "chair-1": {
+      "template": "static",
+      "name": "Chair",
+      "position": [-0.4, 0.46, 1.85],
+      "rotation": [0, 190, 0],
+      "size": [0.42, 0.04, 0.42],
+      "color": "#4C6E8C",
+      "children": {
+        "back": { "shape": "Cube", "size": [0.42, 0.5, 0.04], "position": [0, 0.27, -0.19], "color": "#4C6E8C" },
+        "leg1": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [-0.18, -0.235, -0.18], "color": "#6B4A2E" },
+        "leg2": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [0.18, -0.235, -0.18], "color": "#6B4A2E" },
+        "leg3": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [-0.18, -0.235, 0.18], "color": "#6B4A2E" },
+        "leg4": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [0.18, -0.235, 0.18], "color": "#6B4A2E" }
+      }
+    },
+    "chair-2": {
+      "template": "static",
+      "name": "Chair",
+      "position": [1.1, 0.46, -1.95],
+      "rotation": [0, 20, 0],
+      "size": [0.42, 0.04, 0.42],
+      "color": "#4C6E8C",
+      "children": {
+        "back": { "shape": "Cube", "size": [0.42, 0.5, 0.04], "position": [0, 0.27, -0.19], "color": "#4C6E8C" },
+        "leg1": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [-0.18, -0.235, -0.18], "color": "#6B4A2E" },
+        "leg2": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [0.18, -0.235, -0.18], "color": "#6B4A2E" },
+        "leg3": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [-0.18, -0.235, 0.18], "color": "#6B4A2E" },
+        "leg4": { "shape": "Cube", "size": [0.04, 0.43, 0.04], "position": [0.18, -0.235, 0.18], "color": "#6B4A2E" }
+      }
+    },
+    "table": {
+      "template": "static",
+      "name": "Table",
+      "position": [0, 0.775, 0],
+      "size": [4.6, 0.05, 2.8],
+      "color": "#C79A66",
+      "children": {
+        "leg1": { "shape": "Cube", "size": [0.09, 0.75, 0.09], "position": [-2.18, -0.4, -1.28], "color": "#6B4A2E" },
+        "leg2": { "shape": "Cube", "size": [0.09, 0.75, 0.09], "position": [2.18, -0.4, -1.28], "color": "#6B4A2E" },
+        "leg3": { "shape": "Cube", "size": [0.09, 0.75, 0.09], "position": [-2.18, -0.4, 1.28], "color": "#6B4A2E" },
+        "leg4": { "shape": "Cube", "size": [0.09, 0.75, 0.09], "position": [2.18, -0.4, 1.28], "color": "#6B4A2E" }
+      }
+    },
+    "tape": {
+      "name": "Tape on the table",
+      "position": [0, 0.8, 0],
+      "children": {
+        "dash0": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.7791, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash1": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.5372, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash2": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.2953, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash3": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.0534, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash4": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.1885, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash5": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.4304, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash6": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.6722, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash7": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.9141, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash8": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [1.156, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash9": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [1.3979, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash10": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.6379, 0.0005, -1.0801],
+          "color": "#F3D35B",
+          "rotation": [0, 71.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash11": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.8455, 0.0005, -0.9607],
+          "color": "#F3D35B",
+          "rotation": [0, 48.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash12": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.9732, 0.0005, -0.7583],
+          "color": "#F3D35B",
+          "rotation": [0, 18.7, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash13": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [2.0, 0.0005, -0.5194], "color": "#F3D35B", "rotation": [0, 0.0, 0], "solid": false, "template": "static" },
+        "dash14": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [2.0, 0.0005, -0.2775], "color": "#F3D35B", "rotation": [0, 0.0, 0], "solid": false, "template": "static" },
+        "dash15": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [2.0, 0.0005, -0.0357], "color": "#F3D35B", "rotation": [0, 0.0, 0], "solid": false, "template": "static" },
+        "dash16": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [2.0, 0.0005, 0.2062], "color": "#F3D35B", "rotation": [0, 0.0, 0], "solid": false, "template": "static" },
+        "dash17": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [2.0, 0.0005, 0.4481], "color": "#F3D35B", "rotation": [0, 0.0, 0], "solid": false, "template": "static" },
+        "dash18": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.9909, 0.0005, 0.6894],
+          "color": "#F3D35B",
+          "rotation": [0, -11.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash19": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.8935, 0.0005, 0.908],
+          "color": "#F3D35B",
+          "rotation": [0, -41.2, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash20": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.7047, 0.0005, 1.0554],
+          "color": "#F3D35B",
+          "rotation": [0, -63.7, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash21": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [1.4692, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash22": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [1.2273, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash25": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.5017, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash26": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.2598, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash27": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.0179, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash28": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.224, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash29": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.4658, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash30": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.7077, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash31": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.9496, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash32": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.1915, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash33": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.4334, 0.0005, 1.1], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash34": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.6752, 0.0005, 1.0977],
+          "color": "#F3D35B",
+          "rotation": [0, -93.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash35": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.8905, 0.0005, 0.9981],
+          "color": "#F3D35B",
+          "rotation": [0, -131.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash36": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.997, 0.0005, 0.786],
+          "color": "#F3D35B",
+          "rotation": [0, -176.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash37": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.9617, 0.0005, 0.5502],
+          "color": "#F3D35B",
+          "rotation": [0, 153.7, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash38": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.7922, 0.0005, 0.3845],
+          "color": "#F3D35B",
+          "rotation": [0, 116.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash39": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.5555, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash40": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.3136, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash41": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.0717, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash42": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.8299, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash43": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.588, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash44": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.3461, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash45": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.1042, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash46": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.1377, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash47": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.3796, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash48": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.6214, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash49": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.8633, 0.0005, 0.35], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash50": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.0992, 0.0005, 0.312],
+          "color": "#F3D35B",
+          "rotation": [0, 116.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash51": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.2652, 0.0005, 0.1428],
+          "color": "#F3D35B",
+          "rotation": [0, 153.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash52": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.2956, 0.0005, -0.0936],
+          "color": "#F3D35B",
+          "rotation": [0, -168.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash53": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [1.1846, 0.0005, -0.3033],
+          "color": "#F3D35B",
+          "rotation": [0, -131.2, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash54": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [0.9674, 0.0005, -0.3982],
+          "color": "#F3D35B",
+          "rotation": [0, -93.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash55": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.7256, 0.0005, -0.4], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash56": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.4837, 0.0005, -0.4], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash57": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [0.2418, 0.0005, -0.4], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash58": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-0.0001, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash59": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-0.242, 0.0005, -0.4], "color": "#F3D35B", "rotation": [0, -90.0, 0], "solid": false, "template": "static" },
+        "dash60": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-0.4839, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash61": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-0.7257, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash62": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-0.9676, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash63": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.2095, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash64": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.4514, 0.0005, -0.4],
+          "color": "#F3D35B",
+          "rotation": [0, -90.0, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash65": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.6932, 0.0005, -0.4022],
+          "color": "#F3D35B",
+          "rotation": [0, -93.8, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash66": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.9059, 0.0005, -0.5058],
+          "color": "#F3D35B",
+          "rotation": [0, -138.7, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash67": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.9989, 0.0005, -0.7234],
+          "color": "#F3D35B",
+          "rotation": [0, -176.2, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash68": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.9393, 0.0005, -0.9527],
+          "color": "#F3D35B",
+          "rotation": [0, 146.2, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash69": {
+          "shape": "Cube",
+          "size": [0.016, 0.001, 0.1],
+          "position": [-1.7457, 0.0005, -1.0889],
+          "color": "#F3D35B",
+          "rotation": [0, 101.3, 0],
+          "solid": false,
+          "template": "static"
+        },
+        "dash70": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.5047, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash71": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.2628, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" },
+        "dash72": { "shape": "Cube", "size": [0.016, 0.001, 0.1], "position": [-1.0209, 0.0005, -1.1], "color": "#F3D35B", "rotation": [0, 90.0, 0], "solid": false, "template": "static" }
+      }
+    },
+    "start-line": {
+      "name": "Start line",
+      "position": [-0.55, 0.8, -1.1],
+      "children": {
+        "strip": { "shape": "Cube", "size": [0.09, 0.001, 0.54], "position": [0, 0.0004, 0], "color": "#22262B", "solid": false, "template": "static" },
+        "square0": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, -0.2475], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square1": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, -0.2025], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square2": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, -0.1575], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square3": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, -0.1125], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square4": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, -0.0675], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square5": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, -0.0225], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square6": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, 0.0225], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square7": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, 0.0675], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square8": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, 0.1125], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square9": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, 0.1575], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square10": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [0.0225, 0.0006, 0.2025], "color": "#F1F3F5", "solid": false, "template": "static" },
+        "square11": { "shape": "Cube", "size": [0.045, 0.0014, 0.045], "position": [-0.0225, 0.0006, 0.2475], "color": "#F1F3F5", "solid": false, "template": "static" }
+      }
+    },
+    "domino-1": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.303],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#F1F3F5",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-2": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.245],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#2F5D7C",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-3": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.187],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#D9A441",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-4": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.129],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#C8372D",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-5": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.071],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#F1F3F5",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-6": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -1.013],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#2F5D7C",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-7": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -0.955],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#D9A441",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-8": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.8505, -0.897],
+      "size": [0.018, 0.1, 0.05],
+      "color": "#C8372D",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-9": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.9102, -1.274],
+      "size": [0.05, 0.018, 0.1],
+      "color": "#C8372D",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-10": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.9102, -1.158],
+      "size": [0.05, 0.018, 0.1],
+      "color": "#2F5D7C",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-11": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.9102, -1.042],
+      "size": [0.05, 0.018, 0.1],
+      "color": "#C8372D",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "domino-12": {
+      "template": "physical",
+      "name": "Domino",
+      "position": [0.45, 0.9102, -0.926],
+      "size": [0.05, 0.018, 0.1],
+      "color": "#2F5D7C",
+      "physics": { "mass": 0.02, "friction": 0.4 },
+      "behaviours": { "reset": {} }
+    },
+    "ramp": {
+      "name": "Book ramp",
+      "position": [0, 0.8, 1.1],
+      "children": {
+        "cover": { "shape": "Cube", "size": [0.4404, 0.012, 0.42], "position": [0.8337, 0.0416, 0], "color": "#A33B32", "rotation": [0, 0, -12.46], "template": "static" },
+        "spine": {
+          "shape": "Cube",
+          "size": [0.4404, 0.001, 0.05],
+          "position": [0.8351, 0.048, 0.15],
+          "color": "#D9A441",
+          "rotation": [0, 0, -12.46],
+          "solid": false,
+          "template": "static"
+        },
+        "book-1": { "shape": "Cube", "size": [0.2, 0.036, 0.36], "position": [0.725, 0.018, 0], "color": "#2F5D7C", "template": "static" },
+        "book-2": { "shape": "Cube", "size": [0.11, 0.032, 0.33], "position": [0.68, 0.052, 0], "color": "#E6E0D0", "template": "static" }
+      }
+    },
+    "pencil-1": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [0.52, 0.809, 1.1],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.4, 0.018],
+      "color": "#4B7F52",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.212, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.21, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-2": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [0.45, 0.809, 1.09],
+      "rotation": [90, 3, 0],
+      "size": [0.018, 0.4, 0.018],
+      "color": "#E0B23C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.212, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.21, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-3": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [2.22, 0.809, -1.0],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#C8372D",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-4": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [2.22, 0.809, 0.95],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#2F5D7C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-5": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [1.95, 0.809, 1.33],
+      "rotation": [90, 90, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#E0B23C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-6": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [-1.9, 0.809, 1.33],
+      "rotation": [90, 90, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#C8372D",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-7": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [-2.24, 0.809, 1.0],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#4B7F52",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-8": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [-2.24, 0.809, 0.45],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#E0B23C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-9": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [-2.24, 0.809, -0.5],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#2F5D7C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-10": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [-2.24, 0.809, -1.05],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#C8372D",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-11": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [1.66, 0.809, 0.32],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#4B7F52",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-12": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [1.66, 0.809, -0.36],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#C8372D",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "pencil-13": {
+      "template": "static",
+      "name": "Pencil",
+      "shape": "Cylinder",
+      "position": [1.66, 0.809, -0.02],
+      "rotation": [90, 0, 0],
+      "size": [0.018, 0.34, 0.018],
+      "color": "#E0B23C",
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.182, 0], "color": "#E8C99A" },
+        "rubber": { "shape": "Cylinder", "size": [0.018, 0.02, 0.018], "position": [0, -0.18, 0], "color": "#D98A8A" }
+      }
+    },
+    "box": {
+      "name": "Cereal box",
+      "position": [-0.6, 0.8, 0.35],
+      "children": {
+        "side-1": { "shape": "Cube", "size": [0.8, 0.27, 0.008], "position": [0, 0.135, -0.194], "color": "#E8872E", "template": "static" },
+        "side-2": { "shape": "Cube", "size": [0.8, 0.27, 0.008], "position": [0, 0.135, 0.194], "color": "#E8872E", "template": "static" },
+        "top": { "shape": "Cube", "size": [0.8, 0.008, 0.396], "position": [0, 0.274, 0], "color": "#E8872E", "template": "static" },
+        "band-1": { "shape": "Cube", "size": [0.12, 0.1, 0.002], "position": [-0.2, 0.15, -0.199], "color": "#F6E7C8", "solid": false, "template": "static" },
+        "band-2": { "shape": "Cube", "size": [0.5, 0.1, 0.002], "position": [0.1, 0.15, -0.199], "color": "#C8372D", "solid": false, "template": "static" },
+        "band-3": { "shape": "Cube", "size": [0.5, 0.1, 0.002], "position": [0.1, 0.15, 0.199], "color": "#C8372D", "solid": false, "template": "static" },
+        "flap": { "shape": "Cube", "size": [0.1, 0.008, 0.38], "position": [-0.445, 0.3, 0], "color": "#E8872E", "rotation": [0, 0, -35], "solid": false, "template": "static" }
+      }
+    },
+    "pencil-cup": {
+      "template": "static",
+      "name": "Pencil cup",
+      "shape": "Cylinder",
+      "position": [0.94, 0.86, -0.02],
+      "size": [0.11, 0.12, 0.11],
+      "color": "#2F5D7C",
+      "children": {
+        "p1": { "shape": "Cylinder", "size": [0.012, 0.2, 0.012], "position": [0.02, 0.09, 0.01], "color": "#E0B23C", "rotation": [8, 0, -10] },
+        "p2": { "shape": "Cylinder", "size": [0.012, 0.2, 0.012], "position": [-0.02, 0.1, -0.01], "color": "#C8372D", "rotation": [-6, 0, 12] },
+        "p3": { "shape": "Cylinder", "size": [0.012, 0.19, 0.012], "position": [0, 0.09, 0.025], "color": "#4B7F52", "rotation": [12, 0, 4] }
+      }
+    },
+    "desk-lamp": {
+      "template": "static",
+      "name": "Desk lamp",
+      "shape": "Cylinder",
+      "position": [-1.64, 0.8125, 0.72],
+      "size": [0.2, 0.025, 0.2],
+      "color": "#33373D",
+      "children": {
+        "pole": { "shape": "Cylinder", "size": [0.018, 0.55, 0.018], "position": [0, 0.28, 0], "color": "#8C949E" },
+        "shade": { "shape": "Cylinder", "size": [0.24, 0.1, 0.24], "position": [0, 0.56, 0], "color": "#C8372D" },
+        "bulb": { "shape": "Sphere", "size": [0.09, 0.09, 0.09], "position": [0, 0.51, 0], "color": "#FFF1C2" }
+      }
+    },
+    "wool": {
+      "template": "static",
+      "name": "Ball of wool",
+      "shape": "Sphere",
+      "position": [-1.66, 0.88, -0.75],
+      "size": [0.16, 0.16, 0.16],
+      "color": "#B9577A",
+      "children": {
+        "thread": { "shape": "Cylinder", "size": [0.006, 0.12, 0.006], "position": [0.1, -0.077, 0.06], "color": "#B9577A", "rotation": [90, 50, 0], "solid": false }
+      }
+    },
+    "pawn-1": {
+      "template": "static",
+      "name": "Pawn",
+      "shape": "Cylinder",
+      "position": [0.5, 0.808, -0.3],
+      "size": [0.07, 0.016, 0.07],
+      "color": "#C8372D",
+      "children": {
+        "neck": { "shape": "Cylinder", "size": [0.032, 0.06, 0.032], "position": [0, 0.038, 0], "color": "#C8372D" },
+        "head": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0.08, 0], "color": "#C8372D" }
+      }
+    },
+    "pawn-2": {
+      "template": "static",
+      "name": "Pawn",
+      "shape": "Cylinder",
+      "position": [0, 0.808, -0.5],
+      "size": [0.07, 0.016, 0.07],
+      "color": "#F1F3F5",
+      "children": {
+        "neck": { "shape": "Cylinder", "size": [0.032, 0.06, 0.032], "position": [0, 0.038, 0], "color": "#F1F3F5" },
+        "head": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0.08, 0], "color": "#F1F3F5" }
+      }
+    },
+    "pawn-3": {
+      "template": "static",
+      "name": "Pawn",
+      "shape": "Cylinder",
+      "position": [-0.5, 0.808, -0.3],
+      "size": [0.07, 0.016, 0.07],
+      "color": "#C8372D",
+      "children": {
+        "neck": { "shape": "Cylinder", "size": [0.032, 0.06, 0.032], "position": [0, 0.038, 0], "color": "#C8372D" },
+        "head": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0.08, 0], "color": "#C8372D" }
+      }
+    },
+    "mug": {
+      "template": "static",
+      "name": "Mug",
+      "shape": "Cylinder",
+      "position": [1.62, 0.855, 0.95],
+      "size": [0.09, 0.11, 0.09],
+      "color": "#F1F3F5",
+      "children": {
+        "handle": { "shape": "Cube", "size": [0.012, 0.06, 0.04], "position": [0, 0, -0.06], "color": "#F1F3F5" },
+        "coffee": { "shape": "Cylinder", "size": [0.08, 0.002, 0.08], "position": [0, 0.0555, 0], "color": "#4A3527", "solid": false }
+      }
+    },
+    "ruler": { "template": "static", "position": [-0.35, 0.802, 0.76], "size": [1.0, 0.004, 0.045], "color": "#E0B23C" },
+    "eraser": { "template": "static", "position": [0.55, 0.8125, 0.72], "size": [0.07, 0.025, 0.04], "color": "#D98A8A", "rotation": [0, 25, 0] },
+    "notes": { "template": "static", "position": [0.72, 0.81, -0.76], "size": [0.1, 0.02, 0.1], "color": "#F3E27A", "rotation": [0, -12, 0] },
+    "block-1": { "template": "static", "position": [2.17, 0.83, 0.62], "size": [0.06, 0.06, 0.06], "color": "#C8372D", "rotation": [0, 10, 0] },
+    "block-2": { "template": "static", "position": [2.19, 0.83, 0.5], "size": [0.06, 0.06, 0.06], "color": "#2F5D7C", "rotation": [0, -20, 0] },
+    "block-3": { "template": "static", "position": [2.18, 0.89, 0.57], "size": [0.06, 0.06, 0.06], "color": "#E0B23C", "rotation": [0, 30, 0] },
+    "block-4": { "template": "static", "position": [1.5, 0.83, -0.72], "size": [0.06, 0.06, 0.06], "color": "#4B7F52", "rotation": [0, 15, 0] },
+    "block-5": { "template": "static", "position": [1.42, 0.83, -0.8], "size": [0.06, 0.06, 0.06], "color": "#C8372D", "rotation": [0, 50, 0] },
+    "ball-1": {
+      "template": "physical",
+      "name": "Table tennis ball",
+      "shape": "Sphere",
+      "position": [-1.0, 0.821, 1.08],
+      "size": [0.04, 0.04, 0.04],
+      "color": "#F1F3F5",
+      "physics": { "mass": 0.004, "bounciness": 0.7, "friction": 0.3 },
+      "behaviours": { "reset": {} }
+    },
+    "ball-2": {
+      "template": "physical",
+      "name": "Table tennis ball",
+      "shape": "Sphere",
+      "position": [0.35, 0.821, 0.4],
+      "size": [0.04, 0.04, 0.04],
+      "color": "#F28C28",
+      "physics": { "mass": 0.004, "bounciness": 0.7, "friction": 0.3 },
+      "behaviours": { "reset": {} }
+    },
+    "ball-3": {
+      "template": "physical",
+      "name": "Table tennis ball",
+      "shape": "Sphere",
+      "position": [2.02, 0.821, 0.35],
+      "size": [0.04, 0.04, 0.04],
+      "color": "#F1F3F5",
+      "physics": { "mass": 0.004, "bounciness": 0.7, "friction": 0.3 },
+      "behaviours": { "reset": {} }
+    },
+    "gate-1": {
+      "name": "Gate 1",
+      "position": [1.15, 0.8, -1.1],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.48, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": true } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-1": {
+      "name": "Gate 1, soon",
+      "position": [1.15, 0.8, -1.1],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-2": {
+      "name": "Gate 2",
+      "position": [2, 0.8, 0],
+      "rotation": [0, 0, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.48, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-2": {
+      "name": "Gate 2, soon",
+      "position": [2, 0.8, 0],
+      "rotation": [0, 0, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": true } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-3": {
+      "name": "Gate 3",
+      "position": [0.33, 0.8, 1.1],
+      "rotation": [0, 270, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.48, 0.68, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.35, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.34, 0.02], "position": [-0.26, 0.17, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.34, 0.02], "position": [0.26, 0.17, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-3": {
+      "name": "Gate 3, soon",
+      "position": [0.33, 0.8, 1.1],
+      "rotation": [0, 270, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.35, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.34, 0.02], "position": [-0.26, 0.17, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.34, 0.02], "position": [0.26, 0.17, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-4": {
+      "name": "Gate 4",
+      "position": [-2, 0.8, 0.72],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.4, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.46, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.22, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.22, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-4": {
+      "name": "Gate 4, soon",
+      "position": [-2, 0.8, 0.72],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.46, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.22, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.22, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-5": {
+      "name": "Gate 5",
+      "position": [-1.03, 0.8, 0.35],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.34, 0.5, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.4, 0.02, 0.02], "position": [0, 0.26, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.25, 0.02], "position": [-0.19, 0.125, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.25, 0.02], "position": [0.19, 0.125, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-5": {
+      "name": "Gate 5, soon",
+      "position": [-1.03, 0.8, 0.35],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.4, 0.02, 0.02], "position": [0, 0.26, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.25, 0.02], "position": [-0.19, 0.125, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.25, 0.02], "position": [0.19, 0.125, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-6": {
+      "name": "Gate 6",
+      "position": [1.3, 0.8, -0.02],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.48, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-6": {
+      "name": "Gate 6, soon",
+      "position": [1.3, 0.8, -0.02],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-7": {
+      "name": "Gate 7",
+      "position": [-1.0, 0.8, -0.4],
+      "rotation": [0, 270, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.48, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-7": {
+      "name": "Gate 7, soon",
+      "position": [-1.0, 0.8, -0.4],
+      "rotation": [0, 270, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.54, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.26, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.26, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-8": {
+      "name": "Gate 8",
+      "position": [-2, 0.8, -0.75],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.4, 0.6, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.46, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.22, 0.15, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.22, 0.15, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-8": {
+      "name": "Gate 8, soon",
+      "position": [-2, 0.8, -0.75],
+      "rotation": [0, 180, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.46, 0.02, 0.02], "position": [0, 0.31, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [-0.22, 0.15, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.3, 0.02], "position": [0.22, 0.15, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "gate-9": {
+      "name": "Gate 9",
+      "position": [-0.55, 0.8, -1.1],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [0.52, 0.64, 0.08], "tags": ["car"], "cooldown": 0.5 } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.58, 0.02, 0.02], "position": [0, 0.33, 0], "color": "#FF8A1E", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.32, 0.02], "position": [-0.28, 0.16, 0], "color": "#FF8A1E", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.32, 0.02], "position": [0.28, 0.16, 0], "color": "#FF8A1E", "solid": false }
+      }
+    },
+    "soon-9": {
+      "name": "Gate 9, soon",
+      "position": [-0.55, 0.8, -1.1],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      },
+      "children": {
+        "top": { "shape": "Cube", "size": [0.58, 0.02, 0.02], "position": [0, 0.33, 0], "color": "#FFE0B055", "solid": false },
+        "left": { "shape": "Cube", "size": [0.02, 0.32, 0.02], "position": [-0.28, 0.16, 0], "color": "#FFE0B055", "solid": false },
+        "right": { "shape": "Cube", "size": [0.02, 0.32, 0.02], "position": [0.28, 0.16, 0], "color": "#FFE0B055", "solid": false }
+      }
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [-0.12, 0.97, -0.74],
+      "rotation": [0, 246, 0],
+      "size": [0.52, 0.28, 0.012],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.09, 0.007],
+          "behaviours": {
+            "text": { "settings": { "text": "You are the car", "size": 0.045, "width": 0.48, "bold": true } }
+          }
+        },
+        "text": {
+          "position": [0, -0.033, 0.007],
+          "behaviours": {
+            "text": {
+              "settings": { "text": "Left stick: gas, brake, reverse\nRight stick: steer\nFollow the orange gates\nHold Y to start over", "size": 0.026, "width": 0.48, "bold": false }
+            }
+          }
+        }
+      }
+    },
+    "lap": {
+      "template": "sign",
+      "position": [0.12, 1.24, -1.1],
+      "rotation": [0, 270, 0],
+      "size": [0.56, 0.16, 0.012],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0, 0.007],
+          "behaviours": {
+            "text": { "settings": { "text": "Lap complete!", "size": 0.06, "width": 0.52, "bold": true } }
+          }
+        }
+      },
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } }
+      }
+    },
+    "party": {
+      "name": "Confetti",
+      "position": [-0.2, 1.0, -1.1],
+      "behaviours": { "confetti": {} }
+    },
+    "car": {
+      "template": "rc-car",
+      "position": [-0.9, 0.801, -1.1],
+      "rotation": [0, 90, 0],
+      "behaviours": {
+        "chime": { "type": "sound", "settings": { "frequency": 880, "duration": 0.18, "volume": 0.3 } },
+        "fanfare": { "type": "sound", "settings": { "frequency": 1320, "duration": 0.9, "volume": 0.35 } }
+      }
+    }
+  },
+  "links": {
+    "pass-1": { "from": "gate-1:area.entered", "to": "gate-1:visibility.hide" },
+    "next-1": { "from": "gate-1:area.entered", "to": "gate-2:visibility.show" },
+    "now-1": { "from": "gate-1:area.entered", "to": "soon-2:visibility.hide" },
+    "soon-1": { "from": "gate-1:area.entered", "to": "soon-3:visibility.show" },
+    "keep-1": { "from": "gate-1:area.entered", "to": "car:car.remember" },
+    "chime-1": { "from": "gate-1:area.entered", "to": "car:chime.play" },
+    "pass-2": { "from": "gate-2:area.entered", "to": "gate-2:visibility.hide" },
+    "next-2": { "from": "gate-2:area.entered", "to": "gate-3:visibility.show" },
+    "now-2": { "from": "gate-2:area.entered", "to": "soon-3:visibility.hide" },
+    "soon-2": { "from": "gate-2:area.entered", "to": "soon-4:visibility.show" },
+    "keep-2": { "from": "gate-2:area.entered", "to": "car:car.remember" },
+    "chime-2": { "from": "gate-2:area.entered", "to": "car:chime.play" },
+    "pass-3": { "from": "gate-3:area.entered", "to": "gate-3:visibility.hide" },
+    "next-3": { "from": "gate-3:area.entered", "to": "gate-4:visibility.show" },
+    "now-3": { "from": "gate-3:area.entered", "to": "soon-4:visibility.hide" },
+    "soon-3": { "from": "gate-3:area.entered", "to": "soon-5:visibility.show" },
+    "keep-3": { "from": "gate-3:area.entered", "to": "car:car.remember" },
+    "chime-3": { "from": "gate-3:area.entered", "to": "car:chime.play" },
+    "pass-4": { "from": "gate-4:area.entered", "to": "gate-4:visibility.hide" },
+    "next-4": { "from": "gate-4:area.entered", "to": "gate-5:visibility.show" },
+    "now-4": { "from": "gate-4:area.entered", "to": "soon-5:visibility.hide" },
+    "soon-4": { "from": "gate-4:area.entered", "to": "soon-6:visibility.show" },
+    "keep-4": { "from": "gate-4:area.entered", "to": "car:car.remember" },
+    "chime-4": { "from": "gate-4:area.entered", "to": "car:chime.play" },
+    "pass-5": { "from": "gate-5:area.entered", "to": "gate-5:visibility.hide" },
+    "next-5": { "from": "gate-5:area.entered", "to": "gate-6:visibility.show" },
+    "now-5": { "from": "gate-5:area.entered", "to": "soon-6:visibility.hide" },
+    "soon-5": { "from": "gate-5:area.entered", "to": "soon-7:visibility.show" },
+    "keep-5": { "from": "gate-5:area.entered", "to": "car:car.remember" },
+    "chime-5": { "from": "gate-5:area.entered", "to": "car:chime.play" },
+    "pass-6": { "from": "gate-6:area.entered", "to": "gate-6:visibility.hide" },
+    "next-6": { "from": "gate-6:area.entered", "to": "gate-7:visibility.show" },
+    "now-6": { "from": "gate-6:area.entered", "to": "soon-7:visibility.hide" },
+    "soon-6": { "from": "gate-6:area.entered", "to": "soon-8:visibility.show" },
+    "keep-6": { "from": "gate-6:area.entered", "to": "car:car.remember" },
+    "chime-6": { "from": "gate-6:area.entered", "to": "car:chime.play" },
+    "pass-7": { "from": "gate-7:area.entered", "to": "gate-7:visibility.hide" },
+    "next-7": { "from": "gate-7:area.entered", "to": "gate-8:visibility.show" },
+    "now-7": { "from": "gate-7:area.entered", "to": "soon-8:visibility.hide" },
+    "soon-7": { "from": "gate-7:area.entered", "to": "soon-9:visibility.show" },
+    "keep-7": { "from": "gate-7:area.entered", "to": "car:car.remember" },
+    "chime-7": { "from": "gate-7:area.entered", "to": "car:chime.play" },
+    "pass-8": { "from": "gate-8:area.entered", "to": "gate-8:visibility.hide" },
+    "next-8": { "from": "gate-8:area.entered", "to": "gate-9:visibility.show" },
+    "now-8": { "from": "gate-8:area.entered", "to": "soon-9:visibility.hide" },
+    "soon-8": { "from": "gate-8:area.entered", "to": "soon-1:visibility.show" },
+    "keep-8": { "from": "gate-8:area.entered", "to": "car:car.remember" },
+    "chime-8": { "from": "gate-8:area.entered", "to": "car:chime.play" },
+    "pass-9": { "from": "gate-9:area.entered", "to": "gate-9:visibility.hide" },
+    "next-9": { "from": "gate-9:area.entered", "to": "gate-1:visibility.show" },
+    "now-9": { "from": "gate-9:area.entered", "to": "soon-1:visibility.hide" },
+    "soon-9": { "from": "gate-9:area.entered", "to": "soon-2:visibility.show" },
+    "keep-9": { "from": "gate-9:area.entered", "to": "car:car.remember" },
+    "chime-9": { "from": "gate-9:area.entered", "to": "car:fanfare.play" },
+    "lap-sign": { "from": "gate-9:area.entered", "to": "lap:visibility.show" },
+    "lap-confetti": { "from": "gate-9:area.entered", "to": "party:confetti.play" },
+    "lap-sign-off": { "from": "gate-1:area.entered", "to": "lap:visibility.hide" },
+    "start-lap": { "from": "car:vehicle-body.entered", "to": "lap:visibility.hide" },
+    "start-1": { "from": "car:vehicle-body.entered", "to": "gate-1:visibility.show" },
+    "start-soon-1": { "from": "car:vehicle-body.entered", "to": "soon-1:visibility.hide" },
+    "start-2": { "from": "car:vehicle-body.entered", "to": "gate-2:visibility.hide" },
+    "start-soon-2": { "from": "car:vehicle-body.entered", "to": "soon-2:visibility.show" },
+    "start-3": { "from": "car:vehicle-body.entered", "to": "gate-3:visibility.hide" },
+    "start-soon-3": { "from": "car:vehicle-body.entered", "to": "soon-3:visibility.hide" },
+    "start-4": { "from": "car:vehicle-body.entered", "to": "gate-4:visibility.hide" },
+    "start-soon-4": { "from": "car:vehicle-body.entered", "to": "soon-4:visibility.hide" },
+    "start-5": { "from": "car:vehicle-body.entered", "to": "gate-5:visibility.hide" },
+    "start-soon-5": { "from": "car:vehicle-body.entered", "to": "soon-5:visibility.hide" },
+    "start-6": { "from": "car:vehicle-body.entered", "to": "gate-6:visibility.hide" },
+    "start-soon-6": { "from": "car:vehicle-body.entered", "to": "soon-6:visibility.hide" },
+    "start-7": { "from": "car:vehicle-body.entered", "to": "gate-7:visibility.hide" },
+    "start-soon-7": { "from": "car:vehicle-body.entered", "to": "soon-7:visibility.hide" },
+    "start-8": { "from": "car:vehicle-body.entered", "to": "gate-8:visibility.hide" },
+    "start-soon-8": { "from": "car:vehicle-body.entered", "to": "soon-8:visibility.hide" },
+    "start-9": { "from": "car:vehicle-body.entered", "to": "gate-9:visibility.hide" },
+    "start-soon-9": { "from": "car:vehicle-body.entered", "to": "soon-9:visibility.hide" },
+    "start-domino-1": { "from": "car:vehicle-body.entered", "to": "domino-1:reset.play" },
+    "again-domino-1": { "from": "gate-7:area.entered", "to": "domino-1:reset.play" },
+    "start-domino-2": { "from": "car:vehicle-body.entered", "to": "domino-2:reset.play" },
+    "again-domino-2": { "from": "gate-7:area.entered", "to": "domino-2:reset.play" },
+    "start-domino-3": { "from": "car:vehicle-body.entered", "to": "domino-3:reset.play" },
+    "again-domino-3": { "from": "gate-7:area.entered", "to": "domino-3:reset.play" },
+    "start-domino-4": { "from": "car:vehicle-body.entered", "to": "domino-4:reset.play" },
+    "again-domino-4": { "from": "gate-7:area.entered", "to": "domino-4:reset.play" },
+    "start-domino-5": { "from": "car:vehicle-body.entered", "to": "domino-5:reset.play" },
+    "again-domino-5": { "from": "gate-7:area.entered", "to": "domino-5:reset.play" },
+    "start-domino-6": { "from": "car:vehicle-body.entered", "to": "domino-6:reset.play" },
+    "again-domino-6": { "from": "gate-7:area.entered", "to": "domino-6:reset.play" },
+    "start-domino-7": { "from": "car:vehicle-body.entered", "to": "domino-7:reset.play" },
+    "again-domino-7": { "from": "gate-7:area.entered", "to": "domino-7:reset.play" },
+    "start-domino-8": { "from": "car:vehicle-body.entered", "to": "domino-8:reset.play" },
+    "again-domino-8": { "from": "gate-7:area.entered", "to": "domino-8:reset.play" },
+    "start-domino-9": { "from": "car:vehicle-body.entered", "to": "domino-9:reset.play" },
+    "again-domino-9": { "from": "gate-7:area.entered", "to": "domino-9:reset.play" },
+    "start-domino-10": { "from": "car:vehicle-body.entered", "to": "domino-10:reset.play" },
+    "again-domino-10": { "from": "gate-7:area.entered", "to": "domino-10:reset.play" },
+    "start-domino-11": { "from": "car:vehicle-body.entered", "to": "domino-11:reset.play" },
+    "again-domino-11": { "from": "gate-7:area.entered", "to": "domino-11:reset.play" },
+    "start-domino-12": { "from": "car:vehicle-body.entered", "to": "domino-12:reset.play" },
+    "again-domino-12": { "from": "gate-7:area.entered", "to": "domino-12:reset.play" },
+    "start-ball-1": { "from": "car:vehicle-body.entered", "to": "ball-1:reset.play" },
+    "again-ball-1": { "from": "gate-1:area.entered", "to": "ball-1:reset.play" },
+    "start-ball-2": { "from": "car:vehicle-body.entered", "to": "ball-2:reset.play" },
+    "again-ball-2": { "from": "gate-7:area.entered", "to": "ball-2:reset.play" },
+    "start-ball-3": { "from": "car:vehicle-body.entered", "to": "ball-3:reset.play" },
+    "again-ball-3": { "from": "gate-7:area.entered", "to": "ball-3:reset.play" }
+  }
+}

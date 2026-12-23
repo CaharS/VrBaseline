@@ -2718,16 +2718,91 @@
         }
       }
     },
+    "item-rc-car": {
+      "template": "rc-car",
+      "position": [3.421, 0.005, 35.894],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-rc-car": {
+      "template": "sign",
+      "position": [3.94, 1.55, 35.894],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "RC car",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-rc-car": {
+      "template": "sign",
+      "position": [3.88, 2.65, 36.319],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [1.6, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "RC car",
+                "size": 0.13,
+                "width": 1.54,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+                "size": 0.075,
+                "width": 1.54,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "pedestal-sign": {
       "template": "static",
-      "position": [3.425, 0.425, 36.169],
+      "position": [-3.425, 0.425, 36.3],
       "size": [0.45, 0.85, 1.1],
       "color": "#33373D"
     },
     "item-sign": {
       "template": "sign",
-      "position": [3.425, 1.105, 36.169],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.425, 1.105, 36.3],
+      "rotation": [0.0, 90.0, 0.0],
       "children": {
         "words": {
           "position": [0.0, 0.0, 0.012],
@@ -2746,8 +2821,8 @@
     },
     "label-sign": {
       "template": "sign",
-      "position": [3.94, 1.855, 36.169],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.855, 36.3],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2781,8 +2856,8 @@
     },
     "board-sign": {
       "template": "sign",
-      "position": [3.88, 2.65, 36.319],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.88, 2.65, 36.45],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2816,13 +2891,13 @@
     },
     "item-mirror": {
       "template": "mirror",
-      "position": [-3.435, 1.055, 36.45],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [3.435, 1.055, 39.119],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-mirror": {
       "template": "sign",
-      "position": [-3.94, 1.55, 37.725],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 40.394],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2856,8 +2931,8 @@
     },
     "board-mirror": {
       "template": "sign",
-      "position": [-3.88, 2.65, 36.925],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.88, 2.65, 39.594],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [2.55, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2891,11 +2966,11 @@
     },
     "item-hover-platform": {
       "template": "hover-platform",
-      "position": [0.0, 0.05, 46.4]
+      "position": [0.0, 0.05, 49.069]
     },
     "label-hover-platform": {
       "template": "sign",
-      "position": [-2.2, 1.4, 46.4],
+      "position": [-2.2, 1.4, 49.069],
       "rotation": [0.0, 180.0, 0.0],
       "size": [1.4, 0.6, 0.02],
       "solid": false,
@@ -2930,20 +3005,20 @@
     },
     "floor": {
       "template": "static",
-      "position": [0.0, -0.1, 30.7],
-      "size": [24.0, 0.2, 67.4],
+      "position": [0.0, -0.1, 32.034],
+      "size": [24.0, 0.2, 70.069],
       "color": "#A9B1BA"
     },
     "wall-left": {
       "template": "static",
-      "position": [-4.1, 1.6, 18.7],
-      "size": [0.2, 3.2, 43.4],
+      "position": [-4.1, 1.6, 20.034],
+      "size": [0.2, 3.2, 46.069],
       "color": "#E1E5E9"
     },
     "wall-right": {
       "template": "static",
-      "position": [4.1, 1.6, 18.7],
-      "size": [0.2, 3.2, 43.4],
+      "position": [4.1, 1.6, 20.034],
+      "size": [0.2, 3.2, 46.069],
       "color": "#E1E5E9"
     },
     "wall-back": {

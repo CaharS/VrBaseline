@@ -129,7 +129,7 @@ namespace VrBaseline.Experiences
         {
             body.mass = Mathf.Max(0.001f, data.mass);
             // A vehicle steers itself, and a mechanism is moved, not rolled.
-            if (data.eco && !body.isKinematic && !body.TryGetComponent(out Vehicle _))
+            if (data.eco && !body.isKinematic && !body.TryGetComponent(out IDrivable _))
                 body.gameObject.AddComponent<EcoMotion>();
         }
 
@@ -142,7 +142,7 @@ namespace VrBaseline.Experiences
                 if (!entry.Value.enabled || !BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition))
                     continue;
                 Type type = definition.ComponentType;
-                if (typeof(Vehicle).IsAssignableFrom(type) || typeof(Mechanism).IsAssignableFrom(type))
+                if (typeof(IDrivable).IsAssignableFrom(type) || typeof(Mechanism).IsAssignableFrom(type))
                     return false;
                 loose |= typeof(Grabbable).IsAssignableFrom(type) || typeof(PhysicalBody).IsAssignableFrom(type);
             }
