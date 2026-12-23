@@ -1,0 +1,62 @@
+using UnityEngine;
+
+namespace VrBaseline.Authoring
+{
+    // The lines things snap to, around whatever is being moved. They belong to the world and fade out.
+    public static class EditGrid
+    {
+        const int Lines = 8;
+        // Lines closer together than this, as seen by the eye, would only be a haze.
+        const float ClosestLines = 0.015f;
+        const float Room = 1.4f;
+
+        static readonly int[] s_Multiples = { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 };
+        static readonly Color32 s_Color = new Color32(6, 40, 165, 235);
+
+        // At is on the plane, which is across the axis called normal. Reach: how far the thing extends around it.
+        public static void Draw(EditOverlay overlay, Vector3 eye, Vector3 at, int normal, float reach, float step)
+        {
+            float cell = CellFor(step, Vector3.Distance(eye, at), reach);
+            int first = normal == 0 ? 1 : 0;
+            int second = normal == 2 ? 1 : 2;
+            Rule(overlay, at, first, second, cell);
+            Rule(overlay, at, second, first, cell);
+        }
+
+        // Every line, or only each second, fifth and so on.
+        public static float CellFor(float step, float distance, float reach)
+        {
+            float cell = step;
+            for (int i = 0; i < s_Multiples.Length; i++)
+            {
+                cell = step * s_Multiples[i];
+                if (cell >= distance * ClosestLines && cell * Lines >= reach * Room)
+                    break;
+            }
+            return cell;
+        }
+
+        // Lines in the direction of one axis, side by side along the other.
+        static void Rule(EditOverlay overlay, Vector3 at, int along, int across, float cell)
+        {
+            float middle = Mathf.Round(at[across] / cell);
+            float radius = cell * (Lines + 0.5f);
+            for (int i = -Lines; i <= Lines; i++)
+            {
+                Vector3 centre = at;
+                centre[across] = (middle + i) * cell;
+                float beside = Mathf.Abs(centre[across] - at[across]) / radius;
+                if (beside >= 1f)
+                    continue;
+                float half = radius * Mathf.Sqrt(1f - beside * beside);
+                Color32 color = s_Color;
+                color.a = (byte)(color.a * (1f - beside * beside));
+                Vector3 end = centre;
+                end[along] += half;
+                overlay.AddFading(centre, end, color);
+                end[along] -= 2f * half;
+                overlay.AddFading(centre, end, color);
+            }
+        }
+    }
+}

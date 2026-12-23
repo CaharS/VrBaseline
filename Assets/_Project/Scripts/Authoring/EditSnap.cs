@@ -14,16 +14,31 @@ namespace VrBaseline.Authoring
         // Seen from ten times as far, hands are ten times as rough.
         const float StepPerView = 0.025f;
 
-        static readonly float[] s_Steps = { 0.05f, 0.1f, 0.25f, 0.5f, 1f, 2.5f };
+        static readonly float[] s_Steps = { 0.01f, 0.02f, 0.05f, 0.1f, 0.25f, 0.5f, 1f, 2.5f };
+        // The finer ones are only for who chooses them.
+        const int FinestByItself = 2;
 
+        // Until the player chooses another one.
         public static float StepFor(float viewScale)
         {
-            for (int i = 0; i < s_Steps.Length; i++)
+            for (int i = FinestByItself; i < s_Steps.Length; i++)
             {
                 if (s_Steps[i] >= viewScale * StepPerView * 0.99f)
                     return s_Steps[i];
             }
             return s_Steps[s_Steps.Length - 1];
+        }
+
+        // The next finer (-1) or coarser (+1) one; the last one stays.
+        public static float NextStep(float step, int direction)
+        {
+            int nearest = 0;
+            for (int i = 1; i < s_Steps.Length; i++)
+            {
+                if (Mathf.Abs(s_Steps[i] - step) < Mathf.Abs(s_Steps[nearest] - step))
+                    nearest = i;
+            }
+            return s_Steps[Mathf.Clamp(nearest + direction, 0, s_Steps.Length - 1)];
         }
 
         public static float Length(float length, float step) =>
@@ -59,6 +74,25 @@ namespace VrBaseline.Authoring
                 KeepOrRound(start.x, now.x, step, kept),
                 KeepOrRound(start.y + startLowest, now.y + lowest, step, kept) - lowest,
                 KeepOrRound(start.z, now.z, step, kept));
+        }
+
+        // On one axis, from start: to the lines of the grid, but not before it is clearly moved.
+        public static float Along(float start, float moved, float step) =>
+            step > 0f ? KeepOrRound(start, start + moved, step, step * 0.5f) : start + moved;
+
+        // The first line of the grid below (-1) or above (+1).
+        public static float NextLine(float value, float step, int direction)
+        {
+            const float almost = 0.001f;
+            return (direction > 0 ? Mathf.Floor(value / step + almost) + 1f : Mathf.Ceil(value / step - almost) - 1f) * step;
+        }
+
+        // How far below the position the lowest point is (negative), in a box along the axes of the rotation.
+        public static float Lowest(in Bounds bounds, Quaternion rotation)
+        {
+            Vector3 up = Quaternion.Inverse(rotation) * Vector3.up;
+            Vector3 extents = bounds.extents;
+            return Vector3.Dot(up, bounds.center) - Mathf.Abs(up.x) * extents.x - Mathf.Abs(up.y) * extents.y - Mathf.Abs(up.z) * extents.z;
         }
 
         static float KeepOrRound(float start, float now, float step, float kept)

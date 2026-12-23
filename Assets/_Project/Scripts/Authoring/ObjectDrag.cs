@@ -120,12 +120,6 @@ namespace VrBaseline.Authoring
             Factor *= factor;
         }
 
-        float Lowest(Quaternion rotation, float factor)
-        {
-            Vector3 up = Quaternion.Inverse(rotation) * Vector3.up;
-            Vector3 extents = _bounds.extents;
-            float half = Mathf.Abs(up.x) * extents.x + Mathf.Abs(up.y) * extents.y + Mathf.Abs(up.z) * extents.z;
-            return (Vector3.Dot(up, _bounds.center) - half) * factor;
-        }
+        float Lowest(Quaternion rotation, float factor) => EditSnap.Lowest(_bounds, rotation) * factor;
     }
 }

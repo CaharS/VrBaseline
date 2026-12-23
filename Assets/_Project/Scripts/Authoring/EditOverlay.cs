@@ -6,11 +6,14 @@ using Object = UnityEngine.Object;
 
 namespace VrBaseline.Authoring
 {
-    // Boxes around objects and the handles on them, drawn as one mesh. Lines look equally thin from anywhere.
+    // Boxes around objects, the handles and arrows on them and the grid, drawn as one mesh. Lines look equally thin from anywhere.
     public sealed class EditOverlay : IDisposable
     {
         const float LineWidth = 0.0018f;
         const float HandleSize = 0.011f;
+        const float ArrowThickness = 2.5f;
+        const int TipCorners = 6;
+        const float TipRadius = 1.4f;
         const int StartCorners = 24;
         const float StartRadius = 0.35f;
         const float StartHeight = 1.7f;
@@ -98,6 +101,42 @@ namespace VrBaseline.Authoring
             AddFaces(first);
         }
 
+        // Size is that of a cube seen from the same place.
+        public void AddArrow(Vector3 origin, Vector3 direction, float length, float size, Color32 color)
+        {
+            Vector3 end = origin + direction * length;
+            Vector3 neck = end - direction * (size * MoveArrows.TipLength);
+            AddLine(origin, neck, color, ArrowThickness);
+            Vector3 side = Vector3.Cross(direction, Mathf.Abs(direction.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+            int first = _vertices.Count;
+            Add(end, color);
+            Add(neck, color);
+            for (int i = 0; i < TipCorners; i++)
+                Add(neck + Quaternion.AngleAxis(i * 360f / TipCorners, direction) * side * (size * TipRadius), color);
+            for (int i = 0; i < TipCorners; i++)
+            {
+                int corner = first + 2 + i;
+                int next = first + 2 + (i + 1) % TipCorners;
+                AddTriangle(first, corner, next);
+                AddTriangle(first + 1, next, corner);
+            }
+        }
+
+        void AddTriangle(int a, int b, int c)
+        {
+            _triangles.Add(a);
+            _triangles.Add(b);
+            _triangles.Add(c);
+        }
+
+        // Gone at its far end.
+        public void AddFading(Vector3 from, Vector3 to, Color32 color)
+        {
+            Color32 end = color;
+            end.a = 0;
+            AddPiece(from, to, to - from, color, end, 1f);
+        }
+
         public void End()
         {
             _mesh.Clear();
@@ -109,7 +148,7 @@ namespace VrBaseline.Authoring
             _target.SetActive(_vertices.Count > 0);
         }
 
-        void AddLine(Vector3 from, Vector3 to, Color32 color)
+        void AddLine(Vector3 from, Vector3 to, Color32 color, float thickness = 1f)
         {
             Vector3 along = to - from;
             if (along.sqrMagnitude < 1e-10f)
@@ -119,27 +158,27 @@ namespace VrBaseline.Authoring
             if (nearest > 0.02f && nearest < 0.98f)
             {
                 Vector3 middle = from + along * nearest;
-                AddPiece(from, middle, along, color);
-                AddPiece(middle, to, along, color);
+                AddPiece(from, middle, along, color, color, thickness);
+                AddPiece(middle, to, along, color, color, thickness);
             }
             else
             {
-                AddPiece(from, to, along, color);
+                AddPiece(from, to, along, color, color, thickness);
             }
         }
 
-        void AddPiece(Vector3 from, Vector3 to, Vector3 along, Color32 color)
+        void AddPiece(Vector3 from, Vector3 to, Vector3 along, Color32 color, Color32 endColor, float thickness)
         {
             Vector3 side = Vector3.Cross(along, Mathf.Abs(along.y) > along.magnitude * 0.9f ? Vector3.right : Vector3.up).normalized;
             Vector3 up = Vector3.Cross(along, side).normalized;
-            float start = LineWidth * 0.5f * Vector3.Distance(_eye, from);
-            float end = LineWidth * 0.5f * Vector3.Distance(_eye, to);
+            float start = LineWidth * 0.5f * thickness * Vector3.Distance(_eye, from);
+            float end = LineWidth * 0.5f * thickness * Vector3.Distance(_eye, to);
             int first = _vertices.Count;
             for (int i = 0; i < 8; i++)
             {
                 bool far = (i & 4) != 0;
                 Vector3 offset = side * ((i & 1) != 0 ? 1f : -1f) + up * ((i & 2) != 0 ? 1f : -1f);
-                Add((far ? to : from) + offset * (far ? end : start), color);
+                Add((far ? to : from) + offset * (far ? end : start), far ? endColor : color);
             }
             AddFaces(first);
         }

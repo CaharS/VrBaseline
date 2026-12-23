@@ -19,6 +19,8 @@ namespace VrBaseline.Authoring
         const float RowHeight = 36f;
         const float FontSize = 16f;
         const float SmallFontSize = 14f;
+        const float ModeWidth = 68f;
+        const float StepWidth = 36f;
         const float BudgetHeight = 20f;
         const float BudgetFontSize = 13f;
         public const float Height = Padding * 2f + (RowHeight + Gap) * RowCount + BudgetHeight;
@@ -70,10 +72,15 @@ namespace VrBaseline.Authoring
             for (int i = 0; i < _modes.Length; i++)
             {
                 TravelMode mode = TravelMode.Walk + i;
-                _modes[i] = PanelUi.CreateButton(canvas, s_ModeNames[i], s_ModeNames[i], Cell(i, y), FontSize, () => navigation.SetMode(mode));
+                _modes[i] = PanelUi.CreateButton(canvas, s_ModeNames[i], s_ModeNames[i],
+                    new Rect(Padding + i * (ModeWidth + Gap), y, ModeWidth, RowHeight), FontSize, () => navigation.SetMode(mode));
             }
-            _snap = PanelUi.CreateButton(canvas, "Snap", "", Cell(3, y), FontSize, tools.ToggleSnap);
+            float snap = Padding + _modes.Length * (ModeWidth + Gap);
+            float last = Width - Padding - StepWidth;
+            CreateStep(canvas, "Finer", "-", snap, y, () => tools.ChangeStep(-1));
+            _snap = PanelUi.CreateButton(canvas, "Snap", "", new Rect(snap + StepWidth + 2f, y, last - snap - StepWidth - 4f, RowHeight), FontSize, tools.ToggleSnap);
             _snapLabel = _snap.GetComponentInChildren<TextMeshProUGUI>();
+            CreateStep(canvas, "Coarser", "+", last, y, () => tools.ChangeStep(1));
 
             y += RowHeight + Gap;
             _undo = PanelUi.CreateButton(canvas, "Undo", "Undo", Cell(0, y), FontSize, tools.Undo);
@@ -104,6 +111,9 @@ namespace VrBaseline.Authoring
             _moving = CreateBudget(canvas, "Moving", 1, y, () => tools.Say("Objects that fall and get pushed while playing"));
             _drawn = CreateBudget(canvas, "Drawn", 2, y, () => tools.Say("How much there is to draw from this place while playing"));
         }
+
+        static void CreateStep(RectTransform canvas, string name, string label, float x, float y, UnityEngine.Events.UnityAction onPress) =>
+            PanelUi.CreateButton(canvas, name, label, new Rect(x, y, StepWidth, RowHeight), FontSize, onPress);
 
         static TextMeshProUGUI CreateBudget(RectTransform canvas, string name, int column, float y, Action onHover)
         {

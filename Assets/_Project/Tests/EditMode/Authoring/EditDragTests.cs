@@ -196,9 +196,9 @@ namespace VrBaseline.Tests.Authoring
         public void BeamFindsThePlaceOnTheLine()
         {
             var ray = new Ray(new Vector3(3f, 0f, -5f), Vector3.forward);
-            Assert.IsTrue(ObjectStretch.TryAlongLine(Vector3.zero, Vector3.right, ray, out float distance));
+            Assert.IsTrue(HandlePull.TryAlongLine(Vector3.zero, Vector3.right, ray, out float distance));
             Assert.AreEqual(3f, distance, 1e-4f);
-            Assert.IsFalse(ObjectStretch.TryAlongLine(Vector3.zero, Vector3.forward, ray, out _));
+            Assert.IsFalse(HandlePull.TryAlongLine(Vector3.zero, Vector3.forward, ray, out _));
         }
 
         static Vector3 Held(Pose hand, float ahead) => hand.position + hand.rotation * Vector3.forward * ahead;

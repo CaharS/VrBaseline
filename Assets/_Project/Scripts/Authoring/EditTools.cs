@@ -29,6 +29,8 @@ namespace VrBaseline.Authoring
         const int MostBoxes = 60;
         // On things that look smaller than this many handles, the handles would be all there is.
         const float FewestHandles = 6f;
+        // Times the distance to it. Where a ray runs almost along an arrow, it would go on for ever.
+        const float FarthestPull = 10f;
 
         static readonly Color s_BeamColor = new Color(1f, 1f, 1f, 0.35f);
         static readonly Color32 s_TargetColor = new Color32(255, 255, 255, 150);
@@ -39,6 +41,7 @@ namespace VrBaseline.Authoring
         static readonly Color32 s_HandleColor = new Color32(235, 238, 242, 255);
         static readonly Color32 s_PartColor = new Color32(80, 200, 255, 255);
         static readonly Color32 s_StartColor = new Color32(90, 220, 130, 255);
+        static readonly Color32[] s_AxisColors = { new Color32(225, 40, 40, 255), new Color32(50, 185, 40, 255), new Color32(35, 100, 245, 255) };
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] ExperienceLoader _loader;
@@ -72,8 +75,9 @@ namespace VrBaseline.Authoring
         Bounds _markedBounds;
 
         ObjectDrag _drag;
-        ObjectStretch _stretch;
-        // The hand that carries or stretches, and the one that joined it.
+        // By a cube or an arrow.
+        HandlePull _pull;
+        // The hand that carries or pulls, and the one that joined it.
         EditHand _lead;
         EditHand _helper;
         // Where the carried object is when snapped.
@@ -81,8 +85,11 @@ namespace VrBaseline.Authoring
         float _landingFactor;
         // Points at a panel, so it is not a tool.
         EditHand _onPanel;
-        bool _stretchesByTouch;
+        bool _pullsByTouch;
         float _pullStart;
+        // Chosen by the player, one for life size and one for the model. 0 follows the view.
+        float _step;
+        float _modelStep;
 
         // The selection, the last step or the snapping is different now.
         public event Action Changed;
@@ -90,7 +97,7 @@ namespace VrBaseline.Authoring
         // Loose things fall and get pushed.
         public bool HasPhysics => _physics != null && _physics.IsOn;
         public bool Snaps { get; private set; } = true;
-        public float SnapStep => EditSnap.StepFor(_navigation.ViewScale);
+        public float SnapStep => ChosenStep > 0f ? ChosenStep : EditSnap.StepFor(_navigation.ViewScale);
         // The trigger adds to the selection instead of starting a new one.
         public bool SelectsSeveral { get; private set; }
         public bool HasSelection => _selection.Count > 0;
@@ -104,13 +111,14 @@ namespace VrBaseline.Authoring
         {
             get
             {
-                if (_stretch != null)
-                    return _stretch.IsSingle ? _stretch.Size : _selection.Bounds.size * _stretch.Factor;
-                return _selection.Bounds.size * (_drag != null ? _landingFactor : 1f);
+                if (_pull is ObjectStretch stretch && stretch.IsSingle)
+                    return stretch.Size;
+                return _selection.Bounds.size * (_drag != null ? _landingFactor : _pull != null ? _pull.Factor : 1f);
             }
         }
 
         float Step => Snaps ? SnapStep : 0f;
+        ref float ChosenStep => ref (_navigation.Mode == TravelMode.Miniature ? ref _modelStep : ref _step);
 
         void Awake() => _physics = new EditPhysics(_loader);
 
@@ -173,12 +181,12 @@ namespace VrBaseline.Authoring
             float scale = _navigation.ViewScale;
             _onPanel = !_pointer.PointsAtPanel && !_pointer.HasQuestion ? null : _pointer.PanelsOnRight ? _left : _right;
             _pointer.ShowBeam(_onPanel != null);
-            if (HasPhysics && _drag == null && _stretch == null)
+            if (HasPhysics && _drag == null && _pull == null)
                 _selection.Measure();
 
             Aim(_left, scale);
             Aim(_right, scale);
-            if (_drag != null || _stretch != null)
+            if (_drag != null || _pull != null)
                 Work(scale);
             Press(_left, _right);
             Press(_right, _left);
@@ -196,7 +204,7 @@ namespace VrBaseline.Authoring
             _overlay.Begin(eye);
             SpawnData start = _document.Data.spawn;
             _overlay.AddStart(start.position, start.facing, s_StartColor);
-            if (_drag == null && _stretch == null)
+            if (_drag == null && _pull == null)
             {
                 AddTarget(_left);
                 if (_right.Target != _left.Target)
@@ -204,16 +212,19 @@ namespace VrBaseline.Authoring
             }
             if (_selection.Count > 0)
             {
-                if (_stretch != null && _stretch.IsSingle)
-                    _overlay.AddBox(_selection.ToWorld, new Bounds(_selection.Bounds.center, _stretch.Size), s_SelectedColor);
+                AddGrid(eye);
+                if (_pull is ObjectStretch stretch && stretch.IsSingle)
+                    _overlay.AddBox(_selection.ToWorld, new Bounds(_selection.Bounds.center, stretch.Size), s_SelectedColor);
                 else if (_helper != null)
                     _overlay.AddBox(Matrix4x4.TRS(_landing.position, _landing.rotation, Vector3.one * _landingFactor), _selection.Bounds, s_SelectedColor);
                 else
                     _overlay.AddBox(_selection.ToWorld, _selection.Bounds, s_SelectedColor);
                 for (int i = 0; _selection.Count > 1 && i < _selection.Count && i < MostBoxes; i++)
                     _overlay.AddBox(_selection.ObjectAt(i).transform.localToWorldMatrix, _selection.BoundsAt(i), s_MemberColor);
-                if (_drag == null && _stretch == null)
+                if (_drag == null && _pull == null)
                     AddHandles(eye);
+                if (_drag == null)
+                    AddArrows(eye, scale);
             }
             AddMarked();
             AddRemoved(_left);
@@ -244,7 +255,7 @@ namespace VrBaseline.Authoring
                 found = hit.collider;
                 hand.Distance = hit.distance;
             }
-            hand.Handle = _selection.Count > 0 && _drag == null && _stretch == null ? FindHandle(hand, scale) : -1;
+            hand.Handle = _selection.Count > 0 && _drag == null && _pull == null ? FindHandle(hand, scale) : -1;
 
             if (found == hand.TargetCollider && (found == null || hand.Target != null))
                 return;
@@ -285,29 +296,72 @@ namespace VrBaseline.Authoring
         {
             Matrix4x4 toWorld = _selection.ToWorld;
             Vector3 eye = _head.position;
-            Ray ray = hand.Ray;
             int found = -1;
-            float best = float.MaxValue;
             // Beside a handle the trigger is for the objects when it picks them one by one.
-            float reach = SelectsSeveral ? 1f : 2f;
-            for (int i = 0; i < 6; i++)
+            float best = SelectsSeveral ? 1f : 2f;
+            for (int i = 0; i < ObjectStretch.HandleCount; i++)
             {
                 Vector3 position = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, i));
                 float size = EditOverlay.HandleSizeAt(Vector3.Distance(eye, position));
-                if (!HasHandle(i, size))
+                if (HasHandle(i, size) && IsCloser(hand, position, size, scale, ref best))
+                    found = i;
+            }
+            if (!TryMeasureArrows(eye, scale, out float length, out float arrowSize))
+                return found;
+            Vector3 origin = _selection.Pose.position;
+            for (int i = 0; i < MoveArrows.Count; i++)
+            {
+                if (IsCloser(hand, MoveArrows.Tip(origin, i, length, arrowSize), arrowSize, scale, ref best))
+                    found = ObjectStretch.HandleCount + i;
+            }
+            // Nothing with an end to hold was hit, so it may be one of the lines.
+            for (int i = 0; i < MoveArrows.Count && found < 0 && !SelectsSeveral; i++)
+            {
+                if (MoveArrows.MissShaft(hand.Ray, origin, i, length, out float distance) > arrowSize)
                     continue;
-                Vector3 offset = position - ray.origin;
-                float along = Vector3.Dot(offset, ray.direction);
-                float touch = offset.magnitude;
-                float miss = touch <= TouchRadius * scale ? 0f : along > 0f ? (offset - ray.direction * along).magnitude / size : float.MaxValue;
-                if (miss > reach || miss >= best)
-                    continue;
-                best = miss;
-                found = i;
-                hand.Touches |= miss == 0f;
-                hand.Distance = hand.Touches ? 0f : along;
+                found = ObjectStretch.HandleCount + i;
+                hand.Distance = hand.Touches ? 0f : distance;
             }
             return found;
+        }
+
+        // Best is by how many sizes the ray misses, below 0 for what the hand itself is at.
+        static bool IsCloser(EditHand hand, Vector3 position, float size, float scale, ref float best)
+        {
+            Ray ray = hand.Ray;
+            Vector3 offset = position - ray.origin;
+            float along = Vector3.Dot(offset, ray.direction);
+            float touch = offset.magnitude / (TouchRadius * scale);
+            bool touches = touch <= 1f;
+            float miss = touches ? touch - 1f : along > 0f ? (offset - ray.direction * along).magnitude / size : float.MaxValue;
+            if (miss >= best)
+                return false;
+            best = miss;
+            hand.Touches |= touches;
+            hand.Distance = hand.Touches ? 0f : along;
+            return true;
+        }
+
+        // False while there are none. As long as it takes to end beyond the cubes; the size is that of a cube there.
+        bool TryMeasureArrows(Vector3 eye, float scale, out float length, out float size)
+        {
+            Vector3 origin = _selection.Pose.position;
+            float distance = Vector3.Distance(eye, origin);
+            length = MoveArrows.LengthAt(distance, scale);
+            size = EditOverlay.HandleSizeAt(distance);
+            // The trigger takes a single one out again while it picks them one by one.
+            if (_selection.Count == 0 || SelectsSeveral && _selection.Count == 1)
+                return false;
+            Matrix4x4 toWorld = _selection.ToWorld;
+            // Twice: beyond one cube there can be the next.
+            for (int i = 0; i < ObjectStretch.HandleCount * 2; i++)
+            {
+                int handle = i % ObjectStretch.HandleCount;
+                Vector3 cube = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, handle));
+                if (HasHandle(handle, EditOverlay.HandleSizeAt(Vector3.Distance(eye, cube))))
+                    length = MoveArrows.Past(cube - origin, length, size);
+            }
+            return true;
         }
 
         // Flat things have no thickness to change. While picking several, a single one has none at all: they would
@@ -336,7 +390,7 @@ namespace VrBaseline.Authoring
                     Join(hand);
                 return;
             }
-            if (_stretch != null)
+            if (_pull != null)
                 return;
 
             // Pressed together, the grip wins.
@@ -344,7 +398,7 @@ namespace VrBaseline.Authoring
             if (grip && other.HoldsSpace)
                 Hold(hand);
             else if (trigger && hand.Handle >= 0)
-                StartStretch(hand);
+                StartPull(hand);
             else if (trigger)
                 Choose(hand);
             else if (hand.Handle >= 0 || hand.Target != null && CanCarry(hand))
@@ -466,13 +520,15 @@ namespace VrBaseline.Authoring
             hand.Buzz(0.3f);
         }
 
-        void StartStretch(EditHand hand)
+        void StartPull(EditHand hand)
         {
             Catch();
             ExperienceObject single = _selection.Single;
-            _stretch = new ObjectStretch(_selection.Pose, _selection.Bounds, single != null ? single.Data : null, hand.Handle);
+            _pull = hand.Handle < ObjectStretch.HandleCount
+                ? new ObjectStretch(_selection.Pose, _selection.Bounds, single != null ? single.Data : null, hand.Handle)
+                : (HandlePull)new ObjectMove(_selection.Pose, _selection.Bounds, hand.Handle - ObjectStretch.HandleCount);
             Take(hand);
-            _stretchesByTouch = hand.Touches;
+            _pullsByTouch = hand.Touches;
             _pullStart = 0f;
             TryPull(out _pullStart);
         }
@@ -488,7 +544,7 @@ namespace VrBaseline.Authoring
             if (_drag != null)
                 Carry(scale);
             else if (_lead.TriggerHeld)
-                Stretch();
+                Pull();
             else
                 LetGo();
         }
@@ -534,21 +590,26 @@ namespace VrBaseline.Authoring
         static float Push(float stick) =>
             Mathf.Abs(stick) < StickDeadZone ? 0f : (stick - Mathf.Sign(stick) * StickDeadZone) / (1f - StickDeadZone);
 
-        void Stretch()
+        void Pull()
         {
             if (!TryPull(out float pull))
                 return;
-            _stretch.Pull(pull - _pullStart, Step);
-            _selection.Show(_stretch.Pose, _stretch.Factor);
-            if (_stretch.IsSingle)
-                _selection.Single.transform.Find(ObjectBuilder.ShapeName).localScale = ObjectBuilder.ScaleFor(_selection.Single.Data.shape, _stretch.Size);
+            float most = FarthestPull * Mathf.Max(_navigation.ViewScale, Vector3.Distance(_lead.Pose.position, _pull.Origin));
+            Vector3 before = _pull.Pose.position;
+            _pull.Pull(Mathf.Clamp(pull - _pullStart, -most, most), Step);
+            _selection.Show(_pull.Pose, _pull.Factor);
+            if (_pull is ObjectStretch stretch && stretch.IsSingle)
+                _selection.Single.transform.Find(ObjectBuilder.ShapeName).localScale = ObjectBuilder.ScaleFor(_selection.Single.Data.shape, stretch.Size);
+            // Each line of the grid can be felt.
+            if (Snaps && _pull is ObjectMove && _pull.Pose.position != before)
+                _lead.Buzz(0.15f);
         }
 
         bool TryPull(out float pull)
         {
-            if (!_stretchesByTouch)
-                return ObjectStretch.TryAlongLine(_stretch.Origin, _stretch.Direction, _lead.Ray, out pull);
-            pull = Vector3.Dot(_lead.Pose.position - _stretch.Origin, _stretch.Direction);
+            if (!_pullsByTouch)
+                return HandlePull.TryAlongLine(_pull.Origin, _pull.Direction, _lead.Ray, out pull);
+            pull = Vector3.Dot(_lead.Pose.position - _pull.Origin, _pull.Direction);
             return true;
         }
 
@@ -570,13 +631,14 @@ namespace VrBaseline.Authoring
                 ShowDrag();
             }
             ObjectDrag drag = _drag;
-            ObjectStretch stretch = _stretch;
+            HandlePull pull = _pull;
             Drop();
-            if (_selection.Count == 0 || drag == null && stretch == null)
+            if (_selection.Count == 0 || drag == null && pull == null)
                 return;
 
             float factor = _selection.Factor;
             bool turned = drag != null && Quaternion.Angle(drag.Start.rotation, _selection.Pose.rotation) > 0.02f;
+            var stretch = pull as ObjectStretch;
             bool resized = factor != 1f || stretch != null && stretch.IsSingle;
             _document.Change(_selection.Ids, (resized ? "Resize " : turned ? "Turn " : "Move ") + SelectedName, (id, data) =>
             {
@@ -595,7 +657,7 @@ namespace VrBaseline.Authoring
         {
             _physics.Release();
             _drag = null;
-            _stretch = null;
+            _pull = null;
             _lead = null;
             _helper = null;
             if (_rig != null)
@@ -628,6 +690,14 @@ namespace VrBaseline.Authoring
         public void ToggleSnap()
         {
             Snaps = !Snaps;
+            Changed?.Invoke();
+        }
+
+        // Finer (-1) or coarser (+1). Choosing one also switches the snapping on.
+        public void ChangeStep(int direction)
+        {
+            ChosenStep = EditSnap.NextStep(SnapStep, direction);
+            Snaps = true;
             Changed?.Invoke();
         }
 
@@ -799,7 +869,7 @@ namespace VrBaseline.Authoring
         // What the trigger would take out of the selection.
         void AddRemoved(EditHand hand)
         {
-            if (!SelectsSeveral || _drag != null || _stretch != null || _sweeping != null && _sweepAdds)
+            if (!SelectsSeveral || _drag != null || _pull != null || _sweeping != null && _sweepAdds)
                 return;
             if (hand.Target != null && hand.Handle < 0 && hand.Target != _justAdded && _selection.Contains(hand.Target))
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, s_RemoveColor);
@@ -808,7 +878,7 @@ namespace VrBaseline.Authoring
         void AddHandles(Vector3 eye)
         {
             Matrix4x4 toWorld = _selection.ToWorld;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < ObjectStretch.HandleCount; i++)
             {
                 Vector3 position = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, i));
                 float size = EditOverlay.HandleSizeAt(Vector3.Distance(eye, position));
@@ -817,6 +887,36 @@ namespace VrBaseline.Authoring
                 bool aimed = _left.Handle == i || _right.Handle == i;
                 _overlay.AddHandle(position, _selection.Pose.rotation, aimed ? size * 1.4f : size, aimed ? s_SelectedColor : s_HandleColor);
             }
+        }
+
+        void AddArrows(Vector3 eye, float scale)
+        {
+            if (_pull is ObjectStretch || !TryMeasureArrows(eye, scale, out float length, out float size))
+                return;
+            for (int i = 0; i < MoveArrows.Count; i++)
+            {
+                if (_pull is ObjectMove move && move.Axis != i)
+                    continue;
+                int handle = ObjectStretch.HandleCount + i;
+                bool aimed = _pull != null || _left.Handle == handle || _right.Handle == handle;
+                _overlay.AddArrow(_selection.Pose.position, MoveArrows.Direction(i), length, aimed ? size * 1.4f : size,
+                    aimed ? Color32.Lerp(s_AxisColors[i], s_HandleColor, 0.5f) : s_AxisColors[i]);
+            }
+        }
+
+        // Under what is moved, or behind it while it goes up and down.
+        void AddGrid(Vector3 eye)
+        {
+            var move = _pull as ObjectMove;
+            if (!Snaps || _drag == null && move == null)
+                return;
+            Pose pose = _helper != null ? _landing : _selection.Pose;
+            float factor = _helper != null ? _landingFactor : _selection.Factor;
+            Vector3 at = pose.position;
+            at.y += EditSnap.Lowest(_selection.Bounds, pose.rotation) * factor;
+            Vector3 look = at - eye;
+            int normal = move == null || move.Axis != 1 ? 1 : Mathf.Abs(look.x) > Mathf.Abs(look.z) ? 0 : 2;
+            EditGrid.Draw(_overlay, eye, at, normal, LongestSide * factor * 0.5f, SnapStep);
         }
 
         void ShowBeam(EditHand hand, float scale)

@@ -440,8 +440,21 @@ namespace VrBaseline.Authoring
 
         void OnStep(int place, int direction)
         {
-            if (FieldAt(place) is SettingField field)
-                Write(field, ChangedBy(field, copy => field.Change(copy, direction)));
+            if (!(FieldAt(place) is SettingField field))
+                return;
+            bool onGrid = _tools.Snaps && !IsPart && _behaviour == null && field.Name == nameof(ObjectData.position);
+            Write(field, ChangedBy(field, copy =>
+            {
+                if (!onGrid)
+                {
+                    field.Change(copy, direction);
+                    return;
+                }
+                // To the lines objects snap to. Heights are those of the lowest point, which is not known here.
+                float step = _tools.SnapStep;
+                var number = (float)field.GetValue(copy);
+                field.SetNumber(copy, field.Axis == 1 ? number + direction * step : EditSnap.NextLine(number, step, direction));
+            }));
         }
 
         // The new value of a field after something was done to a copy.
