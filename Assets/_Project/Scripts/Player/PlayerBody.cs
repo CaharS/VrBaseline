@@ -8,7 +8,6 @@ namespace VrBaseline.Player
     {
         const string SavedKey = "BodyMeasures";
 
-        [SerializeField] PlayerRig _player;
         [SerializeField] Transform _rig;
         [SerializeField] Transform _head;
         [SerializeField] Transform _leftHand;
@@ -81,10 +80,9 @@ namespace VrBaseline.Player
         void Update()
         {
             Quaternion toRig = Quaternion.Inverse(_rig.rotation);
-            bool seated = _player.IsSeated || _player.Settings != null && _player.Settings.stance == Stance.Seated;
             _estimate.Move(_rig.InverseTransformPoint(_head.position), toRig * _head.rotation,
                 _rig.InverseTransformPoint(_leftHand.position), toRig * _leftHand.rotation,
-                _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, seated, Time.deltaTime);
+                _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, Time.deltaTime);
         }
     }
 }

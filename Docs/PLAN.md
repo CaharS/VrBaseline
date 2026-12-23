@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte denendi; geri bildirimle gelenler (T-poz ölçümü, ayna, lego eller, dönen sandalye) yapıldı, gözlük testi bekliyor. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar gözlük testi bekliyor, elin şekli seçilecek. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -335,17 +335,18 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Boy ve kol ölçülür:** ilk açılışta "ayakta dur, kollarını yana aç" denir. Duruş kendiliğinden tanınır, 1,2 saniye kıpırdamadan durmak yeter, kontrolcüler titreşir. Göz yüksekliğinden boy, iki bilek arasından kol uzunluğu çıkar. Kolları boyuna göre fazla uzun çıkan biri oturuyor demektir; boyu o zaman kollarından hesaplanır.
 - **Elle ayar:** bilek panelinin son sayfası "Body Measures": Automatic, Height, Arm length. Alttaki "Measure me" ölçümü yeniden açar. Bunlar oyuncunundur: bu bilgisayarda saklanır, deneyime ve geri almaya karışmaz.
 - **Ölçülmediyse** (Skip ya da Automatic) boy, ayakta en çok durulan göz yüksekliğinden öğrenilir, uzuvlar buna oranlanır. Gözlüğü başın üstüne kaldırmak birkaç saniye içinde unutulur, çömelmek ve yere bakmak boyu değiştirmez. Gözleri 1,35 m'nin altında başlayan biri kısa değil, oturuyor sayılır.
-- **Gövde** boynun altında asılıdır. Başı eğmek onu oynatmaz; çömelince hem alçalır hem öne eğilir (en çok 40°). Birkaç saniye alçakta kalan oturuyor sayılır ve sırtı yeniden dikleşir.
-- **Otururken bel yuvaları** kemerden uyluğun üstüne, 27 cm öne kayar; kemere bakmak için boynu kırmak gerekmez. Ayağa kalkınca geri gelir.
+- **Gövde** boynun altında asılıdır. Başı eğmek onu oynatmaz; çömelince hem alçalır hem öne eğilir (en çok 55°). Birkaç saniye alçakta kalıp karşıya bakan oturuyor sayılır ve sırtı yeniden dikleşir. Aşağı bakarak eğilen eğik kalır, yoksa kalça öne gelirdi.
+- **Bel yuvaları kemerden ayrılmaz.** Eğilince öne kaymaz, belle birlikte yatar (göğüs eğiminin %40'ı). Otururken uyluğun üstüne kaydırmak denendi, istenmedi.
 - **Yön, birlikte dönenden anlaşılır:** baş ve iki el birbirine göre sabit kalıp birlikte dönüyorsa (dönen sandalye, yerinde dönmek) gövde de aynı anda döner. Yalnız baş ya da yalnız eller dönerse dönmez.
 - **Kalan fark yavaş kapanır:** gövde başı 15° geriden izler. Önde tutulan eller göğsün yönünü belirler, iki yanda duran eller gövdeyi yerinde tutar. Aşağı bakarken ve el kalçadayken dönmez, yoksa sadak elden kaçar.
 - **Dirsek** ölçülmez, tahmin edilir: aşağı ve dışa sarkar, başparmağın ters yanında ve elin doğrultusunda durur. Bilinen on duruşta, bilek düzken gerçek yerinden en çok 12 cm sapar.
 - **Kol her zaman kontrolcüde biter.** Oyuncunun kolu uzunsa çizilen kol esner. Yalnız omuzdan 1,1 m'den uzaktaki kontrolcü bırakılmış sayılır ve kol yana sarkar. Bu sınır tahmin edilen boya bağlı değildir: öyleyken, oturan birinin tam uzattığı kol kayboluyordu. Duvara takılan elde kol da duvarın dışında kalır.
-- **Eller lego eli gibidir:** öne açık bir halka, ortasında kontrolcü. Kontrolcü ile düğmeleri görünür kalır. Aynadaki kafa da aynı dildedir.
+- **Eller** şimdilik sade koyu bir eldivendir. Lego eli gibi açık halka denendi, beğenilmedi; yerine geçecek şekil seçilecek.
+- **Aynadaki kafa** boyunsuz bir küredir, doğrudan omuzların üstünde durur. Silindir kafa ve boyun denendi, başı eğince saçma duruyordu.
 - **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır; aynada durur.
 - **Ayna** (`mirror`) Hub'da ve müzededir, raftan her deneyime konabilir. Görüntü duvarın arkasında hesaplanır, derinliği camın üstüne indirilir; böylece duvar onu örtmez, önünde duran nesneler örter. Yalnız en yakın ayna, 6 m'ye kadar çizilir.
 - **Ayaklar** şimdilik boynun altındadır, düşme eskisi gibi çalışır. Basan gerçek ayaklar 2. adımda gelir.
-- **Maliyet:** 1 çizim, 2.685 köşe, kare başına bellek ayırmaz. Aynanın karşısında 26 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
+- **Maliyet:** 1 çizim, 2.168 köşe, kare başına bellek ayırmaz. Aynanın karşısında 26 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -634,7 +635,7 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
-1. **Üst vücut (yapıldı, ikinci gözlük testi bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar, lego eller ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
+1. **Üst vücut (yapıldı, iki kez gözlükte denendi; elin şekli açık):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
 2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.

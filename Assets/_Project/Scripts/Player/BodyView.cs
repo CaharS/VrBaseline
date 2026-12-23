@@ -10,7 +10,6 @@ namespace VrBaseline.Player
     public class BodyView : MonoBehaviour
     {
         const float ElbowTime = 0.05f;
-        const float PelvisLean = 0.4f;
 
         static readonly int PartsId = Shader.PropertyToID("_Parts");
 
@@ -77,8 +76,7 @@ namespace VrBaseline.Player
                 return;
             BodyEstimate body = _body.Estimate;
             Vector3 scale = Vector3.one * body.Size;
-            Quaternion pelvis = Quaternion.Slerp(body.Facing, body.ChestTurn, PelvisLean);
-            _parts[(int)BodyPart.Pelvis] = Matrix4x4.TRS(body.Waist, pelvis, scale);
+            _parts[(int)BodyPart.Pelvis] = Matrix4x4.TRS(body.Waist, body.WaistTurn, scale);
             _parts[(int)BodyPart.Chest] = Matrix4x4.TRS(body.Waist, body.ChestTurn, scale);
             _parts[(int)BodyPart.Head] = Matrix4x4.TRS(_space.InverseTransformPoint(_head.position), Quaternion.Inverse(_space.rotation) * _head.rotation, scale);
             Draw(_elbowsKnown ? 1f - Mathf.Exp(-Time.deltaTime / ElbowTime) : 1f);

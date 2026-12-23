@@ -18,7 +18,7 @@ namespace VrBaseline.Tests.Player
         }
 
         static void At(BodyEstimate body, Vector3 head) => body.Move(head, Quaternion.identity, new Vector3(-0.2f, 0.8f, 0.1f), Quaternion.identity,
-            new Vector3(0.2f, 0.8f, 0.1f), Quaternion.identity, false, 0.01f);
+            new Vector3(0.2f, 0.8f, 0.1f), Quaternion.identity, 0.01f);
 
         // Right arm: x outwards, y up, z ahead.
         static (Vector3 elbow, Vector3 hand, Quaternion turn) Real(BodyEstimate body, Vector3 upperArm, Vector3 forearm, Vector3 thumb, Quaternion wristBend)

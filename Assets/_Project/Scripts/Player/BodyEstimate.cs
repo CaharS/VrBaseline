@@ -23,14 +23,14 @@ namespace VrBaseline.Player
         const float ShrinkTime = 20f;
         const float StillUpright = 0.88f;
 
-        // Whoever stays low is not bending down but sitting, with a straight back again.
+        // Whoever stays low while looking ahead is not bending down but sitting, with a straight back again.
         const float SettleTime = 4f;
-        const float SittingFrom = 0.92f;
-        const float SittingBelow = 0.82f;
 
         const float LowestWaist = 0.35f;
-        const float MostLean = 40f;
+        const float MostLean = 55f;
         const float LeanPerDrop = 110f;
+        // The belt tilts along with the chest, but less.
+        const float WaistShareOfLean = 0.4f;
 
         const float SteepLook = 0.7f;
         const float LookingDown = -0.5f;
@@ -68,25 +68,23 @@ namespace VrBaseline.Player
         public float Size => StandingEyes / UsualEyes;
         // From the shoulder joint to the wrist.
         public float ArmLength => _measuredArm > 0f ? _measuredArm : ArmPose.UsualLength * Size;
-        // 0 standing, 1 sitting.
-        public float Sitting { get; private set; }
         public Quaternion Facing { get; private set; } = Quaternion.identity;
         public Quaternion ChestTurn { get; private set; } = Quaternion.identity;
+        public Quaternion WaistTurn { get; private set; } = Quaternion.identity;
         public Vector3 Neck { get; private set; }
         // Middle of the line between the shoulders.
         public Vector3 Shoulders { get; private set; }
         public Vector3 Waist { get; private set; }
 
-        // Rotations as the controllers report them. Seated: known to sit, whatever the height says.
-        public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn,
-            bool seated, float deltaTime)
+        // Rotations as the controllers report them.
+        public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime)
         {
             Neck = NeckOf(head, headTurn);
             // Not from the eyes themselves: they sink with every look at the floor.
             Guess(EyesAbove(Neck), deltaTime);
             TurnAlong(headTurn, leftHand, leftTurn, rightHand, rightTurn, deltaTime);
             Turn(headTurn, leftHand, rightHand, deltaTime);
-            Settle(seated, deltaTime);
+            Settle(headTurn, deltaTime);
             Bend(headTurn);
         }
 
@@ -225,13 +223,14 @@ namespace VrBaseline.Player
             return reach / distance * (HandPull * raised * inFront * Mathf.Clamp01(distance / (0.55f * Size)));
         }
 
-        void Settle(bool seated, float deltaTime)
+        // Somebody who bends down to look at something stays bent, or the hips would come forward under them.
+        void Settle(Quaternion headTurn, float deltaTime)
         {
             float neck = Mathf.Min(Neck.y, StandingEyes + EyesToNeck.y);
-            _restingNeck = neck > _restingNeck ? neck : Mathf.Lerp(_restingNeck, neck, Blend(deltaTime, SettleTime));
-            float height = (_restingNeck - EyesToNeck.y) / StandingEyes;
-            float sitting = seated ? 1f : Mathf.InverseLerp(SittingFrom, SittingBelow, height);
-            Sitting = Mathf.Lerp(Sitting, sitting, Blend(deltaTime, TurnTime));
+            if (neck > _restingNeck)
+                _restingNeck = neck;
+            else if ((headTurn * Vector3.forward).y > LookingDown)
+                _restingNeck = Mathf.Lerp(_restingNeck, neck, Blend(deltaTime, SettleTime));
         }
 
         // Crouching is partly bending forward, and the lower the head the more of it.
@@ -243,6 +242,7 @@ namespace VrBaseline.Player
             float lean = Mathf.Min(MostLean, drop / StandingEyes * LeanPerDrop);
             float lowest = Mathf.Acos(Mathf.Clamp01((Neck.y - LowestWaist) / (trunk + neck))) * Mathf.Rad2Deg;
             ChestTurn = Facing * Quaternion.Euler(Mathf.Max(lean, lowest), 0f, 0f);
+            WaistTurn = Quaternion.Slerp(Facing, ChestTurn, WaistShareOfLean);
             float nod = Mathf.Asin(Mathf.Clamp(-(headTurn * Vector3.forward).y, -1f, 1f)) * Mathf.Rad2Deg * NeckShareOfNod;
             Shoulders = Neck + Facing * new Vector3(0f, 0f, SpineBeforeNeck) - ChestTurn * Quaternion.Euler(nod, 0f, 0f) * new Vector3(0f, neck, 0f);
             Waist = Shoulders - ChestTurn * new Vector3(0f, trunk, 0f);

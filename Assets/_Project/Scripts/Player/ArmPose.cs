@@ -11,6 +11,7 @@ namespace VrBaseline.Player
         public const float UsualLength = UpperArm + Forearm;
 
         // Seen from the controller's pointing pose.
+        public static readonly Vector3 HandToPalm = new Vector3(0f, -0.035f, -0.085f);
         public static readonly Vector3 HandToWrist = new Vector3(0f, -0.045f, -0.145f);
         static readonly Vector3 HandToElbow = new Vector3(0f, -0.2f, -0.98f);
 

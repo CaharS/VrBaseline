@@ -1202,7 +1202,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546086e878f734253ac455ba39933164, type: 3}
   m_Name: 
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PlayerBody
-  _player: {fileID: 7427237011477908017}
   _rig: {fileID: 536899907165825335}
   _head: {fileID: 4633792347528290358}
   _leftHand: {fileID: 7866607053170514283}

@@ -3,13 +3,10 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // Two sockets on the belt of the player's body. They stay upright when the body leans, and lie further ahead on
-    // the thighs of a player who sits: there the belt itself is hard to see.
+    // Two sockets on the belt of the player's body. They never leave it, and tilt with it when the body leans.
     [DefaultExecutionOrder(-200)]
     public class HipSockets : MonoBehaviour
     {
-        static readonly Vector3 OnThighs = new Vector3(0f, 0.06f, 0.27f);
-
         [SerializeField] PlayerRig _rig;
         [SerializeField] GameObject[] _sockets;
 
@@ -37,8 +34,8 @@ namespace VrBaseline.Behaviours.Objects
         void Update()
         {
             BodyEstimate body = _rig.Body.Estimate;
-            _transform.localPosition = body.Waist + body.Facing * OnThighs * body.Sitting;
-            _transform.localRotation = body.Facing;
+            _transform.localPosition = body.Waist;
+            _transform.localRotation = body.WaistTurn;
         }
     }
 }

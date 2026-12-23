@@ -21,7 +21,7 @@ namespace VrBaseline.Tests.Player
         static void Hold(BodyEstimate body, Vector3 head, Quaternion turn, float seconds, Vector3? left = null, Vector3? right = null)
         {
             for (float t = 0f; t < seconds; t += Frame)
-                body.Move(head, turn, left ?? LeftDown, Quaternion.identity, right ?? RightDown, Quaternion.identity, false, Frame);
+                body.Move(head, turn, left ?? LeftDown, Quaternion.identity, right ?? RightDown, Quaternion.identity, Frame);
         }
 
         // Head and hands keep their places to each other while the chair under them turns, a little shaky as always.
@@ -37,7 +37,7 @@ namespace VrBaseline.Tests.Player
             for (float t = 0f; t < seconds; t += Frame)
             {
                 Quaternion chair = Quaternion.Euler(0f, speed * t, 0f);
-                body.Move(chair * eyes, chair * look, chair * left + new Vector3(Shake(), Shake(), Shake()), chair, chair * right + new Vector3(Shake(), Shake(), Shake()), chair, false, Frame);
+                body.Move(chair * eyes, chair * look, chair * left + new Vector3(Shake(), Shake(), Shake()), chair, chair * right + new Vector3(Shake(), Shake(), Shake()), chair, Frame);
                 worst = Mathf.Max(worst, Mathf.Abs(Mathf.DeltaAngle(start + speed * t, Yaw(body))));
             }
             return worst;
@@ -121,7 +121,7 @@ namespace VrBaseline.Tests.Player
             for (float t = 0f; t < 0.3f; t += Frame)
             {
                 Quaternion turn = Quaternion.Euler(0f, 100f * t, 0f);
-                body.Move(new Vector3(0f, 1.6f, 0f), Quaternion.identity, turn * LeftDown, turn, turn * RightDown, turn, false, Frame);
+                body.Move(new Vector3(0f, 1.6f, 0f), Quaternion.identity, turn * LeftDown, turn, turn * RightDown, turn, Frame);
             }
             Assert.AreEqual(0f, Yaw(body), 6f, "hands");
             body = Standing();
@@ -158,15 +158,30 @@ namespace VrBaseline.Tests.Player
         public void SittingStraightensTheBackAndStandingUpEndsIt()
         {
             BodyEstimate body = Standing();
-            Assert.AreEqual(0f, body.Sitting, 0.01f);
             Hold(body, new Vector3(0f, 1.18f, 0f), Quaternion.identity, 0.3f);
             Assert.Greater(Quaternion.Angle(body.ChestTurn, body.Facing), 15f, "on the way down it bends");
             Hold(body, new Vector3(0f, 1.18f, 0f), Quaternion.identity, 15f);
             Assert.Less(Quaternion.Angle(body.ChestTurn, body.Facing), 2f);
-            Assert.AreEqual(1f, body.Sitting, 0.05f);
             Assert.AreEqual(1.6f, body.StandingEyes, 0.01f);
-            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.identity, 1.5f);
-            Assert.AreEqual(0f, body.Sitting, 0.01f);
+            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.identity, 0.1f);
+            Hold(body, new Vector3(0f, 1.18f, 0f), Quaternion.identity, 0.3f);
+            Assert.Greater(Quaternion.Angle(body.ChestTurn, body.Facing), 15f, "bends again after standing up");
+        }
+
+        [Test]
+        public void TheHipsStayBackHoweverLongThePlayerBendsDown()
+        {
+            BodyEstimate body = Standing();
+            Quaternion down = Quaternion.Euler(60f, 0f, 0f);
+            Vector3 bent = EyesOn(new Vector3(0f, 0.95f, 0.3f), down);
+            Hold(body, bent, down, 0.3f);
+            Vector3 waist = body.Waist;
+            Assert.Less(waist.z, body.Neck.z - 0.25f);
+            Hold(body, bent, down, 15f);
+            Assert.Less(Vector3.Distance(waist, body.Waist), 0.03f);
+            // The belt tilts with the chest, never more than it.
+            float belt = Quaternion.Angle(body.WaistTurn, body.Facing);
+            Assert.That(belt, Is.InRange(10f, Quaternion.Angle(body.ChestTurn, body.Facing)));
         }
 
         [Test]
