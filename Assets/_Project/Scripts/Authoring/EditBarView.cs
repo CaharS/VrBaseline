@@ -31,6 +31,7 @@ namespace VrBaseline.Authoring
         readonly Button _snap;
         readonly Button _physics;
         readonly Button _several;
+        readonly Button _deselect;
         readonly Button _add;
         readonly Button _save;
         readonly Button _undo;
@@ -46,11 +47,12 @@ namespace VrBaseline.Authoring
             Root = canvas.gameObject;
 
             float y = Padding;
-            _title = PanelUi.CreateText(canvas, "Selected", new Rect(Padding + 4f, y, 190f, RowHeight), FontSize, TextAlignmentOptions.MidlineLeft);
+            _title = PanelUi.CreateText(canvas, "Selected", new Rect(Padding + 4f, y, 124f, RowHeight), FontSize, TextAlignmentOptions.MidlineLeft);
             _title.fontStyle = FontStyles.Bold;
             _title.overflowMode = TextOverflowModes.Ellipsis;
-            _size = PanelUi.CreateText(canvas, "Size", new Rect(202f, y, Width - Padding - 206f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineRight);
+            _size = PanelUi.CreateText(canvas, "Size", new Rect(138f, y, Cell(3, y).x - 146f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineRight);
             _size.color = PanelUi.DimTextColor;
+            _deselect = PanelUi.CreateButton(canvas, "Deselect", "Deselect", Cell(3, y), SmallFontSize, tools.Deselect);
 
             y += RowHeight + Gap;
             for (int i = 0; i < _modes.Length; i++)
@@ -116,9 +118,10 @@ namespace VrBaseline.Authoring
         public void ShowSelection(string name)
         {
             bool any = !string.IsNullOrEmpty(name);
-            _title.text = any ? name : "Nothing selected";
+            _title.text = any ? name : "No selection";
             _copy.interactable = any;
             _delete.interactable = any;
+            _deselect.interactable = any;
             _shownSize = -Vector3.one;
             if (!any)
                 _size.text = "";

@@ -19,6 +19,8 @@ namespace VrBaseline.Authoring
         const float IdleBeam = 1.5f;
         // Larger things, as big as they look, are mostly floors and walls: they only move once selected.
         const float LooseSize = 3f;
+        // Sweeping passes over things this large, which are mostly what stands behind the objects.
+        const float BackdropSize = 2.5f;
         const float ReachSpeed = 1.5f;
         const float TurnSpeed = 90f;
         const float StickDeadZone = 0.3f;
@@ -33,6 +35,7 @@ namespace VrBaseline.Authoring
         static readonly Color32 s_LargeTargetColor = new Color32(255, 255, 255, 60);
         static readonly Color32 s_SelectedColor = PanelUi.AccentColor;
         static readonly Color32 s_MemberColor = new Color32(242, 140, 38, 110);
+        static readonly Color32 s_RemoveColor = new Color32(235, 0, 0, 255);
         static readonly Color32 s_HandleColor = new Color32(235, 238, 242, 255);
         static readonly Color32 s_StartColor = new Color32(90, 220, 130, 255);
 
@@ -56,6 +59,10 @@ namespace VrBaseline.Authoring
         // Goes over objects with its trigger held, which adds them all or takes them all out.
         EditHand _sweeping;
         bool _sweepAdds;
+        // The floor or wall a sweep started on. It is only meant when nothing else was swept.
+        ExperienceObject _backdrop;
+        // Added while pointing at it, so the hand is not there to take it out again.
+        ExperienceObject _justAdded;
 
         ObjectDrag _drag;
         ObjectStretch _stretch;
@@ -200,6 +207,8 @@ namespace VrBaseline.Authoring
                 if (_drag == null && _stretch == null)
                     AddHandles(eye);
             }
+            AddRemoved(_left);
+            AddRemoved(_right);
             _overlay.End();
 
             ShowBeam(_left, scale);
@@ -270,6 +279,8 @@ namespace VrBaseline.Authoring
             Ray ray = hand.Ray;
             int found = -1;
             float best = float.MaxValue;
+            // Beside a handle the trigger is for the objects when it picks them one by one.
+            float reach = SelectsSeveral ? 1f : 2f;
             for (int i = 0; i < 6; i++)
             {
                 Vector3 position = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, i));
@@ -280,7 +291,7 @@ namespace VrBaseline.Authoring
                 float along = Vector3.Dot(offset, ray.direction);
                 float touch = offset.magnitude;
                 float miss = touch <= TouchRadius * scale ? 0f : along > 0f ? (offset - ray.direction * along).magnitude / size : float.MaxValue;
-                if (miss > 2f || miss >= best)
+                if (miss > reach || miss >= best)
                     continue;
                 best = miss;
                 found = i;
@@ -290,9 +301,10 @@ namespace VrBaseline.Authoring
             return found;
         }
 
-        // Flat things have no thickness to change.
+        // Flat things have no thickness to change. While picking several, a single one has none at all: they would
+        // be right where the trigger takes it out again.
         bool HasHandle(int handle, float handleSize) =>
-            _selection.Bounds.size[handle / 2] > 0.001f && LongestSide > handleSize * FewestHandles;
+            !(SelectsSeveral && _selection.Count == 1) && _selection.Bounds.size[handle / 2] > 0.001f && LongestSide > handleSize * FewestHandles;
 
         float LongestSide => Longest(_selection.Bounds.size);
 
@@ -345,26 +357,38 @@ namespace VrBaseline.Authoring
                 Select(hand.Target == _selection.Single ? null : hand.Target);
                 return;
             }
-            if (hand.Target == null)
-                return;
             _sweeping = hand;
             _sweepAdds = !_selection.Contains(hand.Target);
-            Include(hand.Target);
+            _backdrop = _sweepAdds && IsBackdrop(hand) ? hand.Target : null;
+            if (hand.Target != null && _backdrop == null)
+                Include(hand.Target);
         }
 
-        // Floors and walls behind the objects do not count.
+        // Floors and walls behind the objects do not count, unless one is clicked.
         void Sweep()
         {
+            if (_justAdded != null && _left.Target != _justAdded && _right.Target != _justAdded)
+                _justAdded = null;
             if (_sweeping == null)
                 return;
-            if (!_sweeping.TriggerHeld || !SelectsSeveral)
+            ExperienceObject target = _sweeping.Target;
+            if (target != _backdrop)
+                _backdrop = null;
+            if (!_sweeping.TriggerHeld)
+            {
                 _sweeping = null;
-            else if (_sweeping.Target != null && !IsLarge(_sweeping) && _selection.Contains(_sweeping.Target) != _sweepAdds)
-                Include(_sweeping.Target);
+                if (_backdrop != null)
+                    Include(_backdrop);
+            }
+            else if (target != null && !IsBackdrop(_sweeping) && _selection.Contains(target) != _sweepAdds)
+            {
+                Include(target);
+            }
         }
 
         void Include(ExperienceObject target)
         {
+            _justAdded = _sweepAdds ? target : null;
             if (_sweepAdds)
                 _selection.Add(target);
             else
@@ -602,11 +626,19 @@ namespace VrBaseline.Authoring
         public void ToggleSeveral()
         {
             LetGo();
+            _sweeping = null;
             SelectsSeveral = !SelectsSeveral;
             if (!SelectsSeveral && _selection.Count > 1)
                 Select(null);
             else
-                Say(SelectsSeveral ? "Trigger adds and takes out, hold it to sweep" : "");
+                Say(SelectsSeveral ? "Trigger adds or takes out (red), hold it to sweep" : "");
+        }
+
+        public void Deselect()
+        {
+            LetGo();
+            _sweeping = null;
+            Select(null);
         }
 
         public void TogglePhysics()
@@ -712,6 +744,15 @@ namespace VrBaseline.Authoring
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, IsLarge(hand) ? s_LargeTargetColor : s_TargetColor);
         }
 
+        // What the trigger would take out of the selection.
+        void AddRemoved(EditHand hand)
+        {
+            if (!SelectsSeveral || _drag != null || _stretch != null || _sweeping != null && _sweepAdds)
+                return;
+            if (hand.Target != null && hand.Handle < 0 && hand.Target != _justAdded && _selection.Contains(hand.Target))
+                _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, s_RemoveColor);
+        }
+
         void AddHandles(Vector3 eye)
         {
             Matrix4x4 toWorld = _selection.ToWorld;
@@ -747,6 +788,8 @@ namespace VrBaseline.Authoring
         // Its real size, also in the model view: there the hands are always pointing at some floor or wall, and a
         // grip has to move the model.
         static bool IsLarge(EditHand hand) => Longest(hand.TargetBounds.size) > LooseSize;
+
+        static bool IsBackdrop(EditHand hand) => Longest(hand.TargetBounds.size) > BackdropSize;
 
         bool AimsTeleport(EditHand hand) => hand == _right && _rig.IsAimingTeleport;
 
