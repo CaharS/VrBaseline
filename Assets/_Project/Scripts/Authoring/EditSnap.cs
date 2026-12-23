@@ -3,7 +3,8 @@ using UnityEngine;
 namespace VrBaseline.Authoring
 {
     // Turns what shaky hands do into tidy numbers. An object stays exactly as it was in every direction it was
-    // not clearly moved, so moving a wall sideways neither lifts nor tilts it.
+    // not clearly moved, so moving a wall sideways neither lifts nor tilts it. A step that would end next to the
+    // start counts as not moved as well, so snapping twice gives the same as snapping once.
     public static class EditSnap
     {
         public const float AngleStep = 15f;
@@ -32,7 +33,8 @@ namespace VrBaseline.Authoring
         {
             if (step <= 0f || longestSide <= 0f)
                 return factor;
-            return Mathf.Abs(factor - 1f) < KeptFactor ? 1f : Length(longestSide * factor, step) / longestSide;
+            float snapped = Length(longestSide * factor, step) / longestSide;
+            return Mathf.Abs(factor - 1f) < KeptFactor || Mathf.Abs(snapped - 1f) < KeptFactor ? 1f : snapped;
         }
 
         public static Quaternion Rotation(Quaternion start, Quaternion now)
@@ -40,7 +42,8 @@ namespace VrBaseline.Authoring
             if (Quaternion.Angle(start, now) < KeptAngle)
                 return start;
             Vector3 angles = now.eulerAngles;
-            return Quaternion.Euler(Round(angles.x, AngleStep), Round(angles.y, AngleStep), Round(angles.z, AngleStep));
+            Quaternion snapped = Quaternion.Euler(Round(angles.x, AngleStep), Round(angles.y, AngleStep), Round(angles.z, AngleStep));
+            return Quaternion.Angle(start, snapped) < KeptAngle ? start : snapped;
         }
 
         // The lowest points are relative to the object's position. Heights snap by them, so things of any size
@@ -55,8 +58,11 @@ namespace VrBaseline.Authoring
                 KeepOrRound(start.z, now.z, step, kept));
         }
 
-        static float KeepOrRound(float start, float now, float step, float kept) =>
-            Mathf.Abs(now - start) < kept ? start : Round(now, step);
+        static float KeepOrRound(float start, float now, float step, float kept)
+        {
+            float snapped = Round(now, step);
+            return Mathf.Abs(now - start) < kept || Mathf.Abs(snapped - start) < kept ? start : snapped;
+        }
 
         static float Round(float value, float step) => Mathf.Round(value / step) * step;
     }

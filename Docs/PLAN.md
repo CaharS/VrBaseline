@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi, son istekler dahil (karanlıkta Y, oku yaydan geri alma, eko mod). Faz 3'ün 1. adımı (komut katmanı) ve 2. adımı (gözlükte el araçları) Mac'te tamam, el araçları **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte denendi ve kabul edildi. Testte istenen iki değişiklik (iki elle tutulan noktaların sabit kalması, panellerin sağ ya da sol elde durması) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -420,7 +420,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
-| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 (komut katmanı, el araçları) Mac'te tamam |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 tamam (komut katmanı, el araçları), el araçları gözlükte kabul edildi |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
@@ -497,7 +497,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 ### Faz 3 — Remix
 
 1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
-2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Mac'te tamam**, kararlar aşağıda.
+2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Gözlükte kabul edildi**, kararlar aşağıda.
 3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma.
 4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
@@ -521,17 +521,23 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 | Tetik | Işınla ya da dokunarak seçer, tekrar basınca bırakır. Seçili nesnenin kenarındaki küpleri çeker |
 | Grip | Taşır, yakından ya da ışınla. Model'de boşluğu tutar: tek el kaydırır, iki el çevirir ve büyütür |
 | Taşırken çubuk | Yukarı / aşağı uzaklaştırır, sağ / sol çevirir. O sırada oyuncu yürümez ve dönmez |
-| Taşırken öbür elin grip'i | İki el arasında çevirme ve boyutlandırma, birlikte |
+| Taşırken öbür elin grip'i | Çevirme ve boyutlandırma birlikte: iki el de tuttuğu noktayı tutmaya devam eder |
 
-- **Düzenleme çubuğu** sol kumandanın üstünde: Walk / Fly / Model, Snap, Undo / Redo / Copy / Delete, seçili nesnenin adı ve ölçüsü, son adım ya da ipucu, Play.
+- **Düzenleme çubuğu** panelleri taşıyan kumandanın üstünde: Walk / Fly / Model, Snap, Undo / Redo / Copy / Delete, seçili nesnenin adı ve ölçüsü, son adım ya da ipucu, Play.
 - **Yapışma** baştan açık: 5 cm ve 15°, oyuncu büyüdükçe kabalaşır (Model'de 25 cm). Yükseklik, nesnenin en alt noktasına göre yapışır, nesne zemine oturur. Dokunulmayan eksen ve küçük bilek eğimi korunur; uzaktaki nesnede eşik mesafeyle büyür.
-- **Boyutlandırma:** küp tek kenarı çeker, karşı kenar yerinde kalır. Tek parça şekiller tek eksende, çok parçalılar bütün olarak büyür; menzil, buton yolu, tutma noktası gibi ölçüler de birlikte ölçeklenir (`IScaledSettings`). İki elle büyüyen nesne yukarı doğru büyür, zemine batmaz.
-- **Büyük nesneler** (görünen boyu 3 m'den fazla: zemin, duvar) yanlışlıkla taşınmasın diye önce seçilmeli.
+- **Boyutlandırma:** küp tek kenarı çeker, karşı kenar yerinde kalır. Tek parça şekiller tek eksende, çok parçalılar bütün olarak büyür; menzil, buton yolu, tutma noktası gibi ölçüler de birlikte ölçeklenir (`IScaledSettings`). İki elle tutunca nesne ellerde birebir kalır, ışınla tutulan nokta da öyle. Yapışma açıksa çizgili kutu nereye oturacağını gösterir, el bırakınca oraya oturur.
+- **Büyük nesneler** (3 m'den uzun: zemin, duvar) yanlışlıkla taşınmasın diye önce seçilmeli. Model'de de gerçek boya bakılır: orada eller hep bir zemine ya da duvara dönüktür ve grip'in maketi tutması gerekir.
+- **Panel eli** oyuncunun kendi tercihidir, deneyim ayarı değildir: bilek panelinin altındaki "Panels: left hand" düğmesi bilek panelini ve düzenleme çubuğunu öbür ele, panel ışınını da karşı ele geçirir. Hatırlanır (`PanelPointer`, `PlayerPrefs`; 3c'deki oyuncu profiline taşınacak). Tuşların yeri değişmez.
 - **Kopya**, boş olan ilk yana konur. Üst üste binen iki fizik nesnesi oynama başlayınca birbirini fırlatıyordu.
 - **Model** oyuncuyu 10 kat büyütür (1,5–100 arası), sis kapanır. Çıkınca oyuncu baktığı yere gerçek boyda iner.
 - **Edit'te görünmeyenler** (alan sensörü, üretici, sadece yazı) seçilebilsin diye yarı saydam işaret ya da dokunma alanı alır.
 - **Çoklu seçim** adım 3'e kaldı; belge katmanı hazır.
 - **Mac'te ölçülen** (müzede, sahte kumandalarla): yukarıdaki her işlem, geri alma, bilek ve çubuk düğmeleri, Hub'da B'nin etkisiz olması. Düzenlerken araçlar kare başına bellek ayırmıyor.
+
+**Dördüncü gözlük testi (2026-12-23), el araçları:** uçma hızı, FPS, çubuğun yeri ve okunurluğu, Play'e dönünce tutma kabul edildi. Uzaktaki nesnenin titremesi sorun değil, yapışma yetiyor. İstenen ve yapılanlar:
+
+- **İki elle boyutlandırma** nesnenin merkezine göre değil, tutulan iki noktaya göre. Eskiden uzaktaki nesne kendi merkezinden, yakındaki yukarı doğru büyüyordu. Mac'te ölçülen: yakından ve 2,2 m'den ışınla, tutulan noktalar 0 mm kayıyor.
+- **Paneller** sağ ya da sol elde.
 
 **Sonraki adımlara kalanlar:**
 - Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.

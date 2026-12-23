@@ -356,8 +356,7 @@ MonoBehaviour:
     _trigger: {fileID: 83097790271614945, guid: 34dfe042c24df405592347b8a4303391, type: 3}
     _stick: {fileID: -8666952849799569744, guid: 34dfe042c24df405592347b8a4303391, type: 3}
     _haptics: {fileID: 1349426397}
-  _panelRay: {fileID: 1349426396}
-  _panelBeam: {fileID: 1349426395}
+  _pointer: {fileID: 1135429848}
   _overlayMaterial: {fileID: 2100000, guid: 0f6aa0aad3732403b92c5d954edc30f0, type: 2}
   _beamMaterial: {fileID: 2100000, guid: ee8570a253e8b452ba6133be48c04532, type: 2}
 --- !u!114 &466909582
@@ -413,7 +412,6 @@ MonoBehaviour:
   _tools: {fileID: 466909581}
   _pointer: {fileID: 1135429848}
   _camera: {fileID: 1135429843}
-  _leftController: {fileID: 1349426400}
   _barPosition: {x: 0, y: 0.11, z: 0.02}
   _barAngles: {x: 50, y: 0, z: 0}
   _metersPerUnit: 0.0006
@@ -1459,28 +1457,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1349426395 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2287243157934826486, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
-  m_PrefabInstance: {fileID: 1135429842}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e988983f96fe1dd48800bcdfc82f23e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.XRInteractorLineVisual
---- !u!114 &1349426396 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1634298465804656552, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
-  m_PrefabInstance: {fileID: 1135429842}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6803edce0201f574f923fd9d10e5b30a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor
 --- !u!114 &1349426397 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7607297879410575029, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}

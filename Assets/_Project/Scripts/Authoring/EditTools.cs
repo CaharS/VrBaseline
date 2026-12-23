@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
-using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
@@ -40,9 +38,7 @@ namespace VrBaseline.Authoring
         [SerializeField] Transform _head;
         [SerializeField] EditHand _left = new EditHand();
         [SerializeField] EditHand _right = new EditHand();
-        [Tooltip("The right hand's ray for panels; where it points at one, the hand is not a tool.")]
-        [SerializeField] XRRayInteractor _panelRay;
-        [SerializeField] XRInteractorLineVisual _panelBeam;
+        [SerializeField] PanelPointer _pointer;
         [SerializeField] Material _overlayMaterial;
         [SerializeField] Material _beamMaterial;
 
@@ -59,6 +55,11 @@ namespace VrBaseline.Authoring
         // The hand that carries or stretches, and the one that joined it.
         EditHand _lead;
         EditHand _helper;
+        // Where the carried object is when snapped.
+        Pose _landing;
+        float _landingFactor;
+        // Points at a panel, so it is not a tool.
+        EditHand _onPanel;
         bool _stretchesByTouch;
         float _pullStart;
 
@@ -81,7 +82,7 @@ namespace VrBaseline.Authoring
                     return Vector3.zero;
                 if (_stretch != null)
                     return _stretch.IsSingle ? _stretch.Size : _bounds.size * _stretch.Factor;
-                return _bounds.size * _selected.transform.localScale.x;
+                return _bounds.size * (_drag != null ? _landingFactor : _selected.transform.localScale.x);
             }
         }
 
@@ -107,8 +108,9 @@ namespace VrBaseline.Authoring
             _overlay = null;
             _left.HideBeam();
             _right.HideBeam();
-            if (_panelBeam != null)
-                _panelBeam.enabled = true;
+            _onPanel = null;
+            if (_pointer != null)
+                _pointer.ShowBeam(true);
         }
 
         // The experience was built again: nothing pointed at or held is there any more.
@@ -139,15 +141,15 @@ namespace VrBaseline.Authoring
             _left.Read();
             _right.Read();
             float scale = _navigation.ViewScale;
-            bool onPanel = _panelRay.isActiveAndEnabled && _panelRay.TryGetCurrentUIRaycastResult(out _);
-            _panelBeam.enabled = onPanel;
+            _onPanel = !_pointer.PointsAtPanel ? null : _pointer.PanelsOnRight ? _left : _right;
+            _pointer.ShowBeam(_onPanel != null);
 
-            Aim(_left, false, scale);
-            Aim(_right, onPanel, scale);
+            Aim(_left, scale);
+            Aim(_right, scale);
             if (_drag != null || _stretch != null)
                 Work(scale);
-            Press(_left, _right, false, scale);
-            Press(_right, _left, onPanel, scale);
+            Press(_left, _right);
+            Press(_right, _left);
             _rig.SetTakenSticks(_drag != null && _lead == _left, _drag != null && _lead == _right);
         }
 
@@ -167,6 +169,8 @@ namespace VrBaseline.Authoring
                 Transform target = _selected.transform;
                 if (_stretch != null && _stretch.IsSingle)
                     _overlay.AddBox(target.localToWorldMatrix, new Bounds(_bounds.center, _stretch.Size), s_SelectedColor);
+                else if (_helper != null)
+                    _overlay.AddBox(Matrix4x4.TRS(_landing.position, _landing.rotation, Vector3.one * _landingFactor), _bounds, s_SelectedColor);
                 else
                     _overlay.AddBox(target.localToWorldMatrix, _bounds, s_SelectedColor);
                 if (_drag == null && _stretch == null)
@@ -174,23 +178,22 @@ namespace VrBaseline.Authoring
             }
             _overlay.End();
 
-            ShowBeam(_left, false, scale);
-            ShowBeam(_right, _panelBeam.enabled || _rig.IsAimingTeleport, scale);
+            ShowBeam(_left, scale);
+            ShowBeam(_right, scale);
         }
 
         // ---- Pointing
 
-        void Aim(EditHand hand, bool onPanel, float scale)
+        void Aim(EditHand hand, float scale)
         {
             if (hand == _lead || hand == _helper)
                 return;
-            if (onPanel || hand.HoldsSpace || _rig.IsAimingTeleport && hand == _right)
+            if (hand == _onPanel || hand.HoldsSpace || AimsTeleport(hand))
             {
                 hand.ClearTarget();
                 return;
             }
 
-            hand.Handle = _selected != null && _drag == null && _stretch == null ? FindHandle(hand, scale) : -1;
             Collider found = FindTouched(hand.Pose.position, TouchRadius * scale);
             hand.Touches = found != null;
             hand.Distance = 0f;
@@ -199,6 +202,7 @@ namespace VrBaseline.Authoring
                 found = hit.collider;
                 hand.Distance = hit.distance;
             }
+            hand.Handle = _selected != null && _drag == null && _stretch == null ? FindHandle(hand, scale) : -1;
 
             if (found == hand.TargetCollider && (found == null || hand.Target != null))
                 return;
@@ -256,8 +260,8 @@ namespace VrBaseline.Authoring
                     continue;
                 best = miss;
                 found = i;
-                hand.Touches = miss == 0f;
-                hand.Distance = Mathf.Max(along, 0f);
+                hand.Touches |= miss == 0f;
+                hand.Distance = hand.Touches ? 0f : along;
             }
             return found;
         }
@@ -268,11 +272,11 @@ namespace VrBaseline.Authoring
 
         // ---- Pressing
 
-        void Press(EditHand hand, EditHand other, bool onPanel, float scale)
+        void Press(EditHand hand, EditHand other)
         {
             if (hand.HoldsSpace && !hand.GripHeld)
                 Release(hand);
-            if (onPanel || hand == _lead || hand == _helper || hand.HoldsSpace)
+            if (hand == _onPanel || hand == _lead || hand == _helper || hand.HoldsSpace)
                 return;
 
             bool grip = hand.GripPressed;
@@ -282,7 +286,7 @@ namespace VrBaseline.Authoring
             if (_drag != null)
             {
                 if (grip)
-                    Join(hand, scale);
+                    Join(hand);
                 return;
             }
             if (_stretch != null)
@@ -338,16 +342,20 @@ namespace VrBaseline.Authoring
             if (carried != _selected)
                 Select(carried);
             Transform target = _selected.transform;
-            _drag = new ObjectDrag(new Pose(target.position, target.rotation), _bounds, hand.Pose);
+            _drag = new ObjectDrag(new Pose(target.position, target.rotation), _bounds, hand.Pose, hand.Distance);
             _lead = hand;
+            ShowDrag(Longest(_bounds.size));
             hand.Buzz(0.3f);
         }
 
-        void Join(EditHand hand, float scale)
+        void Join(EditHand hand)
         {
             _helper = hand;
+            // A hand that misses the object holds the space beside it.
+            float ahead = hand.Target == _selected ? hand.Distance : _drag.Ahead;
             hand.ClearTarget();
-            _drag.StartBoth(_lead.Pose, hand.Pose.position, scale);
+            _drag.StartBoth(_lead.Pose, hand.Pose, ahead, Step, Longest(_bounds.size));
+            ShowDrag(Longest(_bounds.size));
             hand.Buzz(0.3f);
         }
 
@@ -380,27 +388,26 @@ namespace VrBaseline.Authoring
 
         void Carry(float scale)
         {
-            if (_helper != null && !_helper.GripHeld)
+            float longest = Longest(_bounds.size);
+            if (_helper != null && !(_lead.GripHeld && _helper.GripHeld))
             {
-                _drag.TakeOver(_lead.Pose);
+                // The hand that still holds keeps it, now on the grid.
+                bool isOther = !_lead.GripHeld;
+                if (isOther)
+                    _lead = _helper;
                 _helper = null;
+                _drag.EndBoth(_lead.Pose, isOther, Step, longest);
+                ShowDrag(longest);
             }
             if (!_lead.GripHeld)
             {
-                // The other hand keeps it.
-                if (_helper == null)
-                {
-                    Finish();
-                    return;
-                }
-                _lead = _helper;
-                _helper = null;
-                _drag.TakeOver(_lead.Pose);
+                Finish();
+                return;
             }
 
             if (_helper != null)
             {
-                _drag.FollowBoth(_lead.Pose, _helper.Pose.position, scale, ObjectSizing.Longest / Mathf.Max(Longest(_bounds.size), ObjectSizing.Shortest));
+                _drag.FollowBoth(_lead.Pose, _helper.Pose, scale, ObjectSizing.Longest / Mathf.Max(longest, ObjectSizing.Shortest));
             }
             else
             {
@@ -408,8 +415,15 @@ namespace VrBaseline.Authoring
                 float far = Mathf.Max(scale, Vector3.Distance(_drag.Exact.position, _lead.Pose.position));
                 _drag.Follow(_lead.Pose, Push(stick.y) * ReachSpeed * far * Time.deltaTime, Push(stick.x) * TurnSpeed * Time.deltaTime, scale);
             }
+            ShowDrag(longest);
+        }
 
-            Pose pose = _drag.Snapped(Step, Longest(_bounds.size), out float factor);
+        void ShowDrag(float longest)
+        {
+            _landing = _drag.Snapped(Step, longest, out _landingFactor);
+            // Between two hands it stays in them, and a box shows where it goes when they let go.
+            Pose pose = _helper != null ? _drag.Exact : _landing;
+            float factor = _helper != null ? _drag.Factor : _landingFactor;
             Transform target = _selected.transform;
             target.SetPositionAndRotation(pose.position, pose.rotation);
             target.localScale = Vector3.one * factor;
@@ -444,6 +458,11 @@ namespace VrBaseline.Authoring
         {
             Release(_left);
             Release(_right);
+            if (_helper != null && _selected != null)
+            {
+                _helper = null;
+                ShowDrag(Longest(_bounds.size));
+            }
             ObjectDrag drag = _drag;
             ObjectStretch stretch = _stretch;
             Drop();
@@ -598,10 +617,16 @@ namespace VrBaseline.Authoring
             }
         }
 
-        void ShowBeam(EditHand hand, bool hidden, float scale)
+        void ShowBeam(EditHand hand, float scale)
         {
+            // Between two hands the beams show the points that stay where they are.
+            if (_helper != null && _drag != null && (hand == _lead ? _drag.Ahead : _drag.OtherAhead) > 0f)
+            {
+                hand.ShowBeam(_beamMaterial, hand == _lead ? _drag.Ahead : _drag.OtherAhead, PanelUi.AccentColor, scale);
+                return;
+            }
             bool works = hand == _lead || hand == _helper;
-            if (hidden || works || hand.HoldsSpace || hand.Touches)
+            if (works || hand == _onPanel || AimsTeleport(hand) || hand.HoldsSpace || hand.Touches)
             {
                 hand.HideBeam();
                 return;
@@ -610,7 +635,11 @@ namespace VrBaseline.Authoring
             hand.ShowBeam(_beamMaterial, aims ? hand.Distance : IdleBeam * scale, aims ? PanelUi.AccentColor : s_BeamColor, scale);
         }
 
-        bool IsLarge(EditHand hand) => Longest(hand.TargetBounds.size) > LooseSize * _navigation.ViewScale;
+        // Its real size, also in the model view: there the hands are always pointing at some floor or wall, and a
+        // grip has to move the model.
+        static bool IsLarge(EditHand hand) => Longest(hand.TargetBounds.size) > LooseSize;
+
+        bool AimsTeleport(EditHand hand) => hand == _right && _rig.IsAimingTeleport;
 
         static float Longest(Vector3 size) => Mathf.Max(size.x, Mathf.Max(size.y, size.z));
     }

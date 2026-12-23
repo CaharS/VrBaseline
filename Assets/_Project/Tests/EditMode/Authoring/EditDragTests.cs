@@ -13,7 +13,7 @@ namespace VrBaseline.Tests.Authoring
         [Test]
         public void ShakyHandsNeitherTiltNorLift()
         {
-            var drag = new ObjectDrag(s_Start, s_Crate, Hand(0f, 1f, 0f));
+            var drag = new ObjectDrag(s_Start, s_Crate, Hand(0f, 1f, 0f), 1f);
             drag.Follow(new Pose(new Vector3(0.31f, 1.01f, 0f), Quaternion.Euler(1f, 1f, 3f)), 0f, 0f, 1f);
 
             Pose shown = drag.Snapped(0.05f, 0.5f, out float factor);
@@ -28,7 +28,7 @@ namespace VrBaseline.Tests.Authoring
         public void TurnedObjectsStandOnTheFloor()
         {
             var bounds = new Bounds(Vector3.zero, new Vector3(0.2f, 2f, 0.2f));
-            var drag = new ObjectDrag(new Pose(Vector3.up, Quaternion.identity), bounds, Hand(0f, 1f, 0f));
+            var drag = new ObjectDrag(new Pose(Vector3.up, Quaternion.identity), bounds, Hand(0f, 1f, 0f), 1f);
             drag.Follow(new Pose(new Vector3(0f, 0.12f, 0f), Quaternion.Euler(0f, 0f, 87f)), 0f, 0f, 1f);
 
             Pose shown = drag.Snapped(0.05f, 2f, out _);
@@ -40,7 +40,7 @@ namespace VrBaseline.Tests.Authoring
         [Test]
         public void FreeDraggingFollowsTheHandExactly()
         {
-            var drag = new ObjectDrag(s_Start, s_Crate, Hand(0f, 0f, 0f));
+            var drag = new ObjectDrag(s_Start, s_Crate, Hand(0f, 0f, 0f), 1.75f);
             drag.Follow(new Pose(Vector3.zero, Quaternion.Euler(0f, 90f, 0f)), 0f, 0f, 1f);
 
             Pose shown = drag.Snapped(0f, 0.5f, out _);
@@ -51,26 +51,93 @@ namespace VrBaseline.Tests.Authoring
         [Test]
         public void ReachStopsBeforeTheHand()
         {
-            var drag = new ObjectDrag(new Pose(Vector3.forward * 2f, Quaternion.identity), s_Crate, Hand(0f, 0f, 0f));
+            var drag = new ObjectDrag(new Pose(Vector3.forward * 2f, Quaternion.identity), s_Crate, Hand(0f, 0f, 0f), 1.75f);
             drag.Follow(Hand(0f, 0f, 0f), 1f, 0f, 1f);
             Assert.AreEqual(3f, drag.Exact.position.z, 1e-4f);
             drag.Follow(Hand(0f, 0f, 0f), -10f, 0f, 1f);
             Assert.AreEqual(0.1f, drag.Exact.position.z, 1e-4f);
         }
 
-        [Test]
-        public void TwoHandsTurnAndResizeAroundTheirMiddle()
+        // Touched off centre, or held by two beams from three metres away.
+        [TestCase(0f, 0f)]
+        [TestCase(3f, 2.5f)]
+        [TestCase(0f, 1.2f)]
+        public void BothHandsKeepThePointsTheyHold(float ahead, float otherAhead)
         {
-            var drag = new ObjectDrag(new Pose(Vector3.zero, Quaternion.identity), s_Crate, Hand(-0.2f, 0f, 0f));
-            drag.StartBoth(Hand(-0.2f, 0f, 0f), new Vector3(0.2f, 0f, 0f), 1f);
-            drag.FollowBoth(Hand(0f, 0f, 0.4f), new Vector3(0f, 0f, -0.4f), 1f, 100f);
+            Pose left = new Pose(new Vector3(-0.2f, 1f, 0f), Quaternion.Euler(0f, 5f, 0f));
+            Pose right = new Pose(new Vector3(0.3f, 1.2f, 0.1f), Quaternion.Euler(3f, -4f, 0f));
+            var start = new Pose(new Vector3(0.4f, 1.1f, ahead), Quaternion.Euler(0f, 30f, 0f));
+            var drag = new ObjectDrag(start, s_Crate, left, ahead);
+            drag.StartBoth(left, right, otherAhead, 0f, 0.5f);
+            Vector3 onObject = InObject(drag, Held(left, ahead));
+            Vector3 otherOnObject = InObject(drag, Held(right, otherAhead));
 
-            Assert.AreEqual(2f, drag.Factor, 1e-4f);
+            for (int i = 0; i < 10; i++)
+            {
+                left = new Pose(left.position + new Vector3(-0.02f, 0.01f, 0.01f), left.rotation * Quaternion.Euler(0f, -0.5f, 0f));
+                right = new Pose(right.position + new Vector3(0.03f, 0.02f, -0.01f), right.rotation * Quaternion.Euler(0.4f, 0.5f, 0f));
+                drag.FollowBoth(left, right, 1f, 100f);
+            }
+
+            Assert.Greater(drag.Factor, 1.05f);
+            Assert.Less(Vector3.Distance(Held(left, ahead), OnObject(drag, onObject)), 2e-3f);
+            Assert.Less(Vector3.Distance(Held(right, otherAhead), OnObject(drag, otherOnObject)), 2e-3f);
+        }
+
+        [Test]
+        public void LettingGoLandsWhereTheBoxWasShown()
+        {
+            var drag = new ObjectDrag(s_Start, s_Crate, Hand(0.78f, 0.25f, 2f), 0f);
+            drag.StartBoth(Hand(0.78f, 0.25f, 2f), Hand(1.28f, 0.25f, 2f), 0f, 0.05f, 0.5f);
+            drag.FollowBoth(Hand(0.78f, 0.25f, 2f), Hand(1.36f, 0.27f, 2f), 1f, 100f);
+            Assert.AreEqual(0.78f, drag.Exact.position.x - drag.Factor * 0.25f, 2e-3f, "The hand that did not move must keep its side.");
+            Pose box = drag.Snapped(0.05f, 0.5f, out float boxFactor);
+
+            drag.EndBoth(Hand(0.78f, 0.25f, 2f), false, 0.05f, 0.5f);
+
+            Pose shown = drag.Snapped(0.05f, 0.5f, out float factor);
+            Assert.AreEqual(1.2f, factor, 1e-3f);
+            Assert.AreEqual(boxFactor, factor, 1e-4f);
+            Assert.AreEqual(s_Start.rotation, shown.rotation);
+            Assert.Less(Vector3.Distance(box.position, shown.position), 1e-4f);
+        }
+
+        [Test]
+        public void ThingsDoNotGrowWithoutEnd()
+        {
+            var drag = new ObjectDrag(new Pose(Vector3.zero, Quaternion.identity), s_Crate, Hand(-0.2f, 0f, 0f), 0f);
+            drag.StartBoth(Hand(-0.2f, 0f, 0f), Hand(0.2f, 0f, 0f), 0f, 0f, 0.5f);
+            drag.FollowBoth(Hand(0f, 0f, 40f), Hand(0f, 0f, -40f), 1f, 100f);
+            Assert.AreEqual(100f, drag.Factor, 1e-2f);
             Assert.AreEqual(90f, Quaternion.Angle(Quaternion.identity, drag.Exact.rotation), 0.1f);
-            Assert.Less(Vector3.Distance(Vector3.up * 0.25f, drag.Exact.position), 1e-3f, "Its underside must stay where it was.");
+        }
 
-            drag.FollowBoth(Hand(0f, 0f, 40f), new Vector3(0f, 0f, -40f), 1f, 100f);
-            Assert.AreEqual(100f, drag.Factor, 1e-2f, "Things must not grow without end.");
+        [Test]
+        public void PointsOnTopOfEachOtherOnlyMoveIt()
+        {
+            var drag = new ObjectDrag(new Pose(Vector3.forward * 3f, Quaternion.identity), s_Crate, Hand(-0.2f, 0f, 0f), 3f);
+            Pose other = new Pose(new Vector3(0.2f, 0f, 0f), Quaternion.LookRotation(new Vector3(-0.39f, 0f, 3f)));
+            drag.StartBoth(Hand(-0.2f, 0f, 0f), other, 3f, 0f, 0.5f);
+            drag.FollowBoth(Hand(-0.2f, 0.02f, 0f), other, 1f, 100f);
+            Assert.AreEqual(1f, drag.Factor, 1e-4f);
+            Assert.AreEqual(Quaternion.identity, drag.Exact.rotation);
+        }
+
+        [Test]
+        public void SnappingTwiceIsSnappingOnce()
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                float factor = EditSnap.Factor(0.7f + i * 0.004f, 1.01f, 0.05f);
+                Assert.AreEqual(factor, EditSnap.Factor(factor, 1.01f, 0.05f), 1e-4f);
+
+                Quaternion start = Quaternion.Euler(0f, 7f, 0f);
+                Quaternion turned = EditSnap.Rotation(start, Quaternion.Euler(0f, i * 0.5f, 0f));
+                Assert.Less(Quaternion.Angle(turned, EditSnap.Rotation(start, turned)), 0.1f);
+
+                Vector3 moved = EditSnap.Position(s_Start.position, 0f, s_Start.position + Vector3.one * i * 0.003f, 0f, 0.05f, 2f);
+                Assert.Less(Vector3.Distance(moved, EditSnap.Position(s_Start.position, 0f, moved, 0f, 0.05f, 2f)), 1e-4f);
+            }
         }
 
         [Test]
@@ -119,6 +186,13 @@ namespace VrBaseline.Tests.Authoring
             Assert.AreEqual(3f, distance, 1e-4f);
             Assert.IsFalse(ObjectStretch.TryAlongLine(Vector3.zero, Vector3.forward, ray, out _));
         }
+
+        static Vector3 Held(Pose hand, float ahead) => hand.position + hand.rotation * Vector3.forward * ahead;
+
+        static Vector3 InObject(ObjectDrag drag, Vector3 point) =>
+            Quaternion.Inverse(drag.Exact.rotation) * (point - drag.Exact.position) / drag.Factor;
+
+        static Vector3 OnObject(ObjectDrag drag, Vector3 point) => drag.Exact.position + drag.Exact.rotation * point * drag.Factor;
 
         static Pose Hand(float x, float y, float z) => new Pose(new Vector3(x, y, z), Quaternion.identity);
     }

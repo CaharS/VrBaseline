@@ -7,21 +7,23 @@ namespace VrBaseline.Authoring
     public sealed class ObjectDrag
     {
         const float ClosestAhead = 0.1f;
-        const float ClosestHands = 0.05f;
-        const float WithinReach = 0.5f;
+        // Two points held closer together than this only move the object: their direction says nothing.
+        const float ClosestPoints = 0.05f;
+        const float ClosestPerMetre = 0.03f;
 
         readonly Bounds _bounds;
         readonly float _startLowest;
         Pose _hand;
-        Vector3 _otherHand;
-        bool _betweenHands;
+        Vector3 _point;
+        Vector3 _otherPoint;
 
-        // Bounds are along the object's own axes.
-        public ObjectDrag(Pose start, Bounds bounds, Pose hand)
+        // Bounds are along the object's own axes. Ahead is how far in front of the hand it is held, 0 when touched.
+        public ObjectDrag(Pose start, Bounds bounds, Pose hand, float ahead)
         {
             Start = start;
             Exact = start;
             Factor = 1f;
+            Ahead = ahead;
             _bounds = bounds;
             _hand = hand;
             _startLowest = Lowest(start.rotation, 1f);
@@ -30,11 +32,10 @@ namespace VrBaseline.Authoring
         public Pose Start { get; }
         public Pose Exact { get; private set; }
         public float Factor { get; private set; }
+        public float Ahead { get; private set; }
+        public float OtherAhead { get; private set; }
 
         Vector3 Centre => Exact.position + Exact.rotation * _bounds.center * Factor;
-
-        // Goes on from where the object is, with another hand or after a second hand let go.
-        public void TakeOver(Pose hand) => _hand = hand;
 
         // Reach moves it along the hand's direction, turn (degrees) around the upright through its middle.
         public void Follow(Pose hand, float reach, float turn, float viewScale)
@@ -48,39 +49,48 @@ namespace VrBaseline.Authoring
                 Vector3 ahead = hand.rotation * Vector3.forward;
                 float distance = Vector3.Dot(Centre - hand.position, ahead);
                 float closest = Mathf.Min(distance, ClosestAhead * viewScale);
-                Exact = new Pose(Exact.position + ahead * (Mathf.Max(closest, distance + reach) - distance), Exact.rotation);
+                float moved = Mathf.Max(closest, distance + reach) - distance;
+                Exact = new Pose(Exact.position + ahead * moved, Exact.rotation);
+                Ahead = Mathf.Max(0f, Ahead + moved);
             }
             if (turn != 0f)
                 Turn(Quaternion.AngleAxis(turn, Vector3.up), Centre, Centre, 1f);
         }
 
-        public void StartBoth(Pose hand, Vector3 otherHand, float viewScale)
+        // From now on each hand keeps the point it holds, as long as Exact is what is shown: steps in size and
+        // angle would pull the object out of the hands. Goes on from the snapped pose, so nothing jumps.
+        public void StartBoth(Pose hand, Pose otherHand, float otherAhead, float step, float longestSide)
         {
+            Settle(step, longestSide);
             _hand = hand;
-            _otherHand = otherHand;
-            // Something far away turns and grows around itself, something in the hands between them.
-            Vector3 middle = (hand.position + otherHand) * 0.5f;
-            _betweenHands = Vector3.Distance(middle, Centre) < WithinReach * viewScale + _bounds.extents.magnitude * Factor;
+            OtherAhead = otherAhead;
+            _point = Held(hand, Ahead);
+            _otherPoint = Held(otherHand, OtherAhead);
         }
 
-        public void FollowBoth(Pose hand, Vector3 otherHand, float viewScale, float longest)
+        public void FollowBoth(Pose hand, Pose otherHand, float viewScale, float longest)
         {
-            Vector3 before = _otherHand - _hand.position;
-            Vector3 now = otherHand - hand.position;
-            Vector3 middleBefore = (_otherHand + _hand.position) * 0.5f;
-            Vector3 middle = (otherHand + hand.position) * 0.5f;
-            float closest = ClosestHands * viewScale;
+            Vector3 point = Held(hand, Ahead);
+            Vector3 otherPoint = Held(otherHand, OtherAhead);
+            Vector3 before = _otherPoint - _point;
+            Vector3 now = otherPoint - point;
+            float closest = Mathf.Max(ClosestPoints * viewScale, Mathf.Max(Ahead, OtherAhead) * ClosestPerMetre);
             float factor = Mathf.Max(now.magnitude, closest) / Mathf.Max(before.magnitude, closest);
-            factor = Mathf.Min(factor, longest / Factor);
+            Quaternion turn = before.magnitude > closest && now.magnitude > closest ? Quaternion.FromToRotation(before, now) : Quaternion.identity;
 
-            Vector3 pivot = _betweenHands ? middleBefore : Centre;
-            Vector3 newPivot = pivot + middle - middleBefore;
-            Turn(Quaternion.FromToRotation(before, now), pivot, newPivot, 1f);
-            // It grows upwards, or everything that stands on a floor would sink into it.
-            newPivot.y = Exact.position.y + Lowest(Exact.rotation, Factor);
-            Turn(Quaternion.identity, newPivot, newPivot, factor);
+            Turn(turn, (_point + _otherPoint) * 0.5f, (point + otherPoint) * 0.5f, Mathf.Min(factor, longest / Factor));
             _hand = hand;
-            _otherHand = otherHand;
+            _point = point;
+            _otherPoint = otherPoint;
+        }
+
+        // One hand goes on alone, the one that joined or the first, with the object snapped again.
+        public void EndBoth(Pose hand, bool isOther, float step, float longestSide)
+        {
+            Settle(step, longestSide);
+            _hand = hand;
+            if (isOther)
+                Ahead = OtherAhead;
         }
 
         // Step 0 is free. Longest side in metres, for resizing in steps.
@@ -95,6 +105,14 @@ namespace VrBaseline.Authoring
             return new Pose(EditSnap.Position(Start.position, _startLowest, position, Lowest(rotation, factor), step,
                 Vector3.Distance(_hand.position, Centre)), rotation);
         }
+
+        void Settle(float step, float longestSide)
+        {
+            Exact = Snapped(step, longestSide, out float factor);
+            Factor = factor;
+        }
+
+        static Vector3 Held(Pose hand, float ahead) => hand.position + hand.rotation * Vector3.forward * ahead;
 
         void Turn(Quaternion turn, Vector3 pivot, Vector3 newPivot, float factor)
         {

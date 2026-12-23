@@ -7,7 +7,7 @@ using VrBaseline.Core;
 namespace VrBaseline.Authoring
 {
     // World-space uGUI built once in code: a header with page buttons, a fixed pool of rows and a footer for
-    // leaving or restarting an experience. Rows are rebound only when the page or a value changes.
+    // leaving, restarting or editing an experience and for choosing the hand that carries the panels. Rows are rebound only when the page or a value changes.
     public sealed class SettingsPanelView
     {
         const float Width = 420f;
@@ -19,6 +19,7 @@ namespace VrBaseline.Authoring
         const float ValueWidth = 104f;
         const float FrameRateWidth = 88f;
         const float FooterButtonWidth = 96f;
+        const float HandButtonWidth = 200f;
         const float HeaderFontSize = 18f;
         const float RowFontSize = 16f;
 
@@ -29,6 +30,7 @@ namespace VrBaseline.Authoring
         readonly GameObject _restart;
         readonly GameObject _edit;
         readonly TextMeshProUGUI _editLabel;
+        readonly TextMeshProUGUI _handLabel;
 
         sealed class Row
         {
@@ -41,9 +43,9 @@ namespace VrBaseline.Authoring
         }
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
-            Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit)
+            Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand)
         {
-            float height = Padding * 3f + HeaderHeight * 2f + (rowCount + 1) * RowGap + rowCount * RowHeight;
+            float height = Padding * 4f + HeaderHeight * 3f + (rowCount + 1) * RowGap + rowCount * RowHeight;
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
 
@@ -71,6 +73,9 @@ namespace VrBaseline.Authoring
                 RowFontSize, () => onEdit());
             _edit = edit.gameObject;
             _editLabel = edit.GetComponentInChildren<TextMeshProUGUI>();
+            y += HeaderHeight + Padding;
+            _handLabel = PanelUi.CreateButton(canvas, "Switch Hand", "", new Rect(Padding, y, HandButtonWidth, HeaderHeight),
+                RowFontSize, () => onSwitchHand()).GetComponentInChildren<TextMeshProUGUI>();
             _frameRate = PanelUi.CreateText(canvas, "Frame Rate", new Rect(Width - Padding - FrameRateWidth, y, FrameRateWidth, HeaderHeight),
                 RowFontSize, TextAlignmentOptions.MidlineRight);
             _frameRate.color = PanelUi.DimTextColor;
@@ -90,6 +95,8 @@ namespace VrBaseline.Authoring
             _edit.SetActive(show);
             _editLabel.text = editing ? "Play" : "Edit";
         }
+
+        public void ShowPanelHand(bool right) => _handLabel.text = right ? "Panels: right hand" : "Panels: left hand";
 
         public void ShowRow(int index, SettingField field, object settings)
         {

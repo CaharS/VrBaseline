@@ -7,7 +7,7 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // Experience settings panel on the left wrist. Shows while the wrist is turned toward the eyes,
+    // Experience settings panel on the wrist that carries the panels. Placed on the left one in the prefab. Shows while the wrist is turned toward the eyes,
     // or when toggled with the button. Controls are generated from ExperienceSettings.
     public class WristSettingsPanel : MonoBehaviour
     {
@@ -32,6 +32,8 @@ namespace VrBaseline.Authoring
         ExperienceSession _session;
         IReadOnlyList<SettingSection> _sections;
         SettingsPanelView _view;
+        Vector3 _leftPosition;
+        Quaternion _leftRotation;
         float _showCos;
         float _hideCos;
         int _page;
@@ -46,6 +48,8 @@ namespace VrBaseline.Authoring
         void Awake()
         {
             _transform = transform;
+            _leftPosition = _transform.localPosition;
+            _leftRotation = _transform.localRotation;
             if (_head == null && Camera.main != null)
                 _head = Camera.main.transform;
             _showCos = Mathf.Cos(_showAngle * Mathf.Deg2Rad);
@@ -53,14 +57,18 @@ namespace VrBaseline.Authoring
             SetVisible(false);
         }
 
+        void Start() => Place();
+
         void OnEnable()
         {
+            _pointer.HandChanged += Place;
             _toggleAction.performed += OnTogglePerformed;
             _toggleAction.Enable();
         }
 
         void OnDisable()
         {
+            _pointer.HandChanged -= Place;
             _toggleAction.performed -= OnTogglePerformed;
             _toggleAction.Disable();
             SetVisible(false);
@@ -94,6 +102,18 @@ namespace VrBaseline.Authoring
                 SetVisible(show);
             if (_visible)
                 CountFrame();
+        }
+
+        // Mirrored, both wrists show it on the inside.
+        void Place()
+        {
+            bool right = _pointer.PanelsOnRight;
+            _transform.SetParent(_pointer.PanelHand, false);
+            _transform.SetLocalPositionAndRotation(
+                right ? new Vector3(-_leftPosition.x, _leftPosition.y, _leftPosition.z) : _leftPosition,
+                right ? new Quaternion(_leftRotation.x, -_leftRotation.y, -_leftRotation.z, _leftRotation.w) : _leftRotation);
+            if (_view != null)
+                _view.ShowPanelHand(right);
         }
 
         void CountFrame()
@@ -175,7 +195,9 @@ namespace VrBaseline.Authoring
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
             _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange,
                 () => OnSessionButton(_session.ReturnToHub), () => OnSessionButton(_session.Restart),
-                () => OnSessionButton(() => _session.SetEditing(!_session.Editing)));
+                () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
+                () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight));
+            _view.ShowPanelHand(_pointer.PanelsOnRight);
             return true;
         }
 
