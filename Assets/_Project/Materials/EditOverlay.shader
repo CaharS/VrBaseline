@@ -1,6 +1,11 @@
-// Lines and handles of the editing tools: plain vertex colours, visible through everything.
+// Lines and handles of the editing tools: plain vertex colours, visible through everything unless told otherwise.
 Shader "VrBaseline/EditOverlay"
 {
+    Properties
+    {
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth Test", Float) = 8
+    }
+
     SubShader
     {
         // Before panels, which must stay readable.
@@ -10,7 +15,9 @@ Shader "VrBaseline/EditOverlay"
         {
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
-            ZTest Always
+            ZTest [_ZTest]
+            // The grid often lies right on a floor.
+            Offset -1, -1
             ZWrite Off
             Cull Back
 

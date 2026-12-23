@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using VrBaseline.Experiences;
 using Object = UnityEngine.Object;
 
 namespace VrBaseline.Authoring
 {
-    // Boxes around objects, the handles and arrows on them and the grid, drawn as one mesh. Lines look equally thin from anywhere.
+    // Boxes around objects and the handles and arrows on them, seen through everything, and the grid, which is not.
+    // Drawn as one mesh. Lines look equally thin from anywhere.
     public sealed class EditOverlay : IDisposable
     {
         const float LineWidth = 0.0018f;
@@ -18,6 +20,7 @@ namespace VrBaseline.Authoring
         const float StartRadius = 0.35f;
         const float StartHeight = 1.7f;
 
+        static readonly int s_ZTestId = Shader.PropertyToID("_ZTest");
         static readonly int[] s_Edges = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7 };
         // Outward faces of a box with corners numbered as in ObjectBounds.Corner.
         static readonly int[] s_Faces =
@@ -28,10 +31,13 @@ namespace VrBaseline.Authoring
 
         readonly List<Vector3> _vertices = new List<Vector3>(512);
         readonly List<Color32> _colors = new List<Color32>(512);
-        readonly List<int> _triangles = new List<int>(2048);
+        readonly List<int> _onTop = new List<int>(2048);
+        readonly List<int> _inWorld = new List<int>(2048);
         readonly Vector3[] _corners = new Vector3[8];
         readonly Mesh _mesh;
         readonly GameObject _target;
+        readonly Material _worldMaterial;
+        List<int> _triangles;
         Vector3 _eye;
 
         public EditOverlay(Material material)
@@ -42,14 +48,18 @@ namespace VrBaseline.Authoring
             _target = new GameObject("Edit Overlay") { layer = LayerMask.NameToLayer("UI") };
             _target.AddComponent<MeshFilter>().sharedMesh = _mesh;
             var renderer = _target.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _worldMaterial = new Material(material);
+            _worldMaterial.SetFloat(s_ZTestId, (float)CompareFunction.LessEqual);
+            // In the order of the parts of the mesh.
+            renderer.sharedMaterials = new[] { _worldMaterial, material };
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         public void Dispose()
         {
             Object.Destroy(_target);
             Object.Destroy(_mesh);
+            Object.Destroy(_worldMaterial);
         }
 
         public static float HandleSizeAt(float distance) => HandleSize * distance;
@@ -59,7 +69,9 @@ namespace VrBaseline.Authoring
             _eye = eye;
             _vertices.Clear();
             _colors.Clear();
-            _triangles.Clear();
+            _onTop.Clear();
+            _inWorld.Clear();
+            _triangles = _onTop;
         }
 
         public void AddBox(Matrix4x4 toWorld, in Bounds bounds, Color32 color)
@@ -131,12 +143,14 @@ namespace VrBaseline.Authoring
             _triangles.Add(c);
         }
 
-        // Gone at its far end.
+        // Gone at its far end, and hidden behind things like a part of the world.
         public void AddFading(Vector3 from, Vector3 to, Color32 color)
         {
             Color32 end = color;
             end.a = 0;
+            _triangles = _inWorld;
             AddPiece(from, to, to - from, color, end);
+            _triangles = _onTop;
         }
 
         public void End()
@@ -144,7 +158,9 @@ namespace VrBaseline.Authoring
             _mesh.Clear();
             _mesh.SetVertices(_vertices);
             _mesh.SetColors(_colors);
-            _mesh.SetTriangles(_triangles, 0, false);
+            _mesh.subMeshCount = 2;
+            _mesh.SetTriangles(_inWorld, 0, false);
+            _mesh.SetTriangles(_onTop, 1, false);
             // Never culled: it is empty when there is nothing to see.
             _mesh.bounds = new Bounds(_eye, Vector3.one * 10000f);
             _target.SetActive(_vertices.Count > 0);

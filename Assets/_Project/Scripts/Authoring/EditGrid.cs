@@ -5,10 +5,11 @@ namespace VrBaseline.Authoring
     // The lines things snap to, around whatever is being moved. They belong to the world and fade out.
     public static class EditGrid
     {
-        const int Lines = 8;
+        const int Lines = 14;
         // Lines closer together than this, as seen by the eye, would only be a haze.
         const float ClosestLines = 0.015f;
-        const float Room = 1.4f;
+        // Most of what is right behind the thing cannot be seen, so there has to be enough around it.
+        const float Room = 2.5f;
 
         static readonly int[] s_Multiples = { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 };
         static readonly Color32 s_Color = new Color32(6, 40, 165, 235);
