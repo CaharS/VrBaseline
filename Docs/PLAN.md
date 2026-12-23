@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: 3. adımın ikinci yarısı (özellik paneli, katalogdan davranış ekleme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -422,7 +422,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **0 — Altyapı** | Proje iki makinede açılıyor, gözlükte çalışıyor | Tamam |
 | **1 / 1b — Oyuncu çekirdeği** | Yürüme, tutma, fırlatma, iki el, yuva, kalas ve kafa denemeleri | Tamam |
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
-| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 tamam (komut katmanı, el araçları), el araçları gözlükte kabul edildi |
+| **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor, `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde oynuyor | Adım 1 ve 2 gözlükte kabul edildi (komut katmanı, el araçları). 3a (kaydetme, klavye, raf, çoklu seçim) gözlük testi bekliyor |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
@@ -500,7 +500,9 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 
 1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
 2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Gözlükte kabul edildi**, kararlar aşağıda.
-3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma. **Çoklu seçim** de burada: birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak.
+3. **Paneller**, iki yarıda:
+   - **3a:** kaydet / farklı kaydet, yeniden adlandırma, VR klavyesi, nesne rafı ve çoklu seçim (birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak). **Mac'te tamam**, kararlar aşağıda.
+   - **3b:** özellik paneli ve eksik alan türleri (renk, yazı, boyut, etiket, şablon ve nesne seçimi), katalogdan davranış ekleme, nesne bazında eko mod tiki, bütçe göstergesi. **Sıradaki.**
 4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
    - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
@@ -534,7 +536,6 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Kopya**, boş olan ilk yana konur. Üst üste binen iki fizik nesnesi oynama başlayınca birbirini fırlatıyordu.
 - **Model** oyuncuyu 10 kat büyütür (1,5–100 arası), sis kapanır. Çıkınca oyuncu baktığı yere gerçek boyda iner.
 - **Edit'te görünmeyenler** (alan sensörü, üretici, sadece yazı) seçilebilsin diye yarı saydam işaret ya da dokunma alanı alır.
-- **Çoklu seçim** adım 3'e kaldı; belge katmanı hazır (`Duplicate`, `Delete` ve `Place` birden çok nesneyi tek adımda işler).
 - **Mac'te ölçülen** (müzede, sahte kumandalarla): yukarıdaki her işlem, geri alma, bilek ve çubuk düğmeleri, Hub'da B'nin etkisiz olması. Düzenlerken araçlar kare başına bellek ayırmıyor.
 
 **Dördüncü gözlük testi (2026-12-23), el araçları:** uçma hızı, FPS, çubuğun yeri ve okunurluğu, Play'e dönünce tutma kabul edildi. Uzaktaki nesnenin titremesi sorun değil, yapışma yetiyor. İstenen ve yapılanlar:
@@ -542,7 +543,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **İki elle boyutlandırma** nesnenin merkezine göre değil, tutulan iki noktaya göre. Eskiden uzaktaki nesne kendi merkezinden, yakındaki yukarı doğru büyüyordu. Mac'te ölçülen: yakından ve 2,2 m'den ışınla, tutulan noktalar 0 mm kayıyor.
 - **Paneller** sağ ya da sol elde.
 
-**Beşinci gözlük testi (2026-12-23):** iki elle boyutlandırma ve kutuya oturma, sağ eldeki paneller, Model'de duvarı ya da zemini gösterirken grip'in maketi tutması kabul edildi. İstenen ekler, Mac'te tamam:
+**Beşinci gözlük testi (2026-12-23):** iki elle boyutlandırma ve kutuya oturma, sağ eldeki paneller, Model'de duvarı ya da zemini gösterirken grip'in maketi tutması kabul edildi. İstenen ekler yapıldı, sonraki testte onlar da kabul edildi:
 
 - **Fizik anahtarı** (`EditPhysics`): baştan kapalı. Açılınca oynarken ağırlığı olan nesneler (tutulabilen ve itilebilenler; araçlar ve mekanizmalar hariç) düşer, eldeki nesne yoluna çıkanı iter, taşınan masanın üstündekiler birlikte gelir. Kaynak yine belgedir: nesne durunca yeni yeri, onu düşüren adıma eklenir. Bu yüzden tek geri alma hem taşımayı hem düşmeyi geri alır, ve geri alınan nesne bir şey ona dokunana kadar havada da olsa yerinde durur. Dünyanın dışına düşen nesne bırakıldığı yere döner. Deneyim ayarındaki nesne fiziği ve yerçekimi burada da geçerlidir.
 - **Oyuncunun yerçekimi** ayrı bir anahtar istemiyor: Walk'ta var, Fly'da yok.
@@ -550,10 +551,21 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Oynama** kalınan yerden başlar, **tırmanırken** iki elle dönülür (5.9, "Tırmanma").
 - **Mac'te ölçülen:** merdivende eller 45° çevrilince gövde 42° dönüyor, son tutan el 0 mm, öbürü en çok 19 mm kayıyor. Fizik açıkken de araçlar kare başına bellek ayırmıyor.
 
+**Adım 3a kararları ve durumu (2026-12-23, gözlük testi bekliyor):**
+- **Kaydetme** (`ExperienceSaver`): oyuncunun kendi dosyasının üstüne sormadan yazılır. Hazır ya da içe aktarılan deneyim hiç değişmez, "Save" ad sorup oyuncunun kopyasını oluşturur. "Save as" her zaman ad sorar. Dosya arka planda yazılır.
+- **Kapak** her kayıtta oyuncunun gözünden, düz bakışla yeniden çekilir; paneller ve eller görünmez.
+- **Kişisel şablonlar:** deneyimde kullanılanlar kaydederken dosyaya girer, dosya başka PC'de de eksiksiz açılır.
+- **Kaydedilmemiş değişiklikle** Hub'a dönerken sorulur: Save / Don't save / Cancel. Soru açıkken düzenleme çubuğu ve raf gizlenir, araçlar durur.
+- **Soru paneli ve klavye** (`PromptPanel`, `KeyboardView`): başın önünde açılır, duvar yakınsa yaklaşıp küçülür. Harf ve simge sayfası var, Türkçe harfler simge sayfasında.
+- **Hub:** kartta "Edit" ve "Rename" düğmeleri; dönünce az önce çıkılan deneyim seçili gelir.
+- **Nesne rafı** ("Add"): Shapes (hazır ölçülü blok, duvar, zemin...), Objects, Basics, deneyimin kendi şablonları ("In here") ve kişisel olanlar ("Mine"). Eklenen nesne oyuncunun önünde, yüzü oyuncuya dönük, boş ve kendisini taşıyacak genişlikte bir yere konur; yer yoksa yanına bakılır.
+- **Çoklu seçim** ("Multi select"): tetik nesneyi gruba ekler ya da çıkarır, basılı tutup gezdirmek geçilenleri ekler. Kapatmak grubu bırakır. Seçili olmayan bir şeyi grip'le tutmak grubu bozmaz. Grup eksene dik tek kutuyla gösterilir ve bütün olarak büyür.
+- **Panel ışını** oyuncunun boyuyla uzar. Yoksa Model'de uzaklaşınca çubuğa basılamıyordu.
+- **Mac'te ölçülen** (müzede, 171 nesne): kaydın oyunu durduran kısmı yaklaşık 9 ms (paketleme 3,6 ms, kapak 5,3 ms), dosya 18 KB. Araçlar grup taşırken de kare başına bellek ayırmıyor.
+
 **Sonraki adımlara kalanlar:**
 - Yuvalar edit'te çalışmaz: fizik açıkken bir yuvanın içine havada bırakılan nesne düşer. Yuvaya yerleştirirken fizik kapalı olmalı.
 - Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
-- Adım 3: kaydederken kullanılan kişisel şablonlar dosyaya eklenir. Kaydedilmemiş değişiklikle Hub'a dönerken sorulur; şu an sorulmadan kaybolur.
 
 **Bitti:** kalas deneyimi gözlükte değiştirilip farklı kaydediliyor; dosya ikinci bir PC'de çift tıklamayla açılıp oynanıyor.
 **Gözlük testinin asıl odağı:** taşıma ve boyutlandırma isabeti, Miniature modunun konforu, panelin okunurluğu.

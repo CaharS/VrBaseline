@@ -27,6 +27,8 @@ namespace VrBaseline.Experiences
         readonly HashSet<string> _editedObjects = new HashSet<string>();
         bool _busy;
 
+        // The world is about to be swapped; the last moment for an edit.
+        public event Action Changing;
         // The player arrived somewhere else, switched between playing and editing, or something could not be opened.
         public event Action Changed;
 
@@ -34,6 +36,11 @@ namespace VrBaseline.Experiences
         // Null in the hub.
         public LibraryEntry Current { get; private set; }
         public bool InHub => Current == null;
+        // Where the experience the player was last in is kept; null when there was none.
+        public string LastLocation { get; private set; }
+        // Anything else can only be saved as a copy.
+        public bool OwnsCurrent => Current != null && Current.Source == LibrarySource.Mine;
+        public bool HasUnsavedChanges => Document != null && Document.HasUnsavedChanges;
         // The open experience with the edits made since; null in the hub.
         public ExperienceDocument Document { get; private set; }
         public bool Editing => _loader.Editing;
@@ -65,6 +72,8 @@ namespace VrBaseline.Experiences
 
         public void Play(LibraryEntry entry) => Go(entry, false);
 
+        public void Edit(LibraryEntry entry) => Go(entry, true);
+
         public void SetEditing(bool editing)
         {
             if (!InHub && editing != Editing)
@@ -83,6 +92,23 @@ namespace VrBaseline.Experiences
                 Go(null, false);
         }
 
+        // Without a name into the player's own file, with one into a new file that is the open one from then on.
+        public async Awaitable Save(byte[] cover, string name = null)
+        {
+            ExperienceDocument document = Document;
+            LibraryEntry entry = Current;
+            int revision = document.Revision;
+            ExperiencePackage package = _loader.Pack(document.Data);
+            package.cover = cover ?? entry.Cover;
+            if (name == null)
+                await Library.Save(entry, package);
+            else
+                entry = await Library.SaveAs(entry, package, name);
+            document.MarkSaved(revision);
+            if (Document == document)
+                SetCurrent(entry);
+        }
+
         // Fades out, swaps the world and fades in. The screen always comes back, whatever goes wrong.
         async void Go(LibraryEntry entry, bool editing)
         {
@@ -93,6 +119,7 @@ namespace VrBaseline.Experiences
             {
                 _fader.FadeTo(1f, _fadeTime);
                 await Awaitable.WaitForSecondsAsync(_fadeTime, destroyCancellationToken);
+                Changing?.Invoke();
 
                 if (entry == null)
                 {
@@ -141,7 +168,7 @@ namespace VrBaseline.Experiences
             _hub.SetActive(false);
             _loader.Build(data, editing);
             _environment.Apply(data.environment);
-            Current = entry;
+            SetCurrent(entry);
             SetSpawn(data.spawn);
             if (!stay)
                 _respawner.PlaceAtSpawn();
@@ -158,6 +185,12 @@ namespace VrBaseline.Experiences
             _environment.Apply(_hubEnvironment);
             SetSpawn(_hubSpawn);
             _respawner.PlaceAtSpawn();
+        }
+
+        void SetCurrent(LibraryEntry entry)
+        {
+            Current = entry;
+            LastLocation = entry.Location;
         }
 
         void SetSpawn(SpawnData spawn)

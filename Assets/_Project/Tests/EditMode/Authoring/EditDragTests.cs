@@ -58,6 +58,20 @@ namespace VrBaseline.Tests.Authoring
             Assert.AreEqual(0.1f, drag.Exact.position.z, 1e-4f);
         }
 
+        [Test]
+        public void GroupsAreResizedAsAWhole()
+        {
+            var bounds = new Bounds(new Vector3(1f, 0f, 0f), new Vector3(3f, 1f, 1f));
+            var stretch = new ObjectStretch(s_Start, bounds, null, 1);
+
+            stretch.Pull(1.5f, 0f);
+
+            Assert.IsFalse(stretch.IsSingle);
+            Assert.AreEqual(1.5f, stretch.Factor, 1e-4f);
+            Vector3 fixedSide = s_Start.position + ObjectStretch.HandlePosition(bounds, 0);
+            Assert.Less(Vector3.Distance(fixedSide, stretch.Pose.position + ObjectStretch.HandlePosition(bounds, 0) * stretch.Factor), 1e-4f);
+        }
+
         // Touched off centre, or held by two beams from three metres away.
         [TestCase(0f, 0f)]
         [TestCase(3f, 2.5f)]

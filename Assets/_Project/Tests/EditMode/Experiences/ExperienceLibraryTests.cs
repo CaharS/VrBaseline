@@ -117,6 +117,84 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual("Roof-id", second.remixOf.id);
         }
 
+        [Test]
+        public void SavingAgainStaysInTheSameFile()
+        {
+            string path = _library.SaveNew(Package("Roof", "me"));
+            ExperiencePackage changed = Package("Roof", "me");
+            changed.data.spawn.facing = 90f;
+
+            ExperienceLibrary.WriteOver(path, changed);
+
+            CollectionAssert.AreEqual(new[] { path }, Directory.GetFiles(_library.Folder));
+            Assert.AreEqual(90f, ReadFile(path).data.spawn.facing);
+        }
+
+        [Test]
+        public void SavingBringsBackAFileThatWasMovedAway()
+        {
+            string path = _library.SaveNew(Package("Roof", "me"));
+            File.Delete(path);
+
+            ExperienceLibrary.WriteOver(path, Package("Roof", "me"));
+
+            Assert.IsTrue(File.Exists(path));
+        }
+
+        [TestCase("Tower", "Tower.vrb")]
+        [TestCase("ROOF", "Roof.vrb")]
+        public void RenamedFileIsCalledLikeTheExperience(string name, string file)
+        {
+            string path = _library.SaveNew(Package("Roof", "someone-else"));
+
+            string renamed = _library.RenameFile(path, name);
+
+            Assert.AreEqual(file, Path.GetFileName(renamed));
+            CollectionAssert.AreEqual(new[] { renamed }, Directory.GetFiles(_library.Folder));
+            ExperiencePackage package = ReadFile(renamed);
+            Assert.AreEqual(name, package.manifest.name);
+            Assert.AreEqual(name, package.data.name);
+            Assert.AreEqual("someone-else", package.manifest.authorId, "Renaming does not make it the player's own.");
+        }
+
+        [Test]
+        public void RenamingNeverOverwritesAnother()
+        {
+            string other = _library.SaveNew(Package("Tower", "me"));
+
+            string renamed = _library.RenameFile(_library.SaveNew(Package("Roof", "me")), "Tower");
+
+            Assert.AreNotEqual(other, renamed);
+            Assert.AreEqual(2, _library.ScanFolder().Count);
+        }
+
+        static ExperiencePackage ReadFile(string path)
+        {
+            using FileStream stream = File.OpenRead(path);
+            return VrbFile.Read(stream);
+        }
+
+        [Test]
+        public void PersonalTemplatesTravelInsideTheFile()
+        {
+            var personal = new Dictionary<string, JObject>
+            {
+                ["my-lamp"] = JObject.Parse(@"{ ""template"": ""my-post"", ""name"": ""My lamp"" }"),
+                ["my-post"] = JObject.Parse(@"{ ""shape"": ""Cube"" }"),
+                ["unused"] = JObject.Parse(@"{ ""shape"": ""Sphere"" }"),
+            };
+            var data = new ExperienceData { name = "Street" };
+            data.objects["lamp"] = new JObject { ["template"] = "my-lamp" };
+
+            ExperienceData packed = TemplateUsage.Include(personal, data, new TemplateResolver(data.templates, personal));
+
+            CollectionAssert.AreEquivalent(new[] { "my-lamp", "my-post" }, packed.templates.Keys);
+            Assert.AreEqual("My lamp", new TemplateResolver(packed.templates).Resolve(packed.objects["lamp"]).name);
+            Assert.IsEmpty(data.templates);
+            data.objects.Clear();
+            Assert.AreEqual(1, packed.objects.Count, "Edits made while saving must not reach the file.");
+        }
+
         [TestCase("Roof", ExpectedResult = "Roof")]
         [TestCase("a/b\\c:d*?", ExpectedResult = "a_b_c_d__")]
         [TestCase("../../evil", ExpectedResult = "_.._evil")]

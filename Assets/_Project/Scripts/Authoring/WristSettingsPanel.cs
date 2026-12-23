@@ -30,6 +30,7 @@ namespace VrBaseline.Authoring
         ExperienceSettingsSource _source;
         // Missing in test scenes, which have no hub to go back to.
         ExperienceSession _session;
+        ExperienceSaver _saver;
         IReadOnlyList<SettingSection> _sections;
         SettingsPanelView _view;
         Vector3 _leftPosition;
@@ -185,6 +186,7 @@ namespace VrBaseline.Authoring
                 return true;
 
             _session = FindAnyObjectByType<ExperienceSession>();
+            _saver = FindAnyObjectByType<ExperienceSaver>();
             _sections = SettingsSchema.Build(typeof(ExperienceSettings));
             for (int s = 0; s < _sections.Count; s++)
             {
@@ -194,7 +196,7 @@ namespace VrBaseline.Authoring
 
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
             _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange,
-                () => OnSessionButton(_session.ReturnToHub), () => OnSessionButton(_session.Restart),
+                () => OnSessionButton(_saver.Leave), () => OnSessionButton(_session.Restart),
                 () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
                 () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight));
             _view.ShowPanelHand(_pointer.PanelsOnRight);

@@ -8,6 +8,41 @@ namespace VrBaseline.Experiences
         public const int Width = 512;
         public const int Height = 288;
         const int MaxSize = 1024;
+        const float FieldOfView = 60f;
+        const int Quality = 85;
+
+        // What an eye in this place would see, without the player's hands and panels. Takes about a frame.
+        public static byte[] Take(Camera eye, Pose from)
+        {
+            var target = new GameObject("Cover Camera");
+            RenderTexture view = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
+            var picture = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            RenderTexture before = RenderTexture.active;
+            try
+            {
+                var camera = target.AddComponent<Camera>();
+                camera.CopyFrom(eye);
+                camera.enabled = false;
+                camera.stereoTargetEye = StereoTargetEyeMask.None;
+                camera.ResetProjectionMatrix();
+                camera.ResetWorldToCameraMatrix();
+                camera.fieldOfView = FieldOfView;
+                camera.cullingMask &= ~LayerMask.GetMask("UI", "Player");
+                camera.targetTexture = view;
+                target.transform.SetPositionAndRotation(from.position, from.rotation);
+                camera.Render();
+                RenderTexture.active = view;
+                picture.ReadPixels(new Rect(0f, 0f, Width, Height), 0, 0);
+                return picture.EncodeToJPG(Quality);
+            }
+            finally
+            {
+                RenderTexture.active = before;
+                RenderTexture.ReleaseTemporary(view);
+                Object.Destroy(picture);
+                Object.Destroy(target);
+            }
+        }
 
         // Null when it is not a usable JPEG. The caller destroys the texture.
         public static Texture2D Decode(byte[] jpeg)

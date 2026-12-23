@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2534002952250346962}
   - component: {fileID: 6401337231883340722}
   - component: {fileID: 435876416052561028}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: UI Ray Interactor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -812,6 +812,52 @@ MonoBehaviour:
   m_OnGroundedChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &819981536005959689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2668532705361884887}
+  - component: {fileID: 7223374748996137574}
+  m_Layer: 5
+  m_Name: Prompt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2668532705361884887
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819981536005959689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 536899907165825335}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7223374748996137574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819981536005959689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39d313b21319547c9891968c65a9ccf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PromptPanel
+  _pointer: {fileID: 4160990780790224353}
+  _camera: {fileID: 5580767068250338068}
 --- !u!1 &848492910920497009
 GameObject:
   m_ObjectHideFlags: 0
@@ -1588,7 +1634,7 @@ GameObject:
   - component: {fileID: 9091307493895289634}
   - component: {fileID: 1634298465804656552}
   - component: {fileID: 2287243157934826486}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: UI Ray Interactor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3409,6 +3455,7 @@ Transform:
   - {fileID: 4683684987913566889}
   - {fileID: 287527328858208591}
   - {fileID: 3707596357097796249}
+  - {fileID: 2668532705361884887}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &6329090457910064653

@@ -320,6 +320,7 @@ GameObject:
   - component: {fileID: 466909583}
   - component: {fileID: 466909582}
   - component: {fileID: 466909581}
+  - component: {fileID: 466909585}
   m_Layer: 0
   m_Name: Edit Tools
   m_TagString: Untagged
@@ -408,11 +409,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.EditMode
   _session: {fileID: 507616486}
+  _loader: {fileID: 156733158}
+  _saver: {fileID: 466909585}
   _navigation: {fileID: 466909582}
   _tools: {fileID: 466909581}
   _pointer: {fileID: 1135429848}
   _camera: {fileID: 1135429843}
-  _barPosition: {x: 0, y: 0.11, z: 0.02}
+  _barPosition: {x: 0, y: 0.118, z: 0.029}
   _barAngles: {x: 50, y: 0, z: 0}
   _metersPerUnit: 0.0006
   _toggleAction:
@@ -448,6 +451,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &466909585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 466909580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e7952eec19f74e818f999a633dec42b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.ExperienceSaver
+  _session: {fileID: 507616486}
+  _tools: {fileID: 466909581}
+  _navigation: {fileID: 466909582}
+  _prompt: {fileID: 933690912}
+  _camera: {fileID: 1135429843}
 --- !u!1 &507616484
 GameObject:
   m_ObjectHideFlags: 0
@@ -831,8 +851,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Experiences.HubPanel
   _session: {fileID: 507616486}
   _pointer: {fileID: 1135429848}
+  _prompt: {fileID: 933690912}
   _camera: {fileID: 1135429843}
   _metersPerUnit: 0.0026
+--- !u!114 &933690912 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7223374748996137574, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39d313b21319547c9891968c65a9ccf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PromptPanel
 --- !u!1 &1005083652
 GameObject:
   m_ObjectHideFlags: 0

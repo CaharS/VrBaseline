@@ -35,7 +35,8 @@ namespace VrBaseline.Authoring
         {
             _mesh = new Mesh { name = "Edit Overlay" };
             _mesh.MarkDynamic();
-            _target = new GameObject("Edit Overlay");
+            // A tool and not a part of the experience: covers do not show this layer.
+            _target = new GameObject("Edit Overlay") { layer = LayerMask.NameToLayer("UI") };
             _target.AddComponent<MeshFilter>().sharedMesh = _mesh;
             var renderer = _target.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;

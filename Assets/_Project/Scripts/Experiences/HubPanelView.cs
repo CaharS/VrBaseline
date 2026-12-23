@@ -40,6 +40,8 @@ namespace VrBaseline.Experiences
         readonly TextMeshProUGUI _description;
         readonly TextMeshProUGUI _notice;
         readonly Button _play;
+        readonly Button _edit;
+        readonly Button _rename;
         readonly Button _copy;
         readonly Button _delete;
         readonly TextMeshProUGUI _deleteLabel;
@@ -91,14 +93,18 @@ namespace VrBaseline.Experiences
             _notice.color = PanelUi.AccentColor;
             Wrap(_notice);
 
-            _play = PanelUi.CreateButton(detail, "Play", "Play", new Rect(0f, buttons, DetailWidth, ButtonHeight), 26f, panel.PlaySelected);
+            const float SmallGap = Gap * 0.5f;
+            float quarter = (DetailWidth - 3f * SmallGap) / 4f;
+            Rect Cell(int column, float top) => new Rect(column * (quarter + SmallGap), top, quarter, ButtonHeight);
+            _play = PanelUi.CreateButton(detail, "Play", "Play", new Rect(0f, buttons, 3f * quarter + 2f * SmallGap, ButtonHeight), 26f, panel.PlaySelected);
             PanelUi.SetColor(_play, new Color(0.18f, 0.45f, 0.3f));
-            float third = (DetailWidth - 2f * Gap) / 3f;
+            _edit = PanelUi.CreateButton(detail, "Edit", "Edit", Cell(3, buttons), 20f, panel.EditSelected);
             float lower = buttons + ButtonHeight + Gap;
-            _copy = PanelUi.CreateButton(detail, "Copy", "Copy", new Rect(0f, lower, third, ButtonHeight), 20f, panel.CopySelected);
-            _delete = PanelUi.CreateButton(detail, "Delete", "Delete", new Rect(third + Gap, lower, third, ButtonHeight), 20f, panel.DeleteSelected);
+            _rename = PanelUi.CreateButton(detail, "Rename", "Rename", Cell(0, lower), 17f, panel.RenameSelected);
+            _copy = PanelUi.CreateButton(detail, "Copy", "Copy", Cell(1, lower), 17f, panel.CopySelected);
+            _delete = PanelUi.CreateButton(detail, "Delete", "Delete", Cell(2, lower), 17f, panel.DeleteSelected);
             _deleteLabel = _delete.GetComponentInChildren<TextMeshProUGUI>();
-            Button folder = PanelUi.CreateButton(detail, "Folder", "Folder", new Rect(2f * (third + Gap), lower, third, ButtonHeight), 20f, panel.OpenFolder);
+            Button folder = PanelUi.CreateButton(detail, "Folder", "Folder", Cell(3, lower), 17f, panel.OpenFolder);
             folder.gameObject.SetActive(!Application.isMobilePlatform);
 
             _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding, top, CardsWidth, CardsHeight), 22f, TextAlignmentOptions.Center);
@@ -143,6 +149,8 @@ namespace VrBaseline.Experiences
                 ?? (entry.NeedsNewerPlatform ? "Made with a newer version: some things may not work." : "");
             bool opens = entry.Error == null;
             _play.interactable = opens;
+            _edit.interactable = opens;
+            _rename.interactable = opens && !entry.IsBuiltIn;
             _copy.interactable = opens;
             _delete.interactable = !entry.IsBuiltIn;
             _deleteLabel.text = confirmDelete ? "Sure?" : "Delete";

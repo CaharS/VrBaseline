@@ -69,7 +69,7 @@ namespace VrBaseline.Authoring
             if (_beam == null)
             {
                 // In the controller's own space, so it moves with every late tracking update.
-                var target = new GameObject("Edit Beam");
+                var target = new GameObject("Edit Beam") { layer = LayerMask.NameToLayer("UI") };
                 target.transform.SetParent(_controller, false);
                 _beam = target.AddComponent<LineRenderer>();
                 _beam.useWorldSpace = false;

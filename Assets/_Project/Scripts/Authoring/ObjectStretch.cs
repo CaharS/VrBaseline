@@ -3,7 +3,7 @@ using VrBaseline.Experiences;
 
 namespace VrBaseline.Authoring
 {
-    // One side of an object pulled by its handle, while the opposite side stays where it is.
+    // One side of the selection pulled by its handle, while the opposite side stays where it is.
     public sealed class ObjectStretch
     {
         readonly Pose _start;
@@ -14,14 +14,14 @@ namespace VrBaseline.Authoring
         readonly int _axis;
         readonly float _side;
 
-        // Handles 0 to 5: x, y and z, each first the near and then the far side.
+        // Handles 0 to 5: x, y and z, each first the near and then the far side. Without data it is a group.
         public ObjectStretch(Pose start, Bounds bounds, ObjectData data, int handle)
         {
             _start = start;
             _bounds = bounds;
-            _shape = data.shape;
-            _size = data.size;
-            _single = ObjectSizing.IsSingleShape(data);
+            _single = data != null && ObjectSizing.IsSingleShape(data);
+            _shape = _single ? data.shape : ObjectShape.None;
+            _size = _single ? data.size : bounds.size;
             _axis = handle / 2;
             _side = handle % 2 == 0 ? -1f : 1f;
             Pose = start;
@@ -30,7 +30,7 @@ namespace VrBaseline.Authoring
         }
 
         public Pose Pose { get; private set; }
-        // Of a single shape; its factor stays 1. An object made of parts changes its factor instead.
+        // Of a single shape; its factor stays 1. Whatever is made of parts changes its factor instead.
         public Vector3 Size { get; private set; }
         public float Factor { get; private set; }
         public bool IsSingle => _single;

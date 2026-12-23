@@ -25,13 +25,19 @@ namespace VrBaseline.Authoring
             public bool Moves;
         }
 
+        // Carried by the hands.
+        struct Held
+        {
+            public ExperienceObject Object;
+            public Rigidbody Rigidbody;
+            public Pose Pushed;
+        }
+
         readonly ExperienceLoader _loader;
+        readonly List<Held> _held = new List<Held>();
         readonly List<Body> _bodies = new List<Body>();
         readonly Dictionary<string, Pose> _moved = new Dictionary<string, Pose>();
         ExperienceDocument _document;
-        ExperienceObject _held;
-        Rigidbody _heldBody;
-        Pose _pushed;
         // What moves does so because of the last step in the document.
         bool _belongsToLast;
         bool _writing;
@@ -53,8 +59,7 @@ namespace VrBaseline.Authoring
         public void Close()
         {
             _document = null;
-            _held = null;
-            _heldBody = null;
+            _held.Clear();
             _bodies.Clear();
         }
 
@@ -113,53 +118,70 @@ namespace VrBaseline.Authoring
             _belongsToLast = matters;
         }
 
-        // The hands carry this one: it goes where they go and pushes what is in the way.
-        public void Hold(ExperienceObject carried)
+        // The hands carry these: they go where the hands go and push what is in the way.
+        public void Hold(EditSelection carried)
         {
             if (!IsOn)
                 return;
-            _held = carried;
-            if (!carried.TryGetComponent(out _heldBody))
-                _heldBody = carried.gameObject.AddComponent<Rigidbody>();
-            _heldBody.isKinematic = true;
-            _heldBody.interpolation = RigidbodyInterpolation.None;
-            _pushed = new Pose(carried.transform.position, carried.transform.rotation);
+            for (int i = 0; i < carried.Count; i++)
+            {
+                ExperienceObject target = carried.ObjectAt(i);
+                if (!target.TryGetComponent(out Rigidbody body))
+                    body = target.gameObject.AddComponent<Rigidbody>();
+                body.isKinematic = true;
+                body.interpolation = RigidbodyInterpolation.None;
+                _held.Add(new Held { Object = target, Rigidbody = body, Pushed = new Pose(target.transform.position, target.transform.rotation) });
+            }
             _belongsToLast = false;
         }
 
         public void Release()
         {
-            if (_held == null)
+            if (_held.Count == 0)
                 return;
             foreach (Body body in _bodies)
             {
-                if (body.Object != _held)
+                if (!IsHeld(body))
                     continue;
-                FollowRules(_heldBody);
-                _heldBody.interpolation = RigidbodyInterpolation.Interpolate;
+                FollowRules(body.Rigidbody);
+                body.Rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
             }
-            _held = null;
-            _heldBody = null;
+            _held.Clear();
         }
 
-        // Every physics step. The tools put the object where it belongs; here it travels there, because only
+        bool IsHeld(Body body)
+        {
+            for (int i = 0; i < _held.Count; i++)
+            {
+                if (_held[i].Rigidbody == body.Rigidbody)
+                    return true;
+            }
+            return false;
+        }
+
+        // Every physics step. The tools put the objects where they belong; here they travel there, because only
         // something that moves pushes.
         public void Push()
         {
-            if (_held == null)
+            if (_held.Count == 0)
                 return;
             // First, or it would undo the way back below.
             Physics.SyncTransforms();
-            Transform target = _held.transform;
-            var goal = new Pose(target.position, target.rotation);
-            if ((goal.position - _pushed.position).sqrMagnitude < LongestPush * LongestPush)
+            for (int i = 0; i < _held.Count; i++)
             {
-                _heldBody.position = _pushed.position;
-                _heldBody.rotation = _pushed.rotation;
-                _heldBody.MovePosition(goal.position);
-                _heldBody.MoveRotation(goal.rotation);
+                Held held = _held[i];
+                Transform target = held.Object.transform;
+                var goal = new Pose(target.position, target.rotation);
+                if ((goal.position - held.Pushed.position).sqrMagnitude < LongestPush * LongestPush)
+                {
+                    held.Rigidbody.position = held.Pushed.position;
+                    held.Rigidbody.rotation = held.Pushed.rotation;
+                    held.Rigidbody.MovePosition(goal.position);
+                    held.Rigidbody.MoveRotation(goal.rotation);
+                }
+                held.Pushed = goal;
+                _held[i] = held;
             }
-            _pushed = goal;
         }
 
         // Every frame. Writes down where things ended up as soon as they have come to rest.
@@ -180,8 +202,8 @@ namespace VrBaseline.Authoring
                     if (body.Rigidbody.position.y < bottom)
                         PutBack(body);
                 }
-                // What the held object pushed away belongs to the step that is written when it is let go.
-                else if (body.Moves && _held == null)
+                // What the held objects pushed away belongs to the step that is written when it is let go.
+                else if (body.Moves && _held.Count == 0)
                 {
                     body.Moves = false;
                     Note(body);
@@ -205,7 +227,7 @@ namespace VrBaseline.Authoring
             _moved.Clear();
             foreach (Body body in _bodies)
             {
-                if (body.Object == _held || body.Rigidbody.isKinematic)
+                if (body.Rigidbody.isKinematic || IsHeld(body))
                     continue;
                 body.Moves = !body.Rigidbody.IsSleeping();
                 Note(body);

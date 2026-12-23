@@ -16,6 +16,8 @@ namespace VrBaseline.Experiences
         {
             public string Label;
             public List<EditChange> Changes = new List<EditChange>();
+            // Of the experience with this step done.
+            public int Revision;
         }
 
         sealed class GroupScope : IDisposable
@@ -36,6 +38,10 @@ namespace VrBaseline.Experiences
         readonly List<Step> _undone = new List<Step>();
         Step _group;
         int _groupDepth;
+        int _lastRevision;
+        // Before the oldest step that can still be undone.
+        int _oldestRevision;
+        int _savedRevision;
 
         public ExperienceDocument(ExperienceData data, TemplateResolver resolver)
         {
@@ -49,6 +55,10 @@ namespace VrBaseline.Experiences
 
         // For reading only.
         public ExperienceData Data { get; }
+
+        // Every state has its own number, and undoing brings the old one back.
+        public int Revision => _done.Count > 0 ? _done[_done.Count - 1].Revision : _oldestRevision;
+        public bool HasUnsavedChanges => Revision != _savedRevision;
 
         // Null when there is nothing to undo or redo.
         public string UndoLabel => _done.Count > 0 ? _done[_done.Count - 1].Label : null;
@@ -143,36 +153,35 @@ namespace VrBaseline.Experiences
             Commit("Delete " + Describe(deleted), changes);
         }
 
-        public void Change(string id, string label, Action<ObjectData> edit)
-        {
-            ObjectData data = Read(id);
-            // Not as the file has it: that can be written differently and mean the same.
-            JObject before = _resolver.Reduce(data);
-            Vector3 position = data.position;
-            Vector3 rotation = data.rotation;
-            edit(data);
-            if (!data.position.Equals(position))
-                data.position = RoundPosition(data.position);
-            if (!data.rotation.Equals(rotation))
-                data.rotation = RoundRotation(data.rotation);
-            Commit(label, new List<EditChange> { new EditChange(EditTarget.Object, id, before, _resolver.Reduce(data)) });
-        }
+        public void Change(string id, string label, Action<ObjectData> edit) =>
+            Change(new[] { id }, label, (_, data) => edit(data));
 
-        // Puts objects somewhere else, all at once.
-        public void Place(string label, IReadOnlyDictionary<string, Pose> poses)
+        // Several objects in one step.
+        public void Change(IEnumerable<string> ids, string label, Action<string, ObjectData> edit)
         {
-            var changes = new List<EditChange>(poses.Count);
-            foreach (KeyValuePair<string, Pose> entry in poses)
+            var changes = new List<EditChange>();
+            foreach (string id in ids)
             {
-                ObjectData data = Read(entry.Key);
+                ObjectData data = Read(id);
+                // Not as the file has it: that can be written differently and mean the same.
                 JObject before = _resolver.Reduce(data);
-                data.position = RoundPosition(entry.Value.position);
-                data.Turn(entry.Value.rotation);
-                data.rotation = RoundRotation(data.rotation);
-                changes.Add(new EditChange(EditTarget.Object, entry.Key, before, _resolver.Reduce(data)));
+                Vector3 position = data.position;
+                Vector3 rotation = data.rotation;
+                edit(id, data);
+                if (!data.position.Equals(position))
+                    data.position = RoundPosition(data.position);
+                if (!data.rotation.Equals(rotation))
+                    data.rotation = RoundRotation(data.rotation);
+                changes.Add(new EditChange(EditTarget.Object, id, before, _resolver.Reduce(data)));
             }
             Commit(label, changes);
         }
+
+        public void Place(string label, IReadOnlyDictionary<string, Pose> poses) => Change(poses.Keys, label, (id, data) =>
+        {
+            data.position = poses[id].position;
+            data.Turn(poses[id].rotation);
+        });
 
         public void ChangeSettings(string label, Action<ExperienceSettings> edit) =>
             ChangeWhole(EditTarget.Settings, label, Data.settings, edit);
@@ -199,6 +208,9 @@ namespace VrBaseline.Experiences
                 _group = TakeLast(_done);
             return Group(label);
         }
+
+        // Saving takes a moment, so it says which state is in the file now.
+        public void MarkSaved(int revision) => _savedRevision = revision;
 
         public bool Undo()
         {
@@ -279,9 +291,12 @@ namespace VrBaseline.Experiences
         void Push(Step step)
         {
             _undone.Clear();
+            step.Revision = ++_lastRevision;
             _done.Add(step);
-            if (_done.Count > MaxSteps)
-                _done.RemoveAt(0);
+            if (_done.Count <= MaxSteps)
+                return;
+            _oldestRevision = _done[0].Revision;
+            _done.RemoveAt(0);
         }
 
         void Apply(List<EditChange> changes)

@@ -1,0 +1,133 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using VrBaseline.Core;
+
+namespace VrBaseline.Player
+{
+    // Opens in front of the player to ask something: a question with a few answers, or a name to type. Lives
+    // under the rig, so it stays in front of whoever walks, flies or grows. One at a time, a new one replaces it.
+    public class PromptPanel : MonoBehaviour
+    {
+        const float Padding = 16f;
+        const float Gap = 10f;
+        const float Width = KeyboardView.Width + 2f * Padding;
+        const float MessageHeight = 64f;
+        const float ButtonHeight = 56f;
+        const float FontSize = 24f;
+        const int MostAnswers = 3;
+        const float MetersPerUnit = 0.0009f;
+        const float Ahead = 0.7f;
+        const float Below = 0.22f;
+        const float Closest = 0.4f;
+        const float WallGap = 0.05f;
+        const int WallLayers = 1;
+
+        static readonly Color s_MainColor = new Color(0.18f, 0.45f, 0.3f);
+
+        [SerializeField] PanelPointer _pointer;
+        [SerializeField] Camera _camera;
+
+        readonly Button[] _buttons = new Button[MostAnswers];
+        readonly TextMeshProUGUI[] _labels = new TextMeshProUGUI[MostAnswers];
+        readonly Action[] _actions = new Action[MostAnswers];
+        RectTransform _canvas;
+        TextMeshProUGUI _message;
+        KeyboardView _keyboard;
+
+        public bool IsOpen => _canvas != null && _canvas.gameObject.activeSelf;
+
+        void OnDisable() => Close();
+
+        // The first answer is the one that stands out. An answer without an action only closes the panel.
+        public void Ask(string message, params (string Label, Action Action)[] answers) => Open(message, false, answers);
+
+        // Never answers with an empty text.
+        public void AskForText(string message, string text, int maxLength, string accept, Action<string> onText)
+        {
+            Open(message, true, (accept, () => onText(_keyboard.Text.Trim())), ("Cancel", null));
+            _keyboard.Open(text, maxLength);
+        }
+
+        public void Close()
+        {
+            if (_canvas != null)
+                _canvas.gameObject.SetActive(false);
+            if (_pointer == null || !_pointer.HasQuestion)
+                return;
+            _pointer.HasQuestion = false;
+            _pointer.SetInUse(this, false);
+        }
+
+        void Open(string message, bool withKeyboard, params (string Label, Action Action)[] answers)
+        {
+            if (_canvas == null)
+                Create();
+            _message.text = message;
+            _keyboard.Root.SetActive(withKeyboard);
+
+            float y = Padding + MessageHeight + Gap + (withKeyboard ? KeyboardView.Height + Gap : 0f);
+            float width = (Width - 2f * Padding - (answers.Length - 1) * Gap) / answers.Length;
+            for (int i = 0; i < MostAnswers; i++)
+            {
+                bool used = i < answers.Length;
+                _buttons[i].gameObject.SetActive(used);
+                if (!used)
+                    continue;
+                _actions[i] = answers[i].Action;
+                _labels[i].text = answers[i].Label;
+                _buttons[i].interactable = true;
+                var rect = (RectTransform)_buttons[i].transform;
+                rect.anchoredPosition = new Vector2(Padding + i * (width + Gap), -y);
+                rect.sizeDelta = new Vector2(width, ButtonHeight);
+                _labels[i].rectTransform.sizeDelta = rect.sizeDelta;
+            }
+            _canvas.sizeDelta = new Vector2(Width, y + ButtonHeight + Padding);
+            _canvas.gameObject.SetActive(true);
+            _pointer.HasQuestion = true;
+            _pointer.SetInUse(this, true);
+            PlaceInFront();
+        }
+
+        void Create()
+        {
+            _canvas = PanelUi.CreateCanvas(transform, new Vector2(Width, 100f), MetersPerUnit, _camera);
+            _message = PanelUi.CreateText(_canvas, "Message", new Rect(Padding, Padding, Width - 2f * Padding, MessageHeight), FontSize, TextAlignmentOptions.Center);
+            _message.textWrappingMode = TextWrappingModes.Normal;
+            _message.overflowMode = TextOverflowModes.Ellipsis;
+            _keyboard = new KeyboardView(_canvas, new Vector2(Padding, Padding + MessageHeight + Gap));
+            _keyboard.Changed += () => _buttons[0].interactable = _keyboard.Text.Trim().Length > 0;
+            for (int i = 0; i < MostAnswers; i++)
+            {
+                int index = i;
+                _buttons[i] = PanelUi.CreateButton(_canvas, "Answer " + i, "", new Rect(0f, 0f, 1f, ButtonHeight), FontSize, () => Answer(index));
+                _labels[i] = _buttons[i].GetComponentInChildren<TextMeshProUGUI>();
+            }
+            PanelUi.SetColor(_buttons[0], s_MainColor);
+        }
+
+        void Answer(int index)
+        {
+            Close();
+            _actions[index]?.Invoke();
+        }
+
+        // Closer and just as much smaller when something is in the way, so it looks the same.
+        void PlaceInFront()
+        {
+            Transform eye = _camera.transform;
+            float scale = transform.parent.lossyScale.x;
+            Vector3 look = eye.forward;
+            look.y = 0f;
+            look = look.sqrMagnitude > 0.01f ? look.normalized : Vector3.ProjectOnPlane(eye.up, Vector3.up).normalized;
+            Vector3 offset = (look * Ahead + Vector3.down * Below) * scale;
+            float distance = offset.magnitude;
+            float share = Physics.Raycast(eye.position, offset, out RaycastHit hit, distance + WallGap * scale, WallLayers, QueryTriggerInteraction.Ignore)
+                ? Mathf.Clamp((hit.distance - WallGap * scale) / distance, Closest, 1f)
+                : 1f;
+            transform.SetPositionAndRotation(eye.position + offset * share, Quaternion.LookRotation(offset));
+            transform.localScale = Vector3.one * share;
+        }
+    }
+}

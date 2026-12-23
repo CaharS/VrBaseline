@@ -77,6 +77,33 @@ namespace VrBaseline.Experiences
         public TemplateResolver ResolverFor(ExperienceData data) =>
             new TemplateResolver(data.templates, _personal.templates, _platform.templates);
 
+        // What can be added to the open experience.
+        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform.templates, _data.templates, _personal.templates);
+
+        // Everything its templates bring filled in.
+        public ObjectData Resolve(JObject changes) => _resolver.Resolve(changes);
+
+        // The looks of something that is not part of the experience.
+        public ExperienceObject BuildSample(JObject changes, Transform parent)
+        {
+            var builder = new ObjectBuilder(_resolver, _palette, parent, true);
+            ExperienceObject sample = builder.Build("Sample", _resolver.Resolve(changes));
+            sample.gameObject.SetActive(true);
+            builder.MakeReachable(sample);
+            return sample;
+        }
+
+        // As it is now, ready to be written to a file: the player's own templates in use go along.
+        public ExperiencePackage Pack(ExperienceData data)
+        {
+            TemplateResolver resolver = ResolverFor(data);
+            return new ExperiencePackage
+            {
+                manifest = new ExperienceManifest { behaviours = TemplateUsage.CollectBehaviours(data, resolver) },
+                data = TemplateUsage.Include(_personal.templates, data, resolver),
+            };
+        }
+
         // While editing, the experience stands still and single objects can be rebuilt after a change.
         public void Build(ExperienceData data, bool editing = false)
         {

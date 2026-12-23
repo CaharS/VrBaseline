@@ -77,6 +77,54 @@ namespace VrBaseline.Experiences
             return SaveNew(MakeCopy(package, package.manifest.name + " (copy)"));
         }
 
+        // Writes over the player's own file. The package brings its data, cover and behaviours.
+        public async Awaitable Save(LibraryEntry entry, ExperiencePackage package)
+        {
+            if (entry.Source != LibrarySource.Mine)
+                throw new InvalidOperationException("Only the player's own experiences can be written over.");
+            entry.Manifest.behaviours = package.manifest.behaviours;
+            entry.Manifest.platform = Application.version;
+            package.manifest = entry.Manifest;
+            entry.Cover = package.cover;
+            await InBackground(() => WriteOver(entry.Location, package));
+        }
+
+        // Writes a new file of the player's own, which remembers where it came from.
+        public async Awaitable<LibraryEntry> SaveAs(LibraryEntry original, ExperiencePackage package, string name)
+        {
+            Dictionary<string, int> behaviours = package.manifest.behaviours;
+            package.manifest = original.Manifest;
+            package = MakeCopy(package, name);
+            package.manifest.behaviours = behaviours;
+            string path = null;
+            await InBackground(() => path = SaveNew(package));
+            return new LibraryEntry(LibrarySource.Mine, path, package.manifest) { Cover = package.cover };
+        }
+
+        // Returns where the file is now: it is called like the experience, so it can be found in the folder.
+        public async Awaitable<string> Rename(LibraryEntry entry, string name)
+        {
+            if (entry.IsBuiltIn)
+                throw new InvalidOperationException("Built-in experiences cannot be renamed.");
+            string path = null;
+            await InBackground(() => path = RenameFile(entry.Location, name));
+            return path;
+        }
+
+        // Packing takes long enough to be felt in the headset.
+        static async Awaitable InBackground(Action work)
+        {
+            await Awaitable.BackgroundThreadAsync();
+            try
+            {
+                work();
+            }
+            finally
+            {
+                await Awaitable.MainThreadAsync();
+            }
+        }
+
         public void Delete(LibraryEntry entry)
         {
             if (entry.IsBuiltIn)
@@ -91,6 +139,7 @@ namespace VrBaseline.Experiences
         internal ExperiencePackage MakeCopy(ExperiencePackage original, string name)
         {
             ExperienceManifest from = original.manifest;
+            original.data.name = name;
             return new ExperiencePackage
             {
                 manifest = new ExperienceManifest
@@ -116,11 +165,45 @@ namespace VrBaseline.Experiences
         {
             Directory.CreateDirectory(Folder);
             string path = FreePath(Folder, FileNameFor(package.manifest.name));
+            File.Move(WriteTemporary(path, package), path);
+            return path;
+        }
+
+        internal static void WriteOver(string path, ExperiencePackage package)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? throw new ArgumentException(path));
+            string temporary = WriteTemporary(path, package);
+            // Somebody may have moved the old one away in the meantime.
+            if (File.Exists(path))
+                File.Replace(temporary, path, null);
+            else
+                File.Move(temporary, path);
+        }
+
+        internal string RenameFile(string path, string name)
+        {
+            ExperiencePackage package;
+            using (FileStream stream = File.OpenRead(path))
+                package = VrbFile.Read(stream);
+            package.manifest.name = name;
+            package.data.name = name;
+            // Also when only the case is different, which some file systems do not notice.
+            if (string.Equals(FileNameFor(name), Path.GetFileNameWithoutExtension(path), StringComparison.OrdinalIgnoreCase))
+            {
+                WriteOver(path, package);
+                return path;
+            }
+            string renamed = SaveNew(package);
+            File.Delete(path);
+            return renamed;
+        }
+
+        static string WriteTemporary(string path, ExperiencePackage package)
+        {
             string temporary = path + ".tmp";
             using (FileStream stream = File.Create(temporary))
                 VrbFile.Write(stream, package);
-            File.Move(temporary, path);
-            return path;
+            return temporary;
         }
 
         internal List<LibraryEntry> ScanFolder()

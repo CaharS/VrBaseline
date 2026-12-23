@@ -264,6 +264,77 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
+        public void KnowsWhetherItIsSaved()
+        {
+            Assert.IsFalse(_document.HasUnsavedChanges);
+            _document.Change("ball", "Move", o => o.position = Vector3.zero);
+            Assert.IsTrue(_document.HasUnsavedChanges);
+            _document.MarkSaved(_document.Revision);
+            Assert.IsFalse(_document.HasUnsavedChanges);
+
+            _document.Undo();
+            Assert.IsTrue(_document.HasUnsavedChanges, "The file still has what was undone.");
+            _document.Redo();
+            Assert.IsFalse(_document.HasUnsavedChanges);
+
+            _document.Undo();
+            _document.Change("ball", "Move", o => o.position = Vector3.one);
+            Assert.IsTrue(_document.HasUnsavedChanges, "Another step in the place of the saved one.");
+        }
+
+        [Test]
+        public void WhatIsAddedToTheSavedStepIsUnsaved()
+        {
+            _document.Change("ball", "Move", o => o.position = Vector3.zero);
+            _document.MarkSaved(_document.Revision);
+
+            using (_document.GroupWithLast("Fall"))
+                _document.Change("ball", "Fall", o => o.position = Vector3.down);
+
+            Assert.IsTrue(_document.HasUnsavedChanges);
+        }
+
+        [Test]
+        public void EditsMadeWhileSavingStayUnsaved()
+        {
+            _document.Change("ball", "Move", o => o.position = Vector3.zero);
+            int written = _document.Revision;
+            _document.Change("ball", "Move", o => o.position = Vector3.one);
+
+            _document.MarkSaved(written);
+
+            Assert.IsTrue(_document.HasUnsavedChanges);
+            _document.Undo();
+            Assert.IsFalse(_document.HasUnsavedChanges);
+        }
+
+        [Test]
+        public void UndoingEverythingAfterForgettingStepsIsStillUnsaved()
+        {
+            for (int i = 0; i <= ExperienceDocument.MaxSteps; i++)
+                _document.ChangeSpawn("Turn", s => s.facing += 1f);
+            while (_document.Undo())
+            {
+            }
+
+            Assert.IsTrue(_document.HasUnsavedChanges);
+        }
+
+        [Test]
+        public void SeveralObjectsChangeInOneStep()
+        {
+            JObject before = State();
+
+            _document.Change(new[] { "ball", "post" }, "Lift", (id, o) => o.position += Vector3.up);
+
+            Assert.AreEqual(2, _heard.Count);
+            Assert.AreEqual(3f, _document.Read("ball").position.y);
+            Assert.AreEqual(1f, _document.Read("post").position.y);
+            _document.Undo();
+            AreSame(before, State());
+        }
+
+        [Test]
         public void OldestStepsAreForgotten()
         {
             for (int i = 1; i <= ExperienceDocument.MaxSteps + 5; i++)

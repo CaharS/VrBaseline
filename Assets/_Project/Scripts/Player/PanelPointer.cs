@@ -21,6 +21,9 @@ namespace VrBaseline.Player
         readonly HashSet<Object> _users = new HashSet<Object>();
         XRRayInteractor _ray;
         XRInteractorLineVisual _beam;
+        float _reach;
+        float _beamLength;
+        float _scale = 1f;
 
         public event Action HandChanged;
 
@@ -29,12 +32,40 @@ namespace VrBaseline.Player
         // The controller that carries the panels.
         public Transform PanelHand => (PanelsOnRight ? _rightRay : _leftRay).transform.parent;
 
+        // While a question waits for its answer, the other panels and the pointing hand's tools stay out of the way.
+        public bool HasQuestion { get; set; }
+
         public bool PointsAtPanel => _ray.isActiveAndEnabled && _ray.TryGetCurrentUIRaycastResult(out _);
 
         void Awake()
         {
             PanelsOnRight = PlayerPrefs.GetInt(SavedKey, 0) != 0;
             Refresh();
+        }
+
+        // Rays are measured in metres of the world, and the panels of a player who is ten times as tall are ten
+        // times as far away.
+        void Update()
+        {
+            if (_ray == null)
+                return;
+            float scale = transform.lossyScale.x;
+            if (scale == _scale)
+                return;
+            _scale = scale;
+            FitReach();
+        }
+
+        void FitReach()
+        {
+            // As set up in the prefab. A panel can ask for the ray before this object wakes up.
+            if (_reach == 0f)
+            {
+                _reach = _ray.maxRaycastDistance;
+                _beamLength = _beam.lineLength;
+            }
+            _ray.maxRaycastDistance = _reach * _scale;
+            _beam.lineLength = _beamLength * _scale;
         }
 
         public void SetPanelsOnRight(bool right)
@@ -77,6 +108,7 @@ namespace VrBaseline.Player
                 return;
             _ray = ray.GetComponent<XRRayInteractor>();
             _beam = ray.GetComponent<XRInteractorLineVisual>();
+            FitReach();
         }
     }
 }

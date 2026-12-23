@@ -16,6 +16,27 @@ namespace VrBaseline.Experiences
             return used;
         }
 
+        // The same experience together with the templates of this library it uses. Later edits do not reach it.
+        public static ExperienceData Include(IReadOnlyDictionary<string, JObject> library, ExperienceData experience, TemplateResolver resolver)
+        {
+            var templates = new Dictionary<string, JObject>(experience.templates);
+            foreach (string id in Collect(experience, resolver))
+            {
+                if (!templates.ContainsKey(id) && library.TryGetValue(id, out JObject template))
+                    templates.Add(id, template);
+            }
+            return new ExperienceData
+            {
+                name = experience.name,
+                settings = experience.settings,
+                spawn = experience.spawn,
+                environment = experience.environment,
+                templates = templates,
+                objects = new Dictionary<string, JObject>(experience.objects),
+                links = new Dictionary<string, LinkData>(experience.links),
+            };
+        }
+
         // Every behaviour the experience needs, with the version it is made for. Ones this platform does not
         // know are listed too, so another player's library can warn before opening it.
         public static Dictionary<string, int> CollectBehaviours(ExperienceData experience, TemplateResolver resolver)

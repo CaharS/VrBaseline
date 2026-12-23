@@ -5,11 +5,12 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
 {
-    // The library on the hub wall: browse, play, copy and delete experiences.
+    // The library on the hub wall: browse, play, edit, rename, copy and delete experiences.
     public class HubPanel : MonoBehaviour
     {
         [SerializeField] ExperienceSession _session;
         [SerializeField] PanelPointer _pointer;
+        [SerializeField] PromptPanel _prompt;
         [SerializeField] Camera _camera;
         [SerializeField] float _metersPerUnit = 0.0026f;
 
@@ -33,6 +34,7 @@ namespace VrBaseline.Experiences
             _session.Changed += OnChanged;
             _notice = null;
             _confirmDelete = false;
+            _selected = _session.LastLocation ?? _selected;
             // The session may not have woken up yet; its first Changed fills the wall.
             if (_session.Library != null)
                 Show();
@@ -78,23 +80,45 @@ namespace VrBaseline.Experiences
                 _session.Play(entry);
         }
 
-        public async void CopySelected()
+        public void EditSelected()
         {
             LibraryEntry entry = Selected();
-            if (entry == null || _working)
+            if (entry != null && !_working)
+                _session.Edit(entry);
+        }
+
+        public void CopySelected()
+        {
+            LibraryEntry entry = Selected();
+            if (entry != null)
+                WriteFile(entry, "copied", _session.Library.Copy);
+        }
+
+        public void RenameSelected()
+        {
+            LibraryEntry entry = Selected();
+            if (entry != null && !entry.IsBuiltIn && !_working)
+                _prompt.AskForText("New name", entry.Manifest.name, VrbFile.MaxNameLength, "Rename",
+                    name => WriteFile(entry, "renamed", renamed => _session.Library.Rename(renamed, name)));
+        }
+
+        // Shows the file that comes out of it.
+        async void WriteFile(LibraryEntry entry, string what, Func<LibraryEntry, Awaitable<string>> write)
+        {
+            if (_working)
                 return;
             _working = true;
             try
             {
-                string copy = await _session.Library.Copy(entry);
+                string written = await write(entry);
                 await _session.Library.Refresh();
-                _selected = copy;
+                _selected = written;
                 _notice = null;
             }
             catch (Exception exception)
             {
-                Debug.LogWarning($"'{entry.Manifest.name}' could not be copied: {exception.Message}");
-                _notice = "Could not be copied: " + exception.Message;
+                Debug.LogWarning($"'{entry.Manifest.name}' could not be {what}: {exception.Message}");
+                _notice = $"Could not be {what}: {exception.Message}";
             }
             _working = false;
             if (this != null && isActiveAndEnabled)

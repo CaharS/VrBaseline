@@ -21,7 +21,7 @@ namespace VrBaseline.Experiences
         internal const int MaxExperienceBytes = 16 * 1024 * 1024;
         internal const int MaxCoverBytes = 2 * 1024 * 1024;
         internal const int MaxObjects = 5000;
-        const int MaxNameLength = 60;
+        public const int MaxNameLength = 60;
         const int MaxDescriptionLength = 500;
 
         static readonly UTF8Encoding s_Utf8 = new UTF8Encoding(false);
@@ -30,8 +30,11 @@ namespace VrBaseline.Experiences
         {
             package.manifest.format = Format;
             using var archive = new ZipArchive(stream, ZipArchiveMode.Create, true);
+            byte[] data = s_Utf8.GetBytes(ExperienceJson.Write(package.data));
+            if (data.Length > MaxExperienceBytes)
+                throw new InvalidDataException("The experience is too large for one file.");
             WriteEntry(archive, ManifestEntry, s_Utf8.GetBytes(ExperienceJson.Write(package.manifest)), CompressionLevel.Optimal);
-            WriteEntry(archive, ExperienceEntry, s_Utf8.GetBytes(ExperienceJson.Write(package.data)), CompressionLevel.Optimal);
+            WriteEntry(archive, ExperienceEntry, data, CompressionLevel.Optimal);
             if (package.cover != null && package.cover.Length > 0)
                 WriteEntry(archive, CoverEntry, package.cover, CompressionLevel.NoCompression);
         }
