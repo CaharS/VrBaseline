@@ -23,6 +23,22 @@ namespace VrBaseline.Authoring
             Rule(overlay, at, second, first, cell);
         }
 
+        // The upright side of a box behind which the grid stands while the box goes up and down: of those facing
+        // away from the eye the one that looks wider. Half is half the size of the box, look goes from the eye to it.
+        public static Vector3 SideBehind(Vector3 look, Vector3 half) => Mathf.Abs(look.x) * half.z > Mathf.Abs(look.z) * half.x
+            ? new Vector3(Mathf.Sign(look.x), 0f, 0f)
+            : new Vector3(0f, 0f, Mathf.Sign(look.z));
+
+        // Half the size along the axes of the world of a box that is turned.
+        public static Vector3 HalfSize(Vector3 extents, Quaternion rotation)
+        {
+            Vector3 x = rotation * new Vector3(extents.x, 0f, 0f);
+            Vector3 y = rotation * new Vector3(0f, extents.y, 0f);
+            Vector3 z = rotation * new Vector3(0f, 0f, extents.z);
+            return new Vector3(Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x), Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y),
+                Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
+        }
+
         // Every line, or only each second, fifth and so on.
         public static float CellFor(float step, float distance, float reach)
         {

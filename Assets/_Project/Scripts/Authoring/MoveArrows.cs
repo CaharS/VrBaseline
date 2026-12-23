@@ -8,13 +8,13 @@ namespace VrBaseline.Authoring
     {
         public const int Count = 3;
         // In sizes of a cube.
-        public const float TipLength = 4f;
-        const float Clearance = 2.5f;
+        public const float TipLength = 4.5f;
+        const float Clearance = 3f;
         const float Length = 0.14f;
         // Close by, a hand has to fit between them.
         const float ShortestLength = 0.15f;
-        // Nearer to the zero point the trigger is for the object itself.
-        const float ShaftStart = 0.4f;
+        // Nearer to the zero point the arrow is only a line, and the trigger is for the object itself.
+        public const float ShaftStart = 0.25f;
 
         public static Vector3 Direction(int axis) => axis == 0 ? Vector3.right : axis == 1 ? Vector3.up : Vector3.forward;
 
@@ -39,16 +39,25 @@ namespace VrBaseline.Authoring
             return length;
         }
 
-        // How far the ray misses the line of an arrow, where it can be held.
+        // How far the ray misses the thick part of an arrow. Aimed at the zero point it always does, even when
+        // the arrow points almost straight at the eye.
         public static float MissShaft(Ray ray, Vector3 origin, int axis, float length, out float distance)
         {
             Vector3 direction = Direction(axis);
             distance = 0f;
-            if (!HandlePull.TryAlongLine(origin, direction, ray, out float along))
+            if (!HandlePull.TryAlongLine(origin, direction, ray, out float along) || along < length * ShaftStart)
                 return float.MaxValue;
-            Vector3 point = origin + direction * Mathf.Clamp(along, length * ShaftStart, length);
+            Vector3 point = origin + direction * Mathf.Min(along, length);
             distance = Vector3.Dot(point - ray.origin, ray.direction);
             return distance > 0f ? Vector3.Distance(point, ray.GetPoint(distance)) : float.MaxValue;
+        }
+
+        // How far a hand is from the thick part.
+        public static float FromShaft(Vector3 hand, Vector3 origin, int axis, float length)
+        {
+            Vector3 direction = Direction(axis);
+            float along = Vector3.Dot(hand - origin, direction);
+            return along < length * ShaftStart ? float.MaxValue : Vector3.Distance(hand, origin + direction * Mathf.Min(along, length));
         }
     }
 }

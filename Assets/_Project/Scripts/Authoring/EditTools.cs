@@ -29,6 +29,10 @@ namespace VrBaseline.Authoring
         const int MostBoxes = 60;
         // On things that look smaller than this many handles, the handles would be all there is.
         const float FewestHandles = 6f;
+        // In sizes of a cube: how far beside one it can still be held, and where the arrow it sits on takes over.
+        const float HandleReach = 2f;
+        const float CubeReach = 1.2f;
+        const float ShaftReach = 1.5f;
         // Times the distance to it. Where a ray runs almost along an arrow, it would go on for ever.
         const float FarthestPull = 10f;
 
@@ -87,6 +91,8 @@ namespace VrBaseline.Authoring
         EditHand _onPanel;
         bool _pullsByTouch;
         float _pullStart;
+        // Where the grid stands while going up and down. Decided once, so it does not jump around.
+        Vector3 _gridSide;
         // Chosen by the player, one for life size and one for the model. 0 follows the view.
         float _step;
         float _modelStep;
@@ -221,10 +227,11 @@ namespace VrBaseline.Authoring
                     _overlay.AddBox(_selection.ToWorld, _selection.Bounds, s_SelectedColor);
                 for (int i = 0; _selection.Count > 1 && i < _selection.Count && i < MostBoxes; i++)
                     _overlay.AddBox(_selection.ObjectAt(i).transform.localToWorldMatrix, _selection.BoundsAt(i), s_MemberColor);
-                if (_drag == null && _pull == null)
-                    AddHandles(eye);
+                // The cubes on top: they can sit on an arrow.
                 if (_drag == null)
                     AddArrows(eye, scale);
+                if (_drag == null && _pull == null)
+                    AddHandles(eye);
             }
             AddMarked();
             AddRemoved(_left);
@@ -298,7 +305,7 @@ namespace VrBaseline.Authoring
             Vector3 eye = _head.position;
             int found = -1;
             // Beside a handle the trigger is for the objects when it picks them one by one.
-            float best = SelectsSeveral ? 1f : 2f;
+            float best = SelectsSeveral ? 1f : HandleReach;
             for (int i = 0; i < ObjectStretch.HandleCount; i++)
             {
                 Vector3 position = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, i));
@@ -309,16 +316,39 @@ namespace VrBaseline.Authoring
             if (!TryMeasureArrows(eye, scale, out float length, out float arrowSize))
                 return found;
             Vector3 origin = _selection.Pose.position;
+            if (found < 0)
+                best = HandleReach;
             for (int i = 0; i < MoveArrows.Count; i++)
             {
                 if (IsCloser(hand, MoveArrows.Tip(origin, i, length, arrowSize), arrowSize, scale, ref best))
                     found = ObjectStretch.HandleCount + i;
             }
-            // Nothing with an end to hold was hit, so it may be one of the lines.
-            for (int i = 0; i < MoveArrows.Count && found < 0 && !SelectsSeveral; i++)
+            if (found >= 0 && best <= CubeReach)
+                return found;
+            best = TouchRadius * scale;
+            bool touches = false;
+            for (int i = 0; i < MoveArrows.Count; i++)
             {
-                if (MoveArrows.MissShaft(hand.Ray, origin, i, length, out float distance) > arrowSize)
+                float away = MoveArrows.FromShaft(hand.Ray.origin, origin, i, length);
+                if (away >= best)
                     continue;
+                best = away;
+                found = ObjectStretch.HandleCount + i;
+                touches = true;
+            }
+            if (touches)
+            {
+                hand.Touches = true;
+                hand.Distance = 0f;
+                return found;
+            }
+            best = ShaftReach * arrowSize;
+            for (int i = 0; i < MoveArrows.Count; i++)
+            {
+                float miss = MoveArrows.MissShaft(hand.Ray, origin, i, length, out float distance);
+                if (miss >= best)
+                    continue;
+                best = miss;
                 found = ObjectStretch.HandleCount + i;
                 hand.Distance = hand.Touches ? 0f : distance;
             }
@@ -527,6 +557,8 @@ namespace VrBaseline.Authoring
             _pull = hand.Handle < ObjectStretch.HandleCount
                 ? new ObjectStretch(_selection.Pose, _selection.Bounds, single != null ? single.Data : null, hand.Handle)
                 : (HandlePull)new ObjectMove(_selection.Pose, _selection.Bounds, hand.Handle - ObjectStretch.HandleCount);
+            _gridSide = EditGrid.SideBehind(_selection.ToWorld.MultiplyPoint3x4(_selection.Bounds.center) - _head.position,
+                EditGrid.HalfSize(_selection.Bounds.extents, _selection.Pose.rotation));
             Take(hand);
             _pullsByTouch = hand.Touches;
             _pullStart = 0f;
@@ -904,7 +936,7 @@ namespace VrBaseline.Authoring
             }
         }
 
-        // Under what is moved, or behind it while it goes up and down.
+        // On the floor of what is moved, or on the side behind it while it goes up and down.
         void AddGrid(Vector3 eye)
         {
             var move = _pull as ObjectMove;
@@ -912,11 +944,10 @@ namespace VrBaseline.Authoring
                 return;
             Pose pose = _helper != null ? _landing : _selection.Pose;
             float factor = _helper != null ? _landingFactor : _selection.Factor;
-            Vector3 at = pose.position;
-            at.y += EditSnap.Lowest(_selection.Bounds, pose.rotation) * factor;
-            Vector3 look = at - eye;
-            int normal = move == null || move.Axis != 1 ? 1 : Mathf.Abs(look.x) > Mathf.Abs(look.z) ? 0 : 2;
-            EditGrid.Draw(_overlay, eye, at, normal, LongestSide * factor * 0.5f, SnapStep);
+            Vector3 side = move != null && move.Axis == 1 ? _gridSide : Vector3.down;
+            Vector3 at = pose.position + pose.rotation * _selection.Bounds.center * factor
+                         + Vector3.Scale(EditGrid.HalfSize(_selection.Bounds.extents, pose.rotation), side) * factor;
+            EditGrid.Draw(_overlay, eye, at, side.y != 0f ? 1 : side.x != 0f ? 0 : 2, LongestSide * factor * 0.5f, SnapStep);
         }
 
         void ShowBeam(EditHand hand, float scale)

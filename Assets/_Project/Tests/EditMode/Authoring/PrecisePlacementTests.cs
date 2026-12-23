@@ -93,8 +93,32 @@ namespace VrBaseline.Tests.Authoring
         {
             Assert.Less(MoveArrows.MissShaft(RayTo(new Vector3(0.8f, 0f, 0f)), Vector3.zero, 0, 1f, out float distance), 1e-3f);
             Assert.AreEqual(Mathf.Sqrt(1f + 0.64f), distance, 1e-3f);
-            Assert.Greater(MoveArrows.MissShaft(RayTo(Vector3.zero), Vector3.zero, 0, 1f, out _), 0.3f);
+            Assert.AreEqual(float.MaxValue, MoveArrows.MissShaft(RayTo(Vector3.zero), Vector3.zero, 0, 1f, out _));
             Assert.AreEqual(float.MaxValue, MoveArrows.MissShaft(new Ray(Vector3.back, Vector3.back), Vector3.zero, 0, 1f, out _));
+            // Pointing almost at the eye, the middle of the object is still its own.
+            Assert.AreEqual(float.MaxValue, MoveArrows.MissShaft(new Ray(new Vector3(-0.3f, 0f, -1f), new Vector3(0.3f, 0f, 1f).normalized), Vector3.zero, 2, 1f, out _));
+        }
+
+        [Test]
+        public void AHandHoldsTheThickPartOfAnArrow()
+        {
+            Assert.AreEqual(0.02f, MoveArrows.FromShaft(new Vector3(0.5f, 0.02f, 0f), Vector3.zero, 0, 1f), 1e-4f);
+            Assert.AreEqual(0.1f, MoveArrows.FromShaft(new Vector3(1.1f, 0f, 0f), Vector3.zero, 0, 1f), 1e-4f);
+            // The zero point is the object's own.
+            Assert.AreEqual(float.MaxValue, MoveArrows.FromShaft(new Vector3(0.1f, 0f, 0f), Vector3.zero, 0, 1f));
+        }
+
+        [Test]
+        public void TheUprightGridStandsBehindTheWidestSide()
+        {
+            var wall = new Vector3(2f, 1f, 0.05f);
+            Assert.AreEqual(Vector3.forward, EditGrid.SideBehind(new Vector3(0.5f, 0f, 1f), wall));
+            Assert.AreEqual(Vector3.back, EditGrid.SideBehind(new Vector3(1f, 0f, -1f), wall));
+            // From its end the wide side would only be a line.
+            Assert.AreEqual(Vector3.right, EditGrid.SideBehind(new Vector3(1f, 0f, 0.001f), wall));
+
+            Vector3 turned = EditGrid.HalfSize(wall, Quaternion.Euler(0f, 90f, 0f));
+            Assert.Less(Vector3.Distance(new Vector3(0.05f, 1f, 2f), turned), 1e-4f);
         }
 
         static Ray RayTo(Vector3 point) => new Ray(Vector3.back, point - Vector3.back);

@@ -11,9 +11,9 @@ namespace VrBaseline.Authoring
     {
         const float LineWidth = 0.0018f;
         const float HandleSize = 0.011f;
-        const float ArrowThickness = 2.5f;
+        const float ShaftRadius = 0.5f;
         const int TipCorners = 6;
-        const float TipRadius = 1.4f;
+        const float TipRadius = 1.6f;
         const int StartCorners = 24;
         const float StartRadius = 0.35f;
         const float StartHeight = 1.7f;
@@ -106,7 +106,9 @@ namespace VrBaseline.Authoring
         {
             Vector3 end = origin + direction * length;
             Vector3 neck = end - direction * (size * MoveArrows.TipLength);
-            AddLine(origin, neck, color, ArrowThickness);
+            Vector3 thick = origin + direction * (length * MoveArrows.ShaftStart);
+            AddLine(origin, thick, color);
+            AddBar(thick, neck, direction, size * ShaftRadius, size * ShaftRadius, color, color);
             Vector3 side = Vector3.Cross(direction, Mathf.Abs(direction.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
             int first = _vertices.Count;
             Add(end, color);
@@ -134,7 +136,7 @@ namespace VrBaseline.Authoring
         {
             Color32 end = color;
             end.a = 0;
-            AddPiece(from, to, to - from, color, end, 1f);
+            AddPiece(from, to, to - from, color, end);
         }
 
         public void End()
@@ -148,7 +150,7 @@ namespace VrBaseline.Authoring
             _target.SetActive(_vertices.Count > 0);
         }
 
-        void AddLine(Vector3 from, Vector3 to, Color32 color, float thickness = 1f)
+        void AddLine(Vector3 from, Vector3 to, Color32 color)
         {
             Vector3 along = to - from;
             if (along.sqrMagnitude < 1e-10f)
@@ -158,21 +160,23 @@ namespace VrBaseline.Authoring
             if (nearest > 0.02f && nearest < 0.98f)
             {
                 Vector3 middle = from + along * nearest;
-                AddPiece(from, middle, along, color, color, thickness);
-                AddPiece(middle, to, along, color, color, thickness);
+                AddPiece(from, middle, along, color, color);
+                AddPiece(middle, to, along, color, color);
             }
             else
             {
-                AddPiece(from, to, along, color, color, thickness);
+                AddPiece(from, to, along, color, color);
             }
         }
 
-        void AddPiece(Vector3 from, Vector3 to, Vector3 along, Color32 color, Color32 endColor, float thickness)
+        void AddPiece(Vector3 from, Vector3 to, Vector3 along, Color32 color, Color32 endColor) =>
+            AddBar(from, to, along, LineWidth * 0.5f * Vector3.Distance(_eye, from), LineWidth * 0.5f * Vector3.Distance(_eye, to), color, endColor);
+
+        // Start and end are half the width there.
+        void AddBar(Vector3 from, Vector3 to, Vector3 along, float start, float end, Color32 color, Color32 endColor)
         {
             Vector3 side = Vector3.Cross(along, Mathf.Abs(along.y) > along.magnitude * 0.9f ? Vector3.right : Vector3.up).normalized;
             Vector3 up = Vector3.Cross(along, side).normalized;
-            float start = LineWidth * 0.5f * thickness * Vector3.Distance(_eye, from);
-            float end = LineWidth * 0.5f * thickness * Vector3.Distance(_eye, to);
             int first = _vertices.Count;
             for (int i = 0; i < 8; i++)
             {
