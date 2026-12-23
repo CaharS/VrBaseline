@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Experiences
 {
@@ -14,6 +15,7 @@ namespace VrBaseline.Experiences
         [SerializeField] EnvironmentView _environment;
         [SerializeField] Respawner _respawner;
         [SerializeField] ScreenFader _fader;
+        [SerializeField] PlayerBody _body;
         [Tooltip("Moved to where the experience starts; the respawner brings the player here.")]
         [SerializeField] Transform _spawnPoint;
         [SerializeField] float _fadeTime = 0.25f;
@@ -48,6 +50,7 @@ namespace VrBaseline.Experiences
         void Awake()
         {
             Library = new ExperienceLibrary(ContentFiles.LibraryFolder, PlayerProfile.Load(Application.persistentDataPath));
+            _body.SetLook(Library.Profile.body);
         }
 
         async void Start()

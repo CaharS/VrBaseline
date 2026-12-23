@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el gözlük testi bekliyor. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) birlikte gözlük testi bekliyor. Sırada drone.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -126,7 +126,7 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Hold Y to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
 | Bel yuvaları | Açık / kapalı | Açık |
 | Eko mod (yuvarlanan nesneler yavaşlayıp durur; ayrıca nesne bazında) | Açık / kapalı | Açık |
-| Vücut (Faz 3b) | Oyuncunun seçimi / belirli bir vücut | Oyuncunun seçimi |
+| Vücut | Oyuncunun seçimi / belirli bir vücut (5.12) | Oyuncunun seçimi |
 
 ### 5.5 Kurallar: "bir şey olunca bir şey olsun"
 
@@ -303,7 +303,7 @@ Her zaman ilk sıradaki hazır deneyim. Hem vitrin hem öğretici hem de test al
 
 ### 5.12 Karakter (vücut) — Faz 3b
 
-Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da bu yüzden havada duruyor gibi. İki tür vücut olur:
+Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İki tür vücut olur:
 
 **İnsan vücutları: sadece görünüş.** Yürüme, tutma ve çarpışma değişmez. Hepsi aynı iskelettir, parçaları açılıp kapanır.
 
@@ -313,7 +313,7 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 | Legless | Gövde ve kollar; belden aşağısı yok |
 | Armless | Gövde ve bacaklar; eller havada |
 | Head and arms | Kafa ve kollar; gövde yok |
-| Hands only | Bugünkü hâl |
+| Hands only | Yalnız eller; aynada kafa da yok |
 
 **Araç vücutlar: hareket de değişir.** Oyuncu aracın kendisidir, dünyayı onun gözünden ve onun boyundan görür, çubuklarla sürer. İlk sürümde elleri ve tutması yoktur.
 
@@ -323,7 +323,7 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 | RC car | Yerde giden araç fiziği. Ertelenen araba tipi sürüş burada yapılır |
 
 **Kurallar:**
-- **Ölçülen üç nokta:** kafa ve iki kontrolcü. Boyun, göğüs, bel ve ayaklar bunlardan tahmin edilir. Tahmin tek yerde yapılır; bugün düşme algılama ayakları, bel yuvaları kalçayı ayrı ayrı hesaplıyor, ikisi de buradan okuyacak.
+- **Ölçülen üç nokta:** kafa ve iki kontrolcü. Boyun, göğüs, bel ve ayaklar bunlardan tahmin edilir. Tahmin tek yerde yapılır (`BodyEstimate`); düşme algılama ve bel yuvaları da oradan okur.
 - **Kollar** omuzdan ele iki kemikli çözümle uzanır. **Bacaklar** yere basar, oyuncu uzaklaşınca adım atar, çömelince bükülür; koltukta oturur, tırmanırken ve düşerken sarkar. Ek paket kullanılmaz.
 - **Kafa** oyuncunun kendisine çizilmez, sadece aynada görünür.
 - **Ayna:** gerçek ayna sahneyi iki kez çizdirir. Bizimki yalnızca oyuncuyu ikinci kez çizer: vücut, kafa, kontrolcüler, eldeki ve beldeki nesneler. Oda görünmez, arka plan düz renktir.
@@ -346,8 +346,19 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Aynadaki kafa** boyunsuz bir küredir, doğrudan omuzların üstünde durur. Silindir kafa ve boyun denendi, başı eğince saçma duruyordu.
 - **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır; aynada durur.
 - **Ayna** (`mirror`) Hub'da ve müzededir, raftan her deneyime konabilir. Görüntü duvarın arkasında hesaplanır, derinliği camın üstüne indirilir; böylece duvar onu örtmez, önünde duran nesneler örter. Yalnız en yakın ayna, 6 m'ye kadar çizilir.
-- **Ayaklar** şimdilik boynun altındadır, düşme eskisi gibi çalışır. Basan gerçek ayaklar 2. adımda gelir.
-- **Maliyet:** 1 çizim, 3.472 köşe, kare başına bellek ayırmaz. Aynanın karşısında 19 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
+- **Maliyet:** 1 çizim, 4.963 köşe, kare başına yaklaşık 13 µs (Mac'te), bellek ayırmaz. Aynanın karşısında 19 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
+
+**2. adımda verilen kararlar:**
+- **Ayaklar dünyada durur** (`Footwork`), oyuncuyla birlikte kaymaz. Yeri 17 cm'den ya da 40°'den fazla kayan ayak adım atar, sırayla. Adım, vücudun gideceği yere atılır; hızlandıkça kısalır ve sıklaşır. Durduktan biraz sonra ayaklar toplanır. Işınlanma ve kademeli dönüş ayakları olduğu gibi taşır.
+- **Zemin** her ayağın altında ayrı aranır: merdivende her ayak kendi basamağına basar, dar kalasta ayaklar ortaya toplanır. Yerdeki oynak nesnelerin üstüne basılmaz.
+- **Bacak uzamaz** (`LegPose`). Yetişmeyen ayak, arkadaysa parmak ucuna, öndeyse topuğuna kalkar.
+- **Zemin yoksa bacaklar sarkar:** düşerken, tırmanırken, uçarken. Oyundaki koltukta ayaklar koltuğun zeminine iner, yetişmezse sarkar.
+- **Gerçek sandalye:** birkaç saniye alçakta kalıp karşıya bakan oturuyor sayılır ve ayakları öne gider. Çömelen birinin ayakları yerinde kalır.
+- **Düşme algılama çizilen ayakları kullanmaz.** Adım tahmindir ve geriden gelir; düşmeyi geciktirirdi. Eskisi gibi boynun altına bakar.
+- **Seçim** Hub'da aynanın sağındaki "Your body" panelindedir (`BodyPanel`): beş vücut, gömlek, pantolon ve kafa için sekizer renk. `profile.json` içinde saklanır, her deneyimde geçerlidir. Eller koyu kalır, yoksa üstündeki düğmeler seçilmez.
+- **Deneyim ayarı** `player.body`: bilek panelinde "Body". Belirli bir vücut, oyuncunun seçiminin yerine geçer, renkler oyuncununkidir.
+- **Gövdesiz vücutta kemer** yalnız bel yuvaları açıkken çizilir.
+- **Koltuklu sandalye (`chair`) 10 cm alçaldı:** göz yüksekliği zaten alçaktı, vücut mindere gömülüyordu.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -637,7 +648,7 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
 1. **Üst vücut (yapıldı, üç kez gözlükte denendi, yalnız elin yeni şekli test bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
-2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
+2. **Bacaklar ve seçim (yapıldı, elin yeni şekliyle birlikte gözlük testi bekliyor):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
 

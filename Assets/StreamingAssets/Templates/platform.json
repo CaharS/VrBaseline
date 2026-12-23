@@ -1447,10 +1447,11 @@
         "seat": { "settings": { "eyeHeight": 1.1 } }
       },
       "children": {
-        "cushion": { "color": "#C8372D" },
-        "back": { "color": "#C8372D" },
-        "arm-left": { "shape": "Cube", "size": [0.05, 0.05, 0.4], "position": [-0.25, 0.62, -0.05], "color": "#6B4A2E" },
-        "arm-right": { "shape": "Cube", "size": [0.05, 0.05, 0.4], "position": [0.25, 0.62, -0.05], "color": "#6B4A2E" }
+        "cushion": { "position": [0, 0.32, -0.05], "color": "#C8372D" },
+        "leg": { "size": [0.12, 0.27, 0.12], "position": [0, 0.135, -0.05] },
+        "back": { "position": [0, 0.62, -0.3], "color": "#C8372D" },
+        "arm-left": { "shape": "Cube", "size": [0.05, 0.05, 0.4], "position": [-0.25, 0.52, -0.05], "color": "#6B4A2E" },
+        "arm-right": { "shape": "Cube", "size": [0.05, 0.05, 0.4], "position": [0.25, 0.52, -0.05], "color": "#6B4A2E" }
       }
     },
     "sign": {

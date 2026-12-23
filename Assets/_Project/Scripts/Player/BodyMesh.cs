@@ -1,63 +1,100 @@
 using UnityEngine;
+using Ring = VrBaseline.Player.BodyPoints.Ring;
 
 namespace VrBaseline.Player
 {
     // Builds the whole body as one mesh. Every point knows the part it moves with, and the shader puts it there.
-    // The trunk is modelled around the middle of the belt; an arm part starts at 0 and points along z. A hand is
-    // seen from its controller, and the head, only for mirrors, starts at the eyes.
+    // The trunk is modelled around the middle of the belt; a limb part starts at 0 and points along z, a foot starts
+    // at its ankle. A hand is seen from its controller, and the head, only for mirrors, starts at the eyes.
     public static class BodyMesh
     {
         public const int PartCount = (int)BodyPart.Head + 1;
+        public const int ColorCount = (int)BodyColor.Head + 1;
 
         const int TrunkSides = 24;
-        const int LimbSides = 14;
-        const int CapRings = 4;
+        const int FootSides = 18;
         const int HeadRings = 14;
         const int FaceSteps = 10;
+        // Of a ring that closes a shape.
+        const float Tip = 0.0005f;
 
         // A ball right on the shoulders, large enough to need no neck.
         const float HeadRadius = 0.13f;
         static readonly Vector3 HeadMiddle = new Vector3(0f, -0.045f, -0.1f);
 
-        static readonly Color Shirt = new Color(0.2f, 0.36f, 0.5f);
-        static readonly Color Cuff = new Color(0.13f, 0.24f, 0.35f);
-        static readonly Color Trousers = new Color(0.2f, 0.21f, 0.25f);
-        static readonly Color Belt = new Color(0.25f, 0.15f, 0.08f);
-        static readonly Color Buckle = new Color(0.75f, 0.65f, 0.4f);
-        static readonly Color Skin = new Color(0.93f, 0.72f, 0.16f);
+        static readonly BodyPaint Shirt = new BodyPaint(BodyColor.Shirt);
+        static readonly BodyPaint Cuff = new BodyPaint(BodyColor.Shirt, 0.68f);
+        static readonly BodyPaint Trousers = new BodyPaint(BodyColor.Trousers);
+        static readonly BodyPaint Hem = new BodyPaint(BodyColor.Trousers, 0.75f);
+        static readonly BodyPaint Skin = new BodyPaint(BodyColor.Head);
+        static readonly Color Leather = new Color(0.25f, 0.15f, 0.08f);
+        static readonly Color Metal = new Color(0.75f, 0.65f, 0.4f);
+        static readonly Color Shoe = new Color(0.3f, 0.2f, 0.13f);
+        static readonly Color Sole = new Color(0.11f, 0.1f, 0.1f);
         static readonly Color Ink = new Color(0.08f, 0.07f, 0.07f);
 
-        // Height above the belt, half width, half depth. A repeated height makes a hard edge or a change of colour.
-        static readonly (float y, float x, float z, Color color)[] Trunk =
+        static readonly Ring[] Trunk =
         {
-            (-0.125f, 0.09f, 0.06f, Trousers),
-            (-0.11f, 0.145f, 0.1f, Trousers),
-            (-0.075f, 0.176f, 0.124f, Trousers),
-            (-0.024f, 0.183f, 0.13f, Trousers),
-            (-0.024f, 0.183f, 0.13f, Belt),
-            (-0.022f, 0.19f, 0.137f, Belt),
-            (0.022f, 0.189f, 0.136f, Belt),
-            (0.024f, 0.182f, 0.129f, Belt),
-            (0.024f, 0.182f, 0.129f, Shirt),
-            (0.1f, 0.17f, 0.117f, Shirt),
-            (0.19f, 0.168f, 0.112f, Shirt),
-            (0.29f, 0.178f, 0.112f, Shirt),
-            (0.37f, 0.188f, 0.106f, Shirt),
-            (0.42f, 0.188f, 0.095f, Shirt),
-            (0.455f, 0.172f, 0.082f, Shirt),
-            (0.48f, 0.13f, 0.07f, Shirt),
-            (0.494f, 0.076f, 0.06f, Shirt),
-            (0.494f, 0.076f, 0.06f, Cuff),
-            (0.506f, 0.062f, 0.05f, Cuff),
+            new Ring(-0.125f, Tip, Tip, Trousers),
+            new Ring(-0.125f, 0.09f, 0.06f, Trousers),
+            new Ring(-0.11f, 0.145f, 0.1f, Trousers),
+            new Ring(-0.075f, 0.176f, 0.124f, Trousers),
+            new Ring(-0.024f, 0.183f, 0.13f, Trousers),
+            new Ring(0f, 0.183f, 0.13f, Trousers),
+            new Ring(0f, 0.183f, 0.13f, Shirt),
+            new Ring(0.024f, 0.182f, 0.129f, Shirt),
+            new Ring(0.1f, 0.17f, 0.117f, Shirt),
+            new Ring(0.19f, 0.168f, 0.112f, Shirt),
+            new Ring(0.29f, 0.178f, 0.112f, Shirt),
+            new Ring(0.37f, 0.188f, 0.106f, Shirt),
+            new Ring(0.42f, 0.188f, 0.095f, Shirt),
+            new Ring(0.455f, 0.172f, 0.082f, Shirt),
+            new Ring(0.48f, 0.13f, 0.07f, Shirt),
+            new Ring(0.494f, 0.076f, 0.06f, Shirt),
+            new Ring(0.494f, 0.076f, 0.06f, Cuff),
+            new Ring(0.506f, 0.062f, 0.05f, Cuff),
+            new Ring(0.506f, 0.062f, 0.05f, Cuff),
+            new Ring(0.506f, Tip, Tip, Cuff),
+        };
+
+        // A closed band: a body without a trunk still wears it.
+        static readonly Ring[] Belt =
+        {
+            new Ring(-0.022f, 0.178f, 0.125f, Leather),
+            new Ring(-0.022f, 0.19f, 0.137f, Leather),
+            new Ring(-0.022f, 0.19f, 0.137f, Leather),
+            new Ring(0.022f, 0.189f, 0.136f, Leather),
+            new Ring(0.022f, 0.189f, 0.136f, Leather),
+            new Ring(0.022f, 0.177f, 0.124f, Leather),
+            new Ring(0.022f, 0.177f, 0.124f, Leather),
+            new Ring(-0.022f, 0.178f, 0.125f, Leather),
+        };
+
+        static readonly Ring[] Foot =
+        {
+            new Ring(-0.075f, Tip, Tip, Sole, 0.045f),
+            new Ring(-0.075f, 0.04f, 0.112f, Sole, 0.045f),
+            new Ring(-0.075f, 0.04f, 0.112f, Sole, 0.045f),
+            new Ring(-0.07f, 0.046f, 0.12f, Sole, 0.045f),
+            new Ring(-0.055f, 0.047f, 0.121f, Sole, 0.045f),
+            new Ring(-0.055f, 0.045f, 0.118f, Shoe, 0.045f),
+            new Ring(-0.035f, 0.045f, 0.113f, Shoe, 0.041f),
+            new Ring(-0.015f, 0.043f, 0.092f, Shoe, 0.022f),
+            new Ring(0.005f, 0.04f, 0.065f, Shoe, 0.002f),
+            new Ring(0.03f, 0.038f, 0.044f, Shoe, -0.005f),
+            new Ring(0.045f, Tip, Tip, Shoe, -0.005f),
         };
 
         public static Mesh Create()
         {
             var points = new BodyPoints();
-            AddTrunk(points);
+            points.AddStack(Trunk, TrunkSides, (int)BodyPart.Pelvis, (int)BodyPart.Chest, y => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.03f, 0.26f, y)));
+            points.AddStack(Belt, TrunkSides, (int)BodyPart.Belt);
             AddBuckle(points);
-            AddArm(points, BodyPart.LeftUpperArm);
-            AddArm(points, BodyPart.RightUpperArm);
+            AddArm(points, (int)BodyPart.LeftUpperArm, -1f);
+            AddArm(points, (int)BodyPart.RightUpperArm, 1f);
+            AddLeg(points, (int)BodyPart.LeftThigh);
+            AddLeg(points, (int)BodyPart.RightThigh);
             AddHead(points);
 
             var mesh = new Mesh { name = "Player Body", hideFlags = HideFlags.DontSave };
@@ -68,51 +105,6 @@ namespace VrBaseline.Player
             mesh.SetTriangles(points.Triangles, 0);
             mesh.UploadMeshData(true);
             return mesh;
-        }
-
-        static void AddTrunk(BodyPoints points)
-        {
-            int first = points.Count;
-            for (int ring = 0; ring < Trunk.Length; ring++)
-            {
-                var (y, x, z, color) = Trunk[ring];
-                // The slope of the outline at this ring, from its neighbours of the same colour.
-                int below = ring > 0 && Trunk[ring - 1].color == color ? ring - 1 : ring;
-                int above = ring < Trunk.Length - 1 && Trunk[ring + 1].color == color ? ring + 1 : ring;
-                float rise = Mathf.Max(0.0001f, Trunk[above].y - Trunk[below].y);
-                float slope = -(Trunk[above].x - Trunk[below].x) / rise;
-                float chest = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.03f, 0.26f, y));
-                for (int side = 0; side <= TrunkSides; side++)
-                {
-                    float angle = side * 2f * Mathf.PI / TrunkSides;
-                    Vector2 round = Rounded(angle);
-                    points.Add(new Vector3(round.x * x, y, round.y * z), new Vector3(Mathf.Sin(angle) / x * z, slope * z / x, Mathf.Cos(angle)).normalized,
-                        color, new Vector3((int)BodyPart.Pelvis, (int)BodyPart.Chest, chest));
-                }
-            }
-            points.AddRings(first, Trunk.Length, TrunkSides);
-            AddLid(points, Trunk[0].y, -1f, Trunk[0].x, Trunk[0].z, Trousers, 0f);
-            AddLid(points, Trunk[Trunk.Length - 1].y, 1f, Trunk[Trunk.Length - 1].x, Trunk[Trunk.Length - 1].z, Cuff, 1f);
-        }
-
-        // A little squarer than an ellipse.
-        static Vector2 Rounded(float angle)
-        {
-            float x = Mathf.Sin(angle);
-            float z = Mathf.Cos(angle);
-            return new Vector2(Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), 0.85f), Mathf.Sign(z) * Mathf.Pow(Mathf.Abs(z), 0.85f));
-        }
-
-        static void AddLid(BodyPoints points, float y, float up, float x, float z, Color color, float chest)
-        {
-            int middle = points.Count;
-            for (int side = -1; side <= TrunkSides; side++)
-            {
-                Vector2 round = side < 0 ? Vector2.zero : Rounded(side * 2f * Mathf.PI / TrunkSides);
-                points.Add(new Vector3(round.x * x, y, round.y * z), new Vector3(0f, up, 0f), color, new Vector3((int)BodyPart.Pelvis, (int)BodyPart.Chest, chest));
-            }
-            for (int side = 0; side < TrunkSides; side++)
-                points.AddTriangle(middle, middle + side + 1, middle + side + 2);
         }
 
         static void AddBuckle(BodyPoints points)
@@ -132,19 +124,26 @@ namespace VrBaseline.Player
             int first = points.Count;
             Vector3 normal = Vector3.Cross(right, up).normalized;
             for (int i = 0; i < 4; i++)
-                points.Add(middle + right * (i % 2 * 2 - 1) + up * (i / 2 * 2 - 1), normal, Buckle, (int)BodyPart.Pelvis);
+                points.Add(middle + right * (i % 2 * 2 - 1) + up * (i / 2 * 2 - 1), normal, Metal, (int)BodyPart.Belt);
             points.AddTriangle(first, first + 1, first + 2);
             points.AddTriangle(first + 2, first + 1, first + 3);
         }
 
-        // The parts of an arm overlap with round ends, so an elbow bends without a gap.
-        static void AddArm(BodyPoints points, BodyPart upperArm)
+        // The parts of a limb overlap with round ends, so an elbow or a knee bends without a gap.
+        static void AddArm(BodyPoints points, int part, float side)
         {
-            int part = (int)upperArm;
-            AddLimb(points, part, 0f, ArmPose.UpperArm, 0.06f, 0.044f, Shirt, Shirt);
-            AddLimb(points, part + 1, 0f, ArmPose.Forearm - 0.045f, 0.044f, 0.034f, Shirt, Shirt);
-            AddLimb(points, part + 1, ArmPose.Forearm - 0.045f, ArmPose.Forearm - 0.01f, 0.037f, 0.036f, Cuff, Cuff, 0.3f);
-            HandShape.Add(points, part + 2, upperArm == BodyPart.LeftUpperArm ? -1f : 1f);
+            points.AddLimb(part, 0f, ArmPose.UpperArm, 0.06f, 0.044f, Shirt);
+            points.AddLimb(part + 1, 0f, ArmPose.Forearm - 0.045f, 0.044f, 0.034f, Shirt);
+            points.AddLimb(part + 1, ArmPose.Forearm - 0.045f, ArmPose.Forearm - 0.01f, 0.037f, 0.036f, Cuff, 0.3f);
+            HandShape.Add(points, part + 2, side);
+        }
+
+        static void AddLeg(BodyPoints points, int part)
+        {
+            points.AddLimb(part, 0f, LegPose.Thigh, 0.09f, 0.062f, Trousers);
+            points.AddLimb(part + 1, 0f, LegPose.Shin - 0.05f, 0.062f, 0.05f, Trousers);
+            points.AddLimb(part + 1, LegPose.Shin - 0.05f, LegPose.Shin - 0.005f, 0.054f, 0.055f, Hem, 0.2f);
+            points.AddStack(Foot, FootSides, part + 2);
         }
 
         static void AddHead(BodyPoints points)
@@ -192,29 +191,6 @@ namespace VrBaseline.Player
             y -= HeadMiddle.y;
             var outwards = new Vector3(x, y, Mathf.Sqrt(radius * radius - x * x - y * y));
             points.Add(HeadMiddle + outwards, outwards / radius, Ink, (int)BodyPart.Head);
-        }
-
-        // A tapered tube with a round cap at each end. Flat: how far the caps reach, as a share of the radius.
-        static void AddLimb(BodyPoints points, int part, float from, float to, float startRadius, float endRadius, Color start, Color end, float flat = 1f)
-        {
-            int first = points.Count;
-            int rings = 2 * (CapRings + 1);
-            for (int ring = 0; ring < rings; ring++)
-            {
-                bool atEnd = ring > CapRings;
-                float pitch = (atEnd ? ring - CapRings - 1 : ring - CapRings) * 0.5f * Mathf.PI / CapRings;
-                float radius = atEnd ? endRadius : startRadius;
-                float z = (atEnd ? to : from) + Mathf.Sin(pitch) * radius * flat;
-                float around = Mathf.Cos(pitch) * radius;
-                for (int side = 0; side <= LimbSides; side++)
-                {
-                    float angle = side * 2f * Mathf.PI / LimbSides;
-                    var outwards = new Vector3(Mathf.Sin(angle), Mathf.Cos(angle), 0f);
-                    points.Add(outwards * around + new Vector3(0f, 0f, z), (outwards * Mathf.Cos(pitch) + new Vector3(0f, 0f, Mathf.Sin(pitch) / flat)).normalized,
-                        atEnd ? end : start, part);
-                }
-            }
-            points.AddRings(first, rings, LimbSides);
         }
     }
 }

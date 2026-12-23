@@ -5,12 +5,19 @@ namespace VrBaseline.Player
     {
         Chest,
         Pelvis,
+        Belt,
         LeftUpperArm,
         LeftForearm,
         LeftHand,
         RightUpperArm,
         RightForearm,
         RightHand,
+        LeftThigh,
+        LeftShin,
+        LeftFoot,
+        RightThigh,
+        RightShin,
+        RightFoot,
         // Only seen in a mirror.
         Head,
     }

@@ -2,20 +2,26 @@ using UnityEngine;
 
 namespace VrBaseline.Player
 {
-    // Draws the player's own trunk, belt and arms: one mesh that the shader bends. It only shows; nothing collides
-    // with it. Hidden while editing, where it would stand between the player and the things being built.
+    // Draws the player's own body: one mesh that the shader bends. It only shows; nothing collides with it. Hidden
+    // while editing, where it would stand between the player and the things being built. Which parts there are is the
+    // player's choice, unless the experience asks for a certain body.
     // Runs after the hands have been put outside walls.
     [DefaultExecutionOrder(200)]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class BodyView : MonoBehaviour
     {
         const float ElbowTime = 0.05f;
+        const int GroundLayers = 1;
+        // How far above or below the floor of the rig a foot can stand.
+        const float HighestGround = 0.4f;
+        const float LowestGround = 0.35f;
 
         // The hand of a hanging arm: from its wrist, where z goes on along the arm, to the controller's pose.
         static readonly Matrix4x4 WristToHand =
             Matrix4x4.Rotate(Quaternion.Inverse(Quaternion.LookRotation(ArmPose.HandToPalm - ArmPose.HandToWrist))) * Matrix4x4.Translate(-ArmPose.HandToWrist);
 
         static readonly int PartsId = Shader.PropertyToID("_Parts");
+        static readonly int ColorsId = Shader.PropertyToID("_Colors");
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] PlayerBody _body;
@@ -30,11 +36,18 @@ namespace VrBaseline.Player
         readonly Matrix4x4[] _ownParts = new Matrix4x4[BodyMesh.PartCount];
         // How far each elbow is beside the middle of its arm; follows with a little delay so it never jumps.
         readonly Vector3[] _elbows = new Vector3[2];
+        readonly Vector4[] _colors = new Vector4[BodyMesh.ColorCount];
+        Footwork _feet;
         Transform _space;
         MeshRenderer _renderer;
         MaterialPropertyBlock _block;
         Mesh _mesh;
         bool _elbowsKnown;
+        bool _hasTrunk;
+        bool _hasBelt;
+        bool _hasArms;
+        bool _hasLegs;
+        bool _hasHead;
 
         public bool IsShown => _renderer.enabled;
         public Mesh Mesh => _mesh;
@@ -42,6 +55,7 @@ namespace VrBaseline.Player
         void Awake()
         {
             _space = _rig.transform;
+            _feet = new Footwork(FindGround);
             _renderer = GetComponent<MeshRenderer>();
             _block = new MaterialPropertyBlock();
             _mesh = BodyMesh.Create();
@@ -55,6 +69,7 @@ namespace VrBaseline.Player
         void OnEnable()
         {
             _rig.SettingsApplied += Apply;
+            _body.LookChanged += Apply;
             Application.onBeforeRender += FollowHands;
             Apply();
         }
@@ -62,16 +77,39 @@ namespace VrBaseline.Player
         void OnDisable()
         {
             _rig.SettingsApplied -= Apply;
+            _body.LookChanged -= Apply;
             Application.onBeforeRender -= FollowHands;
         }
 
         // With the head on, for a mirror.
-        public void WriteWholeBody(MaterialPropertyBlock block) => block.SetMatrixArray(PartsId, _parts);
+        public void WriteWholeBody(MaterialPropertyBlock block)
+        {
+            block.SetMatrixArray(PartsId, _parts);
+            block.SetVectorArray(ColorsId, _colors);
+        }
 
         void Apply()
         {
+            PlayerSettings settings = _rig.Settings;
+            BodyLook look = _body.Look;
+            BodyKind kind = settings.body != BodyKind.PlayersChoice ? settings.body : look.kind;
+            _hasTrunk = kind != BodyKind.HeadAndArms && kind != BodyKind.HandsOnly;
+            _hasArms = kind != BodyKind.Armless && kind != BodyKind.HandsOnly;
+            _hasLegs = _hasTrunk && kind != BodyKind.Legless;
+            _hasHead = kind != BodyKind.HandsOnly;
+            // Without a trunk only what is worn needs it.
+            _hasBelt = _hasTrunk || settings.hipSockets && settings.grab;
+            System.Array.Clear(_parts, 0, _parts.Length);
+
+            _colors[(int)BodyColor.Fixed] = Color.white;
+            _colors[(int)BodyColor.Shirt] = look.shirt.linear;
+            _colors[(int)BodyColor.Trousers] = look.trousers.linear;
+            _colors[(int)BodyColor.Head] = look.head.linear;
+            _block.SetVectorArray(ColorsId, _colors);
+
             _renderer.enabled = !_rig.IsEditing;
             _elbowsKnown = false;
+            _feet.Forget();
         }
 
         void LateUpdate()
@@ -80,11 +118,50 @@ namespace VrBaseline.Player
                 return;
             BodyEstimate body = _body.Estimate;
             Vector3 scale = Vector3.one * body.Size;
-            _parts[(int)BodyPart.Pelvis] = Matrix4x4.TRS(body.Waist, body.WaistTurn, scale);
-            _parts[(int)BodyPart.Chest] = Matrix4x4.TRS(body.Waist, body.ChestTurn, scale);
-            _parts[(int)BodyPart.Head] = Matrix4x4.TRS(_space.InverseTransformPoint(_head.position), Quaternion.Inverse(_space.rotation) * _head.rotation, scale);
+            Matrix4x4 waist = Matrix4x4.TRS(body.Waist, body.WaistTurn, scale);
+            if (_hasTrunk)
+            {
+                _parts[(int)BodyPart.Pelvis] = waist;
+                _parts[(int)BodyPart.Chest] = Matrix4x4.TRS(body.Waist, body.ChestTurn, scale);
+            }
+            if (_hasBelt)
+                _parts[(int)BodyPart.Belt] = waist;
+            if (_hasLegs)
+                DrawLegs(body);
+            if (_hasHead)
+                _parts[(int)BodyPart.Head] = Matrix4x4.TRS(_space.InverseTransformPoint(_head.position), Quaternion.Inverse(_space.rotation) * _head.rotation, scale);
             Draw(_elbowsKnown ? 1f - Mathf.Exp(-Time.deltaTime / ElbowTime) : 1f);
             _elbowsKnown = true;
+        }
+
+        void DrawLegs(BodyEstimate body)
+        {
+            Transform seat = _rig.Seat;
+            LegSupport support = seat != null ? LegSupport.Seat : _rig.IsFalling ? LegSupport.Nothing : LegSupport.Ground;
+            float seatFloor = seat != null ? _space.InverseTransformPoint(seat.position).y : 0f;
+            _feet.Move(body, new Pose(_space.position, _space.rotation), support, seatFloor, Time.deltaTime);
+            Leg(-1f, (int)BodyPart.LeftThigh, body);
+            Leg(1f, (int)BodyPart.RightThigh, body);
+        }
+
+        void Leg(float side, int part, BodyEstimate body)
+        {
+            Pose ankle = _feet.Ankle(side);
+            LegPose leg = LegPose.Solve(body, side, _space.InverseTransformPoint(ankle.position), Quaternion.Inverse(_space.rotation) * ankle.rotation);
+            _parts[part] = Limb(leg.Hip, leg.Knee, LegPose.Thigh, body.Size);
+            _parts[part + 1] = Limb(leg.Knee, leg.Ankle, LegPose.Shin, body.Size);
+            _parts[part + 2] = Matrix4x4.TRS(leg.Ankle, leg.FootTurn, Vector3.one * body.Size);
+        }
+
+        static bool FindGround(Vector3 at, out float height)
+        {
+            height = at.y;
+            if (!Physics.Raycast(at + new Vector3(0f, HighestGround, 0f), Vector3.down, out RaycastHit hit, HighestGround + LowestGround, GroundLayers, QueryTriggerInteraction.Ignore))
+                return false;
+            // Not on top of what lies around. If the player really stands on it, the rig's own floor is up there too.
+            if (hit.rigidbody == null || hit.rigidbody.isKinematic)
+                height = hit.point.y;
+            return true;
         }
 
         // The controllers get their latest pose just before the picture is drawn, and the arms must not come loose.
@@ -97,8 +174,11 @@ namespace VrBaseline.Player
 
         void Draw(float elbowBlend)
         {
-            Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], elbowBlend);
-            Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], elbowBlend);
+            if (_hasArms)
+            {
+                Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], elbowBlend);
+                Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], elbowBlend);
+            }
 
             for (int i = 0; i < _parts.Length; i++)
                 _ownParts[i] = _parts[i];

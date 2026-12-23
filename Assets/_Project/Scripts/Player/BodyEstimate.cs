@@ -25,6 +25,9 @@ namespace VrBaseline.Player
 
         // Whoever stays low while looking ahead is not bending down but sitting, with a straight back again.
         const float SettleTime = 4f;
+        // How high the eyes of somebody on a chair are at rest, as a share of their standing height.
+        const float SittingEyes = 0.8f;
+        const float PerchingEyes = 0.87f;
 
         const float LowestWaist = 0.35f;
         const float MostLean = 55f;
@@ -75,6 +78,8 @@ namespace VrBaseline.Player
         // Middle of the line between the shoulders.
         public Vector3 Shoulders { get; private set; }
         public Vector3 Waist { get; private set; }
+        // 0 standing or bending down, 1 sitting on something real.
+        public float Sitting => Mathf.InverseLerp(PerchingEyes, SittingEyes, (_restingNeck - EyesToNeck.y) / StandingEyes);
 
         // Rotations as the controllers report them.
         public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime)

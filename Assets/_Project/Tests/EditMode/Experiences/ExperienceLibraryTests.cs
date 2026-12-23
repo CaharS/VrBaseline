@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using VrBaseline.Experiences;
+using VrBaseline.Player;
 
 namespace VrBaseline.Tests.Experiences
 {
@@ -239,6 +240,33 @@ namespace VrBaseline.Tests.Experiences
 
             Assert.IsNotEmpty(id);
             Assert.AreEqual(id, PlayerProfile.Load(_root).id);
+        }
+
+        [Test]
+        public void ProfileKeepsTheBody()
+        {
+            PlayerProfile profile = PlayerProfile.Load(_root);
+            Assert.AreEqual(BodyKind.FullBody, profile.body.kind);
+            profile.body.kind = BodyKind.Armless;
+            profile.body.shirt = Color.red;
+            profile.Save();
+
+            PlayerProfile loaded = PlayerProfile.Load(_root);
+            Assert.AreEqual(profile.id, loaded.id);
+            Assert.AreEqual(BodyKind.Armless, loaded.body.kind);
+            Assert.AreEqual(Color.red, loaded.body.shirt);
+            Assert.AreEqual(new BodyLook().trousers, loaded.body.trousers);
+        }
+
+        [Test]
+        public void OlderProfileGetsTheUsualBody()
+        {
+            Directory.CreateDirectory(_root);
+            File.WriteAllText(Path.Combine(_root, "profile.json"), "{ \"id\": \"abc\", \"name\": \"Somebody\" }");
+
+            PlayerProfile loaded = PlayerProfile.Load(_root);
+            Assert.AreEqual("abc", loaded.id);
+            Assert.AreEqual(BodyKind.FullBody, loaded.body.kind);
         }
     }
 }

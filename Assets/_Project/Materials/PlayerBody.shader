@@ -26,15 +26,17 @@ Shader "VrBaseline/PlayerBody"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Mirror.hlsl"
 
-            // As many as BodyMesh.PartCount.
-            float4x4 _Parts[9];
+            // As many as BodyMesh.PartCount and BodyMesh.ColorCount.
+            float4x4 _Parts[16];
+            half4 _Colors[4];
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
-                float3 parts : TEXCOORD0;
+                // First part, second part, share of the second one, and which of the player's colours.
+                float4 parts : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -65,7 +67,7 @@ Shader "VrBaseline/PlayerBody"
             #endif
 
                 Light sun = GetMainLight();
-                output.color = input.color.rgb * (SampleSH(normal) + sun.color * saturate(dot(normal, sun.direction)));
+                output.color = input.color.rgb * _Colors[(int)input.parts.w].rgb * (SampleSH(normal) + sun.color * saturate(dot(normal, sun.direction)));
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }

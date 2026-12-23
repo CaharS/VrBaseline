@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace VrBaseline.Player
@@ -16,6 +17,10 @@ namespace VrBaseline.Player
         readonly BodyEstimate _estimate = new BodyEstimate();
         BodyMeasures _measures;
         BodyMeasures _guessed;
+
+        public event Action LookChanged;
+
+        public BodyLook Look { get; private set; } = new BodyLook();
 
         // In the space of the rig.
         public BodyEstimate Estimate => _estimate;
@@ -40,6 +45,13 @@ namespace VrBaseline.Player
 
         // On the floor of the rig, in the world. Side: -1 left, 1 right.
         public Vector3 Foot(float side) => _rig.TransformPoint(_estimate.Foot(side));
+
+        // Also after changing the look in place.
+        public void SetLook(BodyLook look)
+        {
+            Look = look;
+            LookChanged?.Invoke();
+        }
 
         public void Replace(BodyMeasures measures)
         {

@@ -97,7 +97,7 @@ namespace VrBaseline.Player
             Physics.SyncTransforms();
 
             _gravity.TryLockGravity(this, GravityOverride.ForcedOff);
-            _rig.SetSeated(true);
+            _rig.SetSeat(frame);
             seat.SetOccupied(true);
         }
 
@@ -136,7 +136,7 @@ namespace VrBaseline.Player
             }
             if (_vignette != null)
                 _vignette.SetMotion(0f);
-            _rig.SetSeated(false);
+            _rig.SetSeat(null);
             if (seat as Object != null)
                 seat.SetOccupied(false);
         }

@@ -13,6 +13,7 @@ namespace VrBaseline.Player
         public bool fly;
         public TurnMode turn = TurnMode.Snap;
         public Stance stance = Stance.Standing;
+        public BodyKind body = BodyKind.PlayersChoice;
         public HandMode handMode = HandMode.SolidWhileGrip;
         public bool grab = true;
         public bool remoteGrab;

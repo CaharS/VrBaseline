@@ -41,7 +41,9 @@ namespace VrBaseline.Player
         public PlayerSettings Settings => _settings;
         public PlayerBody Body => _playerBody;
         public bool IsClimbing { get; private set; }
-        public bool IsSeated { get; private set; }
+        // Null when standing; its origin is the floor in front of the seat.
+        public Transform Seat { get; private set; }
+        public bool IsSeated => Seat != null;
         public bool IsFalling { get; private set; }
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
@@ -61,9 +63,9 @@ namespace VrBaseline.Player
             ApplyLocomotion();
         }
 
-        internal void SetSeated(bool seated)
+        internal void SetSeat(Transform seat)
         {
-            IsSeated = seated;
+            Seat = seat;
             ApplyLocomotion();
             ApplyBody();
         }
