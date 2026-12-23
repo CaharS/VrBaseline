@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Effects
 {
     // Shows or hides its whole object. Links that drive it must live on another object, since a hidden
     // object's own links are off.
-    [CatalogBehaviour("visibility", typeof(VisibilitySettings))]
+    [CatalogBehaviour("visibility", typeof(VisibilitySettings), Description = "Can be shown and hidden.")]
     public class VisibilityEffect : Effect, ICatalogBehaviour
     {
         VisibilitySettings _settings = new VisibilitySettings();

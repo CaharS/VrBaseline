@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // Throws pooled projectiles on a ballistic arc so they land at a random point around the target,
     // optionally drawing each one's predicted path until it leaves that path (a header) or lands.
-    [CatalogBehaviour("launcher", typeof(LauncherSettings))]
+    [CatalogBehaviour("launcher", typeof(LauncherSettings), Description = "Keeps throwing objects at a spot.")]
     public class Launcher : MonoBehaviour, ICatalogBehaviour, INeedsSpawner, INeedsMaterial, IPortProvider
     {
         [SerializeField] Rigidbody _projectile;

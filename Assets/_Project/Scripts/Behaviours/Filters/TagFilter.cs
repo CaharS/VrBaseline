@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Filters
@@ -30,6 +31,24 @@ namespace VrBaseline.Behaviours.Filters
                     return true;
             }
             return false;
+        }
+
+        // One tag more, or less when it is there already. "all" stands alone, since it covers the others.
+        public static string[] Toggle(string[] tags, string tag)
+        {
+            var kept = new List<string>();
+            bool was = false;
+            bool any = string.Equals(tag, AnyTag, StringComparison.OrdinalIgnoreCase);
+            foreach (string other in tags ?? Array.Empty<string>())
+            {
+                if (string.Equals(other, tag, StringComparison.OrdinalIgnoreCase))
+                    was = true;
+                else if (!any && !string.Equals(other, AnyTag, StringComparison.OrdinalIgnoreCase))
+                    kept.Add(other);
+            }
+            if (!was)
+                kept.Add(tag);
+            return kept.ToArray();
         }
 
         // For things without an ObjectTags component, such as the player's hands.

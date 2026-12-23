@@ -6,7 +6,8 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Objects
 {
     // Throws out what sits in the socket on the same object: a bow with real arrows, a catapult.
-    [CatalogBehaviour("socket-launch", typeof(SocketLaunchSettings))]
+    [CatalogBehaviour("socket-launch", typeof(SocketLaunchSettings), Description = "Shoots out what sits in its socket.",
+        Needs = new[] { "socket" })]
     public class SocketLaunch : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {
         // A bowstring that was barely touched shoots nothing; the arrow stays on it.

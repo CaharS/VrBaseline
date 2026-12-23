@@ -414,8 +414,9 @@ MonoBehaviour:
   _navigation: {fileID: 466909582}
   _tools: {fileID: 466909581}
   _pointer: {fileID: 1135429848}
+  _prompt: {fileID: 933690912}
   _camera: {fileID: 1135429843}
-  _barPosition: {x: 0, y: 0.118, z: 0.029}
+  _barPosition: {x: 0, y: 0.123, z: 0.035}
   _barAngles: {x: 50, y: 0, z: 0}
   _metersPerUnit: 0.0006
   _toggleAction:

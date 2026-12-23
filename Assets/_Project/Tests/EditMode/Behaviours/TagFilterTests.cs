@@ -44,5 +44,15 @@ namespace VrBaseline.Tests.Behaviours
             Assert.IsFalse(new TagFilter { tags = null }.Matches(_tags));
             Assert.IsFalse(new TagFilter("ball").Matches(null));
         }
+
+        [Test]
+        public void TogglingATagKeepsTheListMeaningful()
+        {
+            CollectionAssert.AreEqual(new[] { "ball" }, TagFilter.Toggle(new[] { "all" }, "ball"));
+            CollectionAssert.AreEqual(new[] { "ball", "fruit" }, TagFilter.Toggle(new[] { "ball" }, "fruit"));
+            CollectionAssert.AreEqual(new[] { "fruit" }, TagFilter.Toggle(new[] { "Ball", "fruit" }, "ball"));
+            CollectionAssert.AreEqual(new[] { "all" }, TagFilter.Toggle(new[] { "ball", "fruit" }, "all"));
+            CollectionAssert.IsEmpty(TagFilter.Toggle(new[] { "all" }, "all"));
+        }
     }
 }

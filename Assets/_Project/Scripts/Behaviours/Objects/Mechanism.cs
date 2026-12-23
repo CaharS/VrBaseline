@@ -8,7 +8,8 @@ namespace VrBaseline.Behaviours.Objects
 {
     // Held like a handle but free on one axis only: lever, door, drawer, valve, steering wheel, bowstring.
     // Works in its parent's space, so it behaves the same inside a moving vehicle or a held object.
-    [CatalogBehaviour("mechanism", typeof(MechanismSettings))]
+    [CatalogBehaviour("mechanism", typeof(MechanismSettings), Description = "Turns or slides on its own track when pulled, like a door, a drawer or a lever.",
+        Motion = ObjectMotion.Anchored)]
     public class Mechanism : XRBaseInteractable, ICatalogBehaviour, IPortProvider
     {
         const int MaxHands = 2;

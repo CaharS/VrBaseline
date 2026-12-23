@@ -67,6 +67,22 @@ namespace VrBaseline.Experiences
         // The object with everything its templates bring. A copy: use Change to edit it.
         public ObjectData Read(string id) => _resolver.Resolve(Data.objects[id]);
 
+        // What a part of it ("" for the object itself) is without its own changes: all of this can only be
+        // switched off, not removed. Null when it has nothing from a template.
+        public ObjectData ReadInherited(string id, string part)
+        {
+            ObjectData data = Read(id);
+            string template = data.template;
+            ObjectData inherited = template.Length > 0 ? _resolver.ResolveTemplate(template) : null;
+            if (string.IsNullOrEmpty(part))
+                return inherited;
+            // A part that was given another template has nothing left of the one before.
+            template = data.FindPart(part).template;
+            inherited = inherited?.FindPart(part);
+            return inherited != null && inherited.template == template ? inherited
+                : template.Length > 0 ? _resolver.ResolveTemplate(template) : null;
+        }
+
         // What to call it in front of the player: "Crate" for "crate-2", but "Floor" for a floor that is only
         // known as "Static" by its template.
         public string NameOf(string id)

@@ -14,6 +14,7 @@ namespace VrBaseline.Experiences
     public sealed class ObjectBuilder : IObjectSpawner
     {
         internal const string ShapeName = "Shape";
+        internal const string MarkerName = "Marker";
 
         const float MarkerSize = 0.2f;
 
@@ -62,7 +63,7 @@ namespace VrBaseline.Experiences
                 area.size = Vector3.Max(bounds.size, Vector3.one * 0.02f);
                 return;
             }
-            var marker = new GameObject("Marker");
+            var marker = new GameObject(MarkerName);
             marker.transform.SetParent(built.transform, false);
             marker.transform.localScale = Vector3.one * MarkerSize;
             marker.AddComponent<MeshFilter>().sharedMesh = MeshFor(ObjectShape.Sphere);

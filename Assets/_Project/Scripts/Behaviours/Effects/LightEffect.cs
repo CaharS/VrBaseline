@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Effects
 {
     // A lamp: its own shape glows with the intensity and a shadowless light shines forward.
     // The light itself only shows on quality levels whose URP asset has additional lights enabled.
-    [CatalogBehaviour("light", typeof(LightSettings))]
+    [CatalogBehaviour("light", typeof(LightSettings), Description = "Glows and gives light.")]
     public class LightEffect : Effect, ICatalogBehaviour, IEditVisual
     {
         const float OffBrightness = 0.15f;

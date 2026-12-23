@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VrBaseline.Core;
+using VrBaseline.Experiences;
 using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
@@ -18,7 +19,13 @@ namespace VrBaseline.Authoring
         const float RowHeight = 36f;
         const float FontSize = 16f;
         const float SmallFontSize = 14f;
-        public const float Height = Padding * 2f + RowHeight * RowCount + Gap * (RowCount - 1);
+        const float BudgetHeight = 20f;
+        const float BudgetFontSize = 13f;
+        public const float Height = Padding * 2f + (RowHeight + Gap) * RowCount + BudgetHeight;
+
+        static readonly Color s_FineColor = new Color(0.45f, 0.8f, 0.5f);
+        static readonly Color s_MuchColor = new Color(0.95f, 0.8f, 0.3f);
+        static readonly Color s_TooMuchColor = new Color(1f, 0.4f, 0.35f);
 
         static readonly string[] s_ModeNames = { "Walk", "Fly", "Model" };
 
@@ -33,15 +40,20 @@ namespace VrBaseline.Authoring
         readonly Button _several;
         readonly Button _deselect;
         readonly Button _add;
+        readonly Button _properties;
+        readonly TextMeshProUGUI _parts;
+        readonly TextMeshProUGUI _moving;
+        readonly TextMeshProUGUI _drawn;
         readonly Button _save;
         readonly Button _undo;
         readonly Button _redo;
         readonly Button _copy;
         readonly Button _delete;
         Vector3 _shownSize = -Vector3.one;
+        Vector3Int _shownBudget = -Vector3Int.one;
 
         public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, EditNavigation navigation, EditTools tools,
-            ExperienceSaver saver, Action onAdd, Action onPlay)
+            ExperienceSaver saver, Action onAdd, Action onProperties, Action onPlay)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
@@ -71,22 +83,35 @@ namespace VrBaseline.Authoring
 
             y += RowHeight + Gap;
             _add = PanelUi.CreateButton(canvas, "Add", "Add", Cell(0, y), FontSize, () => onAdd());
-            _several = PanelUi.CreateButton(canvas, "Multi select", "Multi select", Cell(1, y), SmallFontSize, tools.ToggleSeveral);
-            _physics = PanelUi.CreateButton(canvas, "Physics", "", Cell(2, y), FontSize, tools.TogglePhysics);
+            _properties = PanelUi.CreateButton(canvas, "Properties", "Properties", Cell(1, y), FontSize, () => onProperties());
+            _several = PanelUi.CreateButton(canvas, "Multi select", "Multi select", Cell(2, y), SmallFontSize, tools.ToggleSeveral);
+            _physics = PanelUi.CreateButton(canvas, "Physics", "", Cell(3, y), FontSize, tools.TogglePhysics);
             _physicsLabel = _physics.GetComponentInChildren<TextMeshProUGUI>();
-            PanelUi.CreateButton(canvas, "Start here", "Start here", Cell(3, y), FontSize, tools.MoveStart);
 
             y += RowHeight + Gap;
             _save = PanelUi.CreateButton(canvas, "Save", "Save", Cell(0, y), FontSize, saver.Save);
             PanelUi.CreateButton(canvas, "Save as", "Save as", Cell(1, y), FontSize, saver.SaveAs);
-            Rect play = Cell(2, y);
-            play.xMax = Cell(3, y).xMax;
-            PanelUi.CreateButton(canvas, "Play", "Play", play, FontSize, () => onPlay());
+            PanelUi.CreateButton(canvas, "Start here", "Start here", Cell(2, y), FontSize, tools.MoveStart);
+            PanelUi.CreateButton(canvas, "Play", "Play", Cell(3, y), FontSize, () => onPlay());
 
             y += RowHeight + Gap;
             _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding + 4f, y, Width - Padding * 2f - 8f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineLeft);
             _hint.color = PanelUi.DimTextColor;
             _hint.textWrappingMode = TextWrappingModes.Normal;
+
+            y += RowHeight + Gap;
+            _parts = CreateBudget(canvas, "Parts", 0, y, () => tools.Say("Every part of every object. Many take long to open"));
+            _moving = CreateBudget(canvas, "Moving", 1, y, () => tools.Say("Objects that fall and get pushed while playing"));
+            _drawn = CreateBudget(canvas, "Drawn", 2, y, () => tools.Say("How much there is to draw from this place while playing"));
+        }
+
+        static TextMeshProUGUI CreateBudget(RectTransform canvas, string name, int column, float y, Action onHover)
+        {
+            const float width = (Width - Padding * 2f - 8f) / 3f;
+            TextMeshProUGUI text = PanelUi.CreateText(canvas, name, new Rect(Padding + 4f + column * width, y, width, BudgetHeight), BudgetFontSize, TextAlignmentOptions.MidlineLeft);
+            text.raycastTarget = true;
+            text.gameObject.AddComponent<PointerHover>().Entered += onHover;
+            return text;
         }
 
         public GameObject Root { get; }
@@ -112,6 +137,26 @@ namespace VrBaseline.Authoring
         public void ShowSeveral(bool on) => PanelUi.SetColor(_several, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
 
         public void ShowShelf(bool open) => PanelUi.SetColor(_add, open ? PanelUi.AccentColor : PanelUi.ButtonColor);
+
+        public void ShowProperties(bool open) => PanelUi.SetColor(_properties, open ? PanelUi.AccentColor : PanelUi.ButtonColor);
+
+        // Only a warning: green, yellow and red.
+        public void ShowBudget(ExperienceBudget budget, int drawn)
+        {
+            var numbers = new Vector3Int(budget.Parts, budget.Moving, drawn);
+            if (numbers == _shownBudget)
+                return;
+            _shownBudget = numbers;
+            _parts.SetText("Parts {0}", budget.Parts);
+            _parts.color = ColorOf(budget.PartsLevel);
+            _moving.SetText("Moving {0}", budget.Moving);
+            _moving.color = ColorOf(budget.MovingLevel);
+            _drawn.SetText("To draw {0}", drawn);
+            _drawn.color = ColorOf(ExperienceBudget.DrawnLevel(drawn));
+        }
+
+        static Color ColorOf(ExperienceBudget.Level level) =>
+            level == ExperienceBudget.Level.Fine ? s_FineColor : level == ExperienceBudget.Level.Much ? s_MuchColor : s_TooMuchColor;
 
         public void ShowUnsaved(bool unsaved) => _save.interactable = unsaved;
 

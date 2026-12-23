@@ -3,7 +3,7 @@ using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Behaviours.Effects
 {
-    [CatalogBehaviour("wind", typeof(WindSettings))]
+    [CatalogBehaviour("wind", typeof(WindSettings), Description = "Sounds like wind that comes and goes.")]
     [RequireComponent(typeof(AudioSource))]
     public class WindSound : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {

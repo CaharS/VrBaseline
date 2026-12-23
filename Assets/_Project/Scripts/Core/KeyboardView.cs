@@ -21,13 +21,18 @@ namespace VrBaseline.Core
 
         static readonly string[] s_Letters = { "1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm" };
         static readonly string[] s_Symbols = { ".,!?'\"-_&+", "()#@:;/*=%", "çğıİöşüäé", "ñßàèêôå" };
+        // Keys without a letter are left out.
+        static readonly string[] s_Numbers = { "1234567890", "    -.    ", "         ", "       " };
 
         readonly List<(TextMeshProUGUI Label, int Row, int Column)> _keys = new List<(TextMeshProUGUI, int, int)>();
         readonly TextMeshProUGUI _line;
         readonly TextMeshProUGUI _pageLabel;
         readonly Button _shiftKey;
+        readonly GameObject _pageKey;
+        readonly GameObject _space;
         int _maxLength;
         bool _symbols;
+        bool _numbers;
         // For one letter. The first one of a name is a capital by itself.
         bool _shift;
 
@@ -63,18 +68,20 @@ namespace VrBaseline.Core
                 }
                 y += Key + Gap;
             }
-            _pageLabel = PanelUi.CreateButton(root, "Symbols", "", new Rect(0f, y, WideKey, Key), SmallFontSize, TurnPage).GetComponentInChildren<TextMeshProUGUI>();
-            PanelUi.CreateButton(root, "Space", "", new Rect(WideKey + Gap, y, Width - 2f * (WideKey + Gap), Key), FontSize, () => Write(' '));
+            _pageKey = PanelUi.CreateButton(root, "Symbols", "", new Rect(0f, y, WideKey, Key), SmallFontSize, TurnPage).gameObject;
+            _pageLabel = _pageKey.GetComponentInChildren<TextMeshProUGUI>();
+            _space = PanelUi.CreateButton(root, "Space", "", new Rect(WideKey + Gap, y, Width - 2f * (WideKey + Gap), Key), FontSize, () => Write(' ')).gameObject;
             PanelUi.CreateButton(root, "Clear", "Clear", new Rect(Width - WideKey, y, WideKey, Key), SmallFontSize, () => Set(""));
         }
 
         public GameObject Root { get; }
         public string Text { get; private set; } = "";
 
-        public void Open(string text, int maxLength)
+        public void Open(string text, int maxLength, bool numbers = false)
         {
             _maxLength = maxLength;
             _symbols = false;
+            _numbers = numbers;
             Set(text.Length > maxLength ? text.Substring(0, maxLength) : text);
         }
 
@@ -113,14 +120,21 @@ namespace VrBaseline.Core
 
         char LetterAt(int row, int column)
         {
-            char letter = (_symbols ? s_Symbols : s_Letters)[row][column];
+            char letter = (_numbers ? s_Numbers : _symbols ? s_Symbols : s_Letters)[row][column];
             return _shift ? char.ToUpperInvariant(letter) : letter;
         }
 
         void ShowKeys()
         {
             foreach ((TextMeshProUGUI label, int row, int column) in _keys)
-                label.text = LetterAt(row, column).ToString();
+            {
+                char letter = LetterAt(row, column);
+                label.text = letter.ToString();
+                label.transform.parent.gameObject.SetActive(letter != ' ');
+            }
+            _pageKey.SetActive(!_numbers);
+            _space.SetActive(!_numbers);
+            _shiftKey.gameObject.SetActive(!_numbers);
             _pageLabel.text = _symbols ? "abc" : "#+ç";
             PanelUi.SetColor(_shiftKey, _shift ? PanelUi.AccentColor : PanelUi.ButtonColor);
         }

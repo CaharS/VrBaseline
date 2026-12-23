@@ -5,14 +5,14 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Effects
 {
     // Written words, centred on the object and read from the side its forward direction points to.
-    [CatalogBehaviour("text", typeof(TextSettings))]
+    [CatalogBehaviour("text", typeof(TextSettings), Description = "Shows written words.")]
     public class TextLabel : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour, IEditVisual
     {
         const int MaxLength = 1000;
         const string NumberMark = "#";
         const float UnitsPerMetre = 10f;
         // Letters lower than this share of the view cannot be read in the headset and are not drawn.
-        const float SmallestReadable = 0.004f;
+        internal const float SmallestReadable = 0.004f;
 
         TextMeshPro _text;
         LODGroup _visibility;

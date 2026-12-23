@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) gözlükte kabul edildi; istenen seçimden çıkarma Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: 3. adımın ikinci yarısı (özellik paneli, katalogdan davranış ekleme), ardından 4. adım (hassas yerleştirme: ızgara ve eksen okları). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) gözlükte kabul edildi, sonradan istenen seçimden çıkarma da. 3. adımın ikinci yarısı (özellik paneli, davranış ekleme, eko tiki, bütçe göstergesi) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: 4. adım (hassas yerleştirme: ızgara ve eksen okları). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -171,7 +171,7 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
   - **Fly:** serbest uçuş.
   - **Miniature:** dünya maket gibi küçülür. İki elle boşluğu tutup çekerek kaydırılır ve ölçeklenir. Teknikte dünya değil rig büyür, böylece veri ve fizik ölçeklenmez.
 - **Nesne işlemleri:** yakından elle ya da uzaktan ışınla seçme, taşıma, iki elle döndürme ve boyutlandırma, ızgaraya ve açıya yapışma, kopyalama, silme, geri al / yinele.
-- **Özellik paneli** ayar sınıflarından kendiliğinden oluşur (bugünkü `SettingsSchema`). Eksik alan türleri eklenecek: renk, yazı, boyut (vektör), etiket, şablon seçimi, nesne seçimi. Ad ve yazı için VR klavyesi gerekir.
+- **Özellik paneli** ayar sınıflarından kendiliğinden oluşur (bugünkü `SettingsSchema`). Renk, yazı, sayı, boyut (vektör), etiket ve şablon alanları var; nesne seçimi Faz 4'te bağlantılarla gelir. Ad ve yazı için VR klavyesi gerekir.
 - **Komut katmanı:** her düzenleme, arayüzden bağımsız bir komuttur ve nesnenin önceki ve sonraki JSON'unu tutar. Geri alma bununla çalışır. VR arayüzü ve ileride monitör editörü aynı komutları kullanır.
 - **Bütçe göstergesi:** nesne, fizik gövdesi ve çizim sayısı yeşil / sarı / kırmızı gösterilir. Engellemez, uyarır.
 
@@ -502,7 +502,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Gözlükte kabul edildi**, kararlar aşağıda.
 3. **Paneller**, iki yarıda:
    - **3a:** kaydet / farklı kaydet, yeniden adlandırma, VR klavyesi, nesne rafı ve çoklu seçim (birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak). **Gözlükte kabul edildi**, kararlar aşağıda.
-   - **3b:** özellik paneli ve eksik alan türleri (renk, yazı, boyut, etiket, şablon ve nesne seçimi), katalogdan davranış ekleme, nesne bazında eko mod tiki, bütçe göstergesi. **Sıradaki.**
+   - **3b:** özellik paneli ve eksik alan türleri (renk, yazı, boyut, etiket, şablon ve nesne seçimi), katalogdan davranış ekleme, nesne bazında eko mod tiki, bütçe göstergesi. **Mac'te tamam**, gözlük testi bekliyor; kararlar aşağıda. Yerleştirilmiş bir nesneyi göstererek seçme Faz 4'e kaldı: bugün onu kullanan bir ayar yok, bağlantılarla birlikte gelir.
 4. **Hassas yerleştirme** (altıncı gözlük testinde istendi; 3b'den sonra, çünkü paneldeki konum ve açı alanlarıyla aynı adımları kullanır):
    - **Eksen okları (gizmo):** seçili nesnede üç eksene bakan üç ok görünür. Oklar her zaman nesnenin kendi 0, 0, 0 noktasında durur (verideki `position`); kutunun ortasına ya da başka bir yere kaydırılmaz. Çekilen ok nesneyi yalnızca o eksende taşır, nesne hiç dönmez. Grupta ilk seçilen nesnenin noktasındadır.
    - **Izgara:** bugünkü yapışmanın adımını görüntü ölçeği belirliyor (Walk'ta 5 cm). Adım oyuncunun seçimi olur, ızgara dünyaya sabittir ve taşırken görünür.
@@ -567,11 +567,24 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Panel ışını** oyuncunun boyuyla uzar. Yoksa Model'de uzaklaşınca çubuğa basılamıyordu.
 - **Mac'te ölçülen** (müzede, 171 nesne): kaydın oyunu durduran kısmı yaklaşık 9 ms (paketleme 3,6 ms, kapak 5,3 ms), dosya 18 KB. Araçlar grup taşırken de kare başına bellek ayırmıyor.
 
-**Altıncı gözlük testi (2026-12-23):** kaydetme, klavye, kaydedilmemiş değişiklik sorusu, Hub'daki Edit ve Rename, uzaklaşınca çubuğa basmak kabul edildi. Raf otururken biraz yukarıda kalıyor, şimdilik uygun bulundu. Izgara ve eksen okları 4. adıma eklendi. İstenen seçimden çıkarma, Mac'te tamam:
+**Altıncı gözlük testi (2026-12-23):** kaydetme, klavye, kaydedilmemiş değişiklik sorusu, Hub'daki Edit ve Rename, uzaklaşınca çubuğa basmak kabul edildi. Raf otururken biraz yukarıda kalıyor, şimdilik uygun bulundu. Izgara ve eksen okları 4. adıma eklendi. İstenen seçimden çıkarma da yapıldı ve sonraki testte kabul edildi:
 
 - **Tek tek çıkarma:** çoklu seçimde, seçili bir nesne gösterilince kutusu kırmızı olur ve tetik onu çıkarır; basılı tutup gezdirmek geçilenleri çıkarır. Bu eskiden de vardı ama tek seçili nesnenin yüzündeki boyutlandırma küpü tetiği kapıyordu. Çoklu seçim açıkken tek nesnede küp yoktur, grupta küp yalnızca tam üstüne nişan alınca çekilir.
 - **Tümünü bırakma:** çubuğun başlık satırında "Deselect". Çoklu seçim açık kalır.
 - **Arkadaki duvar:** 2,5 m'den uzun nesneler çizerken alınmaz, çizim onların üstünden başlasa da. Üstlerine tek tık seçmeye devam eder.
+
+**Adım 3b kararları ve durumu (2026-12-23, Mac'te tamam):**
+- **Özellik paneli** ("Properties"): seçili nesne için Look, Place, Physics ve Behaviours sekmeleri. Üstteki "Part" düğmesiyle tek bir parçaya inilir (tabelanın yazısı gibi), seçilen parça açık mavi kutuyla gösterilir. Birkaç nesne seçiliyken ortak olanlar (Look, Physics) hepsine birden yazılır. Etiket ve saydamlık değişince her nesnenin öteki etiketleri ve kendi rengi kalır.
+- **Satırlar** ayar sınıflarından kendiliğinden oluşur. Bir ayar gösterilince altta ne işe yaradığı yazar; her davranışın ve her ayarın açıklaması olduğunu bir test denetler.
+- **Sayılar:** - / + basılı tutulunca art arda değişir, sayının üstüne basınca elle yazılır. Arka arkaya basışlar tek geri alma adımıdır.
+- **Bütün nesneyi boyamak** ana parçayla aynı görünen parçaları değiştirir, farklı olanlara dokunmaz (masanın tablası değişir, başka renkteki ayakları kalır). Bu kural renk, malzeme, katılık ve yüzey ayarlarında geçerlidir.
+- **Şablon ayarları** (üreticinin ne ürettiği gibi) nesne rafından resmiyle seçilir.
+- **Davranışlar:** açılıp kapatılır, katalogdan eklenir, sonradan eklenenler çıkarılır. Nesneyi hareket ettirenler (Grabbable, Physical, Vehicle, Mechanism, Climbable) birbirinin yerine geçer: yenisi açılınca eskisi kapanır ve bu çubukta yazar. Birlikte çalıştığı davranış gerekiyorsa o da eklenir (Usable → Grabbable). Parçalar kendi başına serbest hareket edemez.
+- Eklenen davranışların **birbirini tetiklemesi** (düğmeye basınca konfeti) Faz 4'ün bağlantılarını bekler. Kendi başına çalışanlar şimdiden çalışır.
+- **Eko mod** nesne bazında, Physics sekmesinde.
+- **Bütçe göstergesi** çubuğun altında: Parts (1500 / 4000), Moving (40 / 100), To draw (100 / 200); sarı ve kırmızı sınırlar parantezde. Çizim sayısı oynarken birleşen durağan parçaları tek sayar ve uzaktan okunmayan yazıları saymaz. Müzede ölçülen: tahmin 180, 172, 158; gerçek 182, 174, 160. Parts ve Moving sınırları tahmindir, Quest'te ölçülünce düzeltilir. Oynarken üretilen nesneler sayılmaz.
+- **Hazır deneyimler** (parça / hareketli / en çok çizim): kafa vurma 31 / 0 / 20, fizik odası 71 / 18 / 52, kalas 678 / 0 / 59. Müze 441 / 28 / yaklaşık 180 ile sarıda.
+- **Mac'te ölçülen:** panel açıkken araçlar kare başına bellek ayırmıyor, sayım yarım saniyede bir 0,2 ms.
 
 **Sonraki adımlara kalanlar:**
 - Yuvalar edit'te çalışmaz: fizik açıkken bir yuvanın içine havada bırakılan nesne düşer. Yuvaya yerleştirirken fizik kapalı olmalı.

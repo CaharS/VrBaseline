@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,7 @@ namespace VrBaseline.Player
         const float ButtonHeight = 56f;
         const float FontSize = 24f;
         const int MostAnswers = 3;
+        const int MostDigits = 10;
         const float MetersPerUnit = 0.0009f;
         const float Ahead = 0.7f;
         const float Below = 0.22f;
@@ -35,6 +37,8 @@ namespace VrBaseline.Player
         RectTransform _canvas;
         TextMeshProUGUI _message;
         KeyboardView _keyboard;
+        // Whether what is typed can be accepted.
+        Predicate<string> _isAnswer;
 
         public bool IsOpen => _canvas != null && _canvas.gameObject.activeSelf;
 
@@ -43,12 +47,27 @@ namespace VrBaseline.Player
         // The first answer is the one that stands out. An answer without an action only closes the panel.
         public void Ask(string message, params (string Label, Action Action)[] answers) => Open(message, false, answers);
 
-        // Never answers with an empty text.
-        public void AskForText(string message, string text, int maxLength, string accept, Action<string> onText)
+        // Never answers with an empty text, unless that is allowed.
+        public void AskForText(string message, string text, int maxLength, string accept, Action<string> onText, bool canBeEmpty = false)
         {
             Open(message, true, (accept, () => onText(_keyboard.Text.Trim())), ("Cancel", null));
+            _isAnswer = typed => canBeEmpty || typed.Length > 0;
             _keyboard.Open(text, maxLength);
         }
+
+        public void AskForNumber(string message, string number, string accept, Action<double> onNumber)
+        {
+            Open(message, true, (accept, () =>
+            {
+                if (TryParse(_keyboard.Text, out double typed))
+                    onNumber(typed);
+            }), ("Cancel", null));
+            _isAnswer = typed => TryParse(typed, out _);
+            _keyboard.Open(number, MostDigits, true);
+        }
+
+        static bool TryParse(string text, out double number) =>
+            double.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
 
         public void Close()
         {
@@ -97,7 +116,7 @@ namespace VrBaseline.Player
             _message.textWrappingMode = TextWrappingModes.Normal;
             _message.overflowMode = TextOverflowModes.Ellipsis;
             _keyboard = new KeyboardView(_canvas, new Vector2(Padding, Padding + MessageHeight + Gap));
-            _keyboard.Changed += () => _buttons[0].interactable = _keyboard.Text.Trim().Length > 0;
+            _keyboard.Changed += () => _buttons[0].interactable = _isAnswer(_keyboard.Text.Trim());
             for (int i = 0; i < MostAnswers; i++)
             {
                 int index = i;

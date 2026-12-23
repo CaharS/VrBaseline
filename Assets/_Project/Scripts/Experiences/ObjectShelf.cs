@@ -24,6 +24,8 @@ namespace VrBaseline.Experiences
             public JObject Object { get; }
             // The same for items that look the same.
             public string Key { get; }
+            // Null when it is more than just a template, which is all that settings can name.
+            public string Template => Object.Count == 1 ? Object.Value<string>("template") : null;
         }
 
         public sealed class Section

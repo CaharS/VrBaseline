@@ -32,6 +32,17 @@ namespace VrBaseline.Experiences
 
         public Material Effect => _effect;
 
+        public List<string> Names
+        {
+            get
+            {
+                var names = new List<string>();
+                foreach (Entry entry in _named)
+                    names.Add(entry.name);
+                return names;
+            }
+        }
+
         public Material Get(string materialName, Color color)
         {
             if (!string.IsNullOrEmpty(materialName))

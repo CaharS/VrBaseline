@@ -7,7 +7,8 @@ namespace VrBaseline.Behaviours.Objects
 {
     // Keeps the socket on the same object filled: a quiver, a rack of magazines, a ball dispenser. Above the
     // limit the oldest one that nobody holds disappears.
-    [CatalogBehaviour("refill", typeof(RefillSettings))]
+    [CatalogBehaviour("refill", typeof(RefillSettings), Description = "Puts a new object into its socket whenever that is empty.",
+        Needs = new[] { "socket" })]
     public class Refill : MonoBehaviour, ICatalogBehaviour, INeedsSpawner
     {
         readonly List<XRBaseInteractable> _given = new List<XRBaseInteractable>();

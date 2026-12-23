@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using VrBaseline.Authoring;
+using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
 
@@ -25,8 +26,14 @@ namespace VrBaseline.Tests.Authoring
             public Nested nested = new Nested();
             public Mode mode = Mode.Third;
             public int count = 3;
-            public string ignoredText = "x";
-            public Vector3 ignoredVector;
+            public string text = "x";
+            [Word(WordKind.Resource)] public string kind = "ammo";
+            [TemplateId] public string template = "";
+            public string[] tags = { "a", "b" };
+            [ColorUsage(false)] public Color color = Color.red;
+            [Tooltip("In metres.")] [Step(0.05f)] public Vector3 size = new Vector3(1f, 2f, 3f);
+            [Min(0.001f)] public float weight = 1f;
+            public Texture ignoredTexture;
             [NonSerialized] public bool ignoredNonSerialized;
             [HideInInspector] public bool ignoredHidden;
             [SerializeField] bool _privateFlag = false;
@@ -73,10 +80,9 @@ namespace VrBaseline.Tests.Authoring
 
             Assert.AreEqual(2, sections.Count);
             Assert.AreEqual("Nested", sections[0].Title);
-            Assert.AreEqual(5, CountFields(sections));
+            Assert.AreEqual(14, CountFields(sections));
             Assert.IsNotNull(Find(sections, "_privateFlag"));
-            Assert.IsNull(Find(sections, "ignoredText"));
-            Assert.IsNull(Find(sections, "ignoredVector"));
+            Assert.IsNull(Find(sections, "ignoredTexture"));
             Assert.IsNull(Find(sections, "ignoredNonSerialized"));
             Assert.IsNull(Find(sections, "ignoredHidden"));
             Assert.IsNull(Find(sections, "_ignoredPrivate"));
@@ -136,6 +142,65 @@ namespace VrBaseline.Tests.Authoring
             Assert.IsTrue(field.IsInteger);
             Assert.IsFalse(field.HasRange);
             Assert.AreEqual(4, sample.count);
+        }
+
+        [Test]
+        public void EveryKindOfValueIsRecognised()
+        {
+            IReadOnlyList<SettingSection> sections = SettingsSchema.Build(typeof(Sample));
+
+            Assert.AreEqual(SettingKind.Text, Find(sections, "text").Kind);
+            Assert.AreEqual(SettingKind.Word, Find(sections, "kind").Kind);
+            Assert.AreEqual(WordKind.Resource, Find(sections, "kind").Words);
+            Assert.AreEqual(SettingKind.Template, Find(sections, "template").Kind);
+            Assert.AreEqual(SettingKind.Tags, Find(sections, "tags").Kind);
+            Assert.AreEqual("a, b", Find(sections, "tags").Format(new Sample()));
+            Assert.AreEqual("None", Find(sections, "template").Format(new Sample()));
+            Assert.AreEqual(SettingKind.Color, Find(sections, "color").Kind);
+            Assert.IsFalse(Find(sections, "color").HasAlpha);
+        }
+
+        [Test]
+        public void EachNumberOfAVectorIsAFieldOfItsOwn()
+        {
+            IReadOnlyList<SettingField> size = SettingsSchema.Pick(typeof(Sample), "size");
+            var sample = new Sample();
+
+            Assert.AreEqual(3, size.Count);
+            Assert.AreEqual("Size Y", size[1].Label);
+            Assert.AreEqual("In metres.", size[1].Description);
+            size[1].Change(sample, 1);
+            size[2].SetNumber(sample, 7.5);
+
+            Assert.Less(Vector3.Distance(new Vector3(1f, 2.05f, 7.5f), sample.size), 0.0001f);
+        }
+
+        [Test]
+        public void StepsFollowTheSizeOfANumberWithoutARange()
+        {
+            SettingField weight = SettingsSchema.Pick(typeof(Sample), "weight")[0];
+            var sample = new Sample { weight = 0.02f };
+
+            weight.Change(sample, 1);
+            Assert.AreEqual(0.022f, sample.weight, 0.0001f);
+            sample.weight = 200f;
+            weight.Change(sample, -1);
+            Assert.AreEqual(180f, sample.weight, 0.01f);
+            weight.SetNumber(sample, -5);
+            Assert.AreEqual(0.001f, sample.weight, 0.00001f);
+        }
+
+        [Test]
+        public void EverySettingOfEveryBehaviourCanBeEditedAndExplainsItself()
+        {
+            foreach (BehaviourDefinition definition in BehaviourCatalog.All)
+            {
+                Assert.IsNotEmpty(definition.Description, definition.Id);
+                foreach (string needed in definition.Needs)
+                    Assert.IsTrue(BehaviourCatalog.TryGet(needed, out _), definition.Id);
+                foreach (System.Reflection.FieldInfo field in definition.SettingsType.GetFields())
+                    Assert.IsNotEmpty(Find(SettingsSchema.Build(definition.SettingsType), field.Name)?.Description, $"{definition.Id}.{field.Name}");
+            }
         }
 
         [Test]

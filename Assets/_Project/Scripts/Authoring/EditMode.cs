@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VrBaseline.Experiences;
@@ -9,7 +10,9 @@ namespace VrBaseline.Authoring
     public class EditMode : MonoBehaviour
     {
         const string StartHint = "Trigger selects and pulls handles, grip carries";
-        const float ShelfGap = 12f;
+        const float PanelGap = 12f;
+        const float BudgetInterval = 0.5f;
+        const float EyeHeight = 1.6f;
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] ExperienceLoader _loader;
@@ -17,16 +20,23 @@ namespace VrBaseline.Authoring
         [SerializeField] EditNavigation _navigation;
         [SerializeField] EditTools _tools;
         [SerializeField] PanelPointer _pointer;
+        [SerializeField] PromptPanel _prompt;
         [SerializeField] Camera _camera;
         [Tooltip("The bar is put above this controller.")]
-        [SerializeField] Vector3 _barPosition = new Vector3(0f, 0.118f, 0.029f);
+        [SerializeField] Vector3 _barPosition = new Vector3(0f, 0.123f, 0.035f);
         [SerializeField] Vector3 _barAngles = new Vector3(50f, 0f, 0f);
         [SerializeField] float _metersPerUnit = 0.0006f;
         [SerializeField] InputAction _toggleAction = new InputAction("Edit", InputActionType.Button,
             "<XRController>{RightHand}/{SecondaryButton}", "hold(duration=1)");
 
         EditBarView _bar;
+        // The panels above the bar, one at a time.
         ShelfPanel _shelf;
+        PropertyPanel _properties;
+        readonly ExperienceBudget _budget = new ExperienceBudget();
+        ExperienceDocument _measured;
+        int _measuredRevision;
+        float _nextBudget;
         ExperienceDocument _document;
         Transform _barAnchor;
         float _shownStep;
@@ -65,6 +75,23 @@ namespace VrBaseline.Authoring
                 RefreshBar();
             if (_tools.HasSelection)
                 _bar.ShowSize(_tools.SelectedSize);
+            if (Time.unscaledTime >= _nextBudget)
+                CountBudget();
+        }
+
+        void CountBudget()
+        {
+            _nextBudget = Time.unscaledTime + BudgetInterval;
+            ExperienceDocument document = _session.Document;
+            if (document != _measured || document.Revision != _measuredRevision)
+            {
+                _measured = document;
+                _measuredRevision = document.Revision;
+                _budget.Measure(_loader.Objects);
+            }
+            // Over the model nobody will ever stand. What counts there is the start.
+            Vector3 eye = _navigation.Mode == TravelMode.Miniature ? document.Data.spawn.position + Vector3.up * EyeHeight : _camera.transform.position;
+            _bar.ShowBudget(_budget, _budget.CountDrawn(eye));
         }
 
         void OnToggle(InputAction.CallbackContext context) => Switch();
@@ -77,8 +104,40 @@ namespace VrBaseline.Authoring
 
         void ToggleShelf()
         {
-            _shelf.Toggle();
+            bool open = !_shelf.IsOpen || _shelf.IsChoosing;
+            ClosePanels();
+            if (open)
+                _shelf.Open();
             RefreshBar();
+        }
+
+        void ToggleProperties()
+        {
+            bool open = !_properties.IsOpen;
+            ClosePanels();
+            if (open)
+                _properties.Open(_session.Document);
+            RefreshBar();
+        }
+
+        // The shelf takes the place of the properties until something is picked.
+        void ChooseTemplate(string question, Action<string> onChosen)
+        {
+            ClosePanels();
+            _shelf.Choose(question, template =>
+            {
+                ClosePanels();
+                _properties.Open(_session.Document);
+                onChosen(template);
+                RefreshBar();
+            });
+            RefreshBar();
+        }
+
+        void ClosePanels()
+        {
+            _shelf.Close();
+            _properties.Close();
         }
 
         void OnSessionChanged()
@@ -94,7 +153,7 @@ namespace VrBaseline.Authoring
             {
                 _bar.Root.SetActive(editing);
                 if (!editing)
-                    _shelf.Close();
+                    ClosePanels();
                 if (_document != _session.Document)
                     _shelf.Restart();
                 _document = _session.Document;
@@ -107,11 +166,17 @@ namespace VrBaseline.Authoring
         {
             _barAnchor = new GameObject("Edit Bar") { layer = LayerMask.NameToLayer("UI") }.transform;
             PlaceBar();
-            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, Switch);
-            var shelf = new GameObject("Shelf") { layer = _barAnchor.gameObject.layer }.transform;
-            shelf.SetParent(_barAnchor, false);
-            shelf.localPosition = new Vector3(0f, ((EditBarView.Height + ShelfPanelView.Height) * 0.5f + ShelfGap) * _metersPerUnit, 0f);
-            _shelf = new ShelfPanel(shelf, _metersPerUnit, _camera, _loader, _tools);
+            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, Switch);
+            _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools);
+            _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, ChooseTemplate);
+        }
+
+        Transform PlaceAbove(string name, float height)
+        {
+            var panel = new GameObject(name) { layer = _barAnchor.gameObject.layer }.transform;
+            panel.SetParent(_barAnchor, false);
+            panel.localPosition = new Vector3(0f, ((EditBarView.Height + height) * 0.5f + PanelGap) * _metersPerUnit, 0f);
+            return panel;
         }
 
         // The same place above either controller.
@@ -133,12 +198,14 @@ namespace VrBaseline.Authoring
             _bar.ShowSnap(_tools.Snaps, _shownStep);
             _bar.ShowPhysics(_tools.HasPhysics);
             _bar.ShowSeveral(_tools.SelectsSeveral);
-            _bar.ShowShelf(_shelf.IsOpen);
+            _bar.ShowShelf(_shelf.IsOpen && !_shelf.IsChoosing);
+            _bar.ShowProperties(_properties.IsOpen || _shelf.IsChoosing);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
             _bar.ShowSelection(_tools.SelectedName);
             string hint = !string.IsNullOrEmpty(_tools.Hint) ? _tools.Hint
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;
             _bar.ShowSteps(document.UndoLabel != null, document.RedoLabel != null, hint);
+            _properties.Refresh();
         }
     }
 }

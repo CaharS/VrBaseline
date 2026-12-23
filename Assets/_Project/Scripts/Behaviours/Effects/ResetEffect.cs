@@ -6,7 +6,7 @@ using VrBaseline.Core;
 namespace VrBaseline.Behaviours.Effects
 {
     // Puts this object back where it started, or sends the player to the spawn point.
-    [CatalogBehaviour("reset", typeof(ResetSettings))]
+    [CatalogBehaviour("reset", typeof(ResetSettings), Description = "Puts the object, or the player, back where it started.")]
     public class ResetEffect : Effect, ICatalogBehaviour
     {
         ResetSettings _settings = new ResetSettings();

@@ -8,7 +8,7 @@ namespace VrBaseline.Behaviours.Sensors
 {
     // Button, switch or pressure plate. Anything that moves can press it: an object, a solid or ghost hand, the
     // player's body. The cap gives no resistance; whatever rests on it sinks to the base below.
-    [CatalogBehaviour("pressable", typeof(PressableSettings))]
+    [CatalogBehaviour("pressable", typeof(PressableSettings), Description = "Notices when it is pushed down: a button or a pressure plate. A part named cap sinks in.")]
     public class Pressable : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {
         public const string PlayerTag = "player";

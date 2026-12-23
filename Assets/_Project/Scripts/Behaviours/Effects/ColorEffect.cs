@@ -4,7 +4,7 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Effects
 {
     // Colours the object's own shape by a value: a battery that shows its charge, a warning light.
-    [CatalogBehaviour("color", typeof(ColorSettings))]
+    [CatalogBehaviour("color", typeof(ColorSettings), Description = "Changes its color with a number, like a battery that shows its charge.")]
     public class ColorEffect : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");

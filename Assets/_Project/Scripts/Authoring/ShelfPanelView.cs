@@ -75,9 +75,9 @@ namespace VrBaseline.Authoring
 
         public GameObject Root { get; }
 
-        public void ShowTabs(IReadOnlyList<ObjectShelf.Section> sections, int chosen)
+        public void ShowTabs(IReadOnlyList<string> titles, int chosen)
         {
-            int count = Mathf.Min(sections.Count, MostTabs);
+            int count = Mathf.Min(titles.Count, MostTabs);
             float width = (Width - 2f * Padding - (count - 1) * Gap) / count;
             for (int i = 0; i < MostTabs; i++)
             {
@@ -88,7 +88,7 @@ namespace VrBaseline.Authoring
                 rect.anchoredPosition = new Vector2(Padding + i * (width + Gap), -Padding);
                 rect.sizeDelta = new Vector2(width, TabHeight);
                 _tabLabels[i].rectTransform.sizeDelta = rect.sizeDelta;
-                _tabLabels[i].text = sections[i].Title;
+                _tabLabels[i].text = titles[i];
                 PanelUi.SetColor(_tabs[i], i == chosen ? PanelUi.AccentColor : PanelUi.ButtonColor);
             }
         }

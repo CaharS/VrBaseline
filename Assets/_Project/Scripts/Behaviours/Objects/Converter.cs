@@ -5,7 +5,7 @@ using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    [CatalogBehaviour("converter", typeof(ConverterSettings))]
+    [CatalogBehaviour("converter", typeof(ConverterSettings), Description = "Takes one thing and gives another, like a juicer or a charging station.")]
     public class Converter : MonoBehaviour, ICatalogBehaviour, INeedsSpawner, IPortProvider
     {
         readonly EventPort _done = new EventPort();

@@ -23,7 +23,7 @@ namespace VrBaseline.Authoring
         const float HeaderFontSize = 18f;
         const float RowFontSize = 16f;
 
-        readonly Row[] _rows;
+        readonly SettingRowView[] _rows;
         readonly TextMeshProUGUI _title;
         readonly TextMeshProUGUI _frameRate;
         readonly GameObject _leave;
@@ -31,16 +31,6 @@ namespace VrBaseline.Authoring
         readonly GameObject _edit;
         readonly TextMeshProUGUI _editLabel;
         readonly TextMeshProUGUI _handLabel;
-
-        sealed class Row
-        {
-            public GameObject Root;
-            public TextMeshProUGUI Label;
-            public TextMeshProUGUI Value;
-            public Button ValueButton;
-            public GameObject Decrease;
-            public GameObject Increase;
-        }
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
             Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand)
@@ -57,10 +47,12 @@ namespace VrBaseline.Authoring
             PanelUi.CreateButton(canvas, "Next", ">", new Rect(Width - Padding - ButtonWidth, y, ButtonWidth, HeaderHeight), RowFontSize, () => onPageChange(1));
 
             y += HeaderHeight + RowGap;
-            _rows = new Row[rowCount];
+            _rows = new SettingRowView[rowCount];
             for (int i = 0; i < rowCount; i++)
             {
-                _rows[i] = CreateRow(canvas, i, y, onRowChange);
+                int index = i;
+                _rows[i] = new SettingRowView(canvas, "Row " + i, new Rect(Padding, y, Width - 2f * Padding, RowHeight), ButtonWidth, ValueWidth, RowFontSize,
+                    false, direction => onRowChange(index, direction), () => onRowChange(index, 1));
                 y += RowHeight + RowGap;
             }
 
@@ -98,44 +90,10 @@ namespace VrBaseline.Authoring
 
         public void ShowPanelHand(bool right) => _handLabel.text = right ? "Panels: right hand" : "Panels: left hand";
 
-        public void ShowRow(int index, SettingField field, object settings)
-        {
-            Row row = _rows[index];
-            row.Root.SetActive(true);
-            row.Label.text = field.Label;
-            row.Value.text = field.Format(settings);
+        public void ShowRow(int index, SettingField field, object settings) => _rows[index].Show(field, settings);
 
-            bool toggle = field.Kind == SettingKind.Toggle;
-            row.Decrease.SetActive(!toggle);
-            row.Increase.SetActive(!toggle);
-            row.ValueButton.interactable = toggle;
-        }
+        public void RefreshValue(int index, SettingField field, object settings) => _rows[index].Refresh(field, settings);
 
-        public void RefreshValue(int index, SettingField field, object settings) =>
-            _rows[index].Value.text = field.Format(settings);
-
-        public void HideRow(int index) => _rows[index].Root.SetActive(false);
-
-        static Row CreateRow(RectTransform parent, int index, float y, Action<int, int> onRowChange)
-        {
-            var row = new Row();
-            RectTransform rect = PanelUi.CreateRect(parent, "Row " + index, new Rect(Padding, y, Width - 2f * Padding, RowHeight));
-            row.Root = rect.gameObject;
-
-            float controlsX = Width - 2f * Padding - ButtonWidth * 2f - ValueWidth - 2f * RowGap;
-            row.Label = PanelUi.CreateText(rect, "Label", new Rect(4f, 0f, controlsX - 8f, RowHeight), RowFontSize, TextAlignmentOptions.MidlineLeft);
-
-            row.Decrease = PanelUi.CreateButton(rect, "Decrease", "-", new Rect(controlsX, 0f, ButtonWidth, RowHeight), RowFontSize,
-                () => onRowChange(index, -1)).gameObject;
-
-            float valueX = controlsX + ButtonWidth + RowGap;
-            row.ValueButton = PanelUi.CreateButton(rect, "Value", string.Empty, new Rect(valueX, 0f, ValueWidth, RowHeight), RowFontSize,
-                () => onRowChange(index, 1));
-            row.Value = row.ValueButton.GetComponentInChildren<TextMeshProUGUI>();
-
-            row.Increase = PanelUi.CreateButton(rect, "Increase", "+", new Rect(valueX + ValueWidth + RowGap, 0f, ButtonWidth, RowHeight), RowFontSize,
-                () => onRowChange(index, 1)).gameObject;
-            return row;
-        }
+        public void HideRow(int index) => _rows[index].Hide();
     }
 }

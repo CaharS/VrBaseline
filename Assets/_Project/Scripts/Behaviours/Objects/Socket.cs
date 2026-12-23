@@ -14,7 +14,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // A place an object snaps into when released nearby; XRI shows the preview while it is held close.
     // Works anywhere, including parented to the player rig, where it travels with the player.
-    [CatalogBehaviour("socket", typeof(SocketSettings))]
+    [CatalogBehaviour("socket", typeof(SocketSettings), Description = "A place that objects snap into.")]
     public class Socket : XRSocketInteractor, IXRSelectFilter, ICatalogBehaviour, INeedsSpawner, IPortProvider
     {
         [Tooltip("Objects with one of these tags fit. \"all\" accepts every object; an empty list accepts none.")]

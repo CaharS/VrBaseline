@@ -4,7 +4,7 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Effects
 {
     // Replays the particle system's burst. Use world simulation space so a running burst stays put when it moves.
-    [CatalogBehaviour("confetti", typeof(ConfettiSettings))]
+    [CatalogBehaviour("confetti", typeof(ConfettiSettings), Description = "Throws confetti when it is told to.")]
     public class ConfettiEffect : Effect, ICatalogBehaviour, INeedsMaterial
     {
         [SerializeField] ParticleSystem _particles;

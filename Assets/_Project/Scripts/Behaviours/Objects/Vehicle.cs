@@ -7,7 +7,8 @@ namespace VrBaseline.Behaviours.Objects
 {
     // A hovering platform: forward/back, up/down and turning, eased but not simulated. It holds its height,
     // stops at walls, slides along them and pushes loose objects. Controls reach it through value links.
-    [CatalogBehaviour("vehicle", typeof(VehicleSettings))]
+    [CatalogBehaviour("vehicle", typeof(VehicleSettings), Description = "Hovers and carries whoever is on it. Levers and wheels steer it.",
+        Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody))]
     public class Vehicle : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {

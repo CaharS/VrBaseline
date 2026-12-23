@@ -11,7 +11,8 @@ namespace VrBaseline.Behaviours.Objects
     // Physical: collides while held and is pulled by a force-limited hand, so mass matters.
     // Kinematic: cheap, passes through while held, ignores weight.
     // XRI still computes the target pose (dynamic attach, grip point, two-hand rotation); this drives the body.
-    [CatalogBehaviour("grabbable", typeof(GrabbableSettings))]
+    [CatalogBehaviour("grabbable", typeof(GrabbableSettings), Description = "Can be picked up, carried and thrown.",
+        Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody), typeof(XRGrabInteractable))]
     public class Grabbable : MonoBehaviour, ICatalogBehaviour, IPortProvider
     {

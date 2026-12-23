@@ -1,4 +1,6 @@
+using System;
 using Newtonsoft.Json.Linq;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Experiences
 {
@@ -12,5 +14,24 @@ namespace VrBaseline.Experiences
         public JObject settings = new JObject();
 
         public string TypeFor(string key) => string.IsNullOrEmpty(type) ? key : type;
+
+        // A copy with every field filled in.
+        public object ReadSettings(BehaviourDefinition definition) =>
+            ExperienceJson.To(settings ?? new JObject(), definition.SettingsType);
+
+        // Only what changed is written: settings this version does not know must survive.
+        public void ChangeSettings(BehaviourDefinition definition, Action<object> edit)
+        {
+            object values = ReadSettings(definition);
+            JObject before = ExperienceJson.From(values);
+            edit(values);
+            var changed = settings != null ? (JObject)settings.DeepClone() : new JObject();
+            foreach (JProperty property in ExperienceJson.From(values).Properties())
+            {
+                if (!JToken.DeepEquals(before[property.Name], property.Value))
+                    changed[property.Name] = property.Value.DeepClone();
+            }
+            settings = changed;
+        }
     }
 }

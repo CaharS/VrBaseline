@@ -10,7 +10,7 @@ using VrBaseline.Core;
 namespace VrBaseline.Behaviours.Sensors
 {
     // Trigger volume: an object passing the filter plays the effects. Cooldown keeps a bouncing ball to one hit.
-    [CatalogBehaviour("area", typeof(AreaSettings))]
+    [CatalogBehaviour("area", typeof(AreaSettings), Description = "An invisible space that notices what comes into it.")]
     public class AreaSensor : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour
     {
         [SerializeField] TagFilter _filter = new TagFilter();

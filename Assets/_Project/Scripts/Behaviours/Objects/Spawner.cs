@@ -7,7 +7,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // Creates an object from a template on every "spawn" event. Above the limit the oldest one disappears.
     // A "load" event already shows the next object and keeps it on the spawner until "spawn" lets it go.
-    [CatalogBehaviour("spawner", typeof(SpawnerSettings))]
+    [CatalogBehaviour("spawner", typeof(SpawnerSettings), Description = "Creates new objects when it is told to.")]
     public class Spawner : MonoBehaviour, ICatalogBehaviour, INeedsSpawner, IPortProvider
     {
         // A bowstring that was barely touched shoots nothing.

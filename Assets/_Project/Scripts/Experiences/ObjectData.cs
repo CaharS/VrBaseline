@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Experiences
 {
@@ -9,22 +10,30 @@ namespace VrBaseline.Experiences
     public class ObjectData
     {
         public string template = "";
+        [Tooltip("What it is called in lists and on the edit bar.")]
         public string name = "";
         // One or two sentences for the museum and the object palette.
         public string description = "";
         // Inherited parts cannot be deleted, only switched off.
+        [Tooltip("Off: this part is left out.")]
         public bool enabled = true;
 
         public ObjectShape shape = ObjectShape.None;
-        public Vector3 position;
-        public Vector3 rotation;
-        // Metres. Applies to the shape only, children are not scaled.
-        public Vector3 size = Vector3.one;
+        [Tooltip("In metres. Of a part: seen from its object.")]
+        [Step(0.05f)] public Vector3 position;
+        [Tooltip("In degrees.")]
+        [Step(5f)] public Vector3 rotation;
+        // Applies to the shape only, children are not scaled.
+        [Tooltip("In metres.")]
+        [Step(0.05f)] public Vector3 size = Vector3.one;
         public Color color = Color.white;
         // Optional named material from the palette; color is used when empty.
-        public string material = "";
+        [Tooltip("None is a plain color.")]
+        [Word(WordKind.Material)] public string material = "";
+        [Tooltip("Off: everything goes through it.")]
         public bool solid = true;
         public PhysicsData physics = new PhysicsData();
+        [Tooltip("Words that sockets, areas and buttons know it by.")]
         public string[] tags = Array.Empty<string>();
 
         public Dictionary<string, BehaviourData> behaviours = new Dictionary<string, BehaviourData>();
@@ -36,6 +45,20 @@ namespace VrBaseline.Experiences
         {
             if (Quaternion.Angle(Quaternion.Euler(rotation), to) > 0.02f)
                 rotation = to.eulerAngles;
+        }
+
+        // "" is the object itself, "arm/handle" a part of a part. Null when there is none.
+        public ObjectData FindPart(string path)
+        {
+            ObjectData current = this;
+            if (string.IsNullOrEmpty(path))
+                return current;
+            foreach (string step in path.Split('/'))
+            {
+                if (!current.children.TryGetValue(step, out current))
+                    return null;
+            }
+            return current;
         }
 
         // The object itself and everything under it.

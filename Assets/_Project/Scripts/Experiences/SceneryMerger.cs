@@ -21,7 +21,7 @@ namespace VrBaseline.Experiences
             var groups = new Dictionary<(Material, float, int, int), List<MeshRenderer>>();
             foreach (ExperienceObject node in objects)
             {
-                if (IsScenery(node))
+                if (IsScenery(node.Data))
                     Collect(node, groups);
             }
             foreach (KeyValuePair<(Material, float, int, int), List<MeshRenderer>> group in groups)
@@ -38,30 +38,42 @@ namespace VrBaseline.Experiences
             _meshes.Clear();
         }
 
-        static bool IsScenery(ExperienceObject node)
+        // Nothing in it ever moves or changes how it looks.
+        internal static bool IsScenery(ObjectData data)
         {
-            foreach (Component behaviour in node.Behaviours.Values)
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
             {
-                if (!(behaviour is IStillBehaviour))
+                if (entry.Value.enabled && BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition)
+                    && !typeof(IStillBehaviour).IsAssignableFrom(definition.ComponentType))
                     return false;
             }
-            foreach (ExperienceObject part in node.Parts.Values)
+            foreach (ObjectData child in data.children.Values)
             {
-                if (!IsScenery(part))
+                if (child.enabled && !IsScenery(child))
                     return false;
             }
+            return true;
+        }
+
+        // Shapes with the same group are drawn as one. False for what has to be drawn by itself: see-through
+        // surfaces are sorted by distance, and words are not shapes.
+        internal static bool TryGroup(Renderer renderer, out (Material, float, int, int) group)
+        {
+            group = default;
+            if (renderer.name != ObjectBuilder.ShapeName || renderer.sharedMaterial.renderQueue >= (int)RenderQueue.Transparent)
+                return false;
+            Bounds bounds = renderer.bounds;
+            float cell = CellFor(bounds.size);
+            Vector3 at = renderer.transform.position;
+            group = (renderer.sharedMaterial, cell, Mathf.FloorToInt(at.x / cell), Mathf.FloorToInt(at.z / cell));
             return true;
         }
 
         static void Collect(ExperienceObject node, Dictionary<(Material, float, int, int), List<MeshRenderer>> groups)
         {
             Transform shape = node.transform.Find(ObjectBuilder.ShapeName);
-            // See-through surfaces are sorted by distance, which only works one by one.
-            if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent)
+            if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && TryGroup(renderer, out (Material, float, int, int) key))
             {
-                Vector3 at = shape.position;
-                float cell = CellFor(renderer.bounds.size);
-                var key = (renderer.sharedMaterial, cell, Mathf.FloorToInt(at.x / cell), Mathf.FloorToInt(at.z / cell));
                 if (!groups.TryGetValue(key, out List<MeshRenderer> group))
                     groups.Add(key, group = new List<MeshRenderer>());
                 group.Add(renderer);
@@ -72,7 +84,7 @@ namespace VrBaseline.Experiences
 
         static float CellFor(Vector3 size)
         {
-            float wanted = Mathf.Max(size.x, size.y, size.z) * CellPerSize;
+            float wanted = Mathf.Max(size.x, Mathf.Max(size.y, size.z)) * CellPerSize;
             float cell = SmallestCell;
             while (cell < wanted)
                 cell *= 4f;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -79,6 +80,16 @@ namespace VrBaseline.Experiences
 
         // What can be added to the open experience.
         public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform.templates, _data.templates, _personal.templates);
+
+        // Every word that is in use as a tag or as a kind of resource, in the experience or in any template.
+        public List<string> KnownTags() => WordList.Tags(Everything());
+
+        public List<string> KnownResources() => WordList.Resources(Everything());
+
+        public List<string> Materials() => _palette.Names;
+
+        IEnumerable<JObject> Everything() =>
+            _platform.templates.Values.Concat(_personal.templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
 
         // Everything its templates bring filled in.
         public ObjectData Resolve(JObject changes) => _resolver.Resolve(changes);

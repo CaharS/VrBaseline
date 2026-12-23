@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Authoring
 {
@@ -63,8 +64,8 @@ namespace VrBaseline.Authoring
                     continue;
                 }
 
-                SettingField setting = Create(field, path, defaults);
-                if (setting == null)
+                IReadOnlyList<SettingField> settings = Create(field, path, defaults);
+                if (settings.Count == 0)
                     continue;
 
                 if (section == null)
@@ -72,45 +73,75 @@ namespace VrBaseline.Authoring
                     section = new SettingSection(title);
                     sections.Add(section);
                 }
-                section.Add(setting);
+                foreach (SettingField setting in settings)
+                    section.Add(setting);
             }
         }
 
-        static SettingField Create(FieldInfo field, FieldInfo[] path, object defaults)
+        // The fields at these paths, such as "color" and "physics.mass", in this order.
+        public static IReadOnlyList<SettingField> Pick(Type rootType, params string[] paths)
+        {
+            var picked = new List<SettingField>();
+            foreach (string path in paths)
+            {
+                Type type = rootType;
+                FieldInfo[] fields = Array.Empty<FieldInfo>();
+                object defaults = null;
+                foreach (string name in path.Split('.'))
+                {
+                    defaults = CreateDefault(type);
+                    FieldInfo field = type.GetField(name, Fields) ?? throw new ArgumentException($"{type.Name} has no field '{name}'.");
+                    fields = Append(fields, field);
+                    type = field.FieldType;
+                }
+                picked.AddRange(Create(fields[fields.Length - 1], fields, defaults));
+            }
+            return picked;
+        }
+
+        // None for a type that cannot be edited, three for a vector.
+        static IReadOnlyList<SettingField> Create(FieldInfo field, FieldInfo[] path, object defaults)
         {
             Type type = field.FieldType;
             if (type == typeof(bool))
-                return new SettingField(path, SettingKind.Toggle, 0f, 0f, 0f, false);
+                return new[] { new SettingField(path, SettingKind.Toggle) };
             if (type.IsEnum)
-                return new SettingField(path, SettingKind.Choice, 0f, 0f, 0f, false);
-            if (type != typeof(float) && type != typeof(int))
-                return null;
+                return new[] { new SettingField(path, SettingKind.Choice) };
+            if (type == typeof(Color))
+                return new[] { new SettingField(path, SettingKind.Color) };
+            if (type == typeof(string[]))
+                return new[] { new SettingField(path, SettingKind.Tags) };
+            if (type == typeof(string))
+                return new[] { new SettingField(path, field.IsDefined(typeof(TemplateIdAttribute)) ? SettingKind.Template
+                    : field.IsDefined(typeof(WordAttribute)) ? SettingKind.Word : SettingKind.Text) };
 
-            bool isInteger = type == typeof(int);
+            object initial = defaults != null ? field.GetValue(defaults) : null;
+            if (type == typeof(Vector3))
+            {
+                Vector3 vector = initial != null ? (Vector3)initial : Vector3.zero;
+                return new[] { CreateNumber(field, path, vector.x, 0), CreateNumber(field, path, vector.y, 1), CreateNumber(field, path, vector.z, 2) };
+            }
+            if (type == typeof(float) || type == typeof(int))
+                return new[] { CreateNumber(field, path, initial != null ? Convert.ToSingle(initial, CultureInfo.InvariantCulture) : 0f, -1) };
+            return Array.Empty<SettingField>();
+        }
+
+        static SettingField CreateNumber(FieldInfo field, FieldInfo[] path, float initial, int axis)
+        {
             var range = field.GetCustomAttribute<RangeAttribute>();
-            float step;
-            if (range != null)
-            {
-                step = NiceStep((range.max - range.min) / 20f);
-            }
-            else
-            {
-                float initial = defaults != null
-                    ? Convert.ToSingle(field.GetValue(defaults), CultureInfo.InvariantCulture)
-                    : 0f;
-                step = NiceStep(Mathf.Max(Mathf.Abs(initial), 1f) / 10f);
-            }
-
-            if (isInteger)
+            var smallest = field.GetCustomAttribute<MinAttribute>();
+            var wanted = field.GetCustomAttribute<StepAttribute>();
+            float step = wanted != null ? wanted.Size
+                : range != null ? NiceStep((range.max - range.min) / 20f)
+                : NiceStep(Mathf.Max(Mathf.Abs(initial), 1f) / 10f);
+            if (field.FieldType == typeof(int))
                 step = Mathf.Max(1f, Mathf.Round(step));
-
-            return range != null
-                ? new SettingField(path, SettingKind.Number, range.min, range.max, step, true)
-                : new SettingField(path, SettingKind.Number, float.MinValue, float.MaxValue, step, false);
+            return new SettingField(path, range != null ? range.min : smallest != null ? smallest.min : float.MinValue,
+                range != null ? range.max : float.MaxValue, step, wanted != null || range != null, axis);
         }
 
         // Rounds to 1, 2 or 5 times a power of ten.
-        static float NiceStep(float raw)
+        internal static float NiceStep(float raw)
         {
             if (raw <= 0f)
                 return 1f;

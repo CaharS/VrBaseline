@@ -16,5 +16,10 @@ namespace VrBaseline.Behaviours.Catalog
         public string Id { get; }
         public Type SettingsType { get; }
         public int Version { get; }
+        // One sentence for whoever looks for something to add.
+        public string Description { get; set; } = "";
+        public ObjectMotion Motion { get; set; }
+        // Does nothing unless one of these is on the same object. The first is added along with it.
+        public string[] Needs { get; set; } = Array.Empty<string>();
     }
 }

@@ -37,6 +37,7 @@ namespace VrBaseline.Authoring
         static readonly Color32 s_MemberColor = new Color32(242, 140, 38, 110);
         static readonly Color32 s_RemoveColor = new Color32(235, 0, 0, 255);
         static readonly Color32 s_HandleColor = new Color32(235, 238, 242, 255);
+        static readonly Color32 s_PartColor = new Color32(80, 200, 255, 255);
         static readonly Color32 s_StartColor = new Color32(90, 220, 130, 255);
 
         [SerializeField] ExperienceSession _session;
@@ -64,6 +65,12 @@ namespace VrBaseline.Authoring
         // Added while pointing at it, so the hand is not there to take it out again.
         ExperienceObject _justAdded;
 
+        // The part chosen on a panel, found again whenever its object was rebuilt.
+        string _markedPath = "";
+        ExperienceObject _markedOwner;
+        ExperienceObject _marked;
+        Bounds _markedBounds;
+
         ObjectDrag _drag;
         ObjectStretch _stretch;
         // The hand that carries or stretches, and the one that joined it.
@@ -88,6 +95,7 @@ namespace VrBaseline.Authoring
         public bool SelectsSeveral { get; private set; }
         public bool HasSelection => _selection.Count > 0;
         public string SelectedName => _selection.Count == 0 ? "" : _selection.Count == 1 ? _document.NameOf(_selection.Ids[0]) : _selection.Count + " objects";
+        public IReadOnlyList<string> SelectedIds => _selection.Ids;
         // What the last press did not do, and why; empty when there is nothing to say.
         public string Hint { get; private set; } = "";
 
@@ -207,6 +215,7 @@ namespace VrBaseline.Authoring
                 if (_drag == null && _stretch == null)
                     AddHandles(eye);
             }
+            AddMarked();
             AddRemoved(_left);
             AddRemoved(_right);
             _overlay.End();
@@ -704,6 +713,33 @@ namespace VrBaseline.Authoring
                 _document.Delete(_selection.Ids);
         }
 
+        // Changes the data of everything selected as one step. continues: it goes on with the last step, like a
+        // number that is counted up press by press.
+        public void Edit(string label, Action<ObjectData> edit, bool continues)
+        {
+            LetGo();
+            int revision = _document.Revision;
+            _physics.WriteDown();
+            if (_selection.Count == 0)
+                return;
+            if (!continues || _document.Revision != revision)
+            {
+                _document.Change(_selection.Ids, label, (_, data) => edit(data));
+                return;
+            }
+            using (_document.GroupWithLast(label))
+                _document.Change(_selection.Ids, label, (_, data) => edit(data));
+            // Only now the step is complete.
+            Say("");
+        }
+
+        // Shows which part of the selected object is meant. "" for none.
+        public void MarkPart(string path)
+        {
+            _markedPath = path;
+            _markedOwner = null;
+        }
+
         // The copies appear to the right of the originals and are selected.
         public void Copy()
         {
@@ -742,6 +778,22 @@ namespace VrBaseline.Authoring
         {
             if (hand.Target != null && hand.Handle < 0 && !_selection.Contains(hand.Target))
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, IsLarge(hand) ? s_LargeTargetColor : s_TargetColor);
+        }
+
+        void AddMarked()
+        {
+            ExperienceObject owner = _selection.Single;
+            if (owner == null || _markedPath.Length == 0)
+                return;
+            if (owner != _markedOwner)
+            {
+                _markedOwner = owner;
+                _marked = owner.FindPart(_markedPath);
+                if (_marked != null)
+                    ObjectBounds.TryMeasure(_marked.transform, out _markedBounds);
+            }
+            if (_marked != null)
+                _overlay.AddBox(_marked.transform.localToWorldMatrix, _markedBounds, s_PartColor);
         }
 
         // What the trigger would take out of the selection.

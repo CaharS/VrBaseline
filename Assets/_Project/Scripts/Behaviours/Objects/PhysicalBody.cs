@@ -4,7 +4,8 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Objects
 {
     // Can be pushed and toppled but not grabbed.
-    [CatalogBehaviour("physical", typeof(PhysicalSettings))]
+    [CatalogBehaviour("physical", typeof(PhysicalSettings), Description = "Falls and gets pushed around, but cannot be picked up.",
+        Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody))]
     public class PhysicalBody : MonoBehaviour, ICatalogBehaviour
     {

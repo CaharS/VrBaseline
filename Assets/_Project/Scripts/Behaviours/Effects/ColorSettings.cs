@@ -7,8 +7,11 @@ namespace VrBaseline.Behaviours.Effects
     [Serializable]
     public class ColorSettings
     {
-        public Color low = new Color(0.78f, 0.22f, 0.18f);
-        public Color middle = new Color(0.9f, 0.66f, 0.15f);
-        public Color high = new Color(0.25f, 0.65f, 0.35f);
+        [Tooltip("At 0.")]
+        [ColorUsage(false)] public Color low = new Color(0.78f, 0.22f, 0.18f);
+        [Tooltip("At one half.")]
+        [ColorUsage(false)] public Color middle = new Color(0.9f, 0.66f, 0.15f);
+        [Tooltip("At 1.")]
+        [ColorUsage(false)] public Color high = new Color(0.25f, 0.65f, 0.35f);
     }
 }

@@ -7,10 +7,13 @@ namespace VrBaseline.Behaviours.Sensors
     [Serializable]
     public class AreaSettings : IScaledSettings
     {
+        [Tooltip("In metres.")]
         public Vector3 size = Vector3.one;
+        [Tooltip("The objects it notices.")]
         public string[] tags = { Filters.TagFilter.AnyTag };
+        [Tooltip("Seconds until it can notice something again.")]
         [Range(0f, 10f)] public float cooldown = 1f;
-        // An object in someone's hand counts only once it is let go inside.
+        [Tooltip("An object in someone's hand counts only once it is let go inside.")]
         public bool ignoreHeld;
 
         public void Scale(float factor) => size *= factor;

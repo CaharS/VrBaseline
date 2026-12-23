@@ -4,7 +4,7 @@ using VrBaseline.Behaviours.Catalog;
 namespace VrBaseline.Behaviours.Effects
 {
     // A short synthesized tone with a fade-out, until experiences can carry audio files.
-    [CatalogBehaviour("sound", typeof(SoundSettings))]
+    [CatalogBehaviour("sound", typeof(SoundSettings), Description = "Makes a short sound when it is told to.")]
     [RequireComponent(typeof(AudioSource))]
     public class SoundEffect : Effect, ICatalogBehaviour
     {
