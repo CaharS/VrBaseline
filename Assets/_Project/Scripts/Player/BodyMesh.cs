@@ -3,8 +3,8 @@ using UnityEngine;
 namespace VrBaseline.Player
 {
     // Builds the whole body as one mesh. Every point knows the part it moves with, and the shader puts it there.
-    // The trunk is modelled around the middle of the belt; an arm part starts at 0 and points along z. The head
-    // is only for mirrors and starts at the eyes.
+    // The trunk is modelled around the middle of the belt; an arm part starts at 0 and points along z. A hand is
+    // seen from its controller, and the head, only for mirrors, starts at the eyes.
     public static class BodyMesh
     {
         public const int PartCount = (int)BodyPart.Head + 1;
@@ -26,9 +26,6 @@ namespace VrBaseline.Player
         static readonly Color Buckle = new Color(0.75f, 0.65f, 0.4f);
         static readonly Color Skin = new Color(0.93f, 0.72f, 0.16f);
         static readonly Color Ink = new Color(0.08f, 0.07f, 0.07f);
-
-        // From the controller to the hand part, which points from the wrist to the palm.
-        public static readonly Quaternion HandTurn = Quaternion.LookRotation(ArmPose.HandToPalm - ArmPose.HandToWrist);
 
         // Height above the belt, half width, half depth. A repeated height makes a hard edge or a change of colour.
         static readonly (float y, float x, float z, Color color)[] Trunk =
@@ -147,7 +144,7 @@ namespace VrBaseline.Player
             AddLimb(points, part, 0f, ArmPose.UpperArm, 0.06f, 0.044f, Shirt, Shirt);
             AddLimb(points, part + 1, 0f, ArmPose.Forearm - 0.045f, 0.044f, 0.034f, Shirt, Shirt);
             AddLimb(points, part + 1, ArmPose.Forearm - 0.045f, ArmPose.Forearm - 0.01f, 0.037f, 0.036f, Cuff, Cuff, 0.3f);
-            GloveShape.Add(points, upperArm + 2, upperArm == BodyPart.LeftUpperArm ? -1f : 1f);
+            HandShape.Add(points, part + 2, upperArm == BodyPart.LeftUpperArm ? -1f : 1f);
         }
 
         static void AddHead(BodyPoints points)

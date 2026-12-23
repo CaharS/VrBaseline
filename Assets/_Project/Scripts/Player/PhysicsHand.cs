@@ -46,10 +46,6 @@ namespace VrBaseline.Player
         public HandMode Mode => _mode;
         public bool IsSolid => _solid;
 
-        // How far the fingers are closed, 0 to 1. Around something held they stay closed, whatever is pressed.
-        public float Trigger => _controllerVisual.TriggerValue;
-        public float Grip => _interactor.hasSelection ? 1f : _controllerVisual.GripValue;
-
         // Where the hand is seen: with the controller, or outside the wall that holds it back.
         public void GetShownPose(out Vector3 position, out Quaternion rotation)
         {

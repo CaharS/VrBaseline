@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace VrBaseline.Player
 {
-    // Shows ghost/solid hand state and highlights the controller parts the player presses.
+    // A hand with the controller's buttons on it. The buttons move and light up as they are used, and look like glass
+    // while the hand is a ghost.
     public class ControllerVisual : MonoBehaviour
     {
         const int Trigger = 0;
@@ -21,6 +23,7 @@ namespace VrBaseline.Player
         [SerializeField] Material _pressedMaterial;
 
         [Header("Parts")]
+        [SerializeField] MeshFilter _hand;
         [SerializeField] Transform _trigger;
         [SerializeField] Transform _grip;
         [SerializeField] Transform _stick;
@@ -45,20 +48,17 @@ namespace VrBaseline.Player
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly Color TiredColor = new Color(0.9f, 0.1f, 0.05f);
 
-        Renderer[] _renderers;
+        readonly List<Renderer> _still = new List<Renderer>();
+        Renderer _handRenderer;
+        Mesh _handMesh;
         MaterialPropertyBlock _tint;
         float _fatigue;
-        bool[] _rendererIsPart;
         readonly Transform[] _parts = new Transform[PartCount];
         readonly Renderer[] _partRenderers = new Renderer[PartCount];
         readonly Vector3[] _restPositions = new Vector3[PartCount];
         readonly Quaternion[] _restRotations = new Quaternion[PartCount];
         readonly bool[] _pressed = new bool[PartCount];
         bool _solid = true;
-
-        // How far they are pressed, 0 to 1.
-        public float TriggerValue { get; private set; }
-        public float GripValue { get; private set; }
 
         void Awake()
         {
@@ -69,8 +69,11 @@ namespace VrBaseline.Player
             _parts[Secondary] = _secondary;
             _parts[Menu] = _menu;
 
-            _renderers = GetComponentsInChildren<Renderer>(true);
-            _rendererIsPart = new bool[_renderers.Length];
+            _handMesh = HandShape.Create();
+            _hand.sharedMesh = _handMesh;
+            _handRenderer = _hand.GetComponent<Renderer>();
+            GetComponentsInChildren(_still);
+            _still.Remove(_handRenderer);
             for (int i = 0; i < PartCount; i++)
             {
                 Transform part = _parts[i];
@@ -79,15 +82,13 @@ namespace VrBaseline.Player
                 _restPositions[i] = part.localPosition;
                 _restRotations[i] = part.localRotation;
                 _partRenderers[i] = part.GetComponent<Renderer>();
-                for (int r = 0; r < _renderers.Length; r++)
-                {
-                    if (_renderers[r] == _partRenderers[i])
-                        _rendererIsPart[r] = true;
-                }
+                _still.Remove(_partRenderers[i]);
             }
 
             ApplyBaseMaterial();
         }
+
+        void OnDestroy() => Destroy(_handMesh);
 
         public void SetSolid(bool solid)
         {
@@ -97,11 +98,9 @@ namespace VrBaseline.Player
             ApplyBaseMaterial();
             for (int i = 0; i < PartCount; i++)
                 ApplyPartMaterial(i);
-            if (_fatigue > 0f)
-                ApplyTint();
         }
 
-        // Reddens the controller as the hand tires. No property block at 0, which keeps batching intact.
+        // Reddens the hand as it tires. No property block at 0, which keeps batching intact.
         public void SetFatigue(float fatigue)
         {
             if (Mathf.Abs(fatigue - _fatigue) < 0.01f && (fatigue > 0f || _fatigue == 0f))
@@ -112,30 +111,23 @@ namespace VrBaseline.Player
 
         void ApplyTint()
         {
-            if (_renderers == null)
+            if (_handRenderer == null)
                 return;
             if (_fatigue > 0f)
             {
                 _tint ??= new MaterialPropertyBlock();
-                Color color = (_solid ? _solidMaterial : _ghostMaterial).GetColor(BaseColorId);
-                Color tinted = Color.Lerp(color, TiredColor, _fatigue);
-                tinted.a = color.a;
-                _tint.SetColor(BaseColorId, tinted);
+                _tint.SetColor(BaseColorId, Color.Lerp(_handRenderer.sharedMaterial.GetColor(BaseColorId), TiredColor, _fatigue));
             }
-            for (int r = 0; r < _renderers.Length; r++)
-            {
-                if (!_rendererIsPart[r])
-                    _renderers[r].SetPropertyBlock(_fatigue > 0f ? _tint : null);
-            }
+            _handRenderer.SetPropertyBlock(_fatigue > 0f ? _tint : null);
         }
 
         void Update()
         {
-            float trigger = TriggerValue = Read(_triggerValue);
+            float trigger = Read(_triggerValue);
             Rotate(Trigger, Quaternion.Euler(-_triggerAngle * trigger, 0f, 0f));
             SetPressed(Trigger, trigger > PressThreshold);
 
-            float grip = GripValue = Read(_gripValue);
+            float grip = Read(_gripValue);
             Move(Grip, new Vector3(_gripTravel * grip, 0f, 0f));
             SetPressed(Grip, grip > PressThreshold);
 
@@ -169,7 +161,7 @@ namespace VrBaseline.Player
         void Move(int index, Vector3 offset)
         {
             if (_parts[index] != null)
-                _parts[index].localPosition = _restPositions[index] + offset;
+                _parts[index].localPosition = _restPositions[index] + _restRotations[index] * offset;
         }
 
         void SetPressed(int index, bool pressed)
@@ -183,11 +175,8 @@ namespace VrBaseline.Player
         void ApplyBaseMaterial()
         {
             Material material = _solid ? _solidMaterial : _ghostMaterial;
-            for (int r = 0; r < _renderers.Length; r++)
-            {
-                if (!_rendererIsPart[r])
-                    _renderers[r].sharedMaterial = material;
-            }
+            for (int i = 0; i < _still.Count; i++)
+                _still[i].sharedMaterial = material;
         }
 
         void ApplyPartMaterial(int index)

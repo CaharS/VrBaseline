@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa, kemere sabit yuvalar ve kumandayı kavrayan eldiven gözlük testi bekliyor. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el gözlük testi bekliyor. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -341,12 +341,13 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 - **Kalan fark yavaş kapanır:** gövde başı 15° geriden izler. Önde tutulan eller göğsün yönünü belirler, iki yanda duran eller gövdeyi yerinde tutar. Aşağı bakarken ve el kalçadayken dönmez, yoksa sadak elden kaçar.
 - **Dirsek** ölçülmez, tahmin edilir: aşağı ve dışa sarkar, başparmağın ters yanında ve elin doğrultusunda durur. Bilinen on duruşta, bilek düzken gerçek yerinden en çok 12 cm sapar.
 - **Kol her zaman kontrolcüde biter.** Oyuncunun kolu uzunsa çizilen kol esner. Yalnız omuzdan 1,1 m'den uzaktaki kontrolcü bırakılmış sayılır ve kol yana sarkar. Bu sınır tahmin edilen boya bağlı değildir: öyleyken, oturan birinin tam uzattığı kol kayboluyordu. Duvara takılan elde kol da duvarın dışında kalır.
-- **Eller** gerçek el boyutunda, kumandayı kavrayan koyu eldivendir (`GloveShape`). İşaret parmağı tetikle, diğer üç parmak kavrama tuşuyla kapanır; elde bir şey varken parmaklar kapalı kalır. Başparmak çubuğun yanında durur. Lego eli gibi açık halka denendi, beğenilmedi.
+- **El parmaksızdır:** eliptik bir gövde ve başparmak (`HandShape`). Kumandanın gövdesinin yerine çizilir, düğmeleri de üstünde durur: çubuk eğilir, tetik döner, düğmeler iner ve basılınca turuncu olur. Düğmeler gerçek yerlerinden en çok 1 mm oynar; yalnız tetik (7 mm) ve yan tuş (2 cm) yüzeye çıkmak için kayar. El hayaletken düğmeler cam gibi, katıyken koyudur; tırmanırken yorulan el kızarır.
+- **Neden parmak yok:** lego eli beğenilmedi. Kumandayı kavrayan parmaklı eldiven iyiydi ama tutulan her şeyi avuca oturtma isteği doğurdu; silah, yay ve ok kumandanın ucundan tutulmaya devam ediyor. Elin şekli değişirse rig'deki düğmeler de taşınmalı, bir test bunu denetler.
 - **Aynadaki kafa** boyunsuz bir küredir, doğrudan omuzların üstünde durur. Silindir kafa ve boyun denendi, başı eğince saçma duruyordu.
 - **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır; aynada durur.
 - **Ayna** (`mirror`) Hub'da ve müzededir, raftan her deneyime konabilir. Görüntü duvarın arkasında hesaplanır, derinliği camın üstüne indirilir; böylece duvar onu örtmez, önünde duran nesneler örter. Yalnız en yakın ayna, 6 m'ye kadar çizilir.
 - **Ayaklar** şimdilik boynun altındadır, düşme eskisi gibi çalışır. Basan gerçek ayaklar 2. adımda gelir.
-- **Maliyet:** 1 çizim, 4.364 köşe (yarısından çoğu eller), kare başına bellek ayırmaz. Aynanın karşısında 26 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
+- **Maliyet:** 1 çizim, 3.472 köşe, kare başına bellek ayırmaz. Aynanın karşısında 19 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -635,7 +636,7 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
-1. **Üst vücut (yapıldı, iki kez gözlükte denendi, son düzeltmeler üçüncü testi bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
+1. **Üst vücut (yapıldı, üç kez gözlükte denendi, yalnız elin yeni şekli test bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
 2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
