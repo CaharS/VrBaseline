@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -14,6 +15,7 @@ namespace VrBaseline.Authoring
         readonly RectTransform _root;
         readonly TextMeshProUGUI _label;
         readonly Button _valueButton;
+        readonly ValueTurn _turn;
         readonly TextMeshProUGUI _value;
         readonly GameObject _decrease;
         readonly GameObject _increase;
@@ -23,9 +25,10 @@ namespace VrBaseline.Authoring
         readonly float _controls;
         // Numbers can be typed, and their buttons work for as long as they are held.
         readonly bool _detailed;
+        SettingKind _kind;
 
         public SettingRowView(RectTransform parent, string name, Rect area, float buttonWidth, float valueWidth, float fontSize, bool detailed,
-            Action<int> onStep, Action onValue, Action onClear = null, Action onHover = null)
+            Action<int> onStep, Action onValue, PanelPointer pointer, IValueTurner turner, int place, Action onClear = null, Action onHover = null)
         {
             _detailed = detailed;
             _buttonWidth = buttonWidth;
@@ -40,7 +43,13 @@ namespace VrBaseline.Authoring
             _controls = area.width - buttonWidth * 2f - valueWidth - 2f * Gap;
             _label = PanelUi.CreateText(_root, "Label", new Rect(4f, 0f, _controls - 8f, area.height), fontSize, TextAlignmentOptions.MidlineLeft);
             _decrease = CreateStep("Decrease", "-", _controls, area.height, fontSize, () => onStep(-1));
-            _valueButton = PanelUi.CreateButton(_root, "Value", string.Empty, new Rect(_controls + buttonWidth + Gap, 0f, valueWidth, area.height), fontSize, () => onValue());
+            _valueButton = PanelUi.CreateButton(_root, "Value", string.Empty, new Rect(_controls + buttonWidth + Gap, 0f, valueWidth, area.height), fontSize, () =>
+            {
+                bool turned = _turn.enabled && _turn.WasTurned;
+                if (!turned && (_detailed || _kind != SettingKind.Number))
+                    onValue();
+            });
+            _turn = ValueTurn.Add(_valueButton.gameObject, pointer, turner, place);
             _value = _valueButton.GetComponentInChildren<TextMeshProUGUI>();
             _value.overflowMode = TextOverflowModes.Ellipsis;
             float last = area.width - buttonWidth;
@@ -65,6 +74,7 @@ namespace VrBaseline.Authoring
         public void Show(SettingField field, object settings)
         {
             Hide();
+            _kind = field.Kind;
             _root.gameObject.SetActive(true);
             _label.text = field.Label;
 
@@ -73,7 +83,8 @@ namespace VrBaseline.Authoring
             _decrease.SetActive(steps);
             _increase.SetActive(steps);
             _clear?.SetActive(clears);
-            _valueButton.interactable = field.Kind == SettingKind.Toggle || _detailed && field.Kind != SettingKind.Choice;
+            _turn.enabled = steps || _detailed && (field.Kind == SettingKind.Word || field.Kind == SettingKind.Template);
+            _valueButton.interactable = _detailed || steps || field.Kind == SettingKind.Toggle;
 
             // What has no buttons beside it takes their place, but for the short words of a toggle.
             bool wide = !steps && field.Kind != SettingKind.Toggle;

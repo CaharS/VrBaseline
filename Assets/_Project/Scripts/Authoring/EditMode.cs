@@ -168,7 +168,7 @@ namespace VrBaseline.Authoring
             PlaceBar();
             _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, Switch);
             _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools);
-            _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, ChooseTemplate);
+            _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ChooseTemplate);
         }
 
         Transform PlaceAbove(string name, float height)

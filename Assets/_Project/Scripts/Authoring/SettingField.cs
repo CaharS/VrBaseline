@@ -15,6 +15,8 @@ namespace VrBaseline.Authoring
         const string Nothing = "None";
         // A step follows the size of the number, but never gets this much smaller than the usual one.
         const float FinestStep = 0.01f;
+        // How much larger steps get while a number is turned up. More would end in absurd ones.
+        const float MostGrowth = 10f;
 
         readonly FieldInfo[] _path;
         readonly FieldInfo _field;
@@ -118,6 +120,27 @@ namespace VrBaseline.Authoring
                     SetNumber(root, Math.Round(current / step) * step + direction * step);
                     break;
             }
+        }
+
+        public bool HasTenths => Kind == SettingKind.Number && !IsInteger;
+
+        // Of a number, as large as it is now.
+        public float StepNow(object root) => StepAt(Convert.ToSingle(GetValue(root), CultureInfo.InvariantCulture));
+
+        // As Change, but by several at once, to tidy multiples of the step and never beyond the last choice. Steps
+        // shrink with the number, and without the one it started with it would never get past 0.
+        public void Turn(object root, int count, bool tenths, float firstStep)
+        {
+            if (Kind == SettingKind.Choice)
+            {
+                int index = ChoiceIndex(GetValue(root));
+                // An object of no shape is gone. That takes a press of its own.
+                int first = index > 0 && _choiceLabels[0] == Nothing ? 1 : 0;
+                SetValue(root, _choiceValues.GetValue(Mathf.Clamp(index + count, first, _choiceValues.Length - 1)));
+                return;
+            }
+            float step = Mathf.Clamp(StepNow(root), firstStep, firstStep * MostGrowth) * (tenths ? 0.1f : 1f);
+            SetNumber(root, EditSnap.NextLine(Convert.ToSingle(GetValue(root), CultureInfo.InvariantCulture), step, count));
         }
 
         public string Format(object root)

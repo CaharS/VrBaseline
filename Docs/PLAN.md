@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) gözlükte kabul edildi, sonradan istenen seçimden çıkarma da. 3. adımın ikinci yarısı (özellik paneli, davranış ekleme, eko tiki, bütçe göstergesi) da gözlükte kabul edildi. 4. adım (hassas yerleştirme: ızgara ve eksen okları) gözlükte denendi, istenen üç düzeltme Mac'te tamam ve **gözlükte yeniden denenecek**. Sıradaki: 5. adım (el hareketiyle ayar), sonra 6. adım (dağıtım). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) de gözlükte kabul edildi. 3. adımın ilk yarısı (kaydetme, VR klavyesi, nesne rafı, çoklu seçim) gözlükte kabul edildi, sonradan istenen seçimden çıkarma da. 3. adımın ikinci yarısı (özellik paneli, davranış ekleme, eko tiki, bütçe göstergesi) da gözlükte kabul edildi. 4. adım (hassas yerleştirme: ızgara ve eksen okları) gözlükte kabul edildi; ızgaranın nesnelerin arkasında gizlenmesi sonradan istendi ve Mac'te tamam. 5. adım (el hareketiyle ayar) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: 6. adım (dağıtım). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -503,8 +503,8 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 3. **Paneller**, iki yarıda:
    - **3a:** kaydet / farklı kaydet, yeniden adlandırma, VR klavyesi, nesne rafı ve çoklu seçim (birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak). **Gözlükte kabul edildi**, kararlar aşağıda.
    - **3b:** özellik paneli ve eksik alan türleri (renk, yazı, boyut, etiket, şablon ve nesne seçimi), katalogdan davranış ekleme, nesne bazında eko mod tiki, bütçe göstergesi. **Gözlükte kabul edildi**, kararlar aşağıda. Yerleştirilmiş bir nesneyi göstererek seçme Faz 4'e kaldı: bugün onu kullanan bir ayar yok, bağlantılarla birlikte gelir.
-4. **Hassas yerleştirme** (altıncı gözlük testinde istendi): seçili nesnede eksen okları, oyuncunun seçtiği yapışma adımı ve taşırken görünen ızgara. Gözlükte denendi, düzeltmeleri **Mac'te tamam**, yeniden denenecek; kararlar aşağıda.
-5. **El hareketiyle ayar** (yedinci gözlük testinde istendi): özellik panelindeki sayılar ve listeler tutup kaydırarak ya da bileği çevirerek değişir. Tasarım aşağıda.
+4. **Hassas yerleştirme** (altıncı gözlük testinde istendi): seçili nesnede eksen okları, oyuncunun seçtiği yapışma adımı ve taşırken görünen ızgara. **Gözlükte kabul edildi**, kararlar aşağıda.
+5. **El hareketiyle ayar** (yedinci gözlük testinde istendi): özellik panelindeki sayılar ve listeler tutup kaydırarak ya da bileği çevirerek değişir. **Mac'te tamam**, gözlük testi bekliyor; kararlar aşağıda.
 6. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
    - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
@@ -525,7 +525,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 | Sağ B, 1 sn basılı | Oynama ↔ edit. Bilek panelinde "Edit", düzenleme çubuğunda "Play" düğmesi de var. Hub'da çalışmaz |
 | Sağ A | Sıradaki gezinme modu: Walk → Fly → Model |
 | Sol Y, 1 sn basılı | Başlangıç noktasına döner, oynarken de düzenlerken de |
-| Tetik | Işınla ya da dokunarak seçer, tekrar basınca bırakır. Seçili nesnenin kenarındaki küpleri (boyut) ve oklarını (tek eksende taşıma) çeker |
+| Tetik | Işınla ya da dokunarak seçer, tekrar basınca bırakır. Seçili nesnenin kenarındaki küpleri (boyut) ve oklarını (tek eksende taşıma) çeker. Panelde bir değeri tutup eli kaydırmak ya da bileği çevirmek onu değiştirir |
 | Grip | Taşır, yakından ya da ışınla. Model'de boşluğu tutar: tek el kaydırır, iki el çevirir ve büyütür |
 | Taşırken çubuk | Yukarı / aşağı uzaklaştırır, sağ / sol çevirir. O sırada oyuncu yürümez ve dönmez |
 | Taşırken öbür elin grip'i | Çevirme ve boyutlandırma birlikte: iki el de tuttuğu noktayı tutmaya devam eder |
@@ -584,26 +584,27 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Hazır deneyimler** (parça / hareketli / en çok çizim): kafa vurma 31 / 0 / 20, fizik odası 71 / 18 / 52, kalas 678 / 0 / 59. Müze 441 / 28 / yaklaşık 180 ile sarıda.
 - **Mac'te ölçülen:** panel açıkken araçlar kare başına bellek ayırmıyor, sayım yarım saniyede bir 0,2 ms.
 
-**Adım 4 kararları ve durumu (2026-12-23, düzeltmeleri gözlükte yeniden denenecek):**
+**Adım 4 kararları ve durumu (2026-12-23, gözlükte kabul edildi):**
 - **Eksen okları** (`MoveArrows`, `ObjectMove`): seçili nesnenin kendi 0, 0, 0 noktasından çıkan üç ok (X kırmızı, Y yeşil, Z mavi). Kutunun ortasına kaydırılmaz. Grupta ilk seçilen nesnenin noktasındadır. Tetik oku çeker, nesne yalnızca o eksende gider ve hiç dönmez. Grip eskisi gibi serbest taşır.
 - **Oklar dünyanın eksenlerine bakar**, nesneninkine değil: ızgara ve paneldeki X / Y / Z ile aynı yönler. Nesnenin kendi ekseni gerekirse sonra anahtar olarak eklenir.
 - **Küplerle karışmaması:** oklar uzaklığa göre hep aynı büyüklükte görünür; ucu bir boyutlandırma küpüne denk gelirse ok küpün dışına uzar. Okun ucu da kalın gövdesi de ışınla ya da elle dokunarak tutulur. Sıfır noktasına yakın ince çeyreği nesneye aittir. Küp okun üstündeyse tam küpe nişan alınca küp, yanından ok tutulur. Çoklu seçim açıkken tek nesnede ok da küp de yoktur.
 - **Adım:** çubukta Snap'in iki yanındaki - / + ile 1, 2, 5, 10, 25, 50 cm, 1 ve 2,5 m. Seçilene kadar eskisi gibi görüntü ölçeği belirler (Walk'ta 5 cm, Model'de 25 cm). Gerçek boy ve Model ayrı ayrı hatırlanır. Özellik panelinde konumun - / + düğmeleri de aynı adımı kullanır. Açı adımı 15° olarak kaldı.
-- **Izgara** (`EditGrid`): dünyaya sabittir. Taşırken nesnenin tabanında, yukarı aşağı çekerken arka yüzünde görünür ve kenarlara doğru söner. Arka yüz, göze uzak iki yan yüzden geniş görünenidir; çekmenin başında seçilir ve çekerken değişmez. Çizgiler gözün ayıramayacağı kadar sıklaşınca yalnızca her ikinci, beşinci, onuncu... çizgi çizilir; yapışma yine seçilen adımdadır.
+- **Izgara** (`EditGrid`): dünyaya sabittir. Taşırken nesnenin tabanında, yukarı aşağı çekerken arka yüzünde görünür ve kenarlara doğru söner. Arka yüz, göze uzak iki yan yüzden geniş görünenidir; çekmenin başında seçilir ve çekerken değişmez. Öteki çizimlerin tersine nesnelerin arkasında gizlenir: her şeyin üstünde görünmesi derinlik algısını zayıflatıyordu (sekizinci gözlük testi). Bu yüzden nesnenin çevresine daha geniş yayılır. Çizgiler gözün ayıramayacağı kadar sıklaşınca yalnızca her ikinci, beşinci, onuncu... çizgi çizilir; yapışma yine seçilen adımdadır.
 - **Grip'le taşırken dönmeyi kapatan anahtar** eklenmedi: bu işi oklar görüyor. Gözlük testinde eksikliği hissedilirse eklenir.
 - **Mac'te ölçülen:** üç eksende dönme 0, oklar noktadan 0 mm uzakta, 1 cm'den 25 cm'ye adımlar, elle dokunarak çekme, grup ve Model. Araçlar ızgara açıkken de kare başına bellek ayırmıyor.
 
 - **Yedinci gözlük testi (2026-12-23):** küçük nesneyi okla taşımak rahat bulundu. İstenen üç düzeltme yapıldı: çoklu seçimde oku çekerken arkadaki nesnenin seçimden çıkması (artık okun kalın kısmı nesneden önce gelir), ince ok gövdesi ve dikey ızgaranın nesnenin ortasından geçmesi.
 
-**Adım 5 tasarımı (el hareketiyle ayar):**
-- **Tutma:** sayının üstünde tetik basılı tutulur. Kıpırdatmadan bırakınca bugünkü gibi klavye ya da liste açılır; - / + düğmeleri kalır.
-- **Hareket:** sağa ve yukarı artırır, sola ve aşağı azaltır. Bileği saat yönünde çevirmek artırır, tersi azaltır. Hangisi önce belirginleşirse bırakana kadar o geçerlidir, ikisi birbirine karışmaz.
-- **Hız:** yavaş hareket en ince adımla, hızlı hareket katlanarak büyüyen adımlarla değiştirir. El durunca değer de durur; bırakıp yeniden tutarak devam edilir.
-- **Listeler** (şekil, malzeme, şablon gibi tek seçimlikler) aynı hareketle sırayla gezilir, her seçenek bir tıktır, uçlarda durur. Açık / kapalı düğmeleri ve çok seçimli etiketler bugünkü gibi kalır.
-- **Geri bildirim:** her adımda hafif titreşim; değer ve nesne anında değişir. Bütün hareket tek geri alma adımıdır.
+**Adım 5 kararları ve durumu (2026-12-23, Mac'te tamam):**
+- **Tutma** (`ValueTurn`): değerin üstünde tetik basılı tutulur. Kıpırdatmadan bırakınca eskisi gibi klavye ya da liste açılır; - / + düğmeleri kalır. Tetiğe basarken elin oynaması (2,5 cm ya da 10°'ye kadar) hareket sayılmaz.
+- **Hareket** (`HandTurn`): sağa ve yukarı artırır, sola ve aşağı azaltır. Bileği saat yönünde çevirmek artırır, tersi azaltır. Hangisi önce belirginleşirse bırakana kadar o geçerlidir. Işının gösterdiği nokta ölçülür, yani eli kaydırmak ile bileği bükmek aynı işi görür. Bilek çevirirken ışının savrulması kaydırma sayılmaz.
+- **Hız:** yavaş el adımın onda biriyle, hızlı el birkaç adım birden değiştirir. El durunca değer de durur; bırakıp yeniden tutarak devam edilir. Sayı büyüdükçe adım da büyür, ama bir tutuşta en çok on katına.
+- **Listeler:** şekil, malzeme, kaynak türü ve şablon aynı hareketle sırayla gezilir, uçlarda durur. Şekilde "None" (nesne kaybolur) kaydırarak seçilmez, yalnızca düğmeyle. Açık / kapalı düğmeleri ve çok seçimli etiketler eskisi gibi. Renk sayfasında opaklık da böyle ayarlanır.
+- **Geri bildirim:** her değişimde hafif titreşim. Bütün hareket tek geri alma adımıdır.
+- **Ağır nesneler:** her değişiklik nesneyi yeniden kurar. 6 ms'den uzun sürüyorsa (54 parçalı uçan platform, Mac'te 30 ms) el hareket ederken yalnızca paneldeki sayı değişir, nesne el durunca güncellenir. Sıradan nesnelerde 1-4 ms sürer ve nesne anında değişir.
 - **Sınırlar:** her ayarın kendi alt ve üst sınırı geçerlidir. Snap açıkken konum ızgara çizgilerinde ilerler.
-- Aynı satırlar bilek ayar panelinde de varsa oraya da aynı hareket gelir.
-- **Gözlükte ayarlanacak:** hız eğrisi, bir tık için gereken yol ve açı.
+- **Bilek ayar panelindeki** sayılar ve seçenekler de aynı hareketle değişir, oynarken de.
+- **Gözlükte ayarlanacak:** hız eğrisi, bir tık için gereken yol ve açı (`HandTurn`'ün başındaki sayılar).
 
 **Sonraki adımlara kalanlar:**
 - Yuvalar edit'te çalışmaz: fizik açıkken bir yuvanın içine havada bırakılan nesne düşer. Yuvaya yerleştirirken fizik kapalı olmalı.

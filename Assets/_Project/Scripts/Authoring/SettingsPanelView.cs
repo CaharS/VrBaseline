@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -33,7 +34,7 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _handLabel;
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
-            Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand)
+            PanelPointer pointer, IValueTurner turner, Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand)
         {
             float height = Padding * 4f + HeaderHeight * 3f + (rowCount + 1) * RowGap + rowCount * RowHeight;
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
@@ -52,7 +53,7 @@ namespace VrBaseline.Authoring
             {
                 int index = i;
                 _rows[i] = new SettingRowView(canvas, "Row " + i, new Rect(Padding, y, Width - 2f * Padding, RowHeight), ButtonWidth, ValueWidth, RowFontSize,
-                    false, direction => onRowChange(index, direction), () => onRowChange(index, 1));
+                    false, direction => onRowChange(index, direction), () => onRowChange(index, 1), pointer, turner, index);
                 y += RowHeight + RowGap;
             }
 

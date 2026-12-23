@@ -191,6 +191,54 @@ namespace VrBaseline.Tests.Authoring
         }
 
         [Test]
+        public void TurningGoesToTidyNumbersAndPastZero()
+        {
+            SettingField size = SettingsSchema.Pick(typeof(Sample), "size")[0];
+            SettingField weight = SettingsSchema.Pick(typeof(Sample), "weight")[0];
+            var sample = new Sample { weight = 8.37f };
+            float step = weight.StepNow(sample);
+
+            Assert.AreEqual(1f, step, 1e-5f);
+            weight.Turn(sample, 1, true, step);
+            Assert.AreEqual(8.4f, sample.weight, 1e-4f);
+            weight.Turn(sample, 3, false, step);
+            Assert.AreEqual(11f, sample.weight, 1e-4f);
+            weight.Turn(sample, -50, false, step);
+            Assert.AreEqual(0.001f, sample.weight, 1e-5f);
+            // Steps grow with it, but not without end.
+            sample.weight = 8f;
+            for (int i = 0; i < 100; i++)
+                weight.Turn(sample, 1, false, step);
+            Assert.Less(sample.weight, 1500f);
+            Assert.Greater(sample.weight, 100f);
+
+            sample.size.x = 0.1f;
+            for (int i = 0; i < 4; i++)
+                size.Turn(sample, -1, false, 0.05f);
+            Assert.AreEqual(-0.1f, sample.size.x, 1e-4f);
+            Assert.AreEqual(2f, sample.size.y);
+        }
+
+        [Test]
+        public void TurningAListStopsAtItsEnds()
+        {
+            SettingField mode = Find(SettingsSchema.Build(typeof(Sample)), "mode");
+            var sample = new Sample { mode = Mode.Second };
+
+            mode.Turn(sample, 5, false, 0f);
+            Assert.AreEqual(Mode.Third, sample.mode);
+            mode.Turn(sample, -1, false, 0f);
+            Assert.AreEqual(Mode.Second, sample.mode);
+            mode.Turn(sample, -9, false, 0f);
+            Assert.AreEqual(Mode.First, sample.mode);
+
+            SettingField shape = SettingsSchema.Pick(typeof(ObjectData), "shape")[0];
+            var data = new ObjectData { shape = ObjectShape.Sphere };
+            shape.Turn(data, -9, false, 0f);
+            Assert.AreEqual(ObjectShape.Cube, data.shape);
+        }
+
+        [Test]
         public void EverySettingOfEveryBehaviourCanBeEditedAndExplainsItself()
         {
             foreach (BehaviourDefinition definition in BehaviourCatalog.All)

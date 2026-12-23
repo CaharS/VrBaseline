@@ -9,7 +9,7 @@ namespace VrBaseline.Authoring
 {
     // Experience settings panel on the wrist that carries the panels. Placed on the left one in the prefab. Shows while the wrist is turned toward the eyes,
     // or when toggled with the button. Controls are generated from ExperienceSettings.
-    public class WristSettingsPanel : MonoBehaviour
+    public class WristSettingsPanel : MonoBehaviour, IValueTurner
     {
         const int RowsPerPage = 8;
         const float FrameRateInterval = 0.5f;
@@ -43,6 +43,9 @@ namespace VrBaseline.Authoring
         bool _pinned;
         bool _suppressed;
         bool _togglePressed;
+        // A value follows the hand: where the experience was after the last change, -1 before the first one.
+        int _turnRevision;
+        float _turnStep;
         int _frames;
         float _frameTime;
 
@@ -195,7 +198,7 @@ namespace VrBaseline.Authoring
             }
 
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
-            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, OnRowChange, OnPageChange,
+            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, _pointer, this, OnRowChange, OnPageChange,
                 () => OnSessionButton(_saver.Leave), () => OnSessionButton(_session.Restart),
                 () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
                 () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight));
@@ -235,17 +238,51 @@ namespace VrBaseline.Authoring
 
         void OnRowChange(int row, int direction)
         {
-            if (_source == null || !TryGetField(row, out SettingField field))
-                return;
+            if (_source != null && TryGetField(row, out SettingField field))
+                Change(field, settings => field.Change(settings, direction));
+        }
 
+        void Change(SettingField field, Action<ExperienceSettings> edit)
+        {
             // While playing a change is only tried out; while editing it becomes part of the experience.
             if (_session != null && _session.Editing)
             {
-                _session.Document.ChangeSettings("Change " + field.Label, settings => field.Change(settings, direction));
+                _session.Document.ChangeSettings("Change " + field.Label, edit);
                 return;
             }
-            field.Change(_source.Settings, direction);
+            edit(_source.Settings);
             _source.Apply();
+        }
+
+        bool IValueTurner.StartTurn(int place)
+        {
+            TryGetField(place, out SettingField field);
+            _turnRevision = -1;
+            _turnStep = field.Kind == SettingKind.Number ? field.StepNow(_source.Settings) : 0f;
+            return field.HasTenths;
+        }
+
+        bool IValueTurner.Turn(int place, int count, bool tenths)
+        {
+            if (count == 0)
+                return false;
+            TryGetField(place, out SettingField field);
+            object before = field.GetValue(_source.Settings);
+            field.Turn(_source.Settings, count, tenths, _turnStep);
+            object after = field.GetValue(_source.Settings);
+            field.SetValue(_source.Settings, before);
+            if (Equals(after, before))
+                return false;
+            // All of it is one step to undo.
+            ExperienceDocument document = _session != null && _session.Editing ? _session.Document : null;
+            using (document != null && document.Revision == _turnRevision ? document.GroupWithLast("Change " + field.Label) : null)
+                Change(field, settings => field.SetValue(settings, after));
+            _turnRevision = document != null ? document.Revision : -1;
+            return true;
+        }
+
+        void IValueTurner.EndTurn()
+        {
         }
 
         void OnPageChange(int direction) => ShowPage(_page + direction);

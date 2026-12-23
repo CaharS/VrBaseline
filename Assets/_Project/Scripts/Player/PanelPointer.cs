@@ -35,7 +35,13 @@ namespace VrBaseline.Player
         // While a question waits for its answer, the other panels and the pointing hand's tools stay out of the way.
         public bool HasQuestion { get; set; }
 
-        public bool PointsAtPanel => _ray.isActiveAndEnabled && _ray.TryGetCurrentUIRaycastResult(out _);
+        // The controller whose ray points at them.
+        public Transform PointingHand => _ray.transform.parent;
+
+        // Holds a value on a panel and changes it, wherever the ray goes meanwhile.
+        public bool IsTurning { get; set; }
+
+        public bool PointsAtPanel => IsTurning || _ray.isActiveAndEnabled && _ray.TryGetCurrentUIRaycastResult(out _);
 
         void Awake()
         {
@@ -89,6 +95,8 @@ namespace VrBaseline.Player
                 _users.Remove(panel);
             Refresh();
         }
+
+        public void Buzz(float strength) => _ray.SendHapticImpulse(strength, 0.02f);
 
         public void ShowBeam(bool visible)
         {

@@ -12,7 +12,7 @@ namespace VrBaseline.Authoring
 {
     // Shows and changes everything about the selected object that is not done by hand: how it looks, where it is,
     // how heavy it is and what it does. Several objects can be changed at once in what they have in common.
-    public sealed class PropertyPanel
+    public sealed class PropertyPanel : IValueTurner
     {
         enum Page
         {
@@ -37,6 +37,10 @@ namespace VrBaseline.Authoring
         const string WholeObject = "Whole object";
         const string BehaviourTab = "Behaviours";
         const string Help = "Point at a setting to read what it does";
+        const string TurnHelp = "Hold a value and slide the hand or turn the wrist to change it";
+        const float LeastOpacity = 0.1f;
+        // Seconds. Objects of many parts take longer to build again, which is too long while the hand moves.
+        const double LongestChange = 0.006;
         const int LongestWord = 24;
         const int LongestText = 200;
 
@@ -61,7 +65,7 @@ namespace VrBaseline.Authoring
         // The key of the open one; null while a tab is shown.
         string _behaviour;
         object _settings;
-        IReadOnlyList<SettingField> _fields = Array.Empty<SettingField>();
+        List<SettingField> _fields = new List<SettingField>();
         Page _body;
         int _page;
         SettingField _picked;
@@ -73,19 +77,27 @@ namespace VrBaseline.Authoring
         ObjectData _inherited;
         // The last thing that was changed, and the document right after.
         SettingField _lastField;
-        bool _lastWasNumber;
+        bool _lastCounted;
         string _lastWhere;
         int _lastRevision;
         bool _writing;
+        // A value is held and follows the hand. The rows stay where they are meanwhile.
+        bool _turning;
+        float _turnStep;
+        List<string> _turnWords;
+        bool _isSlow;
+        // What the hand made of a value of a slow object, only shown so far. Null when there is nothing to write.
+        Func<object, object> _waiting;
+        SettingField _waitingField;
 
-        public PropertyPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt,
+        public PropertyPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer,
             Action<string, Action<string>> chooseTemplate)
         {
             _loader = loader;
             _tools = tools;
             _prompt = prompt;
             _chooseTemplate = chooseTemplate;
-            _view = new PropertyPanelView(parent, metersPerUnit, eventCamera, new PropertyPanelView.Actions
+            _view = new PropertyPanelView(parent, metersPerUnit, eventCamera, pointer, this, new PropertyPanelView.Actions
             {
                 Back = GoBack,
                 PickPart = PickPart,
@@ -137,6 +149,8 @@ namespace VrBaseline.Authoring
             IReadOnlyList<string> ids = _tools.SelectedIds;
             string first = ids.Count > 0 ? ids[0] : null;
             bool other = first != _object || ids.Count != _count;
+            if (!other && _waiting != null)
+                return;
             _object = first;
             _count = ids.Count;
             bool was = !other && StillThere();
@@ -152,8 +166,8 @@ namespace VrBaseline.Authoring
                 return;
             }
             Read();
-            if (_body == Page.Settings && _data != null && HasSameFields())
-                RefreshRows();
+            if (_data != null && (_turning || _body == Page.Settings && HasSameFields()))
+                ShowValues();
             else
                 ShowPage();
         }
@@ -175,6 +189,8 @@ namespace VrBaseline.Authoring
 
         void ShowPage()
         {
+            _turning = false;
+            _waiting = null;
             _view.Clear();
             _tools.MarkPart(_part);
             if (_data == null)
@@ -266,11 +282,15 @@ namespace VrBaseline.Authoring
             ShowPages(_fields.Count, PropertyPanelView.RowsPerPage);
             for (int i = 0; i < PropertyPanelView.RowsPerPage && FieldAt(i) is SettingField field; i++)
                 _view.ShowRow(i, field, SourceOf(field));
+            if (_behaviour == null && _fields.Exists(field => field.Kind == SettingKind.Number))
+                _view.ShowDescription(TurnHelp);
         }
 
-        void RefreshRows()
+        void ShowValues()
         {
-            for (int i = 0; i < PropertyPanelView.RowsPerPage && FieldAt(i) is SettingField field; i++)
+            if (_body == Page.Colors)
+                ShowColors();
+            for (int i = 0; _body == Page.Settings && i < PropertyPanelView.RowsPerPage && FieldAt(i) is SettingField field; i++)
                 _view.RefreshRow(i, field, SourceOf(field));
         }
 
@@ -373,6 +393,8 @@ namespace VrBaseline.Authoring
 
         void OnHover(int place)
         {
+            if (_turning)
+                return;
             if (_body == Page.Settings && FieldAt(place) is SettingField field)
                 _view.ShowDescription(field.Description);
             else if (_body == Page.Behaviours && KeyAt(place) is string key)
@@ -442,7 +464,7 @@ namespace VrBaseline.Authoring
         {
             if (!(FieldAt(place) is SettingField field))
                 return;
-            bool onGrid = _tools.Snaps && !IsPart && _behaviour == null && field.Name == nameof(ObjectData.position);
+            bool onGrid = IsOnGrid(field);
             Write(field, ChangedBy(field, copy =>
             {
                 if (!onGrid)
@@ -450,11 +472,116 @@ namespace VrBaseline.Authoring
                     field.Change(copy, direction);
                     return;
                 }
-                // To the lines objects snap to. Heights are those of the lowest point, which is not known here.
-                float step = _tools.SnapStep;
-                var number = (float)field.GetValue(copy);
-                field.SetNumber(copy, field.Axis == 1 ? number + direction * step : EditSnap.NextLine(number, step, direction));
+                MoveOnGrid(field, copy, direction);
             }));
+        }
+
+        bool IsOnGrid(SettingField field) => _tools.Snaps && !IsPart && _behaviour == null && field.Name == nameof(ObjectData.position);
+
+        // To the lines objects snap to. Heights are those of the lowest point, which is not known here.
+        void MoveOnGrid(SettingField field, object copy, int count)
+        {
+            float step = _tools.SnapStep;
+            var number = (float)field.GetValue(copy);
+            field.SetNumber(copy, field.Axis == 1 ? number + count * step : EditSnap.NextLine(number, step, count));
+        }
+
+        // ---- Turning a value with the hand
+
+        bool IValueTurner.StartTurn(int place)
+        {
+            _turning = true;
+            _isSlow &= Where == _lastWhere;
+            // One step to undo of its own.
+            _lastField = null;
+            if (place == PropertyPanelView.OpacityPlace)
+                return true;
+            SettingField field = FieldAt(place);
+            _view.ShowDescription(field.Description);
+            _turnWords = null;
+            if (field.Kind == SettingKind.Number)
+                _turnStep = field.StepNow(SourceOf(field));
+            else if (field.Kind != SettingKind.Choice)
+                _turnWords = field.Kind == SettingKind.Word ? WordsFor(field) : TemplatesFor(field);
+            return field.HasTenths && !IsOnGrid(field);
+        }
+
+        bool IValueTurner.Turn(int place, int count, bool tenths)
+        {
+            if (!_turning)
+                return false;
+            if (count == 0)
+            {
+                WriteWaiting();
+                return false;
+            }
+            if (place == PropertyPanelView.OpacityPlace)
+                return TurnOpacity(count, tenths);
+            SettingField field = FieldAt(place);
+            object value;
+            if (_turnWords != null)
+            {
+                int index = _turnWords.IndexOf((string)field.GetValue(SourceOf(field)) ?? "");
+                value = _turnWords[Mathf.Clamp(index + count, 0, _turnWords.Count - 1)];
+            }
+            else
+            {
+                value = ChangedBy(field, copy =>
+                {
+                    if (IsOnGrid(field))
+                        MoveOnGrid(field, copy, count);
+                    else
+                        field.Turn(copy, count, tenths, _turnStep);
+                });
+            }
+            return Follow(field, value, own => value);
+        }
+
+        // The value is what is shown, change what makes it out of the one each selected object has.
+        bool Follow(SettingField field, object value, Func<object, object> change)
+        {
+            object source = SourceOf(field);
+            if (Equals(value, field.GetValue(source)))
+                return false;
+            if (!_isSlow || !_turning)
+            {
+                WriteEach(field, change, true);
+                return true;
+            }
+            field.SetValue(source, value);
+            _waiting = change;
+            _waitingField = field;
+            ShowValues();
+            return true;
+        }
+
+        void WriteWaiting()
+        {
+            Func<object, object> change = _waiting;
+            _waiting = null;
+            if (change != null && IsOpen)
+                WriteEach(_waitingField, change, true);
+        }
+
+        // Which settings there are can depend on the one that was turned.
+        void IValueTurner.EndTurn()
+        {
+            if (!_turning)
+                return;
+            WriteWaiting();
+            _turning = false;
+            _lastField = null;
+            if (_body == Page.Settings)
+                Refresh();
+        }
+
+        bool TurnOpacity(int count, bool tenths)
+        {
+            // Files keep it as one of 256 values.
+            var color = (Color)_picked.GetValue(SourceOf(_picked));
+            float before = Mathf.Round(color.a * 100f) / 100f;
+            float alpha = Mathf.Clamp(EditSnap.NextLine(before, tenths ? 0.01f : 0.1f, count), LeastOpacity, 1f);
+            return !Mathf.Approximately(alpha, before) && Follow(_picked, WithAlpha(color, alpha), own => WithAlpha((Color)own, alpha));
         }
 
         // The new value of a field after something was done to a copy.
@@ -477,6 +604,7 @@ namespace VrBaseline.Authoring
             switch (field.Kind)
             {
                 case SettingKind.Toggle:
+                case SettingKind.Choice:
                     OnStep(place, 1);
                     break;
                 case SettingKind.Number:
@@ -566,12 +694,8 @@ namespace VrBaseline.Authoring
 
         void PickWord(SettingField field, string current)
         {
-            var words = new List<string> { "" };
-            words.AddRange(field.Words == WordKind.Part ? WordList.Parts(Target) : field.Words == WordKind.Material ? _loader.Materials() : _loader.KnownResources());
-            if (!words.Contains(current))
-                words.Add(current);
             var choices = new List<Choice>();
-            foreach (string word in words)
+            foreach (string word in WordsFor(field))
             {
                 choices.Add(new Choice
                 {
@@ -590,10 +714,40 @@ namespace VrBaseline.Authoring
             Ask(field.Label, choices, isOpen ? "New kind" : null, isOpen ? typed => Pick(typed.ToLowerInvariant()) : (Action<string>)null);
         }
 
+        // Everything it can be, "" for nothing first.
+        List<string> WordsFor(SettingField field)
+        {
+            var words = new List<string> { "" };
+            words.AddRange(field.Words == WordKind.Part ? WordList.Parts(Target) : field.Words == WordKind.Material ? _loader.Materials() : _loader.KnownResources());
+            return WithCurrent(words, field);
+        }
+
+        // In the order of the shelf.
+        List<string> TemplatesFor(SettingField field)
+        {
+            var ids = new List<string> { "" };
+            foreach (ObjectShelf.Section section in _loader.Shelf())
+            {
+                foreach (ObjectShelf.Item item in section.Items)
+                {
+                    if (item.Template != null && !ids.Contains(item.Template))
+                        ids.Add(item.Template);
+                }
+            }
+            return WithCurrent(ids, field);
+        }
+
+        List<string> WithCurrent(List<string> words, SettingField field)
+        {
+            string current = field.GetValue(SourceOf(field)) as string ?? "";
+            if (!words.Contains(current))
+                words.Add(current);
+            return words;
+        }
+
         void OnOpacity(int direction)
         {
-            float alpha = Mathf.Clamp(Mathf.Round(((Color)_picked.GetValue(SourceOf(_picked))).a * 10f) + direction, 1f, 10f) / 10f;
-            WriteEach(_picked, own => WithAlpha((Color)own, alpha), true);
+            TurnOpacity(direction, false);
             ShowColors();
         }
 
@@ -611,10 +765,11 @@ namespace VrBaseline.Authoring
                 WriteEach(field, own => value, field.Kind == SettingKind.Number);
         }
 
-        // The new value comes from the one each selected object has. Presses on the same number are one step to undo.
-        void WriteEach(SettingField field, Func<object, object> change, bool isNumber = false)
+        // The new value comes from the one each selected object has. Presses on the same number are one step to undo,
+        // and so is a value that follows the hand.
+        void WriteEach(SettingField field, Func<object, object> change, bool counts = false)
         {
-            bool continues = isNumber && _lastWasNumber && field == _lastField && Where == _lastWhere && _document.Revision == _lastRevision;
+            bool continues = counts && _lastCounted && field == _lastField && Where == _lastWhere && _document.Revision == _lastRevision;
             BehaviourDefinition definition = _behaviour != null ? OpenBehaviour : null;
             string key = _behaviour;
             Change($"Change {field.Label.ToLowerInvariant()} of", data =>
@@ -624,7 +779,7 @@ namespace VrBaseline.Authoring
                 else
                     data.behaviours[key].ChangeSettings(definition, settings => field.SetValue(settings, change(field.GetValue(settings))));
             }, continues);
-            _lastWasNumber = isNumber;
+            _lastCounted = counts;
             _lastField = field;
             _lastWhere = Where;
             _lastRevision = _document.Revision;
@@ -632,6 +787,7 @@ namespace VrBaseline.Authoring
 
         void Change(string label, Action<ObjectData> edit, bool continues = false)
         {
+            double started = Time.realtimeSinceStartupAsDouble;
             _writing = true;
             try
             {
@@ -641,6 +797,7 @@ namespace VrBaseline.Authoring
             {
                 _writing = false;
             }
+            _isSlow = Time.realtimeSinceStartupAsDouble - started > LongestChange;
             Refresh();
         }
 

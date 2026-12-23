@@ -80,11 +80,11 @@ namespace VrBaseline.Authoring
         public static float Along(float start, float moved, float step) =>
             step > 0f ? KeepOrRound(start, start + moved, step, step * 0.5f) : start + moved;
 
-        // The first line of the grid below (-1) or above (+1).
-        public static float NextLine(float value, float step, int direction)
+        // The first line of the grid below (-1) or above (+1), or one so many lines further.
+        public static float NextLine(float value, float step, int count)
         {
             const float almost = 0.001f;
-            return (direction > 0 ? Mathf.Floor(value / step + almost) + 1f : Mathf.Ceil(value / step - almost) - 1f) * step;
+            return ((count > 0 ? Mathf.Floor(value / step + almost) : Mathf.Ceil(value / step - almost)) + count) * step;
         }
 
         // How far below the position the lowest point is (negative), in a box along the axes of the rotation.

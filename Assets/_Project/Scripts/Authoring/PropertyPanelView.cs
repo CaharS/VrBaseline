@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -37,6 +38,8 @@ namespace VrBaseline.Authoring
         public const int BehavioursPerPage = RowsPerPage - 1;
         public const int ChoicesPerPage = RowsPerPage * ChoiceColumns;
         public const int MostTabs = 4;
+        // Where the opacity is for whoever turns it; it has no place on the page.
+        public const int OpacityPlace = -1;
         const int ChoiceColumns = 2;
         const float Width = 400f;
         const float Padding = 8f;
@@ -96,7 +99,7 @@ namespace VrBaseline.Authoring
         readonly GameObject _opacity;
         readonly TextMeshProUGUI _opacityLabel;
 
-        public PropertyPanelView(Transform parent, float metersPerUnit, Camera eventCamera, Actions actions)
+        public PropertyPanelView(Transform parent, float metersPerUnit, Camera eventCamera, PanelPointer pointer, IValueTurner turner, Actions actions)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
@@ -127,7 +130,7 @@ namespace VrBaseline.Authoring
                 int index = i;
                 var area = new Rect(Padding, BodyTop + i * (RowHeight + RowGap), Inner, RowHeight);
                 _rows[i] = new SettingRowView(canvas, "Row " + i, area, StepWidth, ValueWidth, FontSize, true,
-                    direction => actions.Step(index, direction), () => actions.Value(index), () => actions.Clear(index), () => actions.Hover(index));
+                    direction => actions.Step(index, direction), () => actions.Value(index), pointer, turner, index, () => actions.Clear(index), () => actions.Hover(index));
                 if (i < BehavioursPerPage)
                     CreateBehaviour(canvas, i, area, actions);
                 else
@@ -163,7 +166,9 @@ namespace VrBaseline.Authoring
             RectTransform opacity = PanelUi.CreateRect(colors, "Opacity", new Rect(Inner - 240f, bottom, 240f, RowHeight));
             _opacity = opacity.gameObject;
             PanelUi.CreateButton(opacity, "Less", "-", new Rect(0f, 0f, StepWidth, RowHeight), FontSize, () => { }).gameObject.AddComponent<RepeatButton>().Pressed += () => actions.Opacity(-1);
-            _opacityLabel = PanelUi.CreateText(opacity, "Value", new Rect(StepWidth, 0f, 240f - 2f * StepWidth, RowHeight), FontSize, TextAlignmentOptions.Center);
+            Button opacityValue = PanelUi.CreateButton(opacity, "Value", "", new Rect(StepWidth + Gap, 0f, 240f - 2f * (StepWidth + Gap), RowHeight), FontSize, () => { });
+            _opacityLabel = opacityValue.GetComponentInChildren<TextMeshProUGUI>();
+            ValueTurn.Add(opacityValue.gameObject, pointer, turner, OpacityPlace);
             PanelUi.CreateButton(opacity, "More", "+", new Rect(240f - StepWidth, 0f, StepWidth, RowHeight), FontSize, () => { }).gameObject.AddComponent<RepeatButton>().Pressed += () => actions.Opacity(1);
 
             _empty = PanelUi.CreateText(canvas, "Empty", new Rect(Padding, BodyTop, Inner, 3f * RowHeight), FontSize, TextAlignmentOptions.Center);
