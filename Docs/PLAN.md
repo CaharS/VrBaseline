@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) birlikte gözlük testi bekliyor. Sırada drone.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) de gözlükte kabul edildi. Bu testte istenenler yapıldı ve gözlük testi bekliyor: gövde yürünen yöne döner, tırmanırken ayaklar ellere uyar, koltukta duruş sabittir, düşüşe kollarla yön verilir. Sırada drone.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -123,6 +123,7 @@ Her özellik deneyim bazında açılıp kapatılabilir veya kısıtlanabilir.
 | Tırmanma yorgunluğu | Açık / kapalı (+ ağırlık, dayanma süresi, dinlenme eşiği) | Kapalı |
 | Araçta kenar karartma | Açık / kapalı | Açık |
 | Düşüş efektleri (rüzgâr, çizgiler, titreşim, yere çarpınca karartma) | Açık / kapalı | Açık |
+| Düşüşe kollarla yön verme (5.12) | Açık / kapalı | Açık |
 | Düşünce yeniden başlat (sert inişte ekran kararır, 5 sn sonra "Hold Y to restart") | Açık / kapalı | Kapalı (Kalasta yürümek'te açık) |
 | Bel yuvaları | Açık / kapalı | Açık |
 | Eko mod (yuvarlanan nesneler yavaşlayıp durur; ayrıca nesne bazında) | Açık / kapalı | Açık |
@@ -324,7 +325,7 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 
 **Kurallar:**
 - **Ölçülen üç nokta:** kafa ve iki kontrolcü. Boyun, göğüs, bel ve ayaklar bunlardan tahmin edilir. Tahmin tek yerde yapılır (`BodyEstimate`); düşme algılama ve bel yuvaları da oradan okur.
-- **Kollar** omuzdan ele iki kemikli çözümle uzanır. **Bacaklar** yere basar, oyuncu uzaklaşınca adım atar, çömelince bükülür; koltukta oturur, tırmanırken ve düşerken sarkar. Ek paket kullanılmaz.
+- **Kollar** omuzdan ele iki kemikli çözümle uzanır. **Bacaklar** yere basar, oyuncu uzaklaşınca adım atar, çömelince bükülür; koltukta oturur, tırmanırken ellere uyar, düşerken sarkar. Ek paket kullanılmaz.
 - **Kafa** oyuncunun kendisine çizilmez, sadece aynada görünür.
 - **Ayna:** gerçek ayna sahneyi iki kez çizdirir. Bizimki yalnızca oyuncuyu ikinci kez çizer: vücut, kafa, kontrolcüler, eldeki ve beldeki nesneler. Oda görünmez, arka plan düz renktir.
 - **Maliyet:** bütün vücut tek mesh ve tek malzeme, hedef 1–2 çizim. Vücudun çarpışması yoktur.
@@ -352,13 +353,19 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Ayaklar dünyada durur** (`Footwork`), oyuncuyla birlikte kaymaz. Yeri 17 cm'den ya da 40°'den fazla kayan ayak adım atar, sırayla. Adım, vücudun gideceği yere atılır; hızlandıkça kısalır ve sıklaşır. Durduktan biraz sonra ayaklar toplanır. Işınlanma ve kademeli dönüş ayakları olduğu gibi taşır.
 - **Zemin** her ayağın altında ayrı aranır: merdivende her ayak kendi basamağına basar, dar kalasta ayaklar ortaya toplanır. Yerdeki oynak nesnelerin üstüne basılmaz.
 - **Bacak uzamaz** (`LegPose`). Yetişmeyen ayak, arkadaysa parmak ucuna, öndeyse topuğuna kalkar.
-- **Zemin yoksa bacaklar sarkar:** düşerken, tırmanırken, uçarken. Oyundaki koltukta ayaklar koltuğun zeminine iner, yetişmezse sarkar.
+- **Zemin yoksa bacaklar sarkar:** düşerken ve uçarken. Oyundaki koltukta ayaklar koltuğun zeminine iner, yetişmezse sarkar.
 - **Gerçek sandalye:** birkaç saniye alçakta kalıp karşıya bakan oturuyor sayılır ve ayakları öne gider. Çömelen birinin ayakları yerinde kalır.
 - **Düşme algılama çizilen ayakları kullanmaz.** Adım tahmindir ve geriden gelir; düşmeyi geciktirirdi. Eskisi gibi boynun altına bakar.
 - **Seçim** Hub'da aynanın sağındaki "Your body" panelindedir (`BodyPanel`): beş vücut, gömlek, pantolon ve kafa için sekizer renk. `profile.json` içinde saklanır, her deneyimde geçerlidir. Eller koyu kalır, yoksa üstündeki düğmeler seçilmez.
 - **Deneyim ayarı** `player.body`: bilek panelinde "Body". Belirli bir vücut, oyuncunun seçiminin yerine geçer, renkler oyuncununkidir.
 - **Gövdesiz vücutta kemer** yalnız bel yuvaları açıkken çizilir.
 - **Koltuklu sandalye (`chair`) 10 cm alçaldı:** göz yüksekliği zaten alçaktı, vücut mindere gömülüyordu.
+
+**2. adımın gözlük testi (2026-12-23):** vücut ve renk seçimi, el, çömelme, gerçek sandalye ve kalas kabul edildi. Adımlar biraz düzensiz ama yeterli bulundu. Seçimin oyunu kapatınca kalması henüz denenmedi. İstenen ve yapılanlar:
+- **Gövde yürünen yöne döner:** yerinde dönüp yürümeye başlayınca gövde geç kalıyordu. Oyuncu baktığı yöne (ya da ondan geriye) yürüyorsa gövde de oraya döner; çubukla hemen, odada adım atarken biraz sonra. Yana adım gövdeyi döndürmez. Tırmanmak, taşınmak ve düşmek yürümek sayılmaz.
+- **Tırmanırken ayaklar ellere çapraz bağlıdır** (`ClimbingFeet`): sağ el yukarı uzanınca sol ayak çıkar, el tutununca ayak yerinde durur ve vücut onun üstünde yükselir. Yana uzanan el kendi altındaki ayağı götürür. Geride kalan ayak yarım saniye elini bekler, sonra kendi adım atar; ikisi birlikte hareket etmez.
+- **Oyundaki koltukta duruş koltuğundur:** kalça koltuğun ideal yerinde, bacaklar sabit. Oyuncu eğilince ve dönünce yalnız gövde belden hareket eder, en çok 65° döner. Bel yuvaları da koltukta sabit kalır. Kalça ancak sırtın yetmediği kadar uzağa gidilince (ör. odada ayağa kalkınca) yerinden ayrılır.
+- **Düşüşe kollarla yön verme** (`FallSteering`, ayar `player.steerFall`): iki kol birlikte nereye uzanıyorsa oyuncu oraya kayar. İki yana açık kollar birbirini götürür, sarkan kollar etkisizdir. 4 m/s altında etkisi yoktur, hız arttıkça artar, en çok 12 m/s. Duvarların içine girmez, boyunca kayar. Düşüş hızı değişmez.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -420,7 +427,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - b) kafa ve gövde yönünden ayak konumu tahmini
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
 - Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
-- Düşerken yürüme, teleport ve dönüş kapalıdır.
+- Düşerken yürüme, teleport ve dönüş kapalıdır. Yön kollarla verilir (5.12).
 - Yere çarpınca ekran kararır, 5 sn sonra "Hold Y to restart" yazar. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
@@ -647,8 +654,8 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
-1. **Üst vücut (yapıldı, üç kez gözlükte denendi, yalnız elin yeni şekli test bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
-2. **Bacaklar ve seçim (yapıldı, elin yeni şekliyle birlikte gözlük testi bekliyor):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
+1. **Üst vücut (yapıldı, gözlükte kabul edildi):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
+2. **Bacaklar ve seçim (yapıldı, gözlükte kabul edildi; testte istenen dört değişiklik test bekliyor):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
 

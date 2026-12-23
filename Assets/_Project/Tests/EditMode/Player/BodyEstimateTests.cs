@@ -145,6 +145,102 @@ namespace VrBaseline.Tests.Player
             Assert.Less(Yaw(body), 35f);
         }
 
+        // Only the head turns, the hands still hang where they were.
+        static void Go(BodyEstimate body, float look, Vector3 ride, float seconds)
+        {
+            Quaternion turn = Quaternion.Euler(0f, look, 0f);
+            for (float t = 0f; t < seconds; t += Frame)
+                body.Move(EyesOn(new Vector3(0f, 1.38f, 0f), turn), turn, LeftDown, Quaternion.identity, RightDown, Quaternion.identity, Frame, ride);
+        }
+
+        [TestCase(50f, 1f)]
+        [TestCase(-70f, 1f)]
+        [TestCase(50f, -1f)]
+        public void WalkingWhereTheHeadLooksTurnsTheBodyThereSoon(float look, float forwards)
+        {
+            BodyEstimate body = Standing();
+            Go(body, look, Vector3.zero, 1f);
+            Assert.Greater(Mathf.Abs(look - Yaw(body)), 20f, "standing");
+            Go(body, look, Quaternion.Euler(0f, look, 0f) * new Vector3(0f, 0f, forwards * 2f), 0.4f);
+            Assert.AreEqual(look, Yaw(body), 12f, "walking");
+        }
+
+        [Test]
+        public void SidestepsDoNotTurnTheBody()
+        {
+            BodyEstimate body = Standing();
+            Go(body, 0f, new Vector3(2f, 0f, 0f), 2f);
+            Assert.AreEqual(0f, Yaw(body), 1f);
+        }
+
+        [Test]
+        public void StepsWithinTheRoomTurnTheBodyToo()
+        {
+            BodyEstimate body = Standing();
+            Quaternion turn = Quaternion.Euler(0f, 50f, 0f);
+            Vector3 way = turn * Vector3.forward * 0.9f;
+            for (float t = 0f; t < 1f; t += Frame)
+                body.Move(EyesOn(new Vector3(0f, 1.38f, 0f) + way * t, turn), turn, LeftDown + way * t, Quaternion.identity, RightDown + way * t, Quaternion.identity, Frame);
+            Assert.AreEqual(50f, Yaw(body), 15f);
+        }
+
+        static BodyEstimate Seated(float yaw = 0f)
+        {
+            var body = new BodyEstimate { Seat = new Pose(new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, yaw, 0f)) };
+            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.identity, 0.5f);
+            return body;
+        }
+
+        [Test]
+        public void OnASeatTheHipsStayAndTheBackLeansToTheHead()
+        {
+            BodyEstimate body = Seated();
+            Vector3 waist = body.Waist;
+            Assert.Less(Vector3.Distance(waist, body.SeatWaist), 0.01f);
+            Assert.Less(Quaternion.Angle(body.ChestTurn, Quaternion.identity), 3f);
+            foreach (Vector3 lean in new[] { new Vector3(0.2f, -0.04f, 0f), new Vector3(0f, -0.06f, 0.25f), new Vector3(-0.1f, 0f, -0.05f) })
+            {
+                Hold(body, new Vector3(0f, 1.6f, 0f) + lean, Quaternion.identity, 1f);
+                Assert.Less(Vector3.Distance(waist, body.Waist), 0.02f, "lean " + lean);
+                Assert.Less(Vector3.Distance(waist + lean, body.Shoulders - new Vector3(0f, BodyEstimate.WaistToShoulders, 0f)), 0.06f, "lean " + lean);
+                Assert.AreEqual(Quaternion.identity, body.WaistTurn);
+            }
+        }
+
+        // Pulled to a handle, or standing up in the room.
+        [TestCase(0f, 0f, 0.45f)]
+        [TestCase(0f, 0.4f, 0f)]
+        [TestCase(0.1f, 0.3f, 0.2f)]
+        [TestCase(0f, -0.3f, 0f)]
+        public void OnASeatTheHipsComeAlongWhenTheBackDoesNotReach(float x, float y, float z)
+        {
+            BodyEstimate body = Seated();
+            var moved = new Vector3(x, y, z);
+            Vector3 last = body.Waist;
+            for (float t = 0f; t <= 1f; t += 0.01f)
+            {
+                body.Move(new Vector3(0f, 1.6f, 0f) + moved * t, Quaternion.identity, LeftDown, Quaternion.identity, RightDown, Quaternion.identity, Frame);
+                Assert.Less(Vector3.Distance(last, body.Waist), 0.03f, "jumps at " + t);
+                last = body.Waist;
+                Assert.AreEqual(BodyEstimate.WaistToShoulders * body.Size, Vector3.Distance(body.Waist, body.Shoulders), 0.001f);
+                Assert.Less(Vector3.Distance(body.Neck, body.Shoulders), 0.17f);
+            }
+        }
+
+        [TestCase(0f)]
+        [TestCase(90f)]
+        public void OnASeatOnlyTheChestTurnsAndNotAllTheWay(float yaw)
+        {
+            BodyEstimate body = Seated(yaw);
+            foreach (float look in new[] { 40f, 80f, 170f })
+            {
+                Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, yaw + look, 0f), 3f, Quaternion.Euler(0f, yaw + look, 0f) * LeftDown, Quaternion.Euler(0f, yaw + look, 0f) * RightDown);
+                Assert.AreEqual(0f, Quaternion.Angle(Quaternion.Euler(0f, yaw, 0f), body.HipFacing), 0.1f);
+                Assert.AreEqual(0f, Quaternion.Angle(Quaternion.Euler(0f, yaw, 0f), body.WaistTurn), 0.1f);
+                Assert.AreEqual(Mathf.Min(look, 65f), Mathf.DeltaAngle(yaw, body.Facing.eulerAngles.y), 16f, "look " + look);
+            }
+        }
+
         [Test]
         public void ReachingForTheHipDoesNotTurnItAway()
         {

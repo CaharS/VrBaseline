@@ -136,12 +136,24 @@ namespace VrBaseline.Player
 
         void DrawLegs(BodyEstimate body)
         {
-            Transform seat = _rig.Seat;
-            LegSupport support = seat != null ? LegSupport.Seat : _rig.IsFalling ? LegSupport.Nothing : LegSupport.Ground;
-            float seatFloor = seat != null ? _space.InverseTransformPoint(seat.position).y : 0f;
-            _feet.Move(body, new Pose(_space.position, _space.rotation), support, seatFloor, Time.deltaTime);
+            ISeat seat = _rig.Seat;
+            LegSupport support = seat != null ? LegSupport.Seat : _rig.IsClimbing ? LegSupport.Hands : _rig.IsFalling ? LegSupport.Nothing : LegSupport.Ground;
+            float seatFloor = seat != null ? _space.InverseTransformPoint(seat.Frame.position).y : 0f;
+            var hands = new ClimbingHands { LeftHolds = _rig.LeftHandHolds, RightHolds = _rig.RightHandHolds };
+            if (support == LegSupport.Hands)
+            {
+                hands.Left = InRig(_leftHand);
+                hands.Right = InRig(_rightHand);
+            }
+            _feet.Move(body, new Pose(_space.position, _space.rotation), support, seatFloor, Time.deltaTime, hands);
             Leg(-1f, (int)BodyPart.LeftThigh, body);
             Leg(1f, (int)BodyPart.RightThigh, body);
+        }
+
+        Vector3 InRig(PhysicsHand hand)
+        {
+            hand.GetShownPose(out Vector3 position, out _);
+            return _space.InverseTransformPoint(position);
         }
 
         void Leg(float side, int part, BodyEstimate body)

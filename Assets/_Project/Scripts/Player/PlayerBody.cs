@@ -8,6 +8,8 @@ namespace VrBaseline.Player
     public class PlayerBody : MonoBehaviour
     {
         const string SavedKey = "BodyMeasures";
+        // Further than this in one picture is a teleport, not a walk.
+        const float Jump = 0.5f;
 
         [SerializeField] Transform _rig;
         [SerializeField] Transform _head;
@@ -17,6 +19,8 @@ namespace VrBaseline.Player
         readonly BodyEstimate _estimate = new BodyEstimate();
         BodyMeasures _measures;
         BodyMeasures _guessed;
+        PlayerRig _player;
+        Matrix4x4 _lastRig;
 
         public event Action LookChanged;
 
@@ -45,6 +49,10 @@ namespace VrBaseline.Player
 
         // On the floor of the rig, in the world. Side: -1 left, 1 right.
         public Vector3 Foot(float side) => _rig.TransformPoint(_estimate.Foot(side));
+
+        // Where raised arms point together: level, in the world, at most 1 long.
+        public Vector3 HeldOut =>
+            _rig.rotation * FallSteering.Direction(_estimate, _rig.InverseTransformPoint(_leftHand.position), _rig.InverseTransformPoint(_rightHand.position));
 
         // Also after changing the look in place.
         public void SetLook(BodyLook look)
@@ -82,6 +90,8 @@ namespace VrBaseline.Player
 
         void Awake()
         {
+            _player = _rig.GetComponent<PlayerRig>();
+            _lastRig = _rig.localToWorldMatrix;
             _measures = new BodyMeasures();
             string saved = PlayerPrefs.GetString(SavedKey, "");
             if (saved.Length > 0)
@@ -92,9 +102,30 @@ namespace VrBaseline.Player
         void Update()
         {
             Quaternion toRig = Quaternion.Inverse(_rig.rotation);
-            _estimate.Move(_rig.InverseTransformPoint(_head.position), toRig * _head.rotation,
+            Vector3 head = _rig.InverseTransformPoint(_head.position);
+            _estimate.Seat = SeatInRig(_player.Seat, toRig);
+            _estimate.Move(head, toRig * _head.rotation,
                 _rig.InverseTransformPoint(_leftHand.position), toRig * _leftHand.rotation,
-                _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, Time.deltaTime);
+                _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, Time.deltaTime, Ride(head, toRig));
+            _lastRig = _rig.localToWorldMatrix;
+        }
+
+        Pose? SeatInRig(ISeat seat, Quaternion toRig)
+        {
+            if (seat == null)
+                return null;
+            Transform frame = seat.Frame;
+            return new Pose(_rig.InverseTransformPoint(frame.position + frame.up * seat.EyeHeight), toRig * frame.rotation);
+        }
+
+        // How fast the player goes by walking, as opposed to being pulled, carried or falling. Measured below the
+        // head, so turning around it is no movement.
+        Vector3 Ride(Vector3 head, Quaternion toRig)
+        {
+            Vector3 moved = _head.position - _lastRig.MultiplyPoint3x4(head);
+            if (_player.IsSupported || _player.IsFalling || Time.deltaTime <= 0f || moved.sqrMagnitude > Jump * Jump)
+                return Vector3.zero;
+            return toRig * moved / Time.deltaTime;
         }
     }
 }

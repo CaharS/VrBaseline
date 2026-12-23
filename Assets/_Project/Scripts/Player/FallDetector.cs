@@ -8,14 +8,17 @@ using VrBaseline.Core;
 namespace VrBaseline.Player
 {
     // Drops the player off narrow edges the character controller still stands on, and lets the fall
-    // run until the ground below. Small steps are left to the gravity provider. Method, fade and gravity
-    // come from the player settings.
+    // run until the ground below. Raised arms steer it. Small steps are left to the gravity provider. Method, fade,
+    // steering and gravity come from the player settings.
     public class FallDetector : MonoBehaviour
     {
         // Landing faster than this hurts; about a storey.
         public const float HardLandingSpeed = 8f;
 
         const float LandingProbeLift = 0.1f;
+        // The upright body that stops at walls while drifting.
+        const float BodyRadius = 0.25f;
+        const float WallGap = 0.05f;
 
         [SerializeField] XROrigin _origin;
         [SerializeField] PlayerRig _rig;
@@ -48,6 +51,7 @@ namespace VrBaseline.Player
         bool _falling;
         float _fallStartY;
         float _fallSpeed;
+        Vector3 _drift;
         bool _fadedOut;
 
         // Speed at the landing.
@@ -94,7 +98,7 @@ namespace VrBaseline.Player
             if (_falling)
             {
                 if (gravity)
-                    Fall();
+                    Fall(settings.steerFall);
                 else
                     StopFalling();
                 return;
@@ -148,6 +152,7 @@ namespace VrBaseline.Player
             _falling = true;
             _fallStartY = _originTransform.position.y;
             _fallSpeed = 0f;
+            _drift = Vector3.zero;
             // Keeps the speed when the gravity provider already started dropping the body.
             if (_body != null)
                 _fallSpeed = Mathf.Max(0f, -_body.velocity.y);
@@ -165,9 +170,11 @@ namespace VrBaseline.Player
             }
         }
 
-        void Fall()
+        void Fall(bool steers)
         {
             float deltaTime = Time.deltaTime;
+            if (steers)
+                Drift(deltaTime);
             _fallSpeed += _gravity * deltaTime;
             float step = _fallSpeed * deltaTime;
 
@@ -189,6 +196,34 @@ namespace VrBaseline.Player
             }
 
             _originTransform.position += Vector3.down * step;
+        }
+
+        // Along walls, never into them.
+        void Drift(float deltaTime)
+        {
+            _drift = FallSteering.Drift(_drift, _rig.Body.HeldOut, _fallSpeed, deltaTime);
+            if (Blocked(deltaTime, out Vector3 wall))
+            {
+                wall.y = 0f;
+                _drift -= Vector3.Project(_drift, wall);
+                if (Blocked(deltaTime, out _))
+                    _drift = Vector3.zero;
+            }
+            _originTransform.position += _drift * deltaTime;
+        }
+
+        bool Blocked(float deltaTime, out Vector3 wall)
+        {
+            wall = Vector3.zero;
+            float speed = _drift.magnitude;
+            if (speed < 0.01f)
+                return false;
+            Vector3 top = _head.position;
+            var bottom = new Vector3(top.x, Mathf.Min(top.y, _originTransform.position.y + _stepHeight + BodyRadius), top.z);
+            if (!Physics.CapsuleCast(bottom, top, BodyRadius, _drift / speed, out RaycastHit hit, speed * deltaTime + WallGap, _groundMask, QueryTriggerInteraction.Ignore))
+                return false;
+            wall = hit.normal;
+            return true;
         }
 
         // Below the lowest ground there is only the void: whatever was passed on the way was the floor after all.

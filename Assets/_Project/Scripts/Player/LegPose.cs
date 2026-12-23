@@ -14,7 +14,7 @@ namespace VrBaseline.Player
         const float HeelBehind = 0.06f;
         // The foot is this far ahead when it rests on the heel alone.
         const float OnHeelFrom = 0.25f;
-        const float HalfHips = 0.088f;
+        public const float HalfHips = 0.088f;
         const float HipBelowWaist = 0.05f;
         // Not quite straight, so the knee always knows where to bend.
         const float Straight = 0.998f;
@@ -55,7 +55,7 @@ namespace VrBaseline.Player
             float lower = Shin * size;
             float before = (upper * upper + inReach * inReach - lower * lower) / (2f * inReach);
             // Forwards, and up when the leg itself points forwards; apart when crouching.
-            Vector3 toKnee = body.Facing * new Vector3(side * (0.1f + 0.5f * bent), 0.35f, 1f) + footTurn * new Vector3(0f, 0f, 0.5f);
+            Vector3 toKnee = body.HipFacing * new Vector3(side * (0.1f + 0.5f * bent), 0.35f, 1f) + footTurn * new Vector3(0f, 0f, 0.5f);
             toKnee -= along * Vector3.Dot(toKnee, along);
             leg.Knee = leg.Hip + along * before + toKnee.normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - before * before));
             return leg;

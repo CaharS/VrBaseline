@@ -32,6 +32,7 @@ namespace VrBaseline.Player
         LayerMask _bodyExcludeLayers;
         bool _leftStickTaken;
         bool _rightStickTaken;
+        ISeat _seat;
 
         public static int Layer => s_Layer >= 0 ? s_Layer : s_Layer = UnityEngine.LayerMask.NameToLayer(LayerName);
         public static int LayerMask => 1 << Layer;
@@ -40,9 +41,11 @@ namespace VrBaseline.Player
 
         public PlayerSettings Settings => _settings;
         public PlayerBody Body => _playerBody;
-        public bool IsClimbing { get; private set; }
-        // Null when standing; its origin is the floor in front of the seat.
-        public Transform Seat { get; private set; }
+        public bool LeftHandHolds { get; private set; }
+        public bool RightHandHolds { get; private set; }
+        public bool IsClimbing => LeftHandHolds || RightHandHolds;
+        // Null when standing, and when the seat has disappeared.
+        public ISeat Seat => _seat != null && _seat.Frame != null ? _seat : null;
         public bool IsSeated => Seat != null;
         public bool IsFalling { get; private set; }
         // Lying in the dark after a hard landing.
@@ -57,15 +60,17 @@ namespace VrBaseline.Player
 
         bool Floats => Travel == TravelMode.Fly || Travel == TravelMode.Miniature;
 
-        internal void SetClimbing(bool climbing)
+        // Which hands hold on to something that carries the player.
+        internal void SetClimbing(bool left, bool right)
         {
-            IsClimbing = climbing;
+            LeftHandHolds = left;
+            RightHandHolds = right;
             ApplyLocomotion();
         }
 
-        internal void SetSeat(Transform seat)
+        internal void SetSeat(ISeat seat)
         {
-            Seat = seat;
+            _seat = seat;
             ApplyLocomotion();
             ApplyBody();
         }

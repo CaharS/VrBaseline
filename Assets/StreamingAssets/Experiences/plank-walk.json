@@ -752,7 +752,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Walk to the end of the plank.\n\nIf you fall, hold Y on the left controller to come back.",
+                "text": "Walk to the end of the plank.\n\nIf you fall, steer with your arms.\nHold Y on the left controller to come back.",
                 "size": 0.03,
                 "width": 0.46
               }

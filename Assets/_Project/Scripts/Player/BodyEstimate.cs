@@ -3,8 +3,9 @@ using UnityEngine;
 namespace VrBaseline.Player
 {
     // Guesses where the body is. Only the head and the hands are tracked: the trunk hangs below the neck and leans
-    // when the player crouches. It turns at once with what the head and both hands do together, and slowly after
-    // where they point. Everything is in the rig's own space, with the floor at 0.
+    // when the player crouches. It turns at once with what the head and both hands do together, slowly after where
+    // they point, and faster when the player also walks there. On a seat of the game the hips and legs belong to the
+    // seat. Everything is in the rig's own space, with the floor at 0.
     public class BodyEstimate
     {
         // Lengths of a player whose eyes are this high; other players get them in proportion.
@@ -47,6 +48,24 @@ namespace VrBaseline.Player
         // Turns are compared over about this long, so one shaky picture does not matter.
         const float RateTime = 0.05f;
 
+        // Whoever walks where they look, or backwards away from it, has the body in line with that. Sidesteps say nothing.
+        const float WalkFrom = 0.2f;
+        const float WalkSure = 0.5f;
+        const float WalksAside = 0.6f;
+        const float WalksAhead = 0.9f;
+        const float WalkPull = 2f;
+        const float WalkOverHands = 0.7f;
+        const float WalkSureLookingDown = 0.6f;
+        const float WalkTurnTime = 0.1f;
+        const float RideTime = 0.05f;
+        // Within the room it takes longer to tell a step from a lean.
+        const float StrideTime = 0.25f;
+        const float FastestStride = 3f;
+
+        // How far the chest turns on the hips, and how much longer or shorter a sitting back gets before the hips move.
+        const float MostTwist = 65f;
+        const float BackGives = 0.05f;
+
         // From the eyes to the joint the head nods on, so nodding does not move the body.
         static readonly Vector3 EyesToNeck = new Vector3(0f, -0.12f, -0.09f);
         const float SpineBeforeNeck = 0.03f;
@@ -64,6 +83,8 @@ namespace VrBaseline.Player
         TrackedHand _left;
         TrackedHand _right;
         float _headRate;
+        Vector3 _ride;
+        Vector3 _stride;
         bool _moved;
 
         // How high the eyes are when the player stands up straight.
@@ -71,26 +92,39 @@ namespace VrBaseline.Player
         public float Size => StandingEyes / UsualEyes;
         // From the shoulder joint to the wrist.
         public float ArmLength => _measuredArm > 0f ? _measuredArm : ArmPose.UsualLength * Size;
+        // On a seat of the game: where the eyes of somebody who sits upright are, and where the seat looks.
+        public Pose? Seat { get; set; }
+        // Where the chest points.
         public Quaternion Facing { get; private set; } = Quaternion.identity;
+        // Where the hips and legs point.
+        public Quaternion HipFacing => Seat?.rotation ?? Facing;
         public Quaternion ChestTurn { get; private set; } = Quaternion.identity;
         public Quaternion WaistTurn { get; private set; } = Quaternion.identity;
         public Vector3 Neck { get; private set; }
         // Middle of the line between the shoulders.
         public Vector3 Shoulders { get; private set; }
         public Vector3 Waist { get; private set; }
+        // Where the waist belongs while sitting upright on the seat.
+        public Vector3 SeatWaist => Seat.HasValue
+            ? Seat.Value.position + Seat.Value.rotation * (EyesToNeck + new Vector3(0f, 0f, SpineBeforeNeck)) - new Vector3(0f, (WaistToShoulders + ShouldersToNeck) * Size, 0f)
+            : Waist;
         // 0 standing or bending down, 1 sitting on something real.
         public float Sitting => Mathf.InverseLerp(PerchingEyes, SittingEyes, (_restingNeck - EyesToNeck.y) / StandingEyes);
 
-        // Rotations as the controllers report them.
-        public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime)
+        // Rotations as the controllers report them. Ride: how fast the rig itself walks over the ground.
+        public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime, Vector3 ride = default)
         {
             Neck = NeckOf(head, headTurn);
             // Not from the eyes themselves: they sink with every look at the floor.
             Guess(EyesAbove(Neck), deltaTime);
+            Walk(ride, deltaTime);
             TurnAlong(headTurn, leftHand, leftTurn, rightHand, rightTurn, deltaTime);
             Turn(headTurn, leftHand, rightHand, deltaTime);
             Settle(headTurn, deltaTime);
-            Bend(headTurn);
+            if (Seat.HasValue)
+                Sit(Seat.Value.rotation, headTurn);
+            else
+                Bend(headTurn);
         }
 
         public static Vector3 NeckOf(Vector3 head, Quaternion headTurn) => head + headTurn * EyesToNeck;
@@ -142,6 +176,15 @@ namespace VrBaseline.Player
                 StandingEyes = Mathf.Lerp(StandingEyes, height, Blend(deltaTime, ShrinkTime));
         }
 
+        void Walk(Vector3 ride, float deltaTime)
+        {
+            if (!_moved || deltaTime <= 0f)
+                return;
+            _ride = Vector3.Lerp(_ride, ride, Blend(deltaTime, RideTime));
+            Vector3 stride = Vector3.ClampMagnitude((Neck - _lastNeck) / deltaTime, FastestStride);
+            _stride = Vector3.Lerp(_stride, Seat.HasValue ? Vector3.zero : stride, Blend(deltaTime, StrideTime));
+        }
+
         // On a swivel chair, or stepping around, head and hands turn together and so does the body between them.
         void TurnAlong(Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime)
         {
@@ -189,14 +232,23 @@ namespace VrBaseline.Player
             ahead.Normalize();
             Vector3 front = Front(leftHand, rightHand);
             float sure = Mathf.Clamp01(front.magnitude) * Mathf.InverseLerp(20f, 5f, Vector3.Angle(ahead, front));
-            ahead += front * HandsAcross + Pull(leftHand) + Pull(rightHand);
+
+            Vector3 way = _ride + _stride;
+            way.y = 0f;
+            float speed = way.magnitude;
+            float along = speed > 0.01f ? Vector3.Dot(way, ahead) / speed : 0f;
+            float walks = Mathf.InverseLerp(WalkFrom, WalkSure, speed) * Mathf.InverseLerp(WalksAside, WalksAhead, Mathf.Abs(along));
+            if (walks > 0f)
+                ahead += way * (Mathf.Sign(along) * WalkPull * walks / speed);
+            ahead += front * (HandsAcross * (1f - WalkOverHands * walks)) + Pull(leftHand) + Pull(rightHand);
 
             float away = Mathf.DeltaAngle(_yaw, Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg);
             // Looking down for something on the hip must not turn the hip away.
-            float free = look.y < LookingDown ? FreeYawLookingDown : FreeYaw;
-            float past = Mathf.Abs(away) - Mathf.Lerp(free, FreeYawWhenSure, sure);
+            bool down = look.y < LookingDown;
+            float free = Mathf.Lerp(down ? FreeYawLookingDown : FreeYaw, FreeYawWhenSure, Mathf.Max(sure, down ? walks * WalkSureLookingDown : walks));
+            float past = Mathf.Abs(away) - free;
             if (past > 0f)
-                _yaw = Mathf.Repeat(_yaw + Mathf.Sign(away) * past * Blend(deltaTime, TurnTime), 360f);
+                _yaw = Mathf.Repeat(_yaw + Mathf.Sign(away) * past * Blend(deltaTime, Mathf.Lerp(TurnTime, WalkTurnTime, walks)), 360f);
             Facing = Quaternion.Euler(0f, _yaw, 0f);
         }
 
@@ -248,9 +300,43 @@ namespace VrBaseline.Player
             float lowest = Mathf.Acos(Mathf.Clamp01((Neck.y - LowestWaist) / (trunk + neck))) * Mathf.Rad2Deg;
             ChestTurn = Facing * Quaternion.Euler(Mathf.Max(lean, lowest), 0f, 0f);
             WaistTurn = Quaternion.Slerp(Facing, ChestTurn, WaistShareOfLean);
-            float nod = Mathf.Asin(Mathf.Clamp(-(headTurn * Vector3.forward).y, -1f, 1f)) * Mathf.Rad2Deg * NeckShareOfNod;
-            Shoulders = Neck + Facing * new Vector3(0f, 0f, SpineBeforeNeck) - ChestTurn * Quaternion.Euler(nod, 0f, 0f) * new Vector3(0f, neck, 0f);
+            Shoulders = ShouldersBelow(headTurn, ChestTurn);
             Waist = Shoulders - ChestTurn * new Vector3(0f, trunk, 0f);
+        }
+
+        Vector3 ShouldersBelow(Quaternion headTurn, Quaternion chestTurn)
+        {
+            float nod = Mathf.Asin(Mathf.Clamp(-(headTurn * Vector3.forward).y, -1f, 1f)) * Mathf.Rad2Deg * NeckShareOfNod;
+            return Neck + Facing * new Vector3(0f, 0f, SpineBeforeNeck) - chestTurn * Quaternion.Euler(nod, 0f, 0f) * new Vector3(0f, ShouldersToNeck * Size, 0f);
+        }
+
+        // The hips stay on the seat, and the back leans and turns on them to where the head is. Only a player who
+        // moves further than a back reaches takes the hips along.
+        void Sit(Quaternion seat, Quaternion headTurn)
+        {
+            float seatYaw = seat.eulerAngles.y;
+            Facing = Quaternion.Euler(0f, seatYaw + Mathf.Clamp(Mathf.DeltaAngle(seatYaw, _yaw), -MostTwist, MostTwist), 0f);
+            Vector3 shoulders = ShouldersBelow(headTurn, Facing);
+            Vector3 waist = SeatWaist;
+            float trunk = WaistToShoulders * Size;
+            float longest = trunk + BackGives * Size;
+            float shortest = trunk - BackGives * Size;
+            Vector3 back = shoulders - waist;
+            // Over the seat as long as that is enough, then off it. The higher the head the less it may be aside, and
+            // that ends gently, or the hips would jump below it.
+            var aside = new Vector3(back.x, 0f, back.z);
+            float height = Mathf.Min(back.y, longest);
+            float missing = longest - height;
+            float reach = Mathf.Min(4f * missing, Mathf.Sqrt(missing * Mathf.Max(0f, longest + height)));
+            back = Vector3.ClampMagnitude(aside, reach) + new Vector3(0f, height, 0f);
+            float length = back.magnitude;
+            if (length < shortest)
+                back = length > 0.01f ? back * (shortest / length) : new Vector3(0f, shortest, 0f);
+            Waist = shoulders - back;
+            Vector3 up = back.normalized;
+            WaistTurn = seat;
+            ChestTurn = Quaternion.FromToRotation(Vector3.up, up) * Facing;
+            Shoulders = Waist + up * trunk;
         }
 
         static float Blend(float deltaTime, float time) => 1f - Mathf.Exp(-deltaTime / time);

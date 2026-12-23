@@ -55,6 +55,7 @@ namespace VrBaseline.Player
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] GravityProvider _gravity;
+        [Tooltip("The left one, then the right one.")]
         [SerializeField] Hand[] _hands = Array.Empty<Hand>();
 
         readonly List<Grip> _grips = new List<Grip>(2);
@@ -113,11 +114,11 @@ namespace VrBaseline.Player
                 Anchor = frame.InverseTransformPoint(interactor.transform.position),
             });
             _turn.Reset();
+            TellRig();
             if (_grips.Count > 1)
                 return;
             TryPrepareLocomotion();
             _gravity.TryLockGravity(this, GravityOverride.ForcedOff);
-            _rig.SetClimbing(true);
         }
 
         public void End(IXRSelectInteractor interactor)
@@ -136,6 +137,8 @@ namespace VrBaseline.Player
                 }
                 if (_grips.Count == 0)
                     Finish();
+                else
+                    TellRig();
                 return;
             }
         }
@@ -149,8 +152,10 @@ namespace VrBaseline.Player
                 _gravity.ResetFallForce();
             }
             if (_rig != null)
-                _rig.SetClimbing(false);
+                TellRig();
         }
+
+        void TellRig() => _rig.SetClimbing(GripOf(_hands[0].interactor) >= 0, GripOf(_hands[1].interactor) >= 0);
 
         void Update()
         {

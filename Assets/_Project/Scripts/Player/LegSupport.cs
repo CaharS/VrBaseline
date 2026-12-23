@@ -5,6 +5,8 @@ namespace VrBaseline.Player
     {
         Ground,
         Seat,
+        // The hands carry the player, and the feet climb along.
+        Hands,
         Nothing,
     }
 }

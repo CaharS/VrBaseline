@@ -3,8 +3,9 @@ using UnityEngine;
 namespace VrBaseline.Player
 {
     // Where the ankles are. Nothing tracks them: a foot stays where it stands until the body has moved or turned too
-    // far away, and then steps after it, one foot at a time. On a seat, and with nothing below them, the feet go along
-    // with the rig instead. Everything is in the world, because the rig moves over the ground.
+    // far away, and then steps after it, one foot at a time. While climbing they follow the hands. On a seat, and with
+    // nothing below them, the feet go along with the rig instead. Everything is in the world, because the rig moves
+    // over the ground.
     public class Footwork
     {
         // Looks for ground near the height of a point on the floor of the rig.
@@ -60,15 +61,20 @@ namespace VrBaseline.Player
         // More than this in one picture is a teleport or a snap turn, not a walk.
         const float Jump = 0.5f;
         const float TurnJump = 10f;
+        // Pulled up this far, the feet leave the ground and climb; lowered to this, they stand on it again.
+        const float ClimbsFrom = 0.08f;
+        const float StandsFrom = 0.03f;
 
         readonly GroundFinder _ground;
         readonly Foot[] _feet = new Foot[2];
+        readonly ClimbingFeet _climbing = new ClimbingFeet();
         Pose _rig;
         Vector3 _lastWaist;
         Vector3 _velocity;
         float _still;
         bool _known;
         bool _stands;
+        bool _climbs;
 
         public Footwork(GroundFinder ground) => _ground = ground;
 
@@ -83,7 +89,7 @@ namespace VrBaseline.Player
         public void Forget() => _known = false;
 
         // Seat floor: how high the floor in front of the seat is, in the space of the rig.
-        public void Move(BodyEstimate body, Pose rig, LegSupport support, float seatFloor, float deltaTime)
+        public void Move(BodyEstimate body, Pose rig, LegSupport support, float seatFloor, float deltaTime, ClimbingHands hands = default)
         {
             Vector3 waist = rig.position + rig.rotation * body.Waist;
             bool jumped = _known && ((rig.position - _rig.position).sqrMagnitude > Jump * Jump || Quaternion.Angle(rig.rotation, _rig.rotation) > TurnJump);
@@ -94,15 +100,48 @@ namespace VrBaseline.Player
             if (jumped)
                 Carry(rig);
 
-            if (support != LegSupport.Ground || !Stand(body, rig, deltaTime))
+            bool climbs = support == LegSupport.Hands && !NearGround(body, rig);
+            if (climbs)
+                Climb(body, rig, hands, _known ? Blend(deltaTime, CarryTime) : 1f, deltaTime);
+            else if (support == LegSupport.Seat || support == LegSupport.Nothing || !Stand(body, rig, deltaTime))
             {
                 if (_known && !jumped)
                     Carry(rig);
                 Hang(body, rig, support == LegSupport.Seat, seatFloor, _known ? Blend(deltaTime, CarryTime) : 1f);
             }
+            _climbs = climbs;
             _known = true;
             _rig = rig;
             _lastWaist = waist;
+        }
+
+        bool NearGround(BodyEstimate body, Pose rig)
+        {
+            Vector3 below = rig.position + rig.rotation * new Vector3(body.Neck.x, 0f, body.Neck.z);
+            return _ground(below, out float height) && rig.position.y - height < (_climbs ? StandsFrom : ClimbsFrom);
+        }
+
+        void Climb(BodyEstimate body, Pose rig, ClimbingHands hands, float blend, float deltaTime)
+        {
+            _stands = false;
+            if (!_climbs)
+            {
+                for (int i = 0; i < 2 && !_known; i++)
+                    _feet[i].Position = rig.position + rig.rotation * (LegPose.HipOf(body, Side(i)) + new Vector3(0f, -LegPose.Length * body.Size, 0f));
+                _climbing.Begin(_feet[0].Position, _feet[1].Position);
+            }
+            _climbing.Move(body, rig, hands, deltaTime);
+            Quaternion toRig = Quaternion.Inverse(rig.rotation);
+            for (int i = 0; i < 2; i++)
+            {
+                ref Foot foot = ref _feet[i];
+                Vector3 at = _climbing.Ankle(Side(i));
+                if (_ground(new Vector3(at.x, rig.position.y, at.z), out float height))
+                    at.y = Mathf.Max(at.y, height + LegPose.AnkleHeight * body.Size);
+                foot.Position = at;
+                foot.Turn = Quaternion.Slerp(foot.Turn, rig.rotation * ClimbingFeet.TurnOf(body, Side(i), toRig * (at - rig.position)), blend);
+                foot.Steps = foot.OnGround = false;
+            }
         }
 
         // Keeps the feet where they are as seen from the rig.
@@ -218,7 +257,7 @@ namespace VrBaseline.Player
             bool rests = _still > RestTime;
             float distance = Mathf.Lerp(StepFrom, ShortStepFrom, rests ? 1f : Mathf.InverseLerp(EasySpeed, HurriedSpeed, speed)) * body.Size;
             float angle = rests ? TurnFromAtRest : TurnFrom;
-            Vector3 right = rig.rotation * body.Facing * Vector3.right;
+            Vector3 right = rig.rotation * body.HipFacing * Vector3.right;
             int next = -1;
             float most = 1f;
             urgent = false;
@@ -245,7 +284,7 @@ namespace VrBaseline.Player
         bool FindPlace(int i, BodyEstimate body, Pose rig, Vector3 lead, out Vector3 at)
         {
             Vector3 home = Home(i, body, rig);
-            Vector3 inwards = rig.rotation * body.Facing * new Vector3(-Side(i) * HalfFeet * 0.8f * body.Size, 0f, 0f);
+            Vector3 inwards = rig.rotation * body.HipFacing * new Vector3(-Side(i) * HalfFeet * 0.8f * body.Size, 0f, 0f);
             bool found = Find(home + lead, body, out at) || Find(home + lead + inwards, body, out at)
                 || Find(home, body, out at) || Find(home + inwards, body, out at);
             if (!found)
@@ -271,12 +310,12 @@ namespace VrBaseline.Player
         // On the floor of the rig, below the middle between neck and hips: that is where a bent body has its weight.
         static Vector3 Home(int i, BodyEstimate body, Pose rig)
         {
-            Vector3 home = (body.Waist + body.Neck) * 0.5f + body.Facing * new Vector3(Side(i) * HalfFeet, 0f, SitAhead * body.Sitting) * body.Size;
+            Vector3 home = (body.Waist + body.Neck) * 0.5f + body.HipFacing * new Vector3(Side(i) * HalfFeet, 0f, SitAhead * body.Sitting) * body.Size;
             home.y = 0f;
             return rig.position + rig.rotation * home;
         }
 
-        static Quaternion TurnAtHome(int i, BodyEstimate body, Pose rig) => rig.rotation * body.Facing * Quaternion.Euler(0f, Side(i) * ToesOut, 0f);
+        static Quaternion TurnAtHome(int i, BodyEstimate body, Pose rig) => rig.rotation * body.HipFacing * Quaternion.Euler(0f, Side(i) * ToesOut, 0f);
 
         void Hang(BodyEstimate body, Pose rig, bool seated, float seatFloor, float blend)
         {
@@ -287,17 +326,20 @@ namespace VrBaseline.Player
                 float side = Side(i);
                 Vector3 hip = LegPose.HipOf(body, side);
                 Vector3 at;
-                Quaternion turn = body.Facing * Quaternion.Euler(0f, side * ToesOut, 0f);
+                Quaternion turn = body.HipFacing * Quaternion.Euler(0f, side * ToesOut, 0f);
                 if (seated)
                 {
-                    at = hip + body.Facing * new Vector3(side * 0.02f, 0f, SitAhead) * body.Size;
+                    // Wherever the player leans, the legs stay on the seat.
+                    hip += body.SeatWaist - body.Waist;
+                    at = hip + body.HipFacing * new Vector3(side * 0.02f, 0f, SitAhead) * body.Size;
                     // On a high seat they do not reach the floor.
                     at.y = Mathf.Max(seatFloor + LegPose.AnkleHeight * body.Size, hip.y - LegPose.Shin * body.Size);
                 }
                 else
                 {
-                    at = hip + body.Facing * new Vector3(side * 0.02f, -0.95f * LegPose.Length, -HangBack) * body.Size
-                        - Vector3.ClampMagnitude(toRig * _velocity * Drag, MostDrag);
+                    at = hip + body.HipFacing * new Vector3(side * 0.02f, -0.95f * LegPose.Length, -HangBack) * body.Size
+                        - Vector3.ClampMagnitude(toRig * new Vector3(_velocity.x, 0f, _velocity.z) * Drag, MostDrag)
+                        - new Vector3(0f, Mathf.Clamp(_velocity.y * Drag, -MostDrag, MostDrag), 0f);
                     turn *= Quaternion.Euler(35f, 0f, 0f);
                 }
                 ref Foot foot = ref _feet[i];

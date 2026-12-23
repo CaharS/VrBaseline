@@ -20,6 +20,7 @@ namespace VrBaseline.Tests.Player
             public Quaternion Look = Quaternion.identity;
             public LegSupport Support = LegSupport.Ground;
             public float SeatFloor;
+            public ClimbingHands Hands;
             public readonly Vector3[] Last = new Vector3[2];
 
             public Walker() => Feet = new Footwork(Find);
@@ -37,7 +38,7 @@ namespace VrBaseline.Tests.Player
                 Body.Move(Eyes, Look, Eyes + Look * new Vector3(-0.25f, -0.85f, 0.1f), Look, Eyes + Look * new Vector3(0.25f, -0.85f, 0.1f), Look, Frame);
                 Last[0] = Ankle(0);
                 Last[1] = Ankle(1);
-                Feet.Move(Body, Rig, Support, SeatFloor, Frame);
+                Feet.Move(Body, Rig, Support, SeatFloor, Frame, Hands);
             }
 
             public void Wait(float seconds)
@@ -206,6 +207,31 @@ namespace VrBaseline.Tests.Player
             Assert.Less(walker.Ankle(0).z, -0.05f);
 
             walker.Rig.position = new Vector3(0f, 0f, 0f);
+            walker.Wait(1f);
+            Assert.AreEqual(LegPose.AnkleHeight, walker.Ankle(0).y, 0.001f);
+            Assert.IsTrue(walker.Stands(0) && walker.Stands(1));
+        }
+
+        [Test]
+        public void ClimbingTheFeetLeaveTheGroundOneByOneAndStandAgainBelow()
+        {
+            var walker = new Walker();
+            walker.Wait(0.5f);
+            walker.Support = LegSupport.Hands;
+            walker.Hands = new ClimbingHands { Left = new Vector3(-0.2f, 1.5f, 0.4f), Right = new Vector3(0.2f, 1.5f, 0.4f), LeftHolds = true, RightHolds = true };
+            walker.Wait(0.3f);
+            Assert.AreEqual(LegPose.AnkleHeight, walker.Ankle(0).y, 0.001f, "holding on while standing");
+            for (float t = 0f; t < 1.2f; t += Frame)
+            {
+                Vector3 pull = new Vector3(0f, 0.4f * Frame, 0f);
+                walker.Rig.position += pull;
+                walker.Hands.Left -= pull;
+                walker.Hands.Right -= pull;
+                walker.Step();
+                Assert.IsTrue(walker.Stands(0) || walker.Stands(1), "both at once at " + t);
+            }
+            Assert.Greater(walker.Middle.y, 0.25f);
+            walker.Rig.position = Vector3.zero;
             walker.Wait(1f);
             Assert.AreEqual(LegPose.AnkleHeight, walker.Ankle(0).y, 0.001f);
             Assert.IsTrue(walker.Stands(0) && walker.Stands(1));

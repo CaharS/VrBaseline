@@ -97,7 +97,7 @@ namespace VrBaseline.Player
             Physics.SyncTransforms();
 
             _gravity.TryLockGravity(this, GravityOverride.ForcedOff);
-            _rig.SetSeat(frame);
+            _rig.SetSeat(seat);
             seat.SetOccupied(true);
         }
 
