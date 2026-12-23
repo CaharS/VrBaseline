@@ -58,7 +58,7 @@ namespace VrBaseline.Player
 
         void LateUpdate()
         {
-            IMirror mirror = _view.IsShown ? Nearest() : null;
+            IMirror mirror = _view.IsShown || _view.Vehicle != null ? Nearest() : null;
             if (mirror == null)
             {
                 _nextLook = 0f;
@@ -94,7 +94,11 @@ namespace VrBaseline.Player
         {
             _items.Clear();
             _roots.Clear();
-            _roots.AddRange(_worn);
+            Transform vehicle = _view.Vehicle;
+            if (vehicle != null)
+                _roots.Add(vehicle);
+            else
+                _roots.AddRange(_worn);
             // Grows while it runs: a held tool can hold something itself.
             for (int r = 0; r < _roots.Count; r++)
             {
@@ -160,6 +164,8 @@ namespace VrBaseline.Player
                     Graphics.RenderMesh(look, item.Mesh, part, place);
             }
 
+            if (!_view.IsShown)
+                return;
             _view.WriteWholeBody(_block);
             look.material = _bodyMaterial;
             Graphics.RenderMesh(look, _view.Mesh, 0, _space.localToWorldMatrix);

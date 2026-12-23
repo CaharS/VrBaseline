@@ -104,6 +104,13 @@ namespace VrBaseline.Experiences
             return sample;
         }
 
+        // While playing, or in the hub, where only the platform's and the player's own templates are known.
+        public GameObject Spawn(string template, Vector3 position, Quaternion rotation)
+        {
+            ObjectBuilder builder = Builder ?? new ObjectBuilder(ResolverFor(new ExperienceData()), _palette, transform);
+            return builder.Spawn(template, position, rotation);
+        }
+
         // As it is now, ready to be written to a file: the player's own templates in use go along.
         public ExperiencePackage Pack(ExperienceData data)
         {

@@ -15,6 +15,9 @@ namespace VrBaseline.Behaviours.Effects
 
         void Start()
         {
+            // Told what to do before it woke up.
+            if (_started)
+                return;
             _started = true;
             if (!_settings.visibleAtStart)
                 gameObject.SetActive(false);
@@ -37,6 +40,10 @@ namespace VrBaseline.Behaviours.Effects
                 Show(value > 0.5f);
         }
 
-        void Show(bool visible) => gameObject.SetActive(visible);
+        void Show(bool visible)
+        {
+            _started = true;
+            gameObject.SetActive(visible);
+        }
     }
 }

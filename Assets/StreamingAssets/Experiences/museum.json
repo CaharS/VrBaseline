@@ -2425,6 +2425,52 @@
         }
       }
     },
+    "pedestal-drone": {
+      "template": "static",
+      "position": [-3.39, 0.425, 30.425],
+      "size": [0.52, 0.85, 0.52],
+      "color": "#33373D"
+    },
+    "item-drone": {
+      "template": "drone",
+      "position": [-3.39, 0.855, 30.425],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-drone": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 30.425],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Drone",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Trigger: be the drone, and again to go back. Left stick flies, right stick turns, rises and sinks.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "board-vehicle": {
       "template": "sign",
       "position": [-3.88, 2.65, 30.85],

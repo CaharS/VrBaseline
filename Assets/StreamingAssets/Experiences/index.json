@@ -19,6 +19,15 @@
       }
     },
     {
+      "file": "little-drone",
+      "manifest": {
+        "id": "builtin-little-drone",
+        "name": "Little Drone",
+        "author": "VrBaseline",
+        "description": "You are a small drone. Fly through the orange gates, under the table and out into the garden."
+      }
+    },
+    {
       "file": "head-ball",
       "manifest": {
         "id": "builtin-head-ball",

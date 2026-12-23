@@ -10,5 +10,7 @@ namespace VrBaseline.Player
         Armless,
         HeadAndArms,
         HandsOnly,
+        // Not a look but a vehicle: only for an experience.
+        Drone,
     }
 }

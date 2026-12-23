@@ -5,8 +5,8 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // A hovering platform: forward/back, up/down and turning, eased but not simulated. It holds its height,
-    // stops at walls, slides along them and pushes loose objects. Controls reach it through value links.
+    // Hovers: forward/back, sideways, up/down and turning, eased but not simulated. It holds its height, stops at
+    // walls, slides along them and pushes loose objects. Levers reach it through value links, a vehicle body directly.
     [CatalogBehaviour("vehicle", typeof(VehicleSettings), Description = "Hovers and carries whoever is on it. Levers and wheels steer it.",
         Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody))]
@@ -32,12 +32,14 @@ namespace VrBaseline.Behaviours.Objects
         Vector3 _hullHalf;
         BoxCollider _hull;
         float _throttle;
+        float _strafe;
         float _lift;
         float _turn;
         bool _brake;
         bool _powered = true;
-        // Forward and up speed in vehicle space, turn in degrees per second.
+        // Speeds in vehicle space, turn in degrees per second.
         float _forwardSpeed;
+        float _sideSpeed;
         float _upSpeed;
         float _turnSpeed;
         bool _touching;
@@ -47,12 +49,31 @@ namespace VrBaseline.Behaviours.Objects
         public void CollectPorts(PortMap ports)
         {
             ports.Input("throttle", value => _throttle = PastDeadZone(value));
+            ports.Input("strafe", value => _strafe = PastDeadZone(value));
             ports.Input("lift", value => _lift = PastDeadZone(value));
             ports.Input("turn", value => _turn = PastDeadZone(value));
             ports.Input("brake", value => _brake = value > 0.5f);
             ports.Input("power", value => _powered = value > 0.5f);
             ports.Output("speed", _speed);
             ports.Output("bumped", _bumped);
+        }
+
+        // Right, up and forward as seen from the vehicle, each from -1 to 1. Whoever calls this sees to the dead zone.
+        public void Steer(Vector3 way)
+        {
+            _strafe = way.x;
+            _lift = way.y;
+            _throttle = way.z;
+        }
+
+        // At once and standing still.
+        public void Place(Vector3 position, Quaternion rotation)
+        {
+            _forwardSpeed = _sideSpeed = _upSpeed = _turnSpeed = 0f;
+            _transform.SetPositionAndRotation(position, rotation);
+            _body.position = position;
+            _body.rotation = rotation;
+            Physics.SyncTransforms();
         }
 
         void Awake()
@@ -137,10 +158,11 @@ namespace VrBaseline.Behaviours.Objects
             bool driving = _powered && !_brake;
             float time = _brake ? _settings.brakeTime : _settings.easeTime;
             Ease(ref _forwardSpeed, driving ? _throttle : 0f, _settings.speed, time, dt);
+            Ease(ref _sideSpeed, driving ? _strafe : 0f, _settings.speed, time, dt);
             Ease(ref _upSpeed, driving ? _lift : 0f, _settings.liftSpeed, time, dt);
             Ease(ref _turnSpeed, driving ? _turn : 0f, _settings.turnSpeed, time, dt);
 
-            if (_forwardSpeed == 0f && _upSpeed == 0f && _turnSpeed == 0f)
+            if (_forwardSpeed == 0f && _sideSpeed == 0f && _upSpeed == 0f && _turnSpeed == 0f)
             {
                 _speed.Set(0f);
                 return;
@@ -167,7 +189,7 @@ namespace VrBaseline.Behaviours.Objects
                     _body.MovePosition(position);
             }
 
-            Vector3 wanted = rotation * new Vector3(0f, _upSpeed, _forwardSpeed) * dt;
+            Vector3 wanted = rotation * new Vector3(_sideSpeed, _upSpeed, _forwardSpeed) * dt;
             if (wanted != Vector3.zero)
             {
                 Vector3 moved = Slide(position, rotation, wanted, out bool hit);
@@ -178,6 +200,7 @@ namespace VrBaseline.Behaviours.Objects
                     // Keep only the speed that was really reached, so it eases off again from there.
                     Vector3 local = Quaternion.Inverse(rotation) * moved / dt;
                     _forwardSpeed = Shrink(_forwardSpeed, local.z);
+                    _sideSpeed = Shrink(_sideSpeed, local.x);
                     _upSpeed = Shrink(_upSpeed, local.y);
                 }
             }
@@ -185,7 +208,7 @@ namespace VrBaseline.Behaviours.Objects
             if (blocked && !_touching)
                 _bumped.Raise(new EventSignal(gameObject, position));
             _touching = blocked;
-            _speed.Set(_settings.speed > 0f ? Mathf.Abs(_forwardSpeed) / _settings.speed : 0f);
+            _speed.Set(_settings.speed > 0f ? Mathf.Sqrt(_forwardSpeed * _forwardSpeed + _sideSpeed * _sideSpeed) / _settings.speed : 0f);
         }
 
         static void Ease(ref float current, float input, float max, float time, float dt) =>

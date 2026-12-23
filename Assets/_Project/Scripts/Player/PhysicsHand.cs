@@ -55,6 +55,8 @@ namespace VrBaseline.Player
 
         public void SetMode(HandMode mode) => _mode = mode;
 
+        public void SetShown(bool shown) => _visual.gameObject.SetActive(shown);
+
         // Other body parts of the player (head) that this hand never hits. The caller must pass an enabled collider.
         public void AddIgnoredCollider(Collider other)
         {

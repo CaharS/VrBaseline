@@ -47,6 +47,8 @@ namespace VrBaseline.Player
         // Null when standing, and when the seat has disappeared.
         public ISeat Seat => _seat != null && _seat.Frame != null ? _seat : null;
         public bool IsSeated => Seat != null;
+        // The player is the vehicle itself, without hands and legs.
+        public bool IsVehicle { get; private set; }
         public bool IsFalling { get; private set; }
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
@@ -71,6 +73,13 @@ namespace VrBaseline.Player
         internal void SetSeat(ISeat seat)
         {
             _seat = seat;
+            bool isVehicle = seat is IVehicleBody;
+            if (isVehicle != IsVehicle)
+            {
+                IsVehicle = isVehicle;
+                Apply(_settings);
+                return;
+            }
             ApplyLocomotion();
             ApplyBody();
         }
@@ -147,28 +156,30 @@ namespace VrBaseline.Player
             _snapTurn.turnAmount = settings.snapTurnAngle;
             _smoothTurn.turnSpeed = settings.smoothTurnSpeed;
 
+            bool handless = IsEditing || IsVehicle;
             for (int i = 0; i < _hands.Length; i++)
-                _hands[i].SetMode(IsEditing ? HandMode.Ghost : settings.handMode);
+                _hands[i].SetMode(handless ? HandMode.Ghost : settings.handMode);
             for (int i = 0; i < _interactors.Length; i++)
             {
-                _interactors[i].enabled = settings.grab && !IsEditing;
+                _interactors[i].enabled = settings.grab && !handless;
                 _interactors[i].enableFarCasting = settings.remoteGrab;
             }
             if (_head != null)
-                _head.gameObject.SetActive(settings.physicalHead && !IsEditing);
+                _head.gameObject.SetActive(settings.physicalHead && !handless);
 
             float height = settings.stance == Stance.Seated ? _seatedHeightOffset : 0f;
             _stanceOffset.localPosition = new Vector3(0f, height, 0f);
             SettingsApplied?.Invoke();
         }
 
-        // Sticks and teleport rest while the player is climbing, seated, falling or down; a seat also keeps its own direction.
+        // Sticks and teleport rest while the player is climbing, seated, falling or down; a seat also keeps its own
+        // direction, but a vehicle body turns as the player does.
         void ApplyLocomotion()
         {
             if (_settings == null)
                 return;
             bool helpless = IsFalling || IsDown;
-            bool turns = !IsSeated && !helpless && !_rightStickTaken;
+            bool turns = (!IsSeated || IsVehicle) && !helpless && !_rightStickTaken;
             _move.enabled = (_settings.smoothMove || Floats) && !IsClimbing && !IsSeated && !helpless && !_leftStickTaken;
             _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless && !_rightStickTaken);
             _snapTurn.enabled = turns && (_settings.turn == TurnMode.Snap || Floats && _settings.turn == TurnMode.Off);

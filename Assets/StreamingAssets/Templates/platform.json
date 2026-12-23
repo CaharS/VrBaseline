@@ -1374,6 +1374,66 @@
         }
       }
     },
+    "drone": {
+      "template": "vehicle",
+      "name": "Drone",
+      "description": "Trigger: be the drone, and again to go back. Left stick flies, right stick turns, rises and sinks.",
+      "tags": ["drone"],
+      "behaviours": {
+        "vehicle": {
+          "settings": {
+            "speed": 2.5,
+            "liftSpeed": 1.2,
+            "easeTime": 0.6
+          }
+        },
+        "vehicle-body": {
+          "settings": {
+            "playerSize": 0.25,
+            "eyeHeight": 0.16,
+            "room": [0.4, 0.3, 0.4]
+          }
+        },
+        "motor": {}
+      },
+      "children": {
+        "frame": {
+          "children": {
+            "body": { "shape": "Cube", "size": [0.12, 0.045, 0.2], "position": [0, 0.045, 0], "color": "#2B2F36", "solid": false },
+            "skid-left": { "shape": "Cube", "size": [0.012, 0.024, 0.17], "position": [-0.05, 0.012, 0], "color": "#8C949E", "solid": false },
+            "skid-right": { "shape": "Cube", "size": [0.012, 0.024, 0.17], "position": [0.05, 0.012, 0], "color": "#8C949E", "solid": false },
+            "shell": { "shape": "Cube", "size": [0.09, 0.02, 0.15], "position": [0, 0.077, -0.01], "color": "#E0662E", "solid": false },
+            "lens": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0.05, 0.1], "color": "#15181C", "solid": false },
+            "arm-1": { "shape": "Cube", "size": [0.4, 0.014, 0.022], "position": [0, 0.05, 0], "rotation": [0, 45, 0], "color": "#8C949E", "solid": false },
+            "arm-2": { "shape": "Cube", "size": [0.4, 0.014, 0.022], "position": [0, 0.05, 0], "rotation": [0, -45, 0], "color": "#8C949E", "solid": false },
+            "blades": {
+              "behaviours": { "visibility": {} },
+              "children": {
+                "front-left": { "shape": "Cube", "size": [0.15, 0.004, 0.014], "position": [-0.13, 0.066, 0.13], "rotation": [0, 20, 0], "color": "#33373D", "solid": false },
+                "front-right": { "shape": "Cube", "size": [0.15, 0.004, 0.014], "position": [0.13, 0.066, 0.13], "rotation": [0, 65, 0], "color": "#33373D", "solid": false },
+                "back-left": { "shape": "Cube", "size": [0.15, 0.004, 0.014], "position": [-0.13, 0.066, -0.13], "rotation": [0, 100, 0], "color": "#33373D", "solid": false },
+                "back-right": { "shape": "Cube", "size": [0.15, 0.004, 0.014], "position": [0.13, 0.066, -0.13], "rotation": [0, 150, 0], "color": "#33373D", "solid": false }
+              }
+            },
+            "spinning": {
+              "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+              "children": {
+                "front-left": { "shape": "Cylinder", "size": [0.16, 0.003, 0.16], "position": [-0.13, 0.066, 0.13], "color": "#C9D3DC33", "solid": false },
+                "front-right": { "shape": "Cylinder", "size": [0.16, 0.003, 0.16], "position": [0.13, 0.066, 0.13], "color": "#C9D3DC33", "solid": false },
+                "back-left": { "shape": "Cylinder", "size": [0.16, 0.003, 0.16], "position": [-0.13, 0.066, -0.13], "color": "#C9D3DC33", "solid": false },
+                "back-right": { "shape": "Cylinder", "size": [0.16, 0.003, 0.16], "position": [0.13, 0.066, -0.13], "color": "#C9D3DC33", "solid": false }
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "spin": { "from": ":vehicle-body.occupied", "to": "frame/spinning:visibility.visible" },
+        "rest": { "from": ":vehicle-body.occupied", "to": "frame/blades:visibility.visible", "scale": -1, "offset": 1 },
+        "hum": { "from": ":vehicle-body.occupied", "to": ":motor.running" },
+        "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" }
+      }
+    },
     "table": {
       "template": "static",
       "name": "Table",

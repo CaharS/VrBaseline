@@ -3914,10 +3914,47 @@ MonoBehaviour:
   _gravity: {fileID: 4852323264021393763}
   _respawner: {fileID: 6771529670872043997}
   _vignette: {fileID: 7952556351597124288}
+  _fader: {fileID: 5564691069989142382}
   _hands:
   - {fileID: 8148702831245592697}
   - {fileID: 7526584197114182007}
-  _uiRay: {fileID: 1634298465804656552}
+  _pointer: {fileID: 4160990780790224353}
+  _flyAction:
+    m_Name: Fly
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: a2fe60b9-3aa7-4e00-83e1-40c20b2502ea
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 78556486-ee3b-4ad6-b170-157ec18c3a43
+      m_Path: <XRController>{LeftHand}/{Primary2DAxis}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Fly
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  _riseAction:
+    m_Name: Rise
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 85b8fde7-5f0b-4c47-9b11-28a3e17c0cef
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 6133f570-84a5-41eb-8621-b8fb85b1b60f
+      m_Path: <XRController>{RightHand}/{Primary2DAxis}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Rise
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
 --- !u!1 &7559309677009107620
 GameObject:
   m_ObjectHideFlags: 0

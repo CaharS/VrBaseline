@@ -103,7 +103,7 @@ namespace VrBaseline.Player
         {
             Quaternion toRig = Quaternion.Inverse(_rig.rotation);
             Vector3 head = _rig.InverseTransformPoint(_head.position);
-            _estimate.Seat = SeatInRig(_player.Seat, toRig);
+            _estimate.Seat = SeatInRig(_player.IsVehicle ? null : _player.Seat, toRig);
             _estimate.Move(head, toRig * _head.rotation,
                 _rig.InverseTransformPoint(_leftHand.position), toRig * _leftHand.rotation,
                 _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, Time.deltaTime, Ride(head, toRig));
@@ -118,12 +118,12 @@ namespace VrBaseline.Player
             return new Pose(_rig.InverseTransformPoint(frame.position + frame.up * seat.EyeHeight), toRig * frame.rotation);
         }
 
-        // How fast the player goes by walking, as opposed to being pulled, carried or falling. Measured below the
-        // head, so turning around it is no movement.
+        // How fast the player goes by walking, or by flying as a vehicle, as opposed to being pulled, carried or falling.
+        // Measured below the head, so turning around it is no movement.
         Vector3 Ride(Vector3 head, Quaternion toRig)
         {
             Vector3 moved = _head.position - _lastRig.MultiplyPoint3x4(head);
-            if (_player.IsSupported || _player.IsFalling || Time.deltaTime <= 0f || moved.sqrMagnitude > Jump * Jump)
+            if (_player.IsSupported && !_player.IsVehicle || _player.IsFalling || Time.deltaTime <= 0f || moved.sqrMagnitude > Jump * Jump)
                 return Vector3.zero;
             return toRig * moved / Time.deltaTime;
         }

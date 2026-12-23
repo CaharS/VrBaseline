@@ -27,6 +27,8 @@ namespace VrBaseline.Player
 
         public event Action HandChanged;
 
+        public bool IsInUse => _users.Count > 0;
+
         public bool PanelsOnRight { get; private set; }
 
         // The controller that carries the panels.

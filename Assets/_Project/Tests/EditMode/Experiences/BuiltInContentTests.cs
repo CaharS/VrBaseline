@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using VrBaseline.Experiences;
+using VrBaseline.Player;
 
 namespace VrBaseline.Tests.Experiences
 {
@@ -55,6 +56,33 @@ namespace VrBaseline.Tests.Experiences
         [TestCase("hover-platform", false)]
         public void LooseObjectsHaveWeightWhileEditing(string template, bool loose) =>
             Assert.AreEqual(loose, ObjectBuilder.IsLoose(new TemplateResolver(Templates()).ResolveTemplate(template)));
+
+        // An experience that makes the player a drone builds this one when it has none of its own.
+        [Test]
+        public void ThePlayerCanBeTheDrone()
+        {
+            ObjectData drone = new TemplateResolver(Templates()).ResolveTemplate("drone");
+            CollectionAssert.IsSubsetOf(new[] { "vehicle", "vehicle-body" }, drone.behaviours.Keys);
+            Assert.IsTrue(drone.children.ContainsKey("frame"), "the part that turns with the player");
+        }
+
+        // Every gate brings out the next, and starting over brings back the first.
+        [Test]
+        public void TheDroneCourseLeadsFromGateToGate()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("little-drone")));
+            int gates = data.objects.Keys.Count(id => id.StartsWith("gate-"));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            Assert.AreEqual(BodyKind.Drone, data.settings.player.body);
+            Assert.Greater(gates, 5);
+            for (int i = 1; i <= gates; i++)
+            {
+                Assert.IsTrue(Linked($"gate-{i}:area.entered", $"gate-{i}:visibility.hide"), i + " stays");
+                Assert.IsTrue(Linked($"gate-{i}:area.entered", i < gates ? $"gate-{i + 1}:visibility.show" : "done:visibility.show"), i + " leads nowhere");
+                Assert.IsTrue(Linked("drone:vehicle-body.entered", $"gate-{i}:visibility.{(i == 1 ? "show" : "hide")}"), i + " is not put back");
+            }
+        }
 
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]

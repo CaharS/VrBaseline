@@ -48,8 +48,11 @@ namespace VrBaseline.Player
         bool _hasArms;
         bool _hasLegs;
         bool _hasHead;
+        bool _handsShown = true;
 
         public bool IsShown => _renderer.enabled;
+        // What the player looks like instead; null while they are themselves.
+        public Transform Vehicle => _rig.IsVehicle && _rig.Seat != null ? _rig.Seat.Frame : null;
         public Mesh Mesh => _mesh;
 
         void Awake()
@@ -92,7 +95,7 @@ namespace VrBaseline.Player
         {
             PlayerSettings settings = _rig.Settings;
             BodyLook look = _body.Look;
-            BodyKind kind = settings.body != BodyKind.PlayersChoice ? settings.body : look.kind;
+            BodyKind kind = settings.body == BodyKind.PlayersChoice || settings.body == BodyKind.Drone ? look.kind : settings.body;
             _hasTrunk = kind != BodyKind.HeadAndArms && kind != BodyKind.HandsOnly;
             _hasArms = kind != BodyKind.Armless && kind != BodyKind.HandsOnly;
             _hasLegs = _hasTrunk && kind != BodyKind.Legless;
@@ -107,9 +110,20 @@ namespace VrBaseline.Player
             _colors[(int)BodyColor.Head] = look.head.linear;
             _block.SetVectorArray(ColorsId, _colors);
 
-            _renderer.enabled = !_rig.IsEditing;
+            _renderer.enabled = !_rig.IsEditing && !_rig.IsVehicle;
             _elbowsKnown = false;
             _feet.Forget();
+        }
+
+        // A vehicle has no hands, but a panel needs the ones that work it.
+        void Update()
+        {
+            bool shown = !_rig.IsVehicle || _pointer.IsInUse;
+            if (shown == _handsShown)
+                return;
+            _handsShown = shown;
+            _leftHand.SetShown(shown);
+            _rightHand.SetShown(shown);
         }
 
         void LateUpdate()
