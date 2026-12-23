@@ -14,6 +14,10 @@ namespace VrBaseline.Behaviours.Objects
         [Range(0f, 180f)] public float turnSpeed = 45f;
         [Tooltip("Seconds from standing still to full speed, and back when the controls are let go.")]
         [Range(0f, 5f)] public float easeTime = 1f;
+        [Tooltip("Seconds from flying straight to turning as fast as it can.")]
+        [Range(0f, 5f)] public float turnTime = 1f;
+        [Tooltip("How much it goes on the old way while it turns. 0 follows its nose, 1 slides on like a drone.")]
+        [Range(0f, 1f)] public float drift;
         [Tooltip("Seconds the brake needs from full speed.")]
         [Range(0f, 5f)] public float brakeTime = 0.4f;
         [Tooltip("This share of each control's travel around its middle does nothing, so standing still is easy to find.")]

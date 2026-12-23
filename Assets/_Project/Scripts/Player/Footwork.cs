@@ -29,6 +29,9 @@ namespace VrBaseline.Player
         const float ToesOut = 8f;
         const float SitAhead = 0.4f;
         const float HangBack = 0.1f;
+        // From the hip to the ankle of somebody lying on the air, with bent knees and pointed toes.
+        static readonly Vector3 LyingAnkle = new Vector3(0.12f, 0.2f, -0.62f);
+        const float LyingFoot = 185f;
 
         // A foot this far from where it belongs has to step. Sooner when the player has stood still for a while, to
         // stand properly, and when they are fast, or the first step would come too late.
@@ -340,7 +343,8 @@ namespace VrBaseline.Player
                     at = hip + body.HipFacing * new Vector3(side * 0.02f, -0.95f * LegPose.Length, -HangBack) * body.Size
                         - Vector3.ClampMagnitude(toRig * new Vector3(_velocity.x, 0f, _velocity.z) * Drag, MostDrag)
                         - new Vector3(0f, Mathf.Clamp(_velocity.y * Drag, -MostDrag, MostDrag), 0f);
-                    turn *= Quaternion.Euler(35f, 0f, 0f);
+                    at = Vector3.Lerp(at, hip + body.HipFacing * new Vector3(side * LyingAnkle.x, LyingAnkle.y, LyingAnkle.z) * body.Size, body.Lying);
+                    turn *= Quaternion.Euler(Mathf.Lerp(35f, LyingFoot, body.Lying), 0f, 0f);
                 }
                 ref Foot foot = ref _feet[i];
                 foot.Position = Vector3.Lerp(foot.Position, rig.position + rig.rotation * at, blend);

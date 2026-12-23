@@ -24,14 +24,36 @@ namespace VrBaseline.Tests.Player
         }
 
         [Test]
-        public void BothArmsForwardSteerForwardAndOneArmAsideSteersLess()
+        public void ArmsSweptBackDiveAheadAndArmsReachingAheadPushBack()
         {
-            Vector3 ahead = Direction(new Vector3(-0.2f, 1.35f, 0.6f), new Vector3(0.2f, 1.35f, 0.6f));
-            Assert.Less(Vector3.Angle(Vector3.forward, ahead), 5f);
-            Assert.Greater(ahead.magnitude, 0.95f);
-            Vector3 aside = Direction(new Vector3(-0.25f, 0.75f, 0.1f), new Vector3(0.85f, 1.35f, 0f));
-            Assert.Less(Vector3.Angle(Vector3.right, aside), 15f);
-            Assert.That(aside.magnitude, Is.InRange(0.3f, 0.8f));
+            Vector3 swept = Direction(new Vector3(-0.45f, 1.15f, -0.42f), new Vector3(0.45f, 1.15f, -0.42f));
+            Assert.Less(Vector3.Angle(Vector3.forward, swept), 5f);
+            Assert.Greater(swept.magnitude, 0.9f);
+
+            Vector3 reaching = Direction(new Vector3(-0.2f, 1.35f, 0.6f), new Vector3(0.2f, 1.35f, 0.6f));
+            Assert.Less(Vector3.Angle(Vector3.back, reaching), 5f);
+            Assert.That(reaching.magnitude, Is.InRange(0.4f, swept.magnitude - 0.1f), "back is slower");
+        }
+
+        [Test]
+        public void ThePlayerSlipsToTheSideOfTheLowerHand()
+        {
+            Vector3 right = Direction(new Vector3(-0.65f, 1.6f, -0.05f), new Vector3(0.65f, 1.1f, -0.05f));
+            Assert.Less(Vector3.Angle(Vector3.right, right), 10f);
+            Assert.Greater(right.magnitude, 0.6f);
+            Vector3 left = Direction(new Vector3(-0.65f, 1.1f, -0.05f), new Vector3(0.65f, 1.6f, -0.05f));
+            Assert.Less((left + right).magnitude, 0.01f);
+        }
+
+        [Test]
+        public void LyingDownDoesNotChangeWhereTheArmsSteer()
+        {
+            var hands = (new Vector3(-0.5f, 1.3f, -0.2f), new Vector3(0.6f, 1.1f, -0.25f));
+            BodyEstimate body = Body();
+            Vector3 upright = FallSteering.Direction(body, hands.Item1, hands.Item2);
+            body.Lying = 1f;
+            body.Move(new Vector3(0f, 1.6f, 0f), Quaternion.identity, new Vector3(-0.25f, 0.75f, 0.1f), Quaternion.identity, new Vector3(0.25f, 0.75f, 0.1f), Quaternion.identity, 0f);
+            Assert.Less((FallSteering.Direction(body, hands.Item1, hands.Item2) - upright).magnitude, 1e-3f);
         }
 
         [Test]

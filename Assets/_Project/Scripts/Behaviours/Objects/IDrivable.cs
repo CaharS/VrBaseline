@@ -6,7 +6,7 @@ namespace VrBaseline.Behaviours.Objects
     // Moves an object as its driver wants. It has a body of its own and rules of its own for it.
     public interface IDrivable
     {
-        // In the air and without a front. Otherwise it stands on the ground and goes where it points.
+        // Stays where it is put, also in the air. Otherwise it stands on the ground.
         bool Flies { get; }
         // Counts how often it has put itself somewhere else at once.
         int Jumps { get; }

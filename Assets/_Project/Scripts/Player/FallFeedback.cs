@@ -5,8 +5,8 @@ using VrBaseline.Core;
 
 namespace VrBaseline.Player
 {
-    // Makes a long fall felt: air rushing past, streaks, trembling hands and a blackout on impact. All of it
-    // grows with the speed, so stepping off a crate stays quiet.
+    // Makes a long fall felt: air rushing past, streaks, trembling hands, and on impact a blackout in which nothing can
+    // be heard. All of it grows with the speed, so stepping off a crate stays quiet.
     public class FallFeedback : MonoBehaviour
     {
         const float StartSpeed = 4f;
@@ -30,18 +30,17 @@ namespace VrBaseline.Player
         HapticImpulsePlayer[] _haptics;
         AudioSource _rush;
         AudioClip _rushClip;
-        AudioClip _impactClip;
         ParticleSystem _streaks;
         Transform _streakTransform;
         float _emit;
         float _nextHaptic;
         bool _active;
+        bool _silent;
 
         void Awake()
         {
             _haptics = _rig.GetComponentsInChildren<HapticImpulsePlayer>(true);
             _rushClip = CreateRush();
-            _impactClip = CreateImpact();
             _rush = gameObject.AddComponent<AudioSource>();
             _rush.playOnAwake = false;
             _rush.spatialBlend = 0f;
@@ -56,16 +55,16 @@ namespace VrBaseline.Player
         {
             _detector.Landed -= OnLanded;
             Stop();
+            _silent = false;
+            AudioListener.volume = 1f;
         }
 
-        void OnDestroy()
-        {
-            Destroy(_rushClip);
-            Destroy(_impactClip);
-        }
+        void OnDestroy() => Destroy(_rushClip);
 
         void LateUpdate()
         {
+            if (_silent && !_rig.IsDown)
+                HearAgain();
             float speed = _detector.FallSpeed;
             if (speed <= StartSpeed || !_rig.Settings.fallEffects)
             {
@@ -123,20 +122,30 @@ namespace VrBaseline.Player
                 _streaks.Clear();
         }
 
-        // The sudden stop is the part that would make a stomach turn, so it happens in the dark.
+        // The sounds come back with the light.
+        void HearAgain()
+        {
+            float dark = _fader != null ? _fader.Alpha : 0f;
+            AudioListener.volume = 1f - dark;
+            _silent = dark > 0f;
+        }
+
+        // The sudden stop is the part that would make a stomach turn, so it happens in the dark, and in silence.
         void OnLanded(float speed)
         {
             Stop();
-            if (speed < FallDetector.HardLandingSpeed || !_rig.Settings.fallEffects)
+            PlayerSettings settings = _rig.Settings;
+            if (speed < FallDetector.HardLandingSpeed || !settings.fallEffects && !settings.restartAfterFall)
+                return;
+            _silent = true;
+            AudioListener.volume = 0f;
+            if (!settings.fallEffects)
                 return;
             float strength = Mathf.InverseLerp(0f, FullSpeed, speed);
-            _rush.volume = 1f;
-            _rush.pitch = 1f;
-            _rush.PlayOneShot(_impactClip, Mathf.Lerp(0.3f, 1f, strength));
             for (int i = 0; i < _haptics.Length; i++)
                 _haptics[i].SendHapticImpulse(Mathf.Lerp(0.4f, 1f, strength), 0.3f);
             // Otherwise the dark lasts until the restart.
-            if (_fader != null && !_rig.Settings.restartAfterFall)
+            if (_fader != null && !settings.restartAfterFall)
             {
                 _fader.SetAlpha(1f);
                 _fader.FadeTo(0f, _blackoutTime);
@@ -188,22 +197,6 @@ namespace VrBaseline.Player
             for (int i = 0; i < Length; i++)
                 data[i] = i < Blend ? Mathf.Lerp(samples[Length + i], samples[i], i / (float)Blend) : samples[i];
             return Clip("Fall Rush", data, Rate);
-        }
-
-        static AudioClip CreateImpact()
-        {
-            const int Rate = 22050;
-            var data = new float[Rate / 2];
-            var random = new System.Random(11);
-            float low = 0f, phase = 0f;
-            for (int i = 0; i < data.Length; i++)
-            {
-                float t = i / (float)Rate;
-                low += ((float)random.NextDouble() * 2f - 1f - low) * 0.2f;
-                phase += Mathf.Lerp(90f, 35f, t * 4f) / Rate;
-                data[i] = Mathf.Sin(phase * Mathf.PI * 2f) * Mathf.Exp(-t * 9f) * 0.8f + low * Mathf.Exp(-t * 25f);
-            }
-            return Clip("Fall Impact", data, Rate);
         }
 
         static AudioClip Clip(string name, float[] data, int rate)

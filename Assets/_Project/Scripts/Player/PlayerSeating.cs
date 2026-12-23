@@ -12,8 +12,9 @@ namespace VrBaseline.Player
 {
     // Trigger near a seat sits down, trigger with an empty hand stands up. While seated the rig rides along
     // with the seat; moving inside it (pulling on a handle) stays within the seat's limits.
-    // A vehicle body is entered the same way, but the player becomes it: at its size, looking from its eyes, with the
-    // sticks steering it. Their own body waits where it was, unless they have been the vehicle from the start.
+    // A vehicle body is entered the same way, but the player becomes it: at its size, looking from its eyes, with sticks
+    // and triggers driving it. Their own body waits where it was until A takes them back to it, unless they have been
+    // the vehicle from the start.
     // Runs first, so hands and interactions of the frame already see the rig where the seat took it.
     [DefaultExecutionOrder(-300)]
     public class PlayerSeating : MonoBehaviour, IGravityController
@@ -26,6 +27,7 @@ namespace VrBaseline.Player
         const float FadeIn = 0.15f;
         const float BlinkTime = 0.35f;
         const float StickDeadZone = 0.12f;
+        const float TriggerDeadZone = 0.05f;
         const float SteepLook = 0.7f;
 
         static readonly List<ISeat> s_Seats = new List<ISeat>();
@@ -43,6 +45,9 @@ namespace VrBaseline.Player
         [SerializeField] InputAction _leftStick = new InputAction("Fly", InputActionType.Value, "<XRController>{LeftHand}/{Primary2DAxis}");
         [FormerlySerializedAs("_riseAction")]
         [SerializeField] InputAction _rightStick = new InputAction("Rise", InputActionType.Value, "<XRController>{RightHand}/{Primary2DAxis}");
+        [SerializeField] InputAction _leftTrigger = new InputAction("Brake", InputActionType.Value, "<XRController>{LeftHand}/{Trigger}");
+        [SerializeField] InputAction _rightTrigger = new InputAction("Gas", InputActionType.Value, "<XRController>{RightHand}/{Trigger}");
+        [SerializeField] InputAction _leaveAction = new InputAction("Leave Vehicle", InputActionType.Button, "<XRController>{RightHand}/{PrimaryButton}");
 
         Transform _originTransform;
         Camera _camera;
@@ -59,6 +64,10 @@ namespace VrBaseline.Player
         Vector3 _sitPosition;
         Vector3 _exitOffset;
         VehicleTurn _turning;
+        // From a fixed camera to the rig below it.
+        Quaternion _mount;
+        // False until the triggers have been let go once: the pull that got the player in is no gas.
+        bool _triggersReady;
         int _jumps;
 
         public bool IsSeated => _seat != null;
@@ -83,12 +92,16 @@ namespace VrBaseline.Player
         {
             if (_respawner != null)
                 _respawner.Respawned += OnRespawned;
+            _leaveAction.performed += OnLeavePressed;
+            Application.onBeforeRender += HoldCamera;
         }
 
         void OnDisable()
         {
             if (_respawner != null)
                 _respawner.Respawned -= OnRespawned;
+            _leaveAction.performed -= OnLeavePressed;
+            Application.onBeforeRender -= HoldCamera;
             if (_change != null && _fader != null)
                 _fader.FadeTo(0f, FadeIn);
             CancelChange();
@@ -103,19 +116,23 @@ namespace VrBaseline.Player
                 BeVehicle();
             else if (_seat != null)
                 FollowSeat();
-            if (_change != null || !TriggerPressed())
+            if (_change != null || _vehicle != null || !TriggerPressed())
                 return;
-            if (_seat == null)
+            if (_seat != null)
             {
-                ISeat nearest = FindSeat();
-                if (nearest is IVehicleBody vehicle)
-                    _change = StartCoroutine(Change(vehicle));
-                else if (nearest != null)
-                    Sit(nearest);
-            }
-            else if (_vehicle == null)
                 Stand();
-            else if (_ownPlace.HasValue)
+                return;
+            }
+            ISeat nearest = FindSeat();
+            if (nearest is IVehicleBody vehicle)
+                _change = StartCoroutine(Change(vehicle));
+            else if (nearest != null)
+                Sit(nearest);
+        }
+
+        void OnLeavePressed(InputAction.CallbackContext context)
+        {
+            if (_change == null && _ownPlace.HasValue)
                 _change = StartCoroutine(Change(null));
         }
 
@@ -145,7 +162,7 @@ namespace VrBaseline.Player
             _change = null;
         }
 
-        // For good, with no body to go back to. Goes on looking the same way, unless the vehicle has a front.
+        // For good, with no body to go back to. Looks where the vehicle points.
         public void Become(IVehicleBody vehicle)
         {
             Leave();
@@ -155,16 +172,16 @@ namespace VrBaseline.Player
             // Something small gets much closer to things.
             _camera.nearClipPlane = _nearClip * vehicle.PlayerSize;
             Transform frame = vehicle.Frame;
-            if (vehicle.TurnsPlayer)
-                _origin.MatchOriginUpCameraForward(Vector3.up, frame.forward);
+            _origin.MatchOriginUpCameraForward(Vector3.up, frame.forward);
+            _mount = Quaternion.Inverse(frame.rotation) * _originTransform.rotation;
             _lastPosition = frame.position;
             _lastRotation = frame.rotation;
             _turning = default;
             _jumps = vehicle.Jumps;
             _originTransform.position += Eyes(vehicle) - _head.position;
             Physics.SyncTransforms();
-            _leftStick.Enable();
-            _rightStick.Enable();
+            _triggersReady = false;
+            EnableControls(true);
             Take(vehicle);
         }
 
@@ -233,12 +250,13 @@ namespace VrBaseline.Player
             {
                 _vehicle = null;
                 _ownPlace = null;
-                _leftStick.Disable();
-                _rightStick.Disable();
+                EnableControls(false);
                 if (_camera != null)
                 {
                     _camera.nearClipPlane = _nearClip;
                     _originTransform.localScale = Vector3.one;
+                    // The camera may have been leaning.
+                    _origin.MatchOriginUpCameraForward(Vector3.up, Ahead(_head.rotation) * Vector3.forward);
                 }
             }
             if (_gravity != null)
@@ -253,6 +271,17 @@ namespace VrBaseline.Player
                 seat.SetOccupied(false);
         }
 
+        void EnableControls(bool on)
+        {
+            foreach (InputAction control in new[] { _leftStick, _rightStick, _leftTrigger, _rightTrigger, _leaveAction })
+            {
+                if (on)
+                    control.Enable();
+                else
+                    control.Disable();
+            }
+        }
+
         // The respawner brings back the light as well.
         void OnRespawned()
         {
@@ -260,8 +289,6 @@ namespace VrBaseline.Player
             Leave();
         }
 
-        // Its movement carries the rig, and its turning as well if it has a front. The head moves freely within the vehicle
-        // and takes the rig's place along beyond that, so it never looks into a wall.
         void BeVehicle()
         {
             Transform frame = _vehicle.Frame;
@@ -269,34 +296,61 @@ namespace VrBaseline.Player
             Quaternion rotation = frame.rotation;
             bool jumped = _vehicle.Jumps != _jumps;
             Vector3 moved = position - _lastPosition;
-            _originTransform.position += moved;
-            float turned = 0f;
-            if (_vehicle.TurnsPlayer)
+            float turned = Mathf.DeltaAngle(_lastRotation.eulerAngles.y, rotation.eulerAngles.y);
+            if (_vehicle.FixesCamera)
             {
-                PlayerSettings settings = _rig.Settings;
-                turned = Mathf.DeltaAngle(_lastRotation.eulerAngles.y, rotation.eulerAngles.y);
-                float follow = jumped ? _turning.CatchUp(turned) : _turning.Follow(settings.turn, settings.snapTurnAngle, turned, Time.deltaTime);
-                if (follow != 0f)
-                    _originTransform.RotateAround(position, Vector3.up, follow);
-                if (settings.turn != TurnMode.Smooth)
-                    turned = 0f;
+                _originTransform.rotation = rotation * _mount;
+                HoldCamera();
             }
+            else
+                turned = RideInside(frame, moved, turned, jumped);
             _lastPosition = position;
             _lastRotation = rotation;
+
+            _vehicle.Drive(ReadControls());
+            if (jumped)
+                Blink();
+            else
+                ShowMotion(moved, turned);
+        }
+
+        // Its movement carries the rig, and its turning as the turn setting allows. The head moves freely within the
+        // vehicle and takes the rig's place along beyond that, so it never looks into a wall. Returns how much of the
+        // turn is a motion to the eyes.
+        float RideInside(Transform frame, Vector3 moved, float turned, bool jumped)
+        {
+            _originTransform.position += moved;
+            PlayerSettings settings = _rig.Settings;
+            float follow = jumped ? _turning.CatchUp(turned) : _turning.Follow(settings.turn, settings.snapTurnAngle, turned, Time.deltaTime);
+            if (follow != 0f)
+                _originTransform.RotateAround(frame.position, Vector3.up, follow);
 
             Vector3 aside = frame.InverseTransformPoint(_head.position) - new Vector3(0f, _vehicle.EyeHeight, 0f);
             Vector3 kept = Within(aside, _vehicle.SlideLimit);
             if (kept != aside)
                 _originTransform.position += frame.TransformVector(kept - aside);
+            return settings.turn == TurnMode.Smooth ? turned : 0f;
+        }
 
+        // However the head moves, a fixed camera stays on its vehicle. The head gets its latest pose just before the
+        // picture is drawn.
+        [BeforeRenderOrder(500)]
+        void HoldCamera()
+        {
+            if (_vehicle != null && _vehicle.FixesCamera && Exists(_vehicle))
+                _originTransform.position += Eyes(_vehicle) - _head.position;
+        }
+
+        VehicleControls ReadControls()
+        {
             Vector2 right = _rightStick.ReadValue<Vector2>();
-            _vehicle.Drive(new VehicleControls(PastDeadZone(_leftStick.ReadValue<Vector2>()),
+            float gas = PastDeadZone(_rightTrigger.ReadValue<float>());
+            float brake = PastDeadZone(_leftTrigger.ReadValue<float>());
+            // On a panel they press buttons.
+            _triggersReady = (_triggersReady || gas == 0f && brake == 0f) && !_pointer.IsInUse;
+            return new VehicleControls(PastDeadZone(_leftStick.ReadValue<Vector2>()),
                 new Vector2(PastDeadZone(new Vector2(right.x, 0f)).x, PastDeadZone(new Vector2(0f, right.y)).y),
-                Ahead(_head.rotation), _originTransform.rotation * _rig.Body.Estimate.Facing));
-            if (jumped)
-                Blink();
-            else
-                ShowMotion(moved, turned);
+                _triggersReady ? gas : 0f, _triggersReady ? brake : 0f);
         }
 
         // It is somewhere else all of a sudden.
@@ -332,6 +386,8 @@ namespace VrBaseline.Player
             return tilt <= StickDeadZone ? Vector2.zero : stick / tilt * Mathf.InverseLerp(StickDeadZone, 1f, tilt);
         }
 
+        static float PastDeadZone(float trigger) => Mathf.InverseLerp(TriggerDeadZone, 1f, trigger);
+
         void FollowSeat()
         {
             Transform frame = _seat.Frame;
@@ -363,7 +419,7 @@ namespace VrBaseline.Player
 
         bool TriggerPressed()
         {
-            if (_pointer != null && _pointer.PointsAtPanel)
+            if (_pointer.PointsAtPanel)
                 return false;
             for (int i = 0; i < _hands.Length; i++)
             {

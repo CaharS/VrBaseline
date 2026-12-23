@@ -31,6 +31,29 @@ namespace VrBaseline.Tests.Player
             Assert.Greater(leg.Knee.z, (leg.Hip.z + leg.Ankle.z) * 0.5f);
         }
 
+        // Like a skydiver: the trunk goes back from the head, the knees hang below it and the feet are up.
+        [Test]
+        public void LyingOnTheAirTheKneesAreLowAndTheFeetUp()
+        {
+            BodyEstimate body = BodyAt(1.6f);
+            body.Lying = 1f;
+            body.Move(new Vector3(0f, 1.6f, 0f), Quaternion.identity, new Vector3(-0.6f, 1.4f, 0f), Quaternion.identity, new Vector3(0.6f, 1.4f, 0f), Quaternion.identity, 0f);
+            Assert.Less(body.Waist.z, body.Neck.z - 0.4f);
+            Assert.AreEqual(body.Shoulders.y, body.Waist.y, 0.12f);
+
+            var feet = new Footwork((Vector3 at, out float height) => { height = 0f; return false; });
+            feet.Move(body, new Pose(Vector3.zero, Quaternion.identity), LegSupport.Nothing, 0f, 1f / 72f);
+            for (int side = -1; side < 2; side += 2)
+            {
+                Pose ankle = feet.Ankle(side);
+                LegPose leg = LegPose.Solve(body, side, ankle.position, ankle.rotation);
+                Assert.Less(leg.Knee.y, leg.Hip.y);
+                Assert.Greater(leg.Ankle.y, leg.Hip.y + 0.1f);
+                Assert.Less(leg.Ankle.z, leg.Hip.z - 0.5f);
+                Assert.Less((leg.FootTurn * Vector3.forward).z, -0.8f, "pointed toes");
+            }
+        }
+
         // However low the player goes, bone lengths stay and the knee points ahead and above the floor.
         [Test]
         public void CrouchingBendsTheKneeForwards()

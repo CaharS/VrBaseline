@@ -56,6 +56,8 @@ namespace VrBaseline.Player
             float before = (upper * upper + inReach * inReach - lower * lower) / (2f * inReach);
             // Forwards, and up when the leg itself points forwards; apart when crouching.
             Vector3 toKnee = body.HipFacing * new Vector3(side * (0.1f + 0.5f * bent), 0.35f, 1f) + footTurn * new Vector3(0f, 0f, 0.5f);
+            // Lying on the air they point down, and the feet are up.
+            toKnee = Vector3.Lerp(toKnee.normalized, body.HipFacing * new Vector3(side * 0.3f, -1f, 0f), body.Lying);
             toKnee -= along * Vector3.Dot(toKnee, along);
             leg.Knee = leg.Hip + along * before + toKnee.normalized * Mathf.Sqrt(Mathf.Max(0f, upper * upper - before * before));
             return leg;

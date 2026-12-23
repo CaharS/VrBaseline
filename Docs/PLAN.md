@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) de gözlükte kabul edildi. Bu testte istenen tırmanma, yürüme yönü ve koltuk duruşu da kabul edildi. 3. adım (drone ve "Little Drone" parkuru) ile 4. adım (RC araba ve "Tabletop Rally" pisti) yapıldı; Faz 3b'nin kodu bitti, ikisi birlikte gözlük testi bekliyor. Düşüşe kollarla yön verme ve vücut seçiminin kalıcılığı da o testte denenecek.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte iki kez denendi: kol, dönen sandalye, T-poz ve ayna kabul edildi. Küre kafa ve kemere sabit yuvalar da kabul edildi. Üstünde kumandanın düğmeleri olan parmaksız el ile 2. adım (bacaklar, beş vücut, Hub'da seçim) de gözlükte kabul edildi. Bu testte istenen tırmanma, yürüme yönü ve koltuk duruşu da kabul edildi. 3. adım (drone ve "Little Drone" parkuru) ile 4. adım (RC araba ve "Tabletop Rally" pisti) yapıldı; gözlükte denendi. İstenenler (FPV gibi drone, tetiklerle sürülen araba, yüzüstü düşüş, çarpınca sessizlik, küçülünce kaybolan panel yazıları) yapıldı ve ikinci testi bekliyor. Vücut seçiminin kalıcılığı da o testte denenecek.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -365,21 +365,26 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Gövde yürünen yöne döner:** yerinde dönüp yürümeye başlayınca gövde geç kalıyordu. Oyuncu baktığı yöne (ya da ondan geriye) yürüyorsa gövde de oraya döner; çubukla hemen, odada adım atarken biraz sonra. Yana adım gövdeyi döndürmez. Tırmanmak, taşınmak ve düşmek yürümek sayılmaz.
 - **Tırmanırken ayaklar ellere çapraz bağlıdır** (`ClimbingFeet`): sağ el yukarı uzanınca sol ayak çıkar, el tutununca ayak yerinde durur ve vücut onun üstünde yükselir. Yana uzanan el kendi altındaki ayağı götürür. Geride kalan ayak yarım saniye elini bekler, sonra kendi adım atar; ikisi birlikte hareket etmez.
 - **Oyundaki koltukta duruş koltuğundur:** kalça koltuğun ideal yerinde, bacaklar sabit. Oyuncu eğilince ve dönünce yalnız gövde belden hareket eder, en çok 65° döner. Bel yuvaları da koltukta sabit kalır. Kalça ancak sırtın yetmediği kadar uzağa gidilince (ör. odada ayağa kalkınca) yerinden ayrılır.
-- **Düşüşe kollarla yön verme** (`FallSteering`, ayar `player.steerFall`): iki kol birlikte nereye uzanıyorsa oyuncu oraya kayar. İki yana açık kollar birbirini götürür, sarkan kollar etkisizdir. 4 m/s altında etkisi yoktur, hız arttıkça artar, en çok 12 m/s. Duvarların içine girmez, boyunca kayar. Düşüş hızı değişmez.
+- **Düşüşe kollarla yön verme** (`FallSteering`, ayar `player.steerFall`) gözlükte kabul edildi, sonra paraşütçü gibi olması istendi. Yapılan (gözlük testi bekliyor):
+  - **Avatar yüzüstü yatar:** yarım saniye düştükten sonra yatmaya başlar, dizleri bükük, ayakları yukarıdadır. Oyuncunun bakışı kendiliğinden dönmez, yalnız çizilen vücut yatar.
+  - **Yön, kolların havayı nasıl kestiğinden gelir:** geriye toplanan kollar ileri daldırır, öne uzanan kollar geri iter (daha yavaş), bir el ötekinden alçaksa o yana kayılır. İki yana eşit açık ya da sarkan kollar etkisizdir.
+  - 4 m/s altında etkisi yoktur, hız arttıkça artar, en çok 12 m/s. Duvarların içine girmez, boyunca kayar. Düşüş hızı değişmez.
+  - **Yere sert çarpınca bütün sesler aynı anda kesilir.** Çarpma sesi de kaldırıldı. Ses, ekran aydınlanırken geri gelir.
 
-**3. adımda verilen kararlar (gözlük testi bekliyor):**
+**3. adımda verilen kararlar (gözlükte denendi, sürüş ve kamera yenilendi, ikinci test bekliyor):**
 - **Oyuncu drone'un kendisidir** (`vehicle-body`): boyu dörtte bire iner, gözleri drone'un gözündedir. Elleri, tutması, bel yuvaları ve fiziksel kafası yoktur; kontrolcüler yalnız bir panele bakarken görünür.
-- **Sürüş:** sol çubuk bakılan yöne uçurur (ileri ve yana), sağ çubuk yukarı-aşağı yükseltir ve deneyimin dönüş ayarıyla döndürür. Yükseklik yalnız sağ çubukla değişir, yukarı bakmak yükseltmez. En çok 2,5 m/s; bırakınca yarım saniyede durur.
-- **Mide bulantısına karşı:** ufuk hiç yatmaz, drone eğilerek uçmaz. Kendi gövdesi ve pervaneleri görüş alanının altında sabit durur, oyuncunun gövdesiyle birlikte döner. "Araçta kenar karartma" ayarı burada da geçerlidir.
-- **Duvarlar:** çarpan, gözün çevresindeki kutudur (40 × 30 × 40 cm). Oyuncu odada bunun içinde eğilebilir, daha ötesinde drone'u iter. Göz duvara en çok 4 cm yaklaşır, içine girmez.
-- **İki giriş yolu:** (a) sahnedeki bir drone'un yanında tetiğe basmak; yine tetik oyuncuyu kendi vücuduna, bıraktığı yere döndürür ve drone başlangıcına gider. Eldeki ve beldeki eşyalar o vücudun dibine düşer. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, tetik onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
+- **FPV gibidir, kamera drone'a sabittir** (`fixedCamera`): oyuncunun başı yalnız etrafa bakar. Odada eğilmek ya da yürümek hiçbir şey yapmaz, bakmak drone'u döndürmez. İlk sürümde drone bakılan yöne uçuyordu ve oyuncu odada kayabiliyordu, istenmedi.
+- **Sürüş:** sol çubuk drone'un kendi yönüne göre ileri, geri ve yana uçurur. Sağ çubuk aynı anda hem döndürür hem yükseltir ya da alçaltır. Deneyimin dönüş ayarı drone'da geçmez, dönüş hep akıcıdır (saniyede 120°). En çok 3 m/s; dönerken hızını eski yönünde korur (`drift`), bırakınca yarım saniyede durur.
+- **Eğilerek uçar** (`lean`, en çok 20°): görüntü de drone'la birlikte, gözün çevresinde yatar. Mide bulandırırsa bu değer şablondan küçültülür. "Araçta kenar karartma" ayarı burada da geçerlidir.
+- **Duvarlar:** çarpan, gözün çevresindeki kutudur (40 × 30 × 40 cm). Eğilmez, hep düz durur. Göz duvara en çok 16 cm yaklaşır.
+- **İki giriş yolu:** (a) sahnedeki bir drone'un yanında tetiğe basmak; sağ kumandanın A düğmesi oyuncuyu kendi vücuduna, bıraktığı yere döndürür ve drone başlangıcına gider. Eldeki ve beldeki eşyalar o vücudun dibine düşer. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, A onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
 - **Düzenleme modunda** oyuncu kendi boyuna döner; oynayınca drone, oyuncunun durduğu yerden devam eder. Y'yi basılı tutmak kalkış pistine döndürür.
 - **Little Drone** parkuru: bir oda ve bahçe, sırayla yanan 11 kapı (masanın altı, pencere, boru, bank...). Sıradaki kapı turuncu, ondan sonraki soluktur. Bütün sıra görünürlük bağlantılarıyla kurulu, kod yoktur. Bir tur yaklaşık 25 saniye. **Süre ölçümü** Faz 4'ün zamanlayıcısını ve yazı nesnesini bekler.
 - **Maliyet:** parkurda en çok 76 çizim. Sürüş kare başına yaklaşık 2 µs (Mac'te), bellek ayırmaz.
 
-**4. adımda verilen kararlar (gözlük testi bekliyor):**
+**4. adımda verilen kararlar (gözlükte denendi, kumanda yenilendi, ikinci test bekliyor):**
 - **Araba gerçek fizikle gider** (`car`): gövdesi dört yayın üstünde durur, yaylar zemini tekerlek kalınlığında arar. Rampadan atlar, gevşek nesneleri iter, devrilebilir. `front-left`, `front-right`, `back-left` ve `back-right` adlı parçalar tekerlekleridir. Kol ve direksiyon da bağlanabilir (`throttle`, `steer`, `brake`).
-- **Sürüş** oyuncak araba kumandası gibidir: sol çubuk gaz, fren ve geri; sağ çubuk direksiyon. Sol çubuk tek başına da yeter. En çok 1,4 m/s ve saniyede 120°; oyuncu onda bir boyda olduğu için 14 m/s gibi görünür.
+- **Sürüş:** sağ tetik gaz, sol tetik fren ve geri. Direksiyon iki çubuktan herhangi biridir. Tetikler, arabaya binince bir kez bırakılana kadar ve bir panele bakarken çalışmaz. Arabadan A ile inilir. En çok 1,4 m/s ve saniyede 120°; oyuncu onda bir boyda olduğu için 14 m/s gibi görünür.
 - **Ufuk düz kalır:** araba rampada ve takla atarken yatsa da oyuncunun gözü arabanın üstünde düz durur.
 - **Bakış arabayla döner,** deneyimin dönüş ayarına göre: Smooth'ta birlikte, Snap'te arabayı ortalayan adımlarla, Off'ta hiç (oyuncu kendisi döner). Oyuncunun kendi dönüş çubuğu arabada kapalıdır. Dönerken kenarlar kararır.
 - **Hiçbir yerde kalmaz:** devrilip kalırsa bir saniye sonra en son düzgün durduğu yere, 40 cm'den fazla düşerse hatırladığı son yere döner. Hatırlanan yer bağlantıyla verilir (`remember`); pistte her kapı bunu yapar. Dönüş kısa bir karartmayla olur.
@@ -387,6 +392,7 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Tabletop Rally** pisti: 4,6 × 2,8 m'lik masada 18 m'lik bir tur; domino duvarı, kitaptan rampa, mısır gevreği kutusundan tünel, slalom. Tur bitince ilk kapı yeniden yanar, dominolar kalkar. Süre ve tur sayacı Faz 4'ü bekler.
 - **Yerçekimi kapalıysa** tekerlekler zemine kendi ağırlığı kadar tutunur, araba yine sürülür. Nesne fiziği kapalıyken de sürülür.
 - **Maliyet:** pistte en çok 67 çizim. Araba her fizik adımında yaklaşık 9 µs (Mac'te), bellek ayırmaz; duran araba uyur ve bir şey harcamaz.
+- **Panel yazıları küçülünce kayboluyordu:** Unity bu kadar küçük bir tuvalin matrisini tersine çeviremiyor. `PanelUi` tuvali yüz kat büyük kurar, içeriği yüze böler; bir test bunu oyuncunun yirmide bir boyuna kadar denetler.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -449,7 +455,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
   - c) ikisinin, kısa bir tolerans süresiyle birlikte kullanımı
 - Yükseklik hissi için aşağıda kalabalık bir şehir (sokaklar, bulvar, pencereli binalar), sis, rüzgâr sesi.
 - Düşerken yürüme, teleport ve dönüş kapalıdır. Yön kollarla verilir (5.12).
-- Yere çarpınca ekran kararır, 5 sn sonra "Hold Y to restart" yazar. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
+- Yere çarpınca ekran kararır ve bütün sesler kesilir, 5 sn sonra "Hold Y to restart" yazar. Sol Y'yi basılı tutmak her zamanki gibi başlangıç noktasına döndürür.
 - Düşüşte mide bulantısını önlemek için karartma seçeneği olur.
 
 ### 7.2 Eşyalarla fizik
@@ -676,9 +682,9 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
 1. **Üst vücut (yapıldı, gözlükte kabul edildi):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
-2. **Bacaklar ve seçim (yapıldı, gözlükte kabul edildi; düşüşe kollarla yön verme ve seçimin kalıcılığı 3. adımla denenecek):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
-3. **Drone (yapıldı, gözlük testi bekliyor):** çubukla sürülen araç vücut, "Little Drone" uçuş parkuru, müzede bir drone.
-4. **RC car (yapıldı, gözlük testi bekliyor):** yerde giden araç fiziği, "Tabletop Rally" masa üstü pisti, müzede bir araba. Oyuncunun küçülmesi ve araca geçişi drone'unkiyle ortaktır (`vehicle-body`).
+2. **Bacaklar ve seçim (yapıldı, gözlükte kabul edildi; yüzüstü düşüş ve seçimin kalıcılığı ikinci testte denenecek):** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
+3. **Drone (yapıldı, ilk testin ardından FPV'ye çevrildi, ikinci test bekliyor):** çubukla sürülen araç vücut, "Little Drone" uçuş parkuru, müzede bir drone.
+4. **RC car (yapıldı, ilk testin ardından tetiklere geçti, ikinci test bekliyor):** yerde giden araç fiziği, "Tabletop Rally" masa üstü pisti, müzede bir araba. Oyuncunun küçülmesi ve araca geçişi drone'unkiyle ortaktır (`vehicle-body`).
 
 **Bitti:** Hub'da seçilen vücut bütün deneyimlerde görünüyor, sadak kemerde duruyor, drone ve RC araba birer kısa deneyimde oynanıyor, çizim bütçesi korunuyor.
 **Gözlük testinin asıl odağı:** dirsekler gerçek kollara uyuyor mu, aşağı bakınca gövde doğru yerde mi, drone ve RC araba mide bulandırıyor mu.

@@ -35,6 +35,9 @@ namespace VrBaseline.Player
         const float LeanPerDrop = 110f;
         // The belt tilts along with the chest, but less.
         const float WaistShareOfLean = 0.4f;
+        // Lying on the air: face down, with the chest a little higher than the hips.
+        const float LyingLean = 80f;
+        const float LyingHips = 95f;
 
         const float SteepLook = 0.7f;
         const float LookingDown = -0.5f;
@@ -94,6 +97,8 @@ namespace VrBaseline.Player
         public float ArmLength => _measuredArm > 0f ? _measuredArm : ArmPose.UsualLength * Size;
         // On a seat of the game: where the eyes of somebody who sits upright are, and where the seat looks.
         public Pose? Seat { get; set; }
+        // 0 upright, 1 lying face down on the air. The real player goes on standing, so only the looks change.
+        public float Lying { get; set; }
         // Where the chest points.
         public Quaternion Facing { get; private set; } = Quaternion.identity;
         // Where the hips and legs point.
@@ -147,6 +152,10 @@ namespace VrBaseline.Player
 
         // Side: -1 left, 1 right.
         public Vector3 Shoulder(float side) => Shoulders + ChestTurn * new Vector3(side * HalfShoulders, -JointBelowShoulders, 0f) * Size;
+
+        // Where it is while the player stands up straight.
+        public Vector3 StandingShoulder(float side) =>
+            Neck + Facing * new Vector3(side * HalfShoulders * Size, -(ShouldersToNeck + JointBelowShoulders) * Size, SpineBeforeNeck);
 
         public Vector3 Foot(float side)
         {
@@ -298,8 +307,8 @@ namespace VrBaseline.Player
             float drop = Mathf.Max(0f, _restingNeck - Neck.y - 0.03f);
             float lean = Mathf.Min(MostLean, drop / StandingEyes * LeanPerDrop);
             float lowest = Mathf.Acos(Mathf.Clamp01((Neck.y - LowestWaist) / (trunk + neck))) * Mathf.Rad2Deg;
-            ChestTurn = Facing * Quaternion.Euler(Mathf.Max(lean, lowest), 0f, 0f);
-            WaistTurn = Quaternion.Slerp(Facing, ChestTurn, WaistShareOfLean);
+            ChestTurn = Facing * Quaternion.Euler(Mathf.Lerp(Mathf.Max(lean, lowest), LyingLean, Lying), 0f, 0f);
+            WaistTurn = Quaternion.Slerp(Quaternion.Slerp(Facing, ChestTurn, WaistShareOfLean), Facing * Quaternion.Euler(LyingHips, 0f, 0f), Lying);
             Shoulders = ShouldersBelow(headTurn, ChestTurn);
             Waist = Shoulders - ChestTurn * new Vector3(0f, trunk, 0f);
         }

@@ -13,6 +13,10 @@ namespace VrBaseline.Behaviours.Objects
         [Range(0f, 2f)] public float eyeHeight = 0.12f;
         [Tooltip("The room it takes, in metres. Nothing comes closer to the eyes than this.")]
         public Vector3 room = new Vector3(0.4f, 0.22f, 0.4f);
+        [Tooltip("The view is a camera on the vehicle: it turns and leans along. The player's head can look around but not move.")]
+        public bool fixedCamera;
+        [Tooltip("How far a fixed camera leans into turns and speed, in degrees.")]
+        [Range(0f, 45f)] public float lean;
         [Tooltip("From how far away the player can become it, in metres.")]
         [Range(0.3f, 3f)] public float enterRadius = 1f;
 

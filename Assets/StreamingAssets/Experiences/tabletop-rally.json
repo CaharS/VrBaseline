@@ -1147,7 +1147,7 @@
       "solid": false,
       "children": {
         "words": {
-          "position": [0, 0.09, 0.007],
+          "position": [0, 0.1, 0.007],
           "behaviours": {
             "text": { "settings": { "text": "You are the car", "size": 0.045, "width": 0.48, "bold": true } }
           }
@@ -1156,7 +1156,12 @@
           "position": [0, -0.033, 0.007],
           "behaviours": {
             "text": {
-              "settings": { "text": "Left stick: gas, brake, reverse\nRight stick: steer\nFollow the orange gates\nHold Y to start over", "size": 0.026, "width": 0.48, "bold": false }
+              "settings": {
+                "text": "Right trigger: gas\nLeft trigger: brake, reverse\nEither stick: steer\nFollow the orange gates\nHold Y to start over",
+                "size": 0.026,
+                "width": 0.48,
+                "bold": false
+              }
             }
           }
         }

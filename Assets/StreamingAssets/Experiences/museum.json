@@ -2461,7 +2461,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Trigger: be the drone, and again to go back. Left stick flies, right stick turns, rises and sinks.",
+                "text": "Trigger: be the drone. A: go back. Left stick flies, right stick turns, rises and sinks.",
                 "size": 0.04,
                 "width": 0.63,
                 "bold": false
@@ -2748,7 +2748,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+                "text": "Trigger: be the car. A: go back. Right trigger is gas, left trigger brakes and reverses, either stick steers.",
                 "size": 0.04,
                 "width": 0.63,
                 "bold": false
@@ -2783,7 +2783,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+                "text": "Trigger: be the car. A: go back. Right trigger is gas, left trigger brakes and reverses, either stick steers.",
                 "size": 0.075,
                 "width": 1.54,
                 "bold": false

@@ -107,12 +107,11 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("returned", _returned);
         }
 
-        // Like the remote control of a toy car, one stick for each thing; the left one alone does as well.
+        // Either stick steers.
         public void Drive(in VehicleControls controls)
         {
-            _throttle = controls.Left.y;
-            // Hardly anyone pushes a stick perfectly straight.
-            _steer = Mathf.Clamp(controls.Left.x * Mathf.Abs(controls.Left.x) + controls.Right.x, -1f, 1f);
+            _throttle = controls.Gas - controls.Brake;
+            _steer = Mathf.Clamp(controls.Left.x + controls.Right.x, -1f, 1f);
         }
 
         public void Place(Vector3 position, Quaternion rotation)

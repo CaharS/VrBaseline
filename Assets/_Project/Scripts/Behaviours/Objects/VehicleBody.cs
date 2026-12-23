@@ -4,10 +4,10 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // The player becomes this vehicle: looks from its eyes, at its size, and drives it with the sticks. However it
-    // leans, the eyes stay level above it. A part named frame turns along with the player's own body, for vehicles that
-    // have no front themselves. Left alone, it goes back to where it started.
-    [CatalogBehaviour("vehicle-body", typeof(VehicleBodySettings), Description = "The trigger turns the player into it: they see with its eyes and drive it with the sticks.",
+    // The player becomes this vehicle: looks from its eyes, at its size, and drives it. However it tips over, the eyes
+    // stay level above it. Only a fixed camera leans into turns and speed, and a part named frame leans with it. Left
+    // alone, it goes back to where it started.
+    [CatalogBehaviour("vehicle-body", typeof(VehicleBodySettings), Description = "The trigger turns the player into it: they see with its eyes and drive it. A leaves it again.",
         Needs = new[] { "vehicle", "car" })]
     // Before the player's eyes follow it.
     [DefaultExecutionOrder(-310)]
@@ -18,6 +18,10 @@ namespace VrBaseline.Behaviours.Objects
         const float Margin = 0.12f;
         // Further over than this it is tumbling, and the view does not turn along.
         const float Tumbling = 0.3f;
+        const float LeanTime = 0.12f;
+        // Speed tips it forwards less than going aside tips it over, or the way ahead would leave the picture.
+        const float PitchShare = 0.4f;
+        const float TurnShare = 0.8f;
 
         readonly EventPort _entered = new EventPort();
         readonly EventPort _left = new EventPort();
@@ -27,6 +31,10 @@ namespace VrBaseline.Behaviours.Objects
         Transform _transform;
         Transform _view;
         Transform _frame;
+        Pose _frameRest;
+        // Down and to the left, in degrees.
+        Vector2 _lean;
+        Vector2 _leansTo;
         IDrivable _drivable;
         Vector3 _startPosition;
         Quaternion _startRotation;
@@ -38,7 +46,7 @@ namespace VrBaseline.Behaviours.Objects
         public Vector3 SlideLimit => Vector3.Max(Vector3.zero, _settings.room * 0.5f - Vector3.one * (Margin * _settings.playerSize));
         public Vector3 ExitOffset => Vector3.zero;
         public float PlayerSize => _settings.playerSize;
-        public bool TurnsPlayer => !Flies;
+        public bool FixesCamera => _settings.fixedCamera;
         public bool Flies => _drivable == null || _drivable.Flies;
         public int Jumps => _drivable != null ? _drivable.Jumps : 0;
 
@@ -62,32 +70,46 @@ namespace VrBaseline.Behaviours.Objects
         {
             _transform = transform;
             _frame = _transform.Find(FrameName);
+            if (_frame != null)
+                _frameRest = new Pose(_frame.localPosition, _frame.localRotation);
             _view = new GameObject("View").transform;
             _view.SetParent(_transform, false);
             _startPosition = _transform.position;
             _startRotation = _transform.rotation;
             if (!TryGetComponent(out _drivable))
                 Debug.LogWarning("Vehicle body needs a vehicle or a car: " + name, this);
-            Level();
+            PlaceView();
         }
 
         void OnEnable() => PlayerSeating.Register(this);
 
         void OnDisable() => PlayerSeating.Unregister(this);
 
-        void Update() => Level();
+        void Update() => Follow(Time.deltaTime);
 
-        void Level()
+        internal void Follow(float deltaTime)
+        {
+            _lean = Vector2.Lerp(_lean, _leansTo, 1f - Mathf.Exp(-deltaTime / LeanTime));
+            PlaceView();
+        }
+
+        // Leans around the eyes, so they stay where nothing is in their way.
+        void PlaceView()
         {
             Quaternion rotation = _transform.rotation;
-            _view.rotation = (rotation * Vector3.up).y > Tumbling ? PlayerSeating.Ahead(rotation) : PlayerSeating.Ahead(_view.rotation);
+            Quaternion ahead = PlayerSeating.Ahead((rotation * Vector3.up).y > Tumbling ? rotation : _view.rotation);
+            Quaternion leaning = ahead * Quaternion.Euler(_lean.x, 0f, _lean.y);
+            var eyes = new Vector3(0f, _settings.eyeHeight, 0f);
+            _view.SetPositionAndRotation(_transform.position + eyes - leaning * eyes, leaning);
+            if (_frame != null)
+                _frame.SetPositionAndRotation(_view.TransformPoint(_frameRest.position), leaning * _frameRest.rotation);
         }
 
         public void SetOccupied(bool occupied)
         {
             if (!occupied)
             {
-                Drive(new VehicleControls(Vector2.zero, Vector2.zero, _startRotation, _startRotation));
+                Drive(default);
                 Place(_startPosition, _startRotation);
             }
             _occupied.Set(occupied);
@@ -98,16 +120,15 @@ namespace VrBaseline.Behaviours.Objects
         {
             if (_drivable != null)
                 _drivable.Drive(controls);
-            if (_frame != null)
-                _frame.rotation = controls.Facing;
+            if (!_settings.fixedCamera)
+                return;
+            float aside = Mathf.Clamp(controls.Left.x + controls.Right.x * Mathf.Max(0f, controls.Left.y) * TurnShare, -1f, 1f);
+            _leansTo = new Vector2(controls.Left.y * PitchShare, -aside) * _settings.lean;
         }
 
         public void PlaceAt(Vector3 eyes, Quaternion ahead)
         {
-            if (Flies)
-                Place(eyes - _transform.up * _settings.eyeHeight, _startRotation);
-            else
-                Place(GroundBelow(eyes), ahead);
+            Place(Flies ? eyes - Vector3.up * _settings.eyeHeight : GroundBelow(eyes), ahead);
         }
 
         Vector3 GroundBelow(Vector3 eyes)
@@ -130,7 +151,8 @@ namespace VrBaseline.Behaviours.Objects
                 _drivable.Place(position, rotation);
             else
                 _transform.SetPositionAndRotation(position, rotation);
-            Level();
+            _lean = _leansTo = Vector2.zero;
+            PlaceView();
         }
     }
 }

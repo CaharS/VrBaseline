@@ -61,15 +61,17 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("bumped", _bumped);
         }
 
-        // Goes where the player looks, without turning itself.
+        // Like the sticks of a drone: one pushes it along, the other turns it and takes it up and down.
         public void Drive(in VehicleControls controls)
         {
-            Vector3 way = controls.Ahead * new Vector3(controls.Left.x, 0f, controls.Left.y) + Vector3.up * controls.Right.y;
-            way = Quaternion.Inverse(_transform.rotation) * way;
-            _strafe = way.x;
-            _lift = way.y;
-            _throttle = way.z;
+            _strafe = controls.Left.x;
+            _throttle = controls.Left.y;
+            _turn = Finer(controls.Right.x);
+            _lift = Finer(controls.Right.y);
         }
+
+        // Small corrections stay small, and a stick pushed aside does not also climb a little.
+        static float Finer(float value) => value * Mathf.Abs(value);
 
         public void Place(Vector3 position, Quaternion rotation)
         {
@@ -164,7 +166,7 @@ namespace VrBaseline.Behaviours.Objects
             Ease(ref _forwardSpeed, driving ? _throttle : 0f, _settings.speed, time, dt);
             Ease(ref _sideSpeed, driving ? _strafe : 0f, _settings.speed, time, dt);
             Ease(ref _upSpeed, driving ? _lift : 0f, _settings.liftSpeed, time, dt);
-            Ease(ref _turnSpeed, driving ? _turn : 0f, _settings.turnSpeed, time, dt);
+            Ease(ref _turnSpeed, driving ? _turn : 0f, _settings.turnSpeed, _brake ? _settings.brakeTime : _settings.turnTime, dt);
 
             if (_forwardSpeed == 0f && _sideSpeed == 0f && _upSpeed == 0f && _turnSpeed == 0f)
             {
@@ -189,6 +191,9 @@ namespace VrBaseline.Behaviours.Objects
                 position = free;
                 rotation = turned;
                 _body.MoveRotation(rotation);
+                Vector3 slides = Quaternion.AngleAxis(-_turnSpeed * dt * _settings.drift, Vector3.up) * new Vector3(_sideSpeed, 0f, _forwardSpeed);
+                _sideSpeed = slides.x;
+                _forwardSpeed = slides.z;
                 if (blocked)
                     _body.MovePosition(position);
             }

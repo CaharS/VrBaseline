@@ -713,7 +713,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Left stick: fly where you look\nRight stick: turn, rise and sink\nFollow the orange gates\nHold Y to start over",
+                "text": "Left stick: ahead, back, aside\nRight stick: turn, rise and sink\nFollow the orange gates\nHold Y to start over",
                 "size": 0.046,
                 "width": 0.88,
                 "bold": false

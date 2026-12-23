@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
 
@@ -65,6 +66,8 @@ namespace VrBaseline.Tests.Experiences
             ObjectData vehicle = new TemplateResolver(Templates()).ResolveTemplate(template);
             CollectionAssert.IsSubsetOf(new[] { drives, "vehicle-body" }, vehicle.behaviours.Keys);
             CollectionAssert.IsSubsetOf(parts, vehicle.children.Keys, "parts that move on their own");
+            var body = ExperienceJson.To(vehicle.behaviours["vehicle-body"].settings, typeof(VehicleBodySettings)) as VehicleBodySettings;
+            Assert.AreEqual(template == "drone", body.fixedCamera);
         }
 
         // Every gate brings out the next, and starting over brings back the first. The rally goes round and round.

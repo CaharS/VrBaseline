@@ -17,6 +17,11 @@ namespace VrBaseline.Core
         public static readonly Color AccentColor = new Color(0.95f, 0.55f, 0.15f);
         public static readonly Color ValueColor = new Color(0.13f, 0.15f, 0.18f);
 
+        // Unity gives up on inverting a matrix that shrinks as much as the panels of a very small player, and then their
+        // words disappear. So the canvas itself is this much coarser than what is on it.
+        const float CanvasUnits = 100f;
+
+        // Returns what everything on the panel belongs to.
         public static RectTransform CreateCanvas(Transform parent, Vector2 size, float metersPerUnit, Camera eventCamera)
         {
             var canvasObject = new GameObject("Canvas", typeof(RectTransform));
@@ -27,10 +32,17 @@ namespace VrBaseline.Core
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = eventCamera;
             canvasObject.AddComponent<TrackedDeviceGraphicRaycaster>();
-            rect.sizeDelta = size;
-            rect.localScale = Vector3.one * metersPerUnit;
-            canvasObject.AddComponent<Image>().color = PanelColor;
-            return rect;
+            rect.sizeDelta = size / CanvasUnits;
+            rect.localScale = Vector3.one * (metersPerUnit * CanvasUnits);
+
+            var content = new GameObject("Content", typeof(RectTransform));
+            content.layer = canvasObject.layer;
+            var contentRect = (RectTransform)content.transform;
+            contentRect.SetParent(rect, false);
+            contentRect.sizeDelta = size;
+            contentRect.localScale = Vector3.one / CanvasUnits;
+            content.AddComponent<Image>().color = PanelColor;
+            return contentRect;
         }
 
         public static Button CreateButton(RectTransform parent, string name, string label, Rect area, float fontSize, UnityAction onClick)

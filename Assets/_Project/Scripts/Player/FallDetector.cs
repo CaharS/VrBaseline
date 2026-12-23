@@ -8,7 +8,7 @@ using VrBaseline.Core;
 namespace VrBaseline.Player
 {
     // Drops the player off narrow edges the character controller still stands on, and lets the fall
-    // run until the ground below. Raised arms steer it. Small steps are left to the gravity provider. Method, fade,
+    // run until the ground below. The arms steer it. Small steps are left to the gravity provider. Method, fade,
     // steering and gravity come from the player settings.
     public class FallDetector : MonoBehaviour
     {
@@ -201,7 +201,7 @@ namespace VrBaseline.Player
         // Along walls, never into them.
         void Drift(float deltaTime)
         {
-            _drift = FallSteering.Drift(_drift, _rig.Body.HeldOut, _fallSpeed, deltaTime);
+            _drift = FallSteering.Drift(_drift, _rig.Body.FallDirection, _fallSpeed, deltaTime);
             if (Blocked(deltaTime, out Vector3 wall))
             {
                 wall.y = 0f;

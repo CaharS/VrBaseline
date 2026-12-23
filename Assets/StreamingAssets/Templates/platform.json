@@ -1377,21 +1377,26 @@
     "drone": {
       "template": "vehicle",
       "name": "Drone",
-      "description": "Trigger: be the drone, and again to go back. Left stick flies, right stick turns, rises and sinks.",
+      "description": "Trigger: be the drone. A: go back. Left stick flies, right stick turns, rises and sinks.",
       "tags": ["drone"],
       "behaviours": {
         "vehicle": {
           "settings": {
-            "speed": 2.5,
-            "liftSpeed": 1.2,
-            "easeTime": 0.6
+            "speed": 3,
+            "liftSpeed": 1.5,
+            "turnSpeed": 120,
+            "easeTime": 0.6,
+            "turnTime": 0.15,
+            "drift": 1
           }
         },
         "vehicle-body": {
           "settings": {
             "playerSize": 0.25,
             "eyeHeight": 0.16,
-            "room": [0.4, 0.3, 0.4]
+            "room": [0.4, 0.3, 0.4],
+            "fixedCamera": true,
+            "lean": 20
           }
         },
         "motor": {}
@@ -1436,7 +1441,7 @@
     },
     "rc-car": {
       "name": "RC car",
-      "description": "Trigger: be the car, and again to go back. Left stick drives, right stick steers.",
+      "description": "Trigger: be the car. A: go back. Right trigger is gas, left trigger brakes and reverses, either stick steers.",
       "tags": ["car"],
       "physics": { "mass": 0.8 },
       "behaviours": {
