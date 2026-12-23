@@ -28,10 +28,10 @@ namespace VrBaseline.Editor
 
         // These are looked at from the side they face, unlike tools, which point away from the hand.
         static readonly HashSet<string> s_FacingVisitor = new HashSet<string>
-            { "goal", "ball-launcher", "seat", "chair", "holster", "sign" };
+            { "goal", "ball-launcher", "seat", "chair", "holster", "sign", "mirror" };
 
         static readonly HashSet<string> s_OnFloor = new HashSet<string>
-            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical" };
+            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical", "mirror" };
 
         // These fall over when they stand.
         static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow", "hunting-bow" };

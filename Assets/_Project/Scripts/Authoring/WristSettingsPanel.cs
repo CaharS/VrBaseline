@@ -8,7 +8,8 @@ using VrBaseline.Player;
 namespace VrBaseline.Authoring
 {
     // Experience settings panel on the wrist that carries the panels. Placed on the left one in the prefab. Shows while the wrist is turned toward the eyes,
-    // or when toggled with the button. Controls are generated from ExperienceSettings.
+    // or when toggled with the button. Controls are generated from ExperienceSettings, and after them come the
+    // player's own measures, which belong to no experience.
     public class WristSettingsPanel : MonoBehaviour, IValueTurner
     {
         const int RowsPerPage = 8;
@@ -16,6 +17,8 @@ namespace VrBaseline.Authoring
 
         [SerializeField] Transform _head;
         [SerializeField] PanelPointer _pointer;
+        [SerializeField] PlayerBody _body;
+        [SerializeField] BodyMeasuring _measuring;
         [SerializeField] bool _openOnWristLook = true;
         [SerializeField] float _showAngle = 35f;
         [SerializeField] float _hideAngle = 50f;
@@ -31,7 +34,8 @@ namespace VrBaseline.Authoring
         // Missing in test scenes, which have no hub to go back to.
         ExperienceSession _session;
         ExperienceSaver _saver;
-        IReadOnlyList<SettingSection> _sections;
+        List<SettingSection> _sections;
+        int _bodySection;
         SettingsPanelView _view;
         Vector3 _leftPosition;
         Quaternion _leftRotation;
@@ -193,7 +197,9 @@ namespace VrBaseline.Authoring
 
             _session = FindAnyObjectByType<ExperienceSession>();
             _saver = FindAnyObjectByType<ExperienceSaver>();
-            _sections = SettingsSchema.Build(typeof(ExperienceSettings));
+            _sections = new List<SettingSection>(SettingsSchema.Build(typeof(ExperienceSettings)));
+            _bodySection = _sections.Count;
+            _sections.AddRange(SettingsSchema.Build(typeof(BodyMeasures)));
             for (int s = 0; s < _sections.Count; s++)
             {
                 for (int start = 0; start < _sections[s].Fields.Count; start += RowsPerPage)
@@ -204,7 +210,7 @@ namespace VrBaseline.Authoring
             _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, _pointer, this, OnRowChange, OnPageChange,
                 () => OnSessionButton(_saver.Leave), () => OnSessionButton(_session.Restart),
                 () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
-                () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight));
+                () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight), () => OnSessionButton(_measuring.Begin));
             _view.ShowPanelHand(_pointer.PanelsOnRight);
             return true;
         }
@@ -219,7 +225,7 @@ namespace VrBaseline.Authoring
             SettingSection section = _sections[entry.x];
             _view.SetTitle(_pages.Count > 1 ? $"{section.Title}  {_page + 1}/{_pages.Count}" : section.Title);
 
-            object settings = _source.Settings;
+            object settings = Settings;
             for (int i = 0; i < RowsPerPage; i++)
             {
                 int fieldIndex = entry.y + i;
@@ -245,8 +251,20 @@ namespace VrBaseline.Authoring
                 Change(field, settings => field.Change(settings, direction));
         }
 
-        void Change(SettingField field, Action<ExperienceSettings> edit)
+        bool ShowsBody => _pages[_page].x >= _bodySection;
+
+        // What the page on show changes.
+        object Settings => ShowsBody ? _body.Measures : _source.Settings;
+
+        void Change(SettingField field, Action<object> edit)
         {
+            if (ShowsBody)
+            {
+                edit(_body.Measures);
+                _body.Apply();
+                RefreshValues();
+                return;
+            }
             // While playing a change is only tried out; while editing it becomes part of the experience.
             if (_session != null && _session.Editing)
             {
@@ -261,7 +279,7 @@ namespace VrBaseline.Authoring
         {
             TryGetField(place, out SettingField field);
             _turnRevision = -1;
-            _turnStep = field.Kind == SettingKind.Number ? field.StepNow(_source.Settings) : 0f;
+            _turnStep = field.Kind == SettingKind.Number ? field.StepNow(Settings) : 0f;
             return field.HasTenths;
         }
 
@@ -270,16 +288,17 @@ namespace VrBaseline.Authoring
             if (count == 0)
                 return false;
             TryGetField(place, out SettingField field);
-            object before = field.GetValue(_source.Settings);
-            field.Turn(_source.Settings, count, tenths, _turnStep);
-            object after = field.GetValue(_source.Settings);
-            field.SetValue(_source.Settings, before);
+            object settings = Settings;
+            object before = field.GetValue(settings);
+            field.Turn(settings, count, tenths, _turnStep);
+            object after = field.GetValue(settings);
+            field.SetValue(settings, before);
             if (Equals(after, before))
                 return false;
             // All of it is one step to undo.
-            ExperienceDocument document = _session != null && _session.Editing ? _session.Document : null;
+            ExperienceDocument document = _session != null && _session.Editing && !ShowsBody ? _session.Document : null;
             using (document != null && document.Revision == _turnRevision ? document.GroupWithLast("Change " + field.Label) : null)
-                Change(field, settings => field.SetValue(settings, after));
+                Change(field, changed => field.SetValue(changed, after));
             _turnRevision = document != null ? document.Revision : -1;
             return true;
         }
@@ -297,9 +316,11 @@ namespace VrBaseline.Authoring
             action();
         }
 
-        void OnSettingsApplied()
+        void OnSettingsApplied() => RefreshValues();
+
+        void RefreshValues()
         {
-            object settings = _source.Settings;
+            object settings = Settings;
             for (int i = 0; i < RowsPerPage; i++)
             {
                 if (TryGetField(i, out SettingField field))

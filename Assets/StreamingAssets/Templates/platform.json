@@ -1462,6 +1462,22 @@
       "children": {
         "words": { "position": [0, 0, 0.012], "behaviours": { "text": {} } }
       }
+    },
+    "mirror": {
+      "name": "Mirror",
+      "description": "Shows you, and what you hold and wear.",
+      "shape": "Cube",
+      "size": [1.2, 2, 0.02],
+      "color": "#9EB0BD",
+      "behaviours": {
+        "mirror": { "settings": { "width": 1.2, "height": 2 } }
+      },
+      "children": {
+        "left": { "shape": "Cube", "size": [0.05, 2.1, 0.06], "position": [-0.625, 0, 0.01], "color": "#33373D" },
+        "right": { "shape": "Cube", "size": [0.05, 2.1, 0.06], "position": [0.625, 0, 0.01], "color": "#33373D" },
+        "top": { "shape": "Cube", "size": [1.2, 0.05, 0.06], "position": [0, 1.025, 0.01], "color": "#33373D" },
+        "bottom": { "shape": "Cube", "size": [1.2, 0.05, 0.06], "position": [0, -1.025, 0.01], "color": "#33373D" }
+      }
     }
   }
 }

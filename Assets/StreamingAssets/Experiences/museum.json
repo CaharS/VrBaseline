@@ -2768,13 +2768,88 @@
         }
       }
     },
+    "item-mirror": {
+      "template": "mirror",
+      "position": [-3.435, 1.055, 36.45],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-mirror": {
+      "template": "sign",
+      "position": [-3.94, 1.55, 37.725],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Mirror",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Shows you, and what you hold and wear.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "board-mirror": {
+      "template": "sign",
+      "position": [-3.88, 2.65, 36.925],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.55, 0.62, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.187, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Mirror",
+                "size": 0.13,
+                "width": 2.49,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.101, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Shows you, and what you hold and wear.",
+                "size": 0.075,
+                "width": 2.49,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "item-hover-platform": {
       "template": "hover-platform",
-      "position": [0.0, 0.05, 45.319]
+      "position": [0.0, 0.05, 46.4]
     },
     "label-hover-platform": {
       "template": "sign",
-      "position": [-2.2, 1.4, 45.319],
+      "position": [-2.2, 1.4, 46.4],
       "rotation": [0.0, 180.0, 0.0],
       "size": [1.4, 0.6, 0.02],
       "solid": false,
@@ -2809,20 +2884,20 @@
     },
     "floor": {
       "template": "static",
-      "position": [0.0, -0.1, 30.159],
-      "size": [24.0, 0.2, 66.319],
+      "position": [0.0, -0.1, 30.7],
+      "size": [24.0, 0.2, 67.4],
       "color": "#A9B1BA"
     },
     "wall-left": {
       "template": "static",
-      "position": [-4.1, 1.6, 18.159],
-      "size": [0.2, 3.2, 42.319],
+      "position": [-4.1, 1.6, 18.7],
+      "size": [0.2, 3.2, 43.4],
       "color": "#E1E5E9"
     },
     "wall-right": {
       "template": "static",
-      "position": [4.1, 1.6, 18.159],
-      "size": [0.2, 3.2, 42.319],
+      "position": [4.1, 1.6, 18.7],
+      "size": [0.2, 3.2, 43.4],
       "color": "#E1E5E9"
     },
     "wall-back": {

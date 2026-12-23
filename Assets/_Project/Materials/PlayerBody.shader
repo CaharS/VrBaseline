@@ -1,6 +1,12 @@
 // The player's own body: one mesh whose points move with one or two of its parts. Lit like the rest, per vertex.
 Shader "VrBaseline/PlayerBody"
 {
+    Properties
+    {
+        [Toggle(_MIRRORED)] _Mirrored ("Seen in a mirror", Float) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+    }
+
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
@@ -8,17 +14,20 @@ Shader "VrBaseline/PlayerBody"
         Pass
         {
             Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _MIRRORED
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Mirror.hlsl"
 
             // As many as BodyMesh.PartCount.
-            float4x4 _Parts[8];
+            float4x4 _Parts[9];
 
             struct Attributes
             {
@@ -34,6 +43,9 @@ Shader "VrBaseline/PlayerBody"
                 float4 positionCS : SV_POSITION;
                 half3 color : TEXCOORD0;
                 half fog : TEXCOORD1;
+            #ifdef _MIRRORED
+                float4 surface : TEXCOORD2;
+            #endif
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -46,7 +58,11 @@ Shader "VrBaseline/PlayerBody"
                 float4x4 part = _Parts[(int)input.parts.x] * (1 - input.parts.z) + _Parts[(int)input.parts.y] * input.parts.z;
                 float3 position = mul(part, float4(input.positionOS.xyz, 1)).xyz;
                 half3 normal = TransformObjectToWorldNormal(mul((float3x3)part, input.normalOS));
+            #ifdef _MIRRORED
+                output.positionCS = MirrorToClip(TransformObjectToWorld(position), output.surface);
+            #else
                 output.positionCS = TransformObjectToHClip(position);
+            #endif
 
                 Light sun = GetMainLight();
                 output.color = input.color.rgb * (SampleSH(normal) + sun.color * saturate(dot(normal, sun.direction)));
@@ -57,6 +73,9 @@ Shader "VrBaseline/PlayerBody"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+            #ifdef _MIRRORED
+                ClipToMirror(input.surface);
+            #endif
                 return half4(MixFog(input.color, input.fog), 1);
             }
             ENDHLSL

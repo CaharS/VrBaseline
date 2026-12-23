@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using VrBaseline.Authoring;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
 

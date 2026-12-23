@@ -47,6 +47,13 @@ namespace VrBaseline.Player
         // The first answer is the one that stands out. An answer without an action only closes the panel.
         public void Ask(string message, params (string Label, Action Action)[] answers) => Open(message, false, answers);
 
+        // Of the question that is open now.
+        public void SetMessage(string message)
+        {
+            if (_message != null)
+                _message.text = message;
+        }
+
         // Never answers with an empty text, unless that is allowed.
         public void AskForText(string message, string text, int maxLength, string accept, Action<string> onText, bool canBeEmpty = false)
         {

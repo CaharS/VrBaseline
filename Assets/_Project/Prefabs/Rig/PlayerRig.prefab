@@ -1166,6 +1166,8 @@ GameObject:
   - component: {fileID: 569068804924388126}
   - component: {fileID: 371948011959815304}
   - component: {fileID: 3269679702799627308}
+  - component: {fileID: 2184115861618506165}
+  - component: {fileID: 7106298135374115035}
   m_Layer: 8
   m_Name: Body
   m_TagString: Untagged
@@ -1200,6 +1202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 546086e878f734253ac455ba39933164, type: 3}
   m_Name: 
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PlayerBody
+  _player: {fileID: 7427237011477908017}
   _rig: {fileID: 536899907165825335}
   _head: {fileID: 4633792347528290358}
   _leftHand: {fileID: 7866607053170514283}
@@ -1276,8 +1279,51 @@ MonoBehaviour:
   _rig: {fileID: 7427237011477908017}
   _body: {fileID: 1826143654059473950}
   _pointer: {fileID: 4160990780790224353}
+  _head: {fileID: 4633792347528290358}
   _leftHand: {fileID: 1949922425635145633}
   _rightHand: {fileID: 6465602936815935836}
+--- !u!114 &2184115861618506165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3050919238624413633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 763261194016a4b5cb98ab39ff9738a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PlayerReflection
+  _view: {fileID: 3269679702799627308}
+  _head: {fileID: 4633792347528290358}
+  _worn:
+  - {fileID: 7866607053170514283}
+  - {fileID: 9204326524622691304}
+  - {fileID: 3707596357097796249}
+  _bodyMaterial: {fileID: 2100000, guid: a12d61f144d454775b471ec1e3ca66d3, type: 2}
+  _objectMaterial: {fileID: 2100000, guid: c66b267a992364aaa972e3f9c960ca3d, type: 2}
+--- !u!114 &7106298135374115035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3050919238624413633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fe8dcd306afb4364b6625e2c2bed4e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.BodyMeasuring
+  _rig: {fileID: 7427237011477908017}
+  _body: {fileID: 1826143654059473950}
+  _prompt: {fileID: 7223374748996137574}
+  _stanceOffset: {fileID: 7337765013589965387}
+  _head: {fileID: 4633792347528290358}
+  _leftHand: {fileID: 7866607053170514283}
+  _rightHand: {fileID: 9204326524622691304}
+  _haptics:
+  - {fileID: 6173861714955926331}
+  - {fileID: 7607297879410575029}
 --- !u!1 &3406672534853864562
 GameObject:
   m_ObjectHideFlags: 0
@@ -5281,6 +5327,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Authoring.WristSettingsPanel
   _head: {fileID: 4633792347528290358}
   _pointer: {fileID: 4160990780790224353}
+  _body: {fileID: 1826143654059473950}
+  _measuring: {fileID: 7106298135374115035}
   _openOnWristLook: 1
   _showAngle: 35
   _hideAngle: 50

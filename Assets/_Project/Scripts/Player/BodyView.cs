@@ -17,10 +17,14 @@ namespace VrBaseline.Player
         [SerializeField] PlayerRig _rig;
         [SerializeField] PlayerBody _body;
         [SerializeField] PanelPointer _pointer;
+        [SerializeField] Transform _head;
         [SerializeField] PhysicsHand _leftHand;
         [SerializeField] PhysicsHand _rightHand;
 
+        // All of the body, as others would see it.
         readonly Matrix4x4[] _parts = new Matrix4x4[BodyMesh.PartCount];
+        // Without what is hidden from the player's own eyes.
+        readonly Matrix4x4[] _ownParts = new Matrix4x4[BodyMesh.PartCount];
         // How far each elbow is beside the middle of its arm; follows with a little delay so it never jumps.
         readonly Vector3[] _elbows = new Vector3[2];
         Transform _space;
@@ -28,6 +32,9 @@ namespace VrBaseline.Player
         MaterialPropertyBlock _block;
         Mesh _mesh;
         bool _elbowsKnown;
+
+        public bool IsShown => _renderer.enabled;
+        public Mesh Mesh => _mesh;
 
         void Awake()
         {
@@ -55,6 +62,9 @@ namespace VrBaseline.Player
             Application.onBeforeRender -= FollowHands;
         }
 
+        // With the head on, for a mirror.
+        public void WriteWholeBody(MaterialPropertyBlock block) => block.SetMatrixArray(PartsId, _parts);
+
         void Apply()
         {
             _renderer.enabled = !_rig.IsEditing;
@@ -70,6 +80,7 @@ namespace VrBaseline.Player
             Quaternion pelvis = Quaternion.Slerp(body.Facing, body.ChestTurn, PelvisLean);
             _parts[(int)BodyPart.Pelvis] = Matrix4x4.TRS(body.Waist, pelvis, scale);
             _parts[(int)BodyPart.Chest] = Matrix4x4.TRS(body.Waist, body.ChestTurn, scale);
+            _parts[(int)BodyPart.Head] = Matrix4x4.TRS(_space.InverseTransformPoint(_head.position), Quaternion.Inverse(_space.rotation) * _head.rotation, scale);
             Draw(_elbowsKnown ? 1f - Mathf.Exp(-Time.deltaTime / ElbowTime) : 1f);
             _elbowsKnown = true;
         }
@@ -86,18 +97,21 @@ namespace VrBaseline.Player
         {
             Arm(-1f, _leftHand, (int)BodyPart.LeftUpperArm, ref _elbows[0], elbowBlend);
             Arm(1f, _rightHand, (int)BodyPart.RightUpperArm, ref _elbows[1], elbowBlend);
-            _block.SetMatrixArray(PartsId, _parts);
+
+            for (int i = 0; i < _parts.Length; i++)
+                _ownParts[i] = _parts[i];
+            _ownParts[(int)BodyPart.Head] = Matrix4x4.zero;
+            if (_pointer.PanelAtWrist)
+            {
+                int arm = (int)(_pointer.PanelsOnRight ? BodyPart.RightUpperArm : BodyPart.LeftUpperArm);
+                _ownParts[arm] = _ownParts[arm + 1] = _ownParts[arm + 2] = Matrix4x4.zero;
+            }
+            _block.SetMatrixArray(PartsId, _ownParts);
             _renderer.SetPropertyBlock(_block);
         }
 
         void Arm(float side, PhysicsHand hand, int part, ref Vector3 elbow, float elbowBlend)
         {
-            if (_pointer.PanelAtWrist && _pointer.PanelsOnRight == side > 0f)
-            {
-                _parts[part] = _parts[part + 1] = _parts[part + 2] = Matrix4x4.zero;
-                return;
-            }
-
             hand.GetShownPose(out Vector3 position, out Quaternion turn);
             position = _space.InverseTransformPoint(position);
             turn = Quaternion.Inverse(_space.rotation) * turn;
@@ -109,17 +123,16 @@ namespace VrBaseline.Player
             Vector3 bend = middle + elbow;
             _parts[part] = Limb(arm.Shoulder, bend, ArmPose.UpperArm, body.Size);
             _parts[part + 1] = Limb(bend, arm.Wrist, ArmPose.Forearm, body.Size);
-            Vector3 palm = arm.HoldsHand ? position + turn * ArmPose.HandToPalm : arm.Wrist + (arm.Wrist - bend);
-            _parts[part + 2] = Limb(arm.Wrist, palm, 0f, 1f);
+            _parts[part + 2] = Matrix4x4.TRS(arm.Wrist,
+                arm.HoldsHand ? turn * BodyMesh.HandTurn : Quaternion.LookRotation(arm.Wrist - bend, body.Facing * new Vector3(-side, 0f, 0f)), Vector3.one);
         }
 
-        // From one joint to the next; as long as they are apart, or its own length when none is given.
+        // From one joint to the next, as long as they are apart.
         static Matrix4x4 Limb(Vector3 from, Vector3 to, float length, float size)
         {
             Vector3 way = to - from;
             float distance = Mathf.Max(0.001f, way.magnitude);
-            float stretch = length > 0f ? distance / length : size;
-            return Matrix4x4.TRS(from, Quaternion.LookRotation(way / distance), new Vector3(size, size, stretch));
+            return Matrix4x4.TRS(from, Quaternion.LookRotation(way / distance), new Vector3(size, size, distance / length));
         }
     }
 }

@@ -13,9 +13,12 @@ namespace VrBaseline.Tests.Player
         static BodyEstimate Standing()
         {
             var body = new BodyEstimate();
-            body.Move(Head, Quaternion.identity, new Vector3(-0.2f, 0.8f, 0.1f), new Vector3(0.2f, 0.8f, 0.1f), 0.01f);
+            At(body, Head);
             return body;
         }
+
+        static void At(BodyEstimate body, Vector3 head) => body.Move(head, Quaternion.identity, new Vector3(-0.2f, 0.8f, 0.1f), Quaternion.identity,
+            new Vector3(0.2f, 0.8f, 0.1f), Quaternion.identity, false, 0.01f);
 
         // Right arm: x outwards, y up, z ahead.
         static (Vector3 elbow, Vector3 hand, Quaternion turn) Real(BodyEstimate body, Vector3 upperArm, Vector3 forearm, Vector3 thumb, Quaternion wristBend)
@@ -93,6 +96,36 @@ namespace VrBaseline.Tests.Player
             ArmPose right = ArmPose.Solve(body, 1f, new Vector3(0.3f, 1.2f, 0.4f), Quaternion.identity);
             ArmPose left = ArmPose.Solve(body, -1f, new Vector3(-0.3f, 1.2f, 0.4f), Quaternion.identity);
             Assert.Less(Vector3.Distance(Vector3.Scale(right.Elbow, new Vector3(-1f, 1f, 1f)), left.Elbow), 0.001f);
+        }
+
+        // Aiming at arm's length from a chair used to drop the arm: seen from there, everybody is short.
+        [TestCase(1.6f)]
+        [TestCase(1.4f)]
+        [TestCase(1.36f)]
+        [TestCase(1.2f)]
+        [TestCase(1.1f)]
+        public void AFullyStretchedArmIsNeverDropped(float eyes)
+        {
+            var body = new BodyEstimate();
+            At(body, new Vector3(0f, eyes, 0f));
+            // The longest arm of a tall player, with the shoulder pushed forward.
+            foreach (Vector3 way in new[] { Vector3.forward, new Vector3(0.3f, -0.3f, 1f), new Vector3(0.2f, 0.6f, 1f), Vector3.right, new Vector3(-0.5f, 0f, 1f) })
+            {
+                Vector3 wrist = body.Shoulder(1f) + way.normalized * 0.8f;
+                ArmPose arm = ArmPose.Solve(body, 1f, wrist - ArmPose.HandToWrist, Quaternion.identity);
+                Assert.IsTrue(arm.HoldsHand, "towards " + way);
+                Assert.Less(Vector3.Distance(arm.Wrist, wrist), 0.001f);
+            }
+        }
+
+        [Test]
+        public void MeasuredArmsAreAsLongAsMeasured()
+        {
+            BodyEstimate body = Standing();
+            body.SetSize(1.6f, 0.65f);
+            Vector3 wrist = body.Shoulder(1f) + Vector3.forward * 0.6f;
+            ArmPose arm = ArmPose.Solve(body, 1f, wrist - ArmPose.HandToWrist, Quaternion.identity);
+            Assert.AreEqual(0.65f, Vector3.Distance(arm.Shoulder, arm.Elbow) + Vector3.Distance(arm.Elbow, arm.Wrist), 0.002f);
         }
 
         [Test]

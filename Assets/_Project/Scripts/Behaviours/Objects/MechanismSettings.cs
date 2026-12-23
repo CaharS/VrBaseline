@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Objects
 {

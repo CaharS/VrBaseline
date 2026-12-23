@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
 
 namespace VrBaseline.Authoring
 {

@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Sensors
 {

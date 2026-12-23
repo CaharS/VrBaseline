@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut yapıldı, gözlük testi bekliyor; sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2 ve 3 gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3b karakter (5.12). 1. adım üst vücut gözlükte denendi; geri bildirimle gelenler (T-poz ölçümü, ayna, lego eller, dönen sandalye) yapıldı, gözlük testi bekliyor. Sırada bacaklar ve vücut seçimi.** Ardından Faz 3c gerçek eşya kalibrasyonu (5.13) ve Faz 4 kurallar.
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -82,6 +82,8 @@ Her makine kendi platformunda kalır, platform değiştirmekten kaynaklanan yeni
 - **Core (hep açık kalan sahne):** XR rig, giriş, ekran karartma, deneyim yükleyici, sıfırlama, titreşim, yönlü ses, gözlük içi debug bilgisi (FPS, log).
 - **Hub:** oyunun açıldığı küçük oda. Duvarında **kütüphane** vardır: her deneyim kapak resmi, ad, yapımcı ve kaynak etiketiyle (Built-in / Mine / Imported) bir karttır.
 - **Kart işlemleri:** Play, Edit, Copy, Rename, Delete, Show File (PC'de klasörü açar). Hazır deneyimlerde Rename ve Delete yoktur.
+- **Sol duvarda ayna** vardır: oyuncu kendini, elindekini ve belindekini görür (5.12).
+- **İlk açılışta** oyun bir kez T-poz ister ve oyuncunun boyunu ölçer (5.12). Skip denebilir.
 - Kütüphane açılınca klasör yeniden taranır, sonradan atılan dosya yeniden başlatmadan görünür.
 - Deneyimler çalışma anında yüklenir ve kaldırılır. Addressables gibi ek sistemler gerekene kadar kullanılmaz.
 
@@ -243,6 +245,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
 | Dönüştürücü | şarj istasyonu, makine | A girince B çıkar, aralarında ilişki gerekmez. Girdi nesne ya da kaynak miktarı olabilir; çıktı nesne (şablondan üretilir), kaynak miktarı ya da olay olabilir. Süre ve oran ayarlanır. Şarj istasyonu: girdi yok ya da sonsuz, çıktı yuvadaki pile miktar |
 | Algılayıcı / Etki / Üretici | alan / konfeti / atıcı | 5.5 (kısmen var) |
 | Koltuk | araç koltuğu | Oyuncuyu bir nesneye bağlar |
+| Ayna | boy aynası | Önündeki oyuncuyu gösterir (5.12). Odayı ve başka nesneleri göstermez |
 | Araç | uçan platform | Bileşik: gövde + koltuk + mekanizmalar + değer bağlantıları |
 
 **Kaynak ve tüketici:**
@@ -322,22 +325,27 @@ Oyuncu bugün kendini görmüyor, yalnızca kontrolcüler var. Beldeki sadak da 
 **Kurallar:**
 - **Ölçülen üç nokta:** kafa ve iki kontrolcü. Boyun, göğüs, bel ve ayaklar bunlardan tahmin edilir. Tahmin tek yerde yapılır; bugün düşme algılama ayakları, bel yuvaları kalçayı ayrı ayrı hesaplıyor, ikisi de buradan okuyacak.
 - **Kollar** omuzdan ele iki kemikli çözümle uzanır. **Bacaklar** yere basar, oyuncu uzaklaşınca adım atar, çömelince bükülür; koltukta oturur, tırmanırken ve düşerken sarkar. Ek paket kullanılmaz.
-- **Kafa** oyuncunun kendisine çizilmez, sadece ikizinde görünür.
-- **Ayna yerine ikiz:** gerçek ayna sahneyi iki kez çizdirir. Onun yerine bir çerçevenin arkasında aynı hareketleri yapan ikinci bir vücut durur.
+- **Kafa** oyuncunun kendisine çizilmez, sadece aynada görünür.
+- **Ayna:** gerçek ayna sahneyi iki kez çizdirir. Bizimki yalnızca oyuncuyu ikinci kez çizer: vücut, kafa, kontrolcüler, eldeki ve beldeki nesneler. Oda görünmez, arka plan düz renktir.
 - **Maliyet:** bütün vücut tek mesh ve tek malzeme, hedef 1–2 çizim. Vücudun çarpışması yoktur.
 - **Bel yuvaları** görünen kemere takılır. Gövdesiz vücutlarda yalnızca kemer çizilir.
-- **Seçim:** oyuncu vücudunu ve renklerini Hub'daki ikizin karşısında seçer, profilinde saklanır. Deneyim isterse belirli bir vücudu zorunlu kılar (ör. drone görevi). Ayarı olmayan eski dosyalar oyuncunun seçimini kullanır.
+- **Seçim:** oyuncu vücudunu ve renklerini Hub'daki aynanın karşısında seçer, profilinde saklanır. Deneyim isterse belirli bir vücudu zorunlu kılar (ör. drone görevi). Ayarı olmayan eski dosyalar oyuncunun seçimini kullanır.
 
 **1. adımda verilen kararlar:**
-- **Boy:** ayakta en çok durulan göz yüksekliğinden öğrenilir, uzuvlar buna oranlanır. Gözlüğü başın üstüne kaldırmak birkaç saniye içinde unutulur, çömelmek ve yere bakmak boyu değiştirmez. Kesin ölçü Faz 3c'de gelir.
-- **Gövde** boynun altında asılıdır. Başı eğmek onu oynatmaz; çömelince hem alçalır hem öne eğilir (en çok 40°).
-- **Yön:** gövde başı 15° geriden izler, önde tutulan eller göğsün yönünü belirler. Aşağı bakarken ve el kalçadayken dönmez, yoksa sadak elden kaçar.
+- **Boy ve kol ölçülür:** ilk açılışta "ayakta dur, kollarını yana aç" denir. Duruş kendiliğinden tanınır, 1,2 saniye kıpırdamadan durmak yeter, kontrolcüler titreşir. Göz yüksekliğinden boy, iki bilek arasından kol uzunluğu çıkar. Kolları boyuna göre fazla uzun çıkan biri oturuyor demektir; boyu o zaman kollarından hesaplanır.
+- **Elle ayar:** bilek panelinin son sayfası "Body Measures": Automatic, Height, Arm length. Alttaki "Measure me" ölçümü yeniden açar. Bunlar oyuncunundur: bu bilgisayarda saklanır, deneyime ve geri almaya karışmaz.
+- **Ölçülmediyse** (Skip ya da Automatic) boy, ayakta en çok durulan göz yüksekliğinden öğrenilir, uzuvlar buna oranlanır. Gözlüğü başın üstüne kaldırmak birkaç saniye içinde unutulur, çömelmek ve yere bakmak boyu değiştirmez. Gözleri 1,35 m'nin altında başlayan biri kısa değil, oturuyor sayılır.
+- **Gövde** boynun altında asılıdır. Başı eğmek onu oynatmaz; çömelince hem alçalır hem öne eğilir (en çok 40°). Birkaç saniye alçakta kalan oturuyor sayılır ve sırtı yeniden dikleşir.
+- **Otururken bel yuvaları** kemerden uyluğun üstüne, 27 cm öne kayar; kemere bakmak için boynu kırmak gerekmez. Ayağa kalkınca geri gelir.
+- **Yön, birlikte dönenden anlaşılır:** baş ve iki el birbirine göre sabit kalıp birlikte dönüyorsa (dönen sandalye, yerinde dönmek) gövde de aynı anda döner. Yalnız baş ya da yalnız eller dönerse dönmez.
+- **Kalan fark yavaş kapanır:** gövde başı 15° geriden izler. Önde tutulan eller göğsün yönünü belirler, iki yanda duran eller gövdeyi yerinde tutar. Aşağı bakarken ve el kalçadayken dönmez, yoksa sadak elden kaçar.
 - **Dirsek** ölçülmez, tahmin edilir: aşağı ve dışa sarkar, başparmağın ters yanında ve elin doğrultusunda durur. Bilinen on duruşta, bilek düzken gerçek yerinden en çok 12 cm sapar.
-- **Kol her zaman kontrolcüde biter.** Oyuncunun kolu uzunsa çizilen kol esner. Duvara takılan elde kol da duvarın dışında kalır.
-- **Eller eldivenlidir** ve kontrolcüyü tutar; kontrolcü ile düğmeleri görünür kalır.
-- **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır.
+- **Kol her zaman kontrolcüde biter.** Oyuncunun kolu uzunsa çizilen kol esner. Yalnız omuzdan 1,1 m'den uzaktaki kontrolcü bırakılmış sayılır ve kol yana sarkar. Bu sınır tahmin edilen boya bağlı değildir: öyleyken, oturan birinin tam uzattığı kol kayboluyordu. Duvara takılan elde kol da duvarın dışında kalır.
+- **Eller lego eli gibidir:** öne açık bir halka, ortasında kontrolcü. Kontrolcü ile düğmeleri görünür kalır. Aynadaki kafa da aynı dildedir.
+- **Gizlendiği yerler:** düzenleme modunda vücut hiç çizilmez, yapılan işin önüne geçmesin. Bilek paneli açıkken o kol çizilmez, yoksa ön kol düğmeleri kapatır; aynada durur.
+- **Ayna** (`mirror`) Hub'da ve müzededir, raftan her deneyime konabilir. Görüntü duvarın arkasında hesaplanır, derinliği camın üstüne indirilir; böylece duvar onu örtmez, önünde duran nesneler örter. Yalnız en yakın ayna, 6 m'ye kadar çizilir.
 - **Ayaklar** şimdilik boynun altındadır, düşme eskisi gibi çalışır. Basan gerçek ayaklar 2. adımda gelir.
-- **Maliyet:** 1 çizim, 1.747 köşe, kare başına bellek ayırmaz. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve ikiz aynı verinin ikinci çizimi olur.
+- **Maliyet:** 1 çizim, 2.685 köşe, kare başına bellek ayırmaz. Aynanın karşısında 26 çizim daha gelir (vücut 1, kalanı kontrolcülerin ve taşınanların parçaları); aynadan uzaklaşınca sıfırdır. Köşeleri kendi shader'ı taşır; böylece kollar, kontrolcünün çizimden hemen önceki son yerini yakalar ve aynadaki görüntü aynı verinin ikinci çizimi olur.
 
 ### 5.13 Gerçek eşya kalibrasyonu — Faz 3c
 
@@ -349,7 +357,7 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 |---|---|---|
 | Koltuk | Otur, karşıya bak, tetiğe bas. İstenirse iki kolçağın ucuna dokun | Koltuğun yeri ve yönü, oturma ve göz yüksekliği, kolçak yeri |
 | Masa | Ön kenarın sol ve sağ köşesine, sonra arka kenara dokun | Yer, yön, yükseklik, en ve derinlik |
-| Oyuncu | Ayakta dur, kollarını yana aç | Boy ve kol uzunluğu; karakter (5.12) de bunu kullanır |
+| Oyuncu | Ayakta dur, kollarını yana aç | Boy ve kol uzunluğu. **Faz 3b'de yapıldı** (5.12) |
 
 **Kurallar:**
 - **Ölçü oyuncunundur, dosyanın değil.** Bu bilgisayardaki profilde saklanır, `.vrb` içine girmez. Aynı deneyim her odada o odanın eşyasına uyar.
@@ -626,8 +634,8 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 
 Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür ve vücut seçimi onun panellerini kullanır. 1. adım bunlara bağlı değil, istenirse öne alınabilir.
 
-1. **Üst vücut (yapıldı, gözlük testi bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. Ayrıntılar 5.12'nin sonunda.
-2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da ikiz ve renk seçimi, deneyim ayarı.
+1. **Üst vücut (yapıldı, ikinci gözlük testi bekliyor):** ortak vücut tahmini, gövde, kemer ve kollar. Düşme algılama ve bel yuvaları bu tahmine geçti. İlk testin ardından T-poz ölçümü, elle ayar, lego eller ve ayna eklendi. Ayrıntılar 5.12'nin sonunda.
+2. **Bacaklar ve seçim:** bacaklar, beş insan vücudu, Hub'da aynanın yanında vücut ve renk seçimi, deneyim ayarı.
 3. **Drone:** çubukla sürülen araç vücut, küçük bir uçuş parkuru.
 4. **RC car:** yerde giden araç fiziği, oyuncunun küçülmesi, masa üstü pisti.
 

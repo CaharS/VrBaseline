@@ -11,5 +11,7 @@ namespace VrBaseline.Player
         RightUpperArm,
         RightForearm,
         RightHand,
+        // Only seen in a mirror.
+        Head,
     }
 }

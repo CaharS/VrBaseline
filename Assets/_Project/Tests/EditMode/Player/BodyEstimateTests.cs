@@ -21,7 +21,26 @@ namespace VrBaseline.Tests.Player
         static void Hold(BodyEstimate body, Vector3 head, Quaternion turn, float seconds, Vector3? left = null, Vector3? right = null)
         {
             for (float t = 0f; t < seconds; t += Frame)
-                body.Move(head, turn, left ?? LeftDown, right ?? RightDown, Frame);
+                body.Move(head, turn, left ?? LeftDown, Quaternion.identity, right ?? RightDown, Quaternion.identity, false, Frame);
+        }
+
+        // Head and hands keep their places to each other while the chair under them turns, a little shaky as always.
+        // Returns how far the body lagged behind at most.
+        static float Swivel(BodyEstimate body, Quaternion look, Vector3 left, Vector3 right, float speed, float seconds)
+        {
+            var shake = new System.Random(3);
+            float Shake() => ((float)shake.NextDouble() - 0.5f) * 0.001f;
+            Vector3 eyes = EyesOn(new Vector3(0f, 1.26f, 0f), look);
+            Hold(body, eyes, look, 0.5f, left, right);
+            float worst = 0f;
+            float start = Yaw(body);
+            for (float t = 0f; t < seconds; t += Frame)
+            {
+                Quaternion chair = Quaternion.Euler(0f, speed * t, 0f);
+                body.Move(chair * eyes, chair * look, chair * left + new Vector3(Shake(), Shake(), Shake()), chair, chair * right + new Vector3(Shake(), Shake(), Shake()), chair, false, Frame);
+                worst = Mathf.Max(worst, Mathf.Abs(Mathf.DeltaAngle(start + speed * t, Yaw(body))));
+            }
+            return worst;
         }
 
         static BodyEstimate Standing(float eyes = 1.6f)
@@ -78,8 +97,44 @@ namespace VrBaseline.Tests.Player
             BodyEstimate body = Standing();
             Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, 14f, 0f), 2f);
             Assert.AreEqual(0f, Yaw(body), 0.5f);
+            // Nobody turns the head this far: the hands hang still by accident.
             Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, 90f, 0f), 2f);
-            Assert.AreEqual(75f, Yaw(body), 2f);
+            Assert.That(Yaw(body), Is.InRange(50f, 76f));
+        }
+
+        [TestCase(0f, 60f)]
+        [TestCase(0f, 150f)]
+        [TestCase(60f, 90f)]
+        [TestCase(30f, -120f)]
+        public void OnASwivelChairTheBodyTurnsAlong(float pitch, float speed)
+        {
+            Quaternion look = Quaternion.Euler(pitch, 0f, 0f);
+            Assert.Less(Swivel(Standing(), look, new Vector3(-0.2f, 1.05f, 0.35f), new Vector3(0.2f, 1.1f, 0.35f), speed, 1.5f), Mathf.Abs(speed) * 0.1f, "hands in front");
+            Assert.Less(Swivel(Standing(), look, LeftDown, RightDown, speed, 1.5f), Mathf.Abs(speed) * 0.1f, "hands down");
+            Assert.Less(Swivel(Standing(), look, LeftDown, new Vector3(0.15f, 1.35f, 0.6f), speed, 1.5f), Mathf.Abs(speed) * 0.1f, "aiming with one hand");
+        }
+
+        [Test]
+        public void HeadOrHandsAloneDoNotTurnTheBodyAtOnce()
+        {
+            BodyEstimate body = Standing();
+            for (float t = 0f; t < 0.3f; t += Frame)
+            {
+                Quaternion turn = Quaternion.Euler(0f, 100f * t, 0f);
+                body.Move(new Vector3(0f, 1.6f, 0f), Quaternion.identity, turn * LeftDown, turn, turn * RightDown, turn, false, Frame);
+            }
+            Assert.AreEqual(0f, Yaw(body), 6f, "hands");
+            body = Standing();
+            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, 30f, 0f), 0.1f);
+            Assert.AreEqual(0f, Yaw(body), 5f, "head");
+        }
+
+        [Test]
+        public void HangingHandsHoldTheBodyWhileTheHeadLooksAside()
+        {
+            BodyEstimate body = Standing();
+            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.Euler(0f, 50f, 0f), 3f);
+            Assert.Less(Yaw(body), 25f);
         }
 
         [Test]
@@ -97,6 +152,43 @@ namespace VrBaseline.Tests.Player
             Quaternion down = Quaternion.Euler(50f, 45f, 0f);
             Hold(body, EyesOn(body.Neck - new Vector3(0f, 0.1f, 0f), down), down, 2f, null, new Vector3(0.3f, 0.95f, 0f));
             Assert.AreEqual(0f, Yaw(body), 0.5f);
+        }
+
+        [Test]
+        public void SittingStraightensTheBackAndStandingUpEndsIt()
+        {
+            BodyEstimate body = Standing();
+            Assert.AreEqual(0f, body.Sitting, 0.01f);
+            Hold(body, new Vector3(0f, 1.18f, 0f), Quaternion.identity, 0.3f);
+            Assert.Greater(Quaternion.Angle(body.ChestTurn, body.Facing), 15f, "on the way down it bends");
+            Hold(body, new Vector3(0f, 1.18f, 0f), Quaternion.identity, 15f);
+            Assert.Less(Quaternion.Angle(body.ChestTurn, body.Facing), 2f);
+            Assert.AreEqual(1f, body.Sitting, 0.05f);
+            Assert.AreEqual(1.6f, body.StandingEyes, 0.01f);
+            Hold(body, new Vector3(0f, 1.6f, 0f), Quaternion.identity, 1.5f);
+            Assert.AreEqual(0f, body.Sitting, 0.01f);
+        }
+
+        [Test]
+        public void WhoeverStartsOnAChairIsNotShort()
+        {
+            BodyEstimate body = Standing(1.18f);
+            Assert.AreEqual(BodyEstimate.UsualEyes, body.StandingEyes);
+            Hold(body, new Vector3(0f, 1.7f, 0f), Quaternion.identity, 20f);
+            Assert.AreEqual(1.7f, body.StandingEyes, 0.01f);
+        }
+
+        [Test]
+        public void AMeasuredSizeStaysAsItIs()
+        {
+            BodyEstimate body = Standing();
+            body.SetSize(1.72f, 0.6f);
+            Hold(body, new Vector3(0f, 1.8f, 0f), Quaternion.identity, 20f);
+            Assert.AreEqual(1.72f, body.StandingEyes);
+            Assert.AreEqual(0.6f, body.ArmLength);
+            body.ForgetSize();
+            Hold(body, new Vector3(0f, 1.8f, 0f), Quaternion.identity, 0.1f);
+            Assert.AreEqual(1.8f, body.StandingEyes, 0.001f);
         }
 
         [Test]

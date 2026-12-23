@@ -1,6 +1,6 @@
 using System;
 
-namespace VrBaseline.Behaviours.Catalog
+namespace VrBaseline.Core
 {
     // How much one press of + or - changes a number, where its size says nothing about that.
     [AttributeUsage(AttributeTargets.Field)]

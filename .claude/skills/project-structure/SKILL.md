@@ -20,7 +20,8 @@ Assets/
 │  │  ├─ Core/                    always-on platform: rig bootstrap, input, fade/comfort, haptics,
 │  │  │                           spatial audio, reset/respawn, in-headset debug overlay, platform checks
 │  │  ├─ Player/                  locomotion, turning, stance, hand modes, grab, throw, weight,
-│  │  │                           two-hand grab, physical body parts (head, hands), the visible body
+│  │  │                           two-hand grab, physical body parts (head, hands), the visible body,
+│  │  │                           its measuring and its mirror image
 │  │  ├─ Experiences/             experience data model, JSON serialization + versioning, loader/unloader,
 │  │  │                           experience settings, edit/play mode + snapshot, package format, Hub
 │  │  ├─ Behaviours/              catalog + every behaviour a user can attach to an object
