@@ -158,6 +158,22 @@ namespace VrBaseline.Experiences
             Commit(label, new List<EditChange> { new EditChange(EditTarget.Object, id, before, _resolver.Reduce(data)) });
         }
 
+        // Puts objects somewhere else, all at once.
+        public void Place(string label, IReadOnlyDictionary<string, Pose> poses)
+        {
+            var changes = new List<EditChange>(poses.Count);
+            foreach (KeyValuePair<string, Pose> entry in poses)
+            {
+                ObjectData data = Read(entry.Key);
+                JObject before = _resolver.Reduce(data);
+                data.position = RoundPosition(entry.Value.position);
+                data.Turn(entry.Value.rotation);
+                data.rotation = RoundRotation(data.rotation);
+                changes.Add(new EditChange(EditTarget.Object, entry.Key, before, _resolver.Reduce(data)));
+            }
+            Commit(label, changes);
+        }
+
         public void ChangeSettings(string label, Action<ExperienceSettings> edit) =>
             ChangeWhole(EditTarget.Settings, label, Data.settings, edit);
 
@@ -174,6 +190,14 @@ namespace VrBaseline.Experiences
             _group ??= new Step { Label = label };
             _groupDepth++;
             return new GroupScope(this);
+        }
+
+        // Like Group, but adds to the last step: what follows from an edit by itself is undone with it.
+        public IDisposable GroupWithLast(string label)
+        {
+            if (_group == null && _done.Count > 0)
+                _group = TakeLast(_done);
+            return Group(label);
         }
 
         public bool Undo()

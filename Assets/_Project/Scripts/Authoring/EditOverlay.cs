@@ -11,6 +11,9 @@ namespace VrBaseline.Authoring
     {
         const float LineWidth = 0.0018f;
         const float HandleSize = 0.011f;
+        const int StartCorners = 24;
+        const float StartRadius = 0.35f;
+        const float StartHeight = 1.7f;
 
         static readonly int[] s_Edges = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7 };
         // Outward faces of a box with corners numbered as in ObjectBounds.Corner.
@@ -61,6 +64,26 @@ namespace VrBaseline.Authoring
                 _corners[i] = toWorld.MultiplyPoint3x4(ObjectBounds.Corner(bounds, i));
             for (int i = 0; i < s_Edges.Length; i += 2)
                 AddLine(_corners[s_Edges[i]], _corners[s_Edges[i + 1]], color);
+        }
+
+        // Where the player starts: a ring to stand in, an arrow in the direction they look, and their height.
+        public void AddStart(Vector3 position, float facing, Color32 color)
+        {
+            Quaternion turn = Quaternion.Euler(0f, facing, 0f);
+            // Just above the ground, or it would flicker.
+            position.y += 0.01f;
+            Vector3 last = position + turn * new Vector3(0f, 0f, StartRadius);
+            for (int i = 1; i <= StartCorners; i++)
+            {
+                Vector3 next = position + turn * Quaternion.Euler(0f, i * 360f / StartCorners, 0f) * new Vector3(0f, 0f, StartRadius);
+                AddLine(last, next, color);
+                last = next;
+            }
+            Vector3 tip = position + turn * new Vector3(0f, 0f, StartRadius * 2.2f);
+            AddLine(position, tip, color);
+            AddLine(tip, position + turn * new Vector3(-0.15f, 0f, StartRadius * 1.6f), color);
+            AddLine(tip, position + turn * new Vector3(0.15f, 0f, StartRadius * 1.6f), color);
+            AddLine(position, position + Vector3.up * StartHeight, color);
         }
 
         public void AddHandle(Vector3 position, Quaternion rotation, float size, Color32 color)

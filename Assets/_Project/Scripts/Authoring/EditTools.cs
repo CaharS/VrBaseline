@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
 using VrBaseline.Player;
@@ -30,6 +31,7 @@ namespace VrBaseline.Authoring
         static readonly Color32 s_LargeTargetColor = new Color32(255, 255, 255, 60);
         static readonly Color32 s_SelectedColor = PanelUi.AccentColor;
         static readonly Color32 s_HandleColor = new Color32(235, 238, 242, 255);
+        static readonly Color32 s_StartColor = new Color32(90, 220, 130, 255);
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] ExperienceLoader _loader;
@@ -44,6 +46,7 @@ namespace VrBaseline.Authoring
 
         readonly Collider[] _touched = new Collider[32];
         EditOverlay _overlay;
+        EditPhysics _physics;
         ExperienceDocument _document;
 
         ExperienceObject _selected;
@@ -66,6 +69,8 @@ namespace VrBaseline.Authoring
         // The selection, the last step or the snapping is different now.
         public event Action Changed;
 
+        // Loose things fall and get pushed.
+        public bool HasPhysics => _physics != null && _physics.IsOn;
         public bool Snaps { get; private set; } = true;
         public float SnapStep => EditSnap.StepFor(_navigation.ViewScale);
         public bool HasSelection => _selected != null;
@@ -88,20 +93,23 @@ namespace VrBaseline.Authoring
 
         float Step => Snaps ? SnapStep : 0f;
 
+        void Awake() => _physics = new EditPhysics(_loader);
+
         void OnEnable()
         {
             _overlay = new EditOverlay(_overlayMaterial);
             // Whatever is held down now was pressed in the game.
             _left.Read();
             _right.Read();
-            _navigation.Changing += Finish;
+            _navigation.Changing += LetGo;
             Restart();
         }
 
         void OnDisable()
         {
-            _navigation.Changing -= Finish;
+            _navigation.Changing -= LetGo;
             Forget();
+            _physics.Close();
             _document.Changed -= OnDocumentChanged;
             _document = null;
             _overlay.Dispose();
@@ -121,6 +129,7 @@ namespace VrBaseline.Authoring
                 _document.Changed -= OnDocumentChanged;
             _document = _session.Document;
             _document.Changed += OnDocumentChanged;
+            _physics.Open(_document);
             Hint = "";
             Changed?.Invoke();
         }
@@ -151,13 +160,18 @@ namespace VrBaseline.Authoring
             Press(_left, _right);
             Press(_right, _left);
             _rig.SetTakenSticks(_drag != null && _lead == _left, _drag != null && _lead == _right);
+            _physics.Watch();
         }
+
+        void FixedUpdate() => _physics.Push();
 
         void LateUpdate()
         {
             float scale = _navigation.ViewScale;
             Vector3 eye = _head.position;
             _overlay.Begin(eye);
+            SpawnData start = _document.Data.spawn;
+            _overlay.AddStart(start.position, start.facing, s_StartColor);
             if (_drag == null && _stretch == null)
             {
                 AddTarget(_left);
@@ -339,13 +353,24 @@ namespace VrBaseline.Authoring
 
         void StartDrag(EditHand hand, ExperienceObject carried)
         {
+            carried = Catch(carried);
             if (carried != _selected)
                 Select(carried);
             Transform target = _selected.transform;
             _drag = new ObjectDrag(new Pose(target.position, target.rotation), _bounds, hand.Pose, hand.Distance);
             _lead = hand;
+            _physics.Hold(_selected);
             ShowDrag(Longest(_bounds.size));
             hand.Buzz(0.3f);
+        }
+
+        // What fell until now belongs to the last step and not to the one that starts. Writing that down rebuilds
+        // whatever moved, so this returns the object that is there now.
+        ExperienceObject Catch(ExperienceObject target)
+        {
+            string id = target.Id;
+            _physics.WriteDown();
+            return _loader.Objects[id];
         }
 
         void Join(EditHand hand)
@@ -361,9 +386,11 @@ namespace VrBaseline.Authoring
 
         void StartStretch(EditHand hand)
         {
+            Catch(_selected);
             Transform target = _selected.transform;
             _stretch = new ObjectStretch(new Pose(target.position, target.rotation), _bounds, _selected.Data, hand.Handle);
             _lead = hand;
+            _physics.Hold(_selected);
             _stretchesByTouch = hand.Touches;
             _pullStart = 0f;
             TryPull(out _pullStart);
@@ -383,7 +410,7 @@ namespace VrBaseline.Authoring
             else if (_lead.TriggerHeld)
                 Stretch();
             else
-                Finish();
+                LetGo();
         }
 
         void Carry(float scale)
@@ -401,7 +428,7 @@ namespace VrBaseline.Authoring
             }
             if (!_lead.GripHeld)
             {
-                Finish();
+                LetGo();
                 return;
             }
 
@@ -453,8 +480,15 @@ namespace VrBaseline.Authoring
             return true;
         }
 
-        // Writes what the hands did as one step. Does nothing when they hold nothing.
+        // Everything stops, and the document says where it is.
         public void Finish()
+        {
+            LetGo();
+            _physics.Rest();
+        }
+
+        // Writes what the hands did as one step. Does nothing when they hold nothing.
+        void LetGo()
         {
             Release(_left);
             Release(_right);
@@ -474,14 +508,12 @@ namespace VrBaseline.Authoring
             Vector3 position = target.localPosition;
             Quaternion rotation = target.localRotation;
             float factor = target.localScale.x;
-            // The angles are only written anew when they are different: many angles mean the same rotation.
             bool turned = drag != null && Quaternion.Angle(drag.Start.rotation, target.rotation) > 0.02f;
             bool resized = factor != 1f || stretch != null && stretch.IsSingle;
             _document.Change(_selectedId, (resized ? "Resize " : turned ? "Turn " : "Move ") + SelectedName, data =>
             {
                 data.position = position;
-                if (turned)
-                    data.rotation = rotation.eulerAngles;
+                data.Turn(rotation);
                 if (stretch != null && stretch.IsSingle)
                     data.size = Rounded(stretch.Size);
                 else if (factor != 1f)
@@ -491,6 +523,7 @@ namespace VrBaseline.Authoring
 
         void Drop()
         {
+            _physics.Release();
             _drag = null;
             _stretch = null;
             _lead = null;
@@ -510,18 +543,40 @@ namespace VrBaseline.Authoring
         {
             Finish();
             _document.Undo();
+            _physics.Sleep();
         }
 
         public void Redo()
         {
             Finish();
             _document.Redo();
+            _physics.Sleep();
         }
 
         public void ToggleSnap()
         {
             Snaps = !Snaps;
             Changed?.Invoke();
+        }
+
+        public void TogglePhysics()
+        {
+            LetGo();
+            _physics.Switch(!_physics.IsOn);
+            Say(_physics.IsOn && !ObjectRules.Simulate ? "This experience keeps objects still (see its settings)" : "");
+        }
+
+        // The game starts where the player is now, or in the model where they look, and in that direction.
+        public void MoveStart()
+        {
+            LetGo();
+            if (!_navigation.TryFindPlace(out Vector3 place))
+            {
+                Say("There is no ground here to start on");
+                return;
+            }
+            float facing = Mathf.Repeat(EditSnap.Angle(_head.eulerAngles.y, Snaps), 360f);
+            _document.ChangeSpawn("Move start", start => start.MoveTo(place, facing));
         }
 
         // Beside the original as the player sees it, where nothing is in the way: things that overlap would be
@@ -554,7 +609,8 @@ namespace VrBaseline.Authoring
 
         public void Delete()
         {
-            Finish();
+            LetGo();
+            _physics.WriteDown();
             if (_selected != null)
                 _document.Delete(new[] { _selectedId });
         }
@@ -562,7 +618,8 @@ namespace VrBaseline.Authoring
         // The copy appears to the right of the original and is selected.
         public void Copy()
         {
-            Finish();
+            LetGo();
+            _physics.WriteDown();
             if (_selected == null)
                 return;
             Vector3 offset = CopyOffset();
@@ -594,6 +651,7 @@ namespace VrBaseline.Authoring
                 Select(current);
             else
                 Say("");
+            _physics.OnDocumentChanged(changes);
         }
 
         // ---- Drawing

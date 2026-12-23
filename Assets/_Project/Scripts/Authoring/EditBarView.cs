@@ -24,8 +24,10 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _size;
         readonly TextMeshProUGUI _hint;
         readonly TextMeshProUGUI _snapLabel;
+        readonly TextMeshProUGUI _physicsLabel;
         readonly Button[] _modes = new Button[s_ModeNames.Length];
         readonly Button _snap;
+        readonly Button _physics;
         readonly Button _undo;
         readonly Button _redo;
         readonly Button _copy;
@@ -33,9 +35,9 @@ namespace VrBaseline.Authoring
         Vector3 _shownSize = -Vector3.one;
 
         public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, Action<TravelMode> onMode, Action onSnap,
-            Action onUndo, Action onRedo, Action onCopy, Action onDelete, Action onPlay)
+            Action onUndo, Action onRedo, Action onCopy, Action onDelete, Action onPhysics, Action onStart, Action onPlay)
         {
-            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Padding * 2f + RowHeight * 4f + Gap * 3f), metersPerUnit, eventCamera);
+            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Padding * 2f + RowHeight * 5f + Gap * 4f), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
 
             float y = Padding;
@@ -61,10 +63,17 @@ namespace VrBaseline.Authoring
             _delete = PanelUi.CreateButton(canvas, "Delete", "Delete", Cell(3, y), FontSize, () => onDelete());
 
             y += RowHeight + Gap;
-            _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding + 4f, y, Cell(3, y).x - Padding - 8f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineLeft);
+            _physics = PanelUi.CreateButton(canvas, "Physics", "", Cell(0, y), FontSize, () => onPhysics());
+            _physicsLabel = _physics.GetComponentInChildren<TextMeshProUGUI>();
+            PanelUi.CreateButton(canvas, "Start here", "Start here", Cell(1, y), FontSize, () => onStart());
+            Rect play = Cell(2, y);
+            play.xMax = Cell(3, y).xMax;
+            PanelUi.CreateButton(canvas, "Play", "Play", play, FontSize, () => onPlay());
+
+            y += RowHeight + Gap;
+            _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding + 4f, y, Width - Padding * 2f - 8f, RowHeight), SmallFontSize, TextAlignmentOptions.MidlineLeft);
             _hint.color = PanelUi.DimTextColor;
             _hint.textWrappingMode = TextWrappingModes.Normal;
-            PanelUi.CreateButton(canvas, "Play", "Play", Cell(3, y), FontSize, () => onPlay());
         }
 
         public GameObject Root { get; }
@@ -79,6 +88,12 @@ namespace VrBaseline.Authoring
         {
             _snapLabel.text = !on ? "Snap off" : step < 1f ? $"Snap {step * 100f:0} cm" : $"Snap {step:0.#} m";
             PanelUi.SetColor(_snap, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
+        }
+
+        public void ShowPhysics(bool on)
+        {
+            _physicsLabel.text = on ? "Physics on" : "Physics off";
+            PanelUi.SetColor(_physics, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
         }
 
         public void ShowSelection(string name)

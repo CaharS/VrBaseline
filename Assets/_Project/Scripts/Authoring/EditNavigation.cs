@@ -80,10 +80,14 @@ namespace VrBaseline.Authoring
                     _fader.FadeTo(0f, FadeIn);
             }
             _holds.Clear();
+            TravelMode last = Mode;
             if (_originTransform.localScale.x != 1f)
                 Land();
             Apply(TravelMode.Walk);
             _rig.SetTravel(TravelMode.Play);
+            // The game goes on where the player was, but on the ground.
+            if (last != TravelMode.Walk && !_session.InHub)
+                StandOnGround();
         }
 
         void Update()
@@ -181,13 +185,26 @@ namespace VrBaseline.Authoring
             Physics.SyncTransforms();
         }
 
-        // Back to life size, at the place in the model the player was looking down on.
+        // The place on the ground the player is at, or looks down on in the model. False when there is no ground.
+        public bool TryFindPlace(out Vector3 place)
+        {
+            Vector3 head = _head.position;
+            place = Mode == TravelMode.Miniature ? ModelView.Focus(head, _head.forward, ViewScale) : head;
+            if (Mode == TravelMode.Walk)
+            {
+                place.y = _originTransform.position.y;
+                return true;
+            }
+            bool found = TryFindGround(new Vector3(place.x, head.y, place.z), out float ground);
+            if (found)
+                place.y = ground;
+            return found;
+        }
+
+        // Back to life size.
         void Land()
         {
-            Vector3 focus = ModelView.Focus(_head.position, _head.forward, ViewScale);
-            var above = new Vector3(focus.x, _head.position.y, focus.z);
-            if (TryFindGround(above, out float ground))
-                focus.y = ground;
+            TryFindPlace(out Vector3 focus);
             Vector3 head = _originTransform.InverseTransformPoint(_head.position);
             head.y = 0f;
             _originTransform.localScale = Vector3.one;

@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte denendi ve kabul edildi. Testte istenen iki değişiklik (iki elle tutulan noktaların sabit kalması, panellerin sağ ya da sol elde durması) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
+> Durum: Faz 0, 1, 1b ve 2 gözlükte kabul edildi. Faz 3'ün 1. adımı (komut katmanı) Mac'te tamam, 2. adımı (gözlükte el araçları) gözlükte kabul edildi. Sonradan istenen dört ek (edit'te fizik anahtarı, değiştirilebilen başlangıç noktası, oynamanın kalınan yerden başlaması, tırmanırken iki elle dönme) Mac'te tamam, **gözlükte henüz denenmedi**. Sıradaki: Faz 3 adım 3 (paneller ve kaydetme). Sonraki yeni aşamalar: Faz 3b karakter (5.12), Faz 3c gerçek eşya kalibrasyonu (5.13).
 > Son güncelleme: 2026-12-23
 
 ## 1. Amaç
@@ -164,7 +164,8 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
 
 - Sağ B 1 saniye basılı tutulunca edit ile oynama arasında geçilir (sol Y'deki reset ile simetrik).
 - **Kaynak veridir, sahne değil.** Düzenleme deneyimin verisini değiştirir. Oynama her seferinde bu veriden kurulur ve oynarken olanlar veriye asla yazılmaz.
-- Edit mode'da fizik ve kurallar durur, nesneler havada kalabilir.
+- Edit mode'da kurallar durur. Fizik de baştan kapalıdır, nesneler havada kalabilir; istenirse çubuktan açılır ("Physics") ve ağırlığı olan nesneler düşer, itilir.
+- **Başlangıç noktası** deneyimin parçasıdır ve edit mode'da değiştirilir ("Start here").
 - **Üç gezinme modu, aralarında tek tuşla geçilir:**
   - **Walk:** oyundaki hareketin aynısı.
   - **Fly:** serbest uçuş.
@@ -255,6 +256,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
 - **Tüketici:** hangi türü kullandığı ve ne kadar harcadığı (kullanım başına ya da çalışırken saniye başına). Kaynağı kendi yuvasındaki nesneden ya da dahili kaynağından alır. Yetmezse çalışmaz.
 
 **Tırmanma:**
+- **İki elle dönme:** iki el de tutunurken eller birbirinin etrafında çevrilince gövde döner, tutulan yer sabit kalır. Eller yatayda en az 10 cm ayrı olmalı ve ilk 3° sayılmaz; böylece merdivende yukarı çekilirken görüntü sallanmaz. Koltukta çalışmaz, çubukla dönmeyi etkilemez.
 - Casual bir simülasyon seviyesinde. Bırakınca el hızıyla kendini fırlatmak yok. Yerçekimi açıksa oyuncu düşer ve `FallDetector` devreye girer.
 - **Yorgunluk** (`climbFatigue`, açılır/kapanır):
   - Ele düşen yük = oyuncunun ağırlığı (ve taşıdıkları) / tutan el sayısı. Ayaklar zemindeyse yük yok.
@@ -498,7 +500,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 
 1. **Komut katmanı:** ekle, sil, değiştir, geri al / yinele; tek nesneyi yeniden kurma; oynama ile edit arasında geçiş. **Mac'te tamam**, kararlar aşağıda.
 2. **El araçları:** Walk / Fly / Miniature, seçme, taşıma, döndürme, boyutlandırma, yapışma, kopyalama, silme. **Gözlükte kabul edildi**, kararlar aşağıda.
-3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma.
+3. **Paneller:** özellik paneli ve eksik alan türleri, katalogdan davranış ekleme, nesne paleti, VR klavyesi, kaydet / farklı kaydet, yeniden adlandırma. **Çoklu seçim** de burada: birkaç nesneyi birlikte taşıma, döndürme, büyütüp küçültme, kopyalama ve silme, tek geri alma adımı olarak.
 4. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
    - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
@@ -507,7 +509,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Belge:** açık deneyim `ExperienceDocument`'tır. Bütün düzenlemeler (nesne, bağlantı, deneyim ayarı, başlangıç noktası, ortam) buradan geçer ve önceki / sonraki hâliyle bir adım olur. Son 200 adım geri alınabilir. Bir sürükleme ya da çoklu işlem `Group` ile tek adım olur.
 - **Tek kaynak belge:** oynama da edit de belgeden kurulur, sahneden veri okunmaz. Restart kaydedilmemiş düzenlemeleri korur, geri alma geçmişi oynayıp dönünce de durur.
 - **Edit'te nesneler** sadece görünüş ve collider taşır. Davranış, fizik ve bağlantı yoktur; yalnızca görünüşü belirleyenler (`IEditVisual`: yazı, lamba) kurulur. Katı olmayan şekillere, seçilebilsinler diye tetik collider eklenir. Durağan nesneler birleştirilmez.
-- **Geçiş:** edit oyuncunun durduğu yerde başlar, oynama hep başlangıç noktasından. Koltuk kaybolursa oyuncu yanında ayağa kalkar (yoksa zeminin altına düşüyordu).
+- **Geçiş:** edit de oynama da oyuncunun durduğu yerde başlar (Fly'dan ve Model'den gerçek boyda zemine inerek; altında zemin yoksa başlangıç noktasında). Hub'dan açmak, Restart ve sol Y'yi basılı tutmak başlangıç noktasına götürür. Koltuk kaybolursa oyuncu yanında ayağa kalkar (yoksa zeminin altına düşüyordu).
 - **Bilek paneli:** oynarken ayar değiştirmek denemedir, dosyaya geçmez. Edit'te geri alınabilir bir adımdır.
 - **Silinen nesnenin** bağlantıları da silinir, geri alınca birlikte döner. Kopyalanan nesneler arasındaki bağlantılar da kopyalanır.
 - **Ölçüm:** müzede (158 nesne) tek değişiklik yaklaşık 1,4 ms, Mac'te.
@@ -518,12 +520,13 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 |---|---|
 | Sağ B, 1 sn basılı | Oynama ↔ edit. Bilek panelinde "Edit", düzenleme çubuğunda "Play" düğmesi de var. Hub'da çalışmaz |
 | Sağ A | Sıradaki gezinme modu: Walk → Fly → Model |
+| Sol Y, 1 sn basılı | Başlangıç noktasına döner, oynarken de düzenlerken de |
 | Tetik | Işınla ya da dokunarak seçer, tekrar basınca bırakır. Seçili nesnenin kenarındaki küpleri çeker |
 | Grip | Taşır, yakından ya da ışınla. Model'de boşluğu tutar: tek el kaydırır, iki el çevirir ve büyütür |
 | Taşırken çubuk | Yukarı / aşağı uzaklaştırır, sağ / sol çevirir. O sırada oyuncu yürümez ve dönmez |
 | Taşırken öbür elin grip'i | Çevirme ve boyutlandırma birlikte: iki el de tuttuğu noktayı tutmaya devam eder |
 
-- **Düzenleme çubuğu** panelleri taşıyan kumandanın üstünde: Walk / Fly / Model, Snap, Undo / Redo / Copy / Delete, seçili nesnenin adı ve ölçüsü, son adım ya da ipucu, Play.
+- **Düzenleme çubuğu** panelleri taşıyan kumandanın üstünde: Walk / Fly / Model, Snap, Undo / Redo / Copy / Delete, Physics, Start here, seçili nesnenin adı ve ölçüsü, son adım ya da ipucu, Play.
 - **Yapışma** baştan açık: 5 cm ve 15°, oyuncu büyüdükçe kabalaşır (Model'de 25 cm). Yükseklik, nesnenin en alt noktasına göre yapışır, nesne zemine oturur. Dokunulmayan eksen ve küçük bilek eğimi korunur; uzaktaki nesnede eşik mesafeyle büyür.
 - **Boyutlandırma:** küp tek kenarı çeker, karşı kenar yerinde kalır. Tek parça şekiller tek eksende, çok parçalılar bütün olarak büyür; menzil, buton yolu, tutma noktası gibi ölçüler de birlikte ölçeklenir (`IScaledSettings`). İki elle tutunca nesne ellerde birebir kalır, ışınla tutulan nokta da öyle. Yapışma açıksa çizgili kutu nereye oturacağını gösterir, el bırakınca oraya oturur.
 - **Büyük nesneler** (3 m'den uzun: zemin, duvar) yanlışlıkla taşınmasın diye önce seçilmeli. Model'de de gerçek boya bakılır: orada eller hep bir zemine ya da duvara dönüktür ve grip'in maketi tutması gerekir.
@@ -531,7 +534,7 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **Kopya**, boş olan ilk yana konur. Üst üste binen iki fizik nesnesi oynama başlayınca birbirini fırlatıyordu.
 - **Model** oyuncuyu 10 kat büyütür (1,5–100 arası), sis kapanır. Çıkınca oyuncu baktığı yere gerçek boyda iner.
 - **Edit'te görünmeyenler** (alan sensörü, üretici, sadece yazı) seçilebilsin diye yarı saydam işaret ya da dokunma alanı alır.
-- **Çoklu seçim** adım 3'e kaldı; belge katmanı hazır.
+- **Çoklu seçim** adım 3'e kaldı; belge katmanı hazır (`Duplicate`, `Delete` ve `Place` birden çok nesneyi tek adımda işler).
 - **Mac'te ölçülen** (müzede, sahte kumandalarla): yukarıdaki her işlem, geri alma, bilek ve çubuk düğmeleri, Hub'da B'nin etkisiz olması. Düzenlerken araçlar kare başına bellek ayırmıyor.
 
 **Dördüncü gözlük testi (2026-12-23), el araçları:** uçma hızı, FPS, çubuğun yeri ve okunurluğu, Play'e dönünce tutma kabul edildi. Uzaktaki nesnenin titremesi sorun değil, yapışma yetiyor. İstenen ve yapılanlar:
@@ -539,7 +542,16 @@ Kabul edilenler: 72 FPS, Hub ve yazıların okunurluğu, Restart / Back to Hub, 
 - **İki elle boyutlandırma** nesnenin merkezine göre değil, tutulan iki noktaya göre. Eskiden uzaktaki nesne kendi merkezinden, yakındaki yukarı doğru büyüyordu. Mac'te ölçülen: yakından ve 2,2 m'den ışınla, tutulan noktalar 0 mm kayıyor.
 - **Paneller** sağ ya da sol elde.
 
+**Beşinci gözlük testi (2026-12-23):** iki elle boyutlandırma ve kutuya oturma, sağ eldeki paneller, Model'de duvarı ya da zemini gösterirken grip'in maketi tutması kabul edildi. İstenen ekler, Mac'te tamam:
+
+- **Fizik anahtarı** (`EditPhysics`): baştan kapalı. Açılınca oynarken ağırlığı olan nesneler (tutulabilen ve itilebilenler; araçlar ve mekanizmalar hariç) düşer, eldeki nesne yoluna çıkanı iter, taşınan masanın üstündekiler birlikte gelir. Kaynak yine belgedir: nesne durunca yeni yeri, onu düşüren adıma eklenir. Bu yüzden tek geri alma hem taşımayı hem düşmeyi geri alır, ve geri alınan nesne bir şey ona dokunana kadar havada da olsa yerinde durur. Dünyanın dışına düşen nesne bırakıldığı yere döner. Deneyim ayarındaki nesne fiziği ve yerçekimi burada da geçerlidir.
+- **Oyuncunun yerçekimi** ayrı bir anahtar istemiyor: Walk'ta var, Fly'da yok.
+- **Başlangıç noktası:** "Start here" oyuncunun durduğu yeri ve baktığı yönü başlangıç yapar (yapışma açıksa yön 15°'lik adımlarla; Model'de bakılan yer). Düzenlerken yerde yeşil halka, yön oku ve boy çizgisi görünür. Geri alınabilir bir adımdır. Zemini olmayan yer kabul edilmez.
+- **Oynama** kalınan yerden başlar, **tırmanırken** iki elle dönülür (5.9, "Tırmanma").
+- **Mac'te ölçülen:** merdivende eller 45° çevrilince gövde 42° dönüyor, son tutan el 0 mm, öbürü en çok 19 mm kayıyor. Fizik açıkken de araçlar kare başına bellek ayırmıyor.
+
 **Sonraki adımlara kalanlar:**
+- Yuvalar edit'te çalışmaz: fizik açıkken bir yuvanın içine havada bırakılan nesne düşer. Yuvaya yerleştirirken fizik kapalı olmalı.
 - Yuvanın ya da üreticinin oynarken oluşturduğu içerik edit'te görünmez.
 - Adım 3: kaydederken kullanılan kişisel şablonlar dosyaya eklenir. Kaydedilmemiş değişiklikle Hub'a dönerken sorulur; şu an sorulmadan kaybolur.
 

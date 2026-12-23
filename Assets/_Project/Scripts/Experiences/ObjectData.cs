@@ -31,6 +31,13 @@ namespace VrBaseline.Experiences
         public Dictionary<string, ObjectData> children = new Dictionary<string, ObjectData>();
         public Dictionary<string, LinkData> links = new Dictionary<string, LinkData>();
 
+        // Many angles mean the same rotation, so they are only written anew when it is a different one.
+        public void Turn(Quaternion to)
+        {
+            if (Quaternion.Angle(Quaternion.Euler(rotation), to) > 0.02f)
+                rotation = to.eulerAngles;
+        }
+
         // The object itself and everything under it.
         public int CountParts()
         {

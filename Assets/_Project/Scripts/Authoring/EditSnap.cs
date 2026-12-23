@@ -46,6 +46,9 @@ namespace VrBaseline.Authoring
             return Quaternion.Angle(start, snapped) < KeptAngle ? start : snapped;
         }
 
+        // A whole number at least: the head is never as steady as that.
+        public static float Angle(float degrees, bool snaps) => Round(degrees, snaps ? AngleStep : 1f);
+
         // The lowest points are relative to the object's position. Heights snap by them, so things of any size
         // stand on the floor. The further away the object is, the more it takes to count as moved: a wrist
         // trembling by two degrees moves something three metres away by ten centimetres.

@@ -127,8 +127,8 @@ namespace VrBaseline.Experiences
 
         async Awaitable Enter(LibraryEntry entry, bool editing)
         {
-            // Editing starts where the player was playing; everything else starts at the beginning.
-            bool stay = entry == Current && editing && !Editing;
+            // Between playing and editing the player stays in place; everything else starts at the beginning.
+            bool stay = entry == Current && editing != Editing;
             if (entry != Current)
             {
                 // Read first: until this has worked, the player stays where the floor is.

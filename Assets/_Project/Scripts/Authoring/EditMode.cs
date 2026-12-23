@@ -88,7 +88,7 @@ namespace VrBaseline.Authoring
             _barAnchor = new GameObject("Edit Bar") { layer = LayerMask.NameToLayer("UI") }.transform;
             PlaceBar();
             _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation.SetMode, _tools.ToggleSnap,
-                _tools.Undo, _tools.Redo, _tools.Copy, _tools.Delete, Switch);
+                _tools.Undo, _tools.Redo, _tools.Copy, _tools.Delete, _tools.TogglePhysics, _tools.MoveStart, Switch);
         }
 
         // The same place above either controller.
@@ -108,6 +108,7 @@ namespace VrBaseline.Authoring
             _bar.ShowMode(_navigation.Mode);
             _shownStep = _tools.SnapStep;
             _bar.ShowSnap(_tools.Snaps, _shownStep);
+            _bar.ShowPhysics(_tools.HasPhysics);
             _bar.ShowSelection(_tools.SelectedName);
             string hint = !string.IsNullOrEmpty(_tools.Hint) ? _tools.Hint
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;

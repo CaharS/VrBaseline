@@ -47,6 +47,15 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [TestCase("crate", true)]
+        [TestCase("ball", true)]
+        [TestCase("magazine", true)]
+        [TestCase("table", false)]
+        [TestCase("door", false)]
+        [TestCase("hover-platform", false)]
+        public void LooseObjectsHaveWeightWhileEditing(string template, bool loose) =>
+            Assert.AreEqual(loose, ObjectBuilder.IsLoose(new TemplateResolver(Templates()).ResolveTemplate(template)));
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

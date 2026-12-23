@@ -58,6 +58,12 @@ namespace VrBaseline.Tests.Experiences
             yield return Case("Duplicate", d => d.Duplicate(new[] { "ball", "post" }, Vector3.right));
             yield return Case("Settings", d => d.ChangeSettings("Fly", s => s.player.fly = !s.player.fly));
             yield return Case("Spawn", d => d.ChangeSpawn("Start", s => s.facing = 45f));
+            yield return Case("MoveStart", d => d.ChangeSpawn("Start", s => s.MoveTo(new Vector3(1f, 2f, 3f), 90f)));
+            yield return Case("Place", d => d.Place("Fall", new Dictionary<string, Pose>
+            {
+                { "ball", new Pose(Vector3.down, Quaternion.Euler(10f, 20f, 30f)) },
+                { "post", new Pose(Vector3.left, Quaternion.identity) },
+            }));
             yield return Case("Environment", d => d.ChangeEnvironment("Fog", e => e.fog = true));
             yield return Case("Group", d =>
             {
@@ -211,6 +217,50 @@ namespace VrBaseline.Tests.Experiences
             _document.Undo();
             Assert.AreEqual(0f, _document.Data.spawn.facing);
             Assert.IsNull(_document.UndoLabel);
+        }
+
+        [Test]
+        public void WhatFollowsIsUndoneWithTheLastStep()
+        {
+            JObject before = State();
+            _document.Change("ball", "Move", o => o.position = Vector3.up);
+            using (_document.GroupWithLast("Fall"))
+                _document.Place("Fall", new Dictionary<string, Pose> { { "ball", new Pose(Vector3.zero, Quaternion.identity) }, { "post", new Pose(Vector3.left, Quaternion.identity) } });
+
+            Assert.AreEqual("Move", _document.UndoLabel);
+            JObject after = State();
+            _document.Undo();
+            AreSame(before, State());
+            Assert.IsNull(_document.UndoLabel);
+            _document.Redo();
+            AreSame(after, State());
+        }
+
+        [Test]
+        public void WithoutALastStepItIsOneOfItsOwn()
+        {
+            using (_document.GroupWithLast("Fall"))
+                _document.Place("Fall", new Dictionary<string, Pose> { { "ball", new Pose(Vector3.zero, Quaternion.identity) } });
+
+            Assert.AreEqual("Fall", _document.UndoLabel);
+        }
+
+        [Test]
+        public void PlacingKeepsTheAnglesOfWhatIsNotTurned()
+        {
+            _document.Change("ball", "Turn", o => o.rotation = new Vector3(0f, 0f, 270f));
+            _document.Place("Move", new Dictionary<string, Pose> { { "ball", new Pose(Vector3.up, Quaternion.Euler(0f, 0f, -90f)) } });
+
+            Assert.AreEqual(new Vector3(0f, 0f, 270f), _document.Read("ball").rotation);
+            Assert.AreEqual(Vector3.up, _document.Read("ball").position);
+        }
+
+        [Test]
+        public void DeepStartIsNotTakenForAFall()
+        {
+            _document.ChangeSpawn("Start", s => s.MoveTo(new Vector3(0f, -30f, 0f), 0f));
+
+            Assert.Less(_document.Data.spawn.resetHeight, -31f);
         }
 
         [Test]

@@ -112,12 +112,7 @@ namespace VrBaseline.Experiences
             foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
                 AddBehaviour(node, entry.Key, entry.Value);
             if (target.TryGetComponent(out Rigidbody body))
-            {
-                body.mass = Mathf.Max(0.001f, data.physics.mass);
-                // A vehicle steers itself, and a mechanism is moved, not rolled.
-                if (data.physics.eco && !body.isKinematic && !target.TryGetComponent(out Vehicle _))
-                    target.AddComponent<EcoMotion>();
-            }
+                SetWeight(body, data.physics);
 
             foreach (KeyValuePair<string, ObjectData> child in data.children)
             {
@@ -127,6 +122,39 @@ namespace VrBaseline.Experiences
             if (!_editing)
                 Link(target, node, data.links);
             return node;
+        }
+
+        static void SetWeight(Rigidbody body, PhysicsData data)
+        {
+            body.mass = Mathf.Max(0.001f, data.mass);
+            // A vehicle steers itself, and a mechanism is moved, not rolled.
+            if (data.eco && !body.isKinematic && !body.TryGetComponent(out Vehicle _))
+                body.gameObject.AddComponent<EcoMotion>();
+        }
+
+        // Falls and gets pushed around while playing. Vehicles and mechanisms move by rules of their own.
+        internal static bool IsLoose(ObjectData data)
+        {
+            bool loose = false;
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+            {
+                if (!entry.Value.enabled || !BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition))
+                    continue;
+                Type type = definition.ComponentType;
+                if (typeof(Vehicle).IsAssignableFrom(type) || typeof(Mechanism).IsAssignableFrom(type))
+                    return false;
+                loose |= typeof(Grabbable).IsAssignableFrom(type) || typeof(PhysicalBody).IsAssignableFrom(type);
+            }
+            return loose;
+        }
+
+        // Gives an object that is being edited the weight it has while playing.
+        internal static Rigidbody AddBody(ExperienceObject loose)
+        {
+            var body = loose.gameObject.AddComponent<Rigidbody>();
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            SetWeight(body, loose.Data.physics);
+            return body;
         }
 
         void AddBehaviour(ExperienceObject node, string key, BehaviourData data)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
@@ -10,8 +11,9 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
 
 namespace VrBaseline.Player
 {
-    // Moves the player so that the gripping hand stays on its hold. Unlike XRI's ClimbProvider the hold may
-    // move (a handle inside a vehicle) and hands can tire. Letting go never throws the player.
+    // Moves the player so that the gripping hand stays on its hold, and turns them with both hands. Unlike XRI's
+    // ClimbProvider the hold may move (a handle inside a vehicle) and hands can tire. Letting go never throws
+    // the player.
     [DefaultExecutionOrder(XRInteractionUpdateOrder.k_LocomotionProviders)]
     public class ClimbLocomotion : LocomotionProvider, IGravityController
     {
@@ -34,12 +36,31 @@ namespace VrBaseline.Player
             public Vector3 Anchor;
         }
 
+        // Turns around the body and brings the hand back to its hold in one go: a frame in between would shake
+        // the view.
+        sealed class HoldMovement : XROriginMovement
+        {
+            public Transform Hand;
+            public Vector3 Hold;
+            public float Turn;
+
+            public override void Apply(XRMovableBody body)
+            {
+                if (Turn != 0f)
+                    body.originTransform.RotateAround(body.GetBodyGroundWorldPosition(), Vector3.up, Turn);
+                motion = Hold - Hand.position;
+                base.Apply(body);
+            }
+        }
+
         [SerializeField] PlayerRig _rig;
         [SerializeField] GravityProvider _gravity;
         [SerializeField] Hand[] _hands = Array.Empty<Hand>();
 
         readonly List<Grip> _grips = new List<Grip>(2);
-        readonly XROriginMovement _movement = new XROriginMovement();
+        readonly HoldMovement _movement = new HoldMovement();
+        Transform _origin;
+        ClimbTurn _turn;
         float[] _strength;
         bool[] _exhausted;
         float[] _nextPulse;
@@ -54,6 +75,7 @@ namespace VrBaseline.Player
         protected override void Awake()
         {
             base.Awake();
+            _origin = GetComponentInParent<XROrigin>().transform;
             _strength = new float[_hands.Length];
             _exhausted = new bool[_hands.Length];
             _nextPulse = new float[_hands.Length];
@@ -90,6 +112,7 @@ namespace VrBaseline.Player
                 Frame = frame,
                 Anchor = frame.InverseTransformPoint(interactor.transform.position),
             });
+            _turn.Reset();
             if (_grips.Count > 1)
                 return;
             TryPrepareLocomotion();
@@ -145,7 +168,12 @@ namespace VrBaseline.Player
                 TryStartLocomotionImmediately();
             else if (locomotionState != LocomotionState.Moving)
                 TryPrepareLocomotion();
-            _movement.motion = grip.Frame.TransformPoint(grip.Anchor) - grip.Interactor.transform.position;
+            _movement.Hand = grip.Interactor.transform;
+            _movement.Hold = grip.Frame.TransformPoint(grip.Anchor);
+            // A seat keeps its own direction.
+            _movement.Turn = _grips.Count > 1 && !_rig.IsSeated
+                ? _turn.Step(_origin.InverseTransformVector(_grips[0].Interactor.transform.position - _movement.Hand.position))
+                : 0f;
             TryQueueTransformation(_movement);
         }
 
