@@ -261,6 +261,20 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
+        public void ProfileKeepsTheRoom()
+        {
+            PlayerProfile profile = PlayerProfile.Load(_root);
+            Assert.IsNull(profile.room.seat);
+            profile.room.table = new RealTable { front = new Vector3(0.1f, 0.74f, 0.5f), turn = 30f, width = 1.2f, depth = 0.6f };
+            profile.Save();
+
+            RealRoom loaded = PlayerProfile.Load(_root).room;
+            Assert.IsNull(loaded.seat);
+            Assert.AreEqual(profile.room.table.front, loaded.table.front);
+            Assert.AreEqual(1.2f, loaded.table.width);
+        }
+
+        [Test]
         public void OlderProfileGetsTheUsualBodyAndVolume()
         {
             Directory.CreateDirectory(_root);
@@ -270,6 +284,7 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual("abc", loaded.id);
             Assert.AreEqual(BodyKind.FullBody, loaded.body.kind);
             Assert.AreEqual(1f, loaded.volume);
+            Assert.IsNotNull(loaded.room);
         }
     }
 }

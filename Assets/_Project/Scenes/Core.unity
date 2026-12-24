@@ -776,6 +776,7 @@ MonoBehaviour:
   _respawner: {fileID: 1135429844}
   _fader: {fileID: 1135429845}
   _body: {fileID: 446134906}
+  _furniture: {fileID: 1979932745}
   _spawnPoint: {fileID: 311019366}
   _fadeTime: 0.25
   _hub: {fileID: 1005083652}
@@ -1133,6 +1134,55 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 549642774}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &797363367
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 797363368}
+  - component: {fileID: 797363369}
+  m_Layer: 5
+  m_Name: Furniture Panel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &797363368
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797363367}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -3.97, y: 1.35, z: -1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1005083653}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &797363369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 797363367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c37c36bfce204acb8171acbdb950964, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Experiences.FurniturePanel
+  _furniture: {fileID: 1979932745}
+  _measuring: {fileID: 1979932746}
+  _pointer: {fileID: 1135429848}
+  _camera: {fileID: 1135429843}
+  _metersPerUnit: 0.002
 --- !u!1 &919355949
 GameObject:
   m_ObjectHideFlags: 0
@@ -1230,6 +1280,7 @@ Transform:
   - {fileID: 919355950}
   - {fileID: 272015109}
   - {fileID: 538731630}
+  - {fileID: 797363368}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1043466599
@@ -2194,6 +2245,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1951075224}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1979932745 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8027279008535632542, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a09af20185024d688e2102ee897150d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealFurniture
+--- !u!114 &1979932746 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1020590213516962147, guid: 20e585dd8c30b488ba599f6e8cc8a840, type: 3}
+  m_PrefabInstance: {fileID: 1135429842}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4697e3b531f345a79923fa2c8ed2155, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.FurnitureMeasuring
 --- !u!1 &2034805814
 GameObject:
   m_ObjectHideFlags: 0

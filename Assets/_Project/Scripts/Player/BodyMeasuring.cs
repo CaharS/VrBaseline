@@ -15,9 +15,6 @@ namespace VrBaseline.Player
         const float HoldTime = 1.2f;
         const float Still = 0.06f;
         const float TickTime = 0.15f;
-        // The question comes along when the player turns or walks away from it.
-        const float MostAside = 70f;
-        const float Furthest = 1.5f;
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] PlayerBody _body;
@@ -87,8 +84,7 @@ namespace VrBaseline.Player
             {
                 if (_samples > 0)
                     Restart();
-                if (IsPromptLost())
-                    Begin();
+                _prompt.ComeAlong();
                 return;
             }
 
@@ -127,14 +123,6 @@ namespace VrBaseline.Player
             _held = _nextTick = _eyes = _span = 0f;
             _samples = 0;
             _prompt.SetMessage(Request);
-        }
-
-        bool IsPromptLost()
-        {
-            Vector3 way = ToRoom(_prompt.transform.position) - ToRoom(_head.position);
-            Vector3 look = ToRoom(_head.rotation) * Vector3.forward;
-            way.y = look.y = 0f;
-            return way.magnitude > Furthest || Vector3.Angle(way, look) > MostAside;
         }
 
         Vector3 Wrist(Transform hand) => ToRoom(hand.position) + ToRoom(hand.rotation) * ArmPose.HandToWrist;

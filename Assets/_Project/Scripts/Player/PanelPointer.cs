@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
 using Object = UnityEngine.Object;
@@ -47,6 +49,10 @@ namespace VrBaseline.Player
         public bool IsTurning { get; set; }
 
         public bool PointsAtPanel => IsTurning || _ray.isActiveAndEnabled && _ray.TryGetCurrentUIRaycastResult(out _);
+
+        // As opposed to the empty rest of a panel.
+        public bool PointsAtButton => _ray.isActiveAndEnabled && _ray.TryGetCurrentUIRaycastResult(out RaycastResult hit)
+            && hit.gameObject.GetComponentInParent<Selectable>() != null;
 
         void Awake()
         {

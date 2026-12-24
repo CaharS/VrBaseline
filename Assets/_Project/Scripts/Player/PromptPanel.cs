@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 using VrBaseline.Core;
 
 namespace VrBaseline.Player
@@ -25,6 +27,9 @@ namespace VrBaseline.Player
         const float Closest = 0.4f;
         const float WallGap = 0.05f;
         const int WallLayers = 1;
+        // A question comes along when the player turns or walks away from it.
+        const float MostAside = 70f;
+        const float Furthest = 1.5f;
 
         static readonly Color s_MainColor = new Color(0.18f, 0.45f, 0.3f);
 
@@ -34,6 +39,8 @@ namespace VrBaseline.Player
         readonly Button[] _buttons = new Button[MostAnswers];
         readonly TextMeshProUGUI[] _labels = new TextMeshProUGUI[MostAnswers];
         readonly Action[] _actions = new Action[MostAnswers];
+        // Every other panel within reach of the ray. Nothing on them can be pressed while a question is open.
+        readonly List<TrackedDeviceGraphicRaycaster> _held = new List<TrackedDeviceGraphicRaycaster>();
         RectTransform _canvas;
         TextMeshProUGUI _message;
         KeyboardView _keyboard;
@@ -52,6 +59,16 @@ namespace VrBaseline.Player
         {
             if (_message != null)
                 _message.text = message;
+        }
+
+        // For questions that wait while the player moves about.
+        public void ComeAlong()
+        {
+            Vector3 way = transform.position - _camera.transform.position;
+            Vector3 look = PlayerSeating.Ahead(_camera.transform.rotation) * Vector3.forward;
+            way.y = 0f;
+            if (IsOpen && (way.magnitude > Furthest * transform.parent.lossyScale.x || Vector3.Angle(way, look) > MostAside))
+                PlaceInFront();
         }
 
         // Never answers with an empty text, unless that is allowed.
@@ -80,6 +97,7 @@ namespace VrBaseline.Player
         {
             if (_canvas != null)
                 _canvas.gameObject.SetActive(false);
+            FreeOthers();
             if (_pointer == null || !_pointer.HasQuestion)
                 return;
             _pointer.HasQuestion = false;
@@ -111,9 +129,32 @@ namespace VrBaseline.Player
             }
             _canvas.sizeDelta = new Vector2(Width, y + ButtonHeight + Padding);
             _canvas.gameObject.SetActive(true);
+            FreeOthers();
+            HoldOthers();
             _pointer.HasQuestion = true;
             _pointer.SetInUse(this, true);
             PlaceInFront();
+        }
+
+        void HoldOthers()
+        {
+            foreach (TrackedDeviceGraphicRaycaster panel in FindObjectsByType<TrackedDeviceGraphicRaycaster>(FindObjectsSortMode.None))
+            {
+                if (!panel.enabled || panel.transform.IsChildOf(_canvas))
+                    continue;
+                panel.enabled = false;
+                _held.Add(panel);
+            }
+        }
+
+        void FreeOthers()
+        {
+            for (int i = 0; i < _held.Count; i++)
+            {
+                if (_held[i] != null)
+                    _held[i].enabled = true;
+            }
+            _held.Clear();
         }
 
         void Create()

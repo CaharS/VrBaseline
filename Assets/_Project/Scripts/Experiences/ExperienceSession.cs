@@ -16,6 +16,7 @@ namespace VrBaseline.Experiences
         [SerializeField] Respawner _respawner;
         [SerializeField] ScreenFader _fader;
         [SerializeField] PlayerBody _body;
+        [SerializeField] RealFurniture _furniture;
         [Tooltip("Moved to where the experience starts; the respawner brings the player here.")]
         [SerializeField] Transform _spawnPoint;
         [SerializeField] float _fadeTime = 0.25f;
@@ -52,7 +53,14 @@ namespace VrBaseline.Experiences
             Library = new ExperienceLibrary(ContentFiles.LibraryFolder, PlayerProfile.Load(Application.persistentDataPath));
             _body.SetLook(Library.Profile.body);
             Loudness.Volume = Library.Profile.volume;
+            _furniture.Load(Library.Profile.room);
         }
+
+        void OnEnable() => _furniture.Changed += SaveProfile;
+
+        void OnDisable() => _furniture.Changed -= SaveProfile;
+
+        void SaveProfile() => Library.Profile.Save();
 
         async void Start()
         {

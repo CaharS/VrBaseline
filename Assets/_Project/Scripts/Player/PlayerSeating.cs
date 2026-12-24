@@ -11,7 +11,8 @@ using VrBaseline.Core;
 namespace VrBaseline.Player
 {
     // Trigger near a seat sits down, trigger with an empty hand stands up. While seated the rig rides along
-    // with the seat; moving inside it (pulling on a handle) stays within the seat's limits.
+    // with the seat; moving inside it (pulling on a handle) stays within the seat's limits. Whoever sits in their real
+    // seat meanwhile, once it is measured, has it exactly where the seat is.
     // A vehicle body is entered the same way or with its remote control, but the player becomes it: at its size, looking
     // from its eyes, with sticks and triggers driving it. Their own body stays behind until A takes them back to it,
     // unless they have been the vehicle from the start.
@@ -29,6 +30,8 @@ namespace VrBaseline.Player
         const float StickDeadZone = 0.12f;
         const float TriggerDeadZone = 0.05f;
         const float SteepLook = 0.7f;
+        // In the real seat for that long, somebody has sat down in it and does not only pass by.
+        const float SettleTime = 0.5f;
 
         static readonly List<ISeat> s_Seats = new List<ISeat>();
 
@@ -41,6 +44,7 @@ namespace VrBaseline.Player
         [SerializeField] NearFarInteractor[] _hands;
         [Tooltip("Trigger presses on a panel must not leave the seat.")]
         [SerializeField] PanelPointer _pointer;
+        [SerializeField] RealFurniture _furniture;
         [FormerlySerializedAs("_flyAction")]
         [SerializeField] InputAction _leftStick = new InputAction("Fly", InputActionType.Value, "<XRController>{LeftHand}/{Primary2DAxis}");
         [FormerlySerializedAs("_riseAction")]
@@ -62,6 +66,9 @@ namespace VrBaseline.Player
         Quaternion _lastRotation;
         Vector3 _sitPosition;
         Vector3 _exitOffset;
+        // The seat is where the real one is.
+        bool _inRealSeat;
+        float _satDownFor;
         // From the way ahead of a vehicle to the rig.
         Quaternion _mount;
         // How the rig is turned before a wide lens makes the player look further.
@@ -73,6 +80,9 @@ namespace VrBaseline.Player
 
         public bool IsSeated => _seat != null;
         public IVehicleBody Vehicle => _vehicle;
+
+        // A seat is in reach or taken, and the player could sit down in their real one for it.
+        public bool IsNextToRealSeat { get; private set; }
 
         bool IGravityController.canProcess => isActiveAndEnabled;
         bool IGravityController.gravityPaused => false;
@@ -94,6 +104,7 @@ namespace VrBaseline.Player
         {
             if (_respawner != null)
                 _respawner.Respawned += OnRespawned;
+            _furniture.Changed += OnFurnitureChanged;
             _leaveAction.performed += OnLeavePressed;
             Application.onBeforeRender += HoldCamera;
         }
@@ -102,6 +113,7 @@ namespace VrBaseline.Player
         {
             if (_respawner != null)
                 _respawner.Respawned -= OnRespawned;
+            _furniture.Changed -= OnFurnitureChanged;
             _leaveAction.performed -= OnLeavePressed;
             Application.onBeforeRender -= HoldCamera;
             if (_change != null && _fader != null)
@@ -118,6 +130,7 @@ namespace VrBaseline.Player
                 BeVehicle();
             else if (_seat != null)
                 FollowSeat();
+            LookForRealSeat();
             if (_change != null || _vehicle != null || !TriggerPressed())
                 return;
             if (_seat != null)
@@ -203,15 +216,55 @@ namespace VrBaseline.Player
         {
             Leave(false);
             _seat = seat;
-            Transform frame = seat.Frame;
+            _exitOffset = seat.ExitOffset;
+            Settle();
+            Take(seat, null);
+        }
+
+        // In their real seat the player may lean any way, because it is known where they are when sitting upright.
+        // Otherwise their head is where it should be right now.
+        void Settle()
+        {
+            Transform frame = _seat.Frame;
+            _satDownFor = 0f;
+            _inRealSeat = _furniture.HasPlayer;
             _origin.MatchOriginUpCameraForward(Vector3.up, frame.forward);
-            _originTransform.position += frame.position + frame.up * seat.EyeHeight - _head.position;
+            if (_inRealSeat)
+                _originTransform.rotation = Ahead(frame.rotation) * Quaternion.Inverse(_furniture.SeatPose.rotation) * _originTransform.rotation;
+            Vector3 eyes = _inRealSeat ? _furniture.SeatPose.position : _head.position;
+            _originTransform.position += frame.position + frame.up * _seat.EyeHeight - eyes;
             _sitPosition = frame.InverseTransformPoint(_originTransform.position);
             _lastPosition = frame.position;
             _lastRotation = frame.rotation;
-            _exitOffset = seat.ExitOffset;
             Physics.SyncTransforms();
-            Take(seat, null);
+        }
+
+        void OnFurnitureChanged()
+        {
+            if (_seat != null && _vehicle == null && Exists(_seat))
+                SettleAgain();
+        }
+
+        void SettleAgain()
+        {
+            Settle();
+            _fader.FadeTo(1f, 0f);
+            _fader.FadeTo(0f, BlinkTime);
+        }
+
+        // Sitting down with the trigger is possible anywhere in the room. The real seat may follow later.
+        void LookForRealSeat()
+        {
+            IsNextToRealSeat = _furniture.HasSeat && _vehicle == null && !_rig.IsEditing && !_furniture.HasPlayer
+                && (_seat != null ? !_inRealSeat : FindSeat() is ISeat seat && !(seat is IVehicleBody));
+            if (_seat == null || _vehicle != null || _inRealSeat || !_furniture.HasPlayer)
+            {
+                _satDownFor = 0f;
+                return;
+            }
+            _satDownFor += Time.unscaledDeltaTime;
+            if (_satDownFor > SettleTime)
+                SettleAgain();
         }
 
         void Take(ISeat seat, Pose? ownPlace)
@@ -442,7 +495,7 @@ namespace VrBaseline.Player
 
         bool TriggerPressed()
         {
-            if (_pointer.PointsAtPanel)
+            if (_pointer.HasQuestion || _pointer.PointsAtPanel)
                 return false;
             for (int i = 0; i < _hands.Length; i++)
             {
