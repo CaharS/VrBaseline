@@ -23,7 +23,7 @@ namespace VrBaseline.Player
         public float width;
         public float depth;
 
-        // From touching both front corners and the back edge anywhere.
+        // From touching both front corners in any order, and the back edge anywhere.
         public static bool TryRead(Vector3 left, Vector3 right, Vector3 back, out RealTable table)
         {
             table = null;
@@ -33,7 +33,6 @@ namespace VrBaseline.Player
                 return false;
             Quaternion across = Across(left, right);
             float depth = Vector3.Dot(back - middle, across * Vector3.forward);
-            // The corners were touched the other way round.
             if (depth < 0f)
             {
                 across *= Quaternion.Euler(0f, 180f, 0f);
@@ -45,10 +44,13 @@ namespace VrBaseline.Player
             return true;
         }
 
-        // How the table has moved, from touching the same front corners again. Fails when they belong to another one.
-        public bool TryFind(Vector3 left, Vector3 right, out Pose move)
+        // How the table has moved, from touching the same front corners again, in any order: the right one is where the
+        // player has their right. Fails when they belong to another table.
+        public bool TryFind(Vector3 left, Vector3 right, Quaternion look, out Pose move)
         {
             move = Pose.identity;
+            if (Vector3.Dot(look * Vector3.right, right - left) < 0f)
+                (left, right) = (right, left);
             if (Mathf.Abs(Width(left, right) - width) > SameWidth || Mathf.Abs(left.y - right.y) > Slope)
                 return false;
             move.rotation = Across(left, right) * Quaternion.Euler(0f, -turn, 0f);

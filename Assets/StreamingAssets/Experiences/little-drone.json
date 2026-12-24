@@ -798,7 +798,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "The view stays level. Hold a trigger and\nthe right stick aims the camera, tap it\nto look ahead again. Choose this drone as\nyour body on your wrist (X)",
+                "text": "The view stays level. Hold a trigger\nand the right stick aims the camera.\nChoose this drone as your body\non your wrist (X)",
                 "size": 0.036,
                 "width": 0.76,
                 "bold": false

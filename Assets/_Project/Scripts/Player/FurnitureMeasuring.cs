@@ -11,18 +11,18 @@ namespace VrBaseline.Player
         {
             None,
             Seat,
-            LeftCorner,
-            RightCorner,
+            FirstCorner,
+            SecondCorner,
             BackEdge,
         }
 
         const string SeatRequest = "Sit down in your real seat, sit up straight\nand look ahead. Then pull a trigger.";
         const string StandingWarning = "It looks like you are standing. Sit down,\nlook ahead and pull a trigger.";
-        const string LeftRequest = "Put the bottom end of a controller on the front left\ncorner of your real table and pull its trigger.";
-        const string RightRequest = "Now the front right corner.";
+        const string FirstRequest = "Put the bottom end of a controller on a front corner\nof your real table and pull its trigger.";
+        const string SecondRequest = "Now the other front corner.";
         const string BackRequest = "Now the back edge, anywhere.";
-        const string TableWarning = "That is no table. Once more: bottom end of a controller\non the front left corner, then pull its trigger.";
-        const string OtherTableWarning = "Those corners are not as far apart as before.\nOnce more: front left corner first.";
+        const string TableWarning = "That is no table. Once more: bottom end of a controller\non a front corner, then pull its trigger.";
+        const string OtherTableWarning = "Those corners are not as far apart as before.\nOnce more: a front corner first.";
         const string MatchQuestion = "The lines are your real seat and table.\nDo they match?";
 
         // Settled in the seat, before being asked anything.
@@ -50,8 +50,8 @@ namespace VrBaseline.Player
         bool _findsAgain;
         // Somebody with a very high seat pulls the trigger once more.
         bool _warned;
-        Vector3 _left;
-        Vector3 _right;
+        Vector3 _first;
+        Vector3 _second;
         float _satFor;
         bool _asksAboutLines;
 
@@ -77,7 +77,7 @@ namespace VrBaseline.Player
         public void MeasureTable()
         {
             _findsAgain = false;
-            Ask(Step.LeftCorner, LeftRequest);
+            Ask(Step.FirstCorner, FirstRequest);
         }
 
         public void Check()
@@ -100,7 +100,7 @@ namespace VrBaseline.Player
         {
             _findsAgain = _furniture.Room.table != null;
             if (_findsAgain)
-                Ask(Step.LeftCorner, LeftRequest);
+                Ask(Step.FirstCorner, FirstRequest);
             else
                 MeasureSeat();
         }
@@ -141,13 +141,13 @@ namespace VrBaseline.Player
                 case Step.Seat:
                     TakeSeat();
                     break;
-                case Step.LeftCorner:
-                    _left = touched;
+                case Step.FirstCorner:
+                    _first = touched;
                     Mark(0, touched);
-                    Continue(Step.RightCorner, RightRequest);
+                    Continue(Step.SecondCorner, SecondRequest);
                     break;
-                case Step.RightCorner:
-                    _right = touched;
+                case Step.SecondCorner:
+                    _second = touched;
                     Mark(1, touched);
                     if (_findsAgain)
                         TakeMove();
@@ -181,9 +181,9 @@ namespace VrBaseline.Player
 
         void TakeTable(Vector3 back)
         {
-            if (!RealTable.TryRead(_left, _right, back, out RealTable table))
+            if (!RealTable.TryRead(_first, _second, back, out RealTable table))
             {
-                Ask(Step.LeftCorner, TableWarning);
+                Ask(Step.FirstCorner, TableWarning);
                 return;
             }
             _furniture.Room.SetTable(table);
@@ -196,9 +196,9 @@ namespace VrBaseline.Player
         {
             RealTable table = _furniture.Room.table;
             Vector3 before = table.front;
-            if (!table.TryFind(_left, _right, out Pose move))
+            if (!table.TryFind(_first, _second, _furniture.ToRoom(_head.rotation), out Pose move))
             {
-                Ask(Step.LeftCorner, OtherTableWarning);
+                Ask(Step.FirstCorner, OtherTableWarning);
                 return;
             }
             _furniture.Room.Move(move);
@@ -239,7 +239,7 @@ namespace VrBaseline.Player
         {
             _step = step;
             _satFor = 0f;
-            bool touches = step == Step.LeftCorner;
+            bool touches = step == Step.FirstCorner;
             for (int i = 0; i < _ends.Length; i++)
             {
                 if (_ends[i] == null)

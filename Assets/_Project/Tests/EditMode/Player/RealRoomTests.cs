@@ -55,7 +55,7 @@ namespace VrBaseline.Tests.Player
             room.SetSeat(Seat());
             room.SetTable(Table());
             var moved = new Pose(new Vector3(1.3f, 0.02f, -0.7f), Quaternion.Euler(0f, 130f, 0f));
-            Assert.IsTrue(room.table.TryFind(moved.position + moved.rotation * Left, moved.position + moved.rotation * Right, out Pose move));
+            Assert.IsTrue(room.table.TryFind(moved.position + moved.rotation * Left, moved.position + moved.rotation * Right, moved.rotation, out Pose move));
             room.Move(move);
             AreClose(moved.position + moved.rotation * new Vector3(0f, 1.2f, 0f), room.seat.eyes);
             AreClose(moved.position + moved.rotation * new Vector3(0f, 0.745f, 0.5f), room.table.front);
@@ -65,7 +65,19 @@ namespace VrBaseline.Tests.Player
 
         [Test]
         public void AnotherTableIsNotTakenForTheSame() =>
-            Assert.IsFalse(Table().TryFind(Left, Right + new Vector3(0.3f, 0f, 0f), out _));
+            Assert.IsFalse(Table().TryFind(Left, Right + new Vector3(0.3f, 0f, 0f), Quaternion.identity, out _));
+
+        // Looking down at the corner that is touched second.
+        [TestCase(-50f)]
+        [TestCase(0f)]
+        [TestCase(50f)]
+        public void TheOrderOfTheCornersDoesNotTurnTheRoomAround(float aside)
+        {
+            Quaternion look = Quaternion.Euler(60f, aside, 0f);
+            Assert.IsTrue(Table().TryFind(Right, Left, look, out Pose move));
+            Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, move.rotation), 0.1f);
+            AreClose(Vector3.zero, move.position);
+        }
 
         [Test]
         public void SittingUprightMakesASeat()

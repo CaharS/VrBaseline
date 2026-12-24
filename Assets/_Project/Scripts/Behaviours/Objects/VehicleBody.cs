@@ -24,8 +24,7 @@ namespace VrBaseline.Behaviours.Objects
         const float LeanTime = 0.12f;
         // How close to the ground it stands on it. It never quite touches it.
         const float Landed = 0.05f;
-        // A quick tap does not pull a trigger all the way.
-        const float Pulled = 0.25f;
+        const float Pulled = 0.5f;
         // Speed tips it forwards less than going aside tips it over, or the way ahead would leave the picture.
         const float PitchShare = 0.4f;
         const float TurnShare = 0.8f;

@@ -69,34 +69,11 @@ namespace VrBaseline.Tests.Behaviours
         }
 
         [Test]
-        public void ATapLooksAheadAgain()
-        {
-            Hold(new Vector2(1f, -1f), true, 1f);
-            Hold(Vector2.zero, false, 0.5f);
-            Hold(Vector2.zero, true, 0.1f);
-            Hold(Vector2.zero, false, 2f);
-            Assert.AreEqual(0f, Vector3.Angle(Vector3.forward, Looks), 0.5f);
-        }
-
-        // A finger takes its time, and the thumb on the stick is never quite still.
-        [TestCase(0.4f, 0f, 0f)]
-        [TestCase(0.15f, 0.2f, 0f)]
-        [TestCase(0.4f, 0.2f, 0.2f)]
-        public void ATapOfARealHandCountsAsWell(float seconds, float thumb, float thumbAfter)
-        {
-            Hold(new Vector2(1f, -1f), true, 1f);
-            Hold(Vector2.zero, false, 0.5f);
-            Hold(new Vector2(thumb, thumb * 0.5f), true, seconds);
-            Hold(new Vector2(thumbAfter, 0f), false, 2f);
-            Assert.AreEqual(0f, Vector3.Angle(Vector3.forward, Looks), 0.5f);
-        }
-
-        [Test]
-        public void HoldingTheTriggerForLongIsNoTap()
+        public void TouchingTheTriggerDoesNotMoveIt()
         {
             Hold(Vector2.right, true, 1f);
             Hold(Vector2.zero, false, 0.5f);
-            Hold(Vector2.zero, true, 1f);
+            Hold(Vector2.zero, true, 0.1f);
             Hold(Vector2.zero, false, 2f);
             Assert.AreEqual(90f, Vector3.Angle(Vector3.forward, Looks), 2f);
         }
