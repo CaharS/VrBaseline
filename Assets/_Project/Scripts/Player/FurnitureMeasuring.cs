@@ -3,27 +3,25 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace VrBaseline.Player
 {
-    // Finds out where the player's real seat and table are: by sitting in the one and touching the other with a
-    // controller. Asks whether both are still right when the player sits down for the first time.
+    // Finds out where the player's real seat, table and other things are: by sitting in the one and touching the rest
+    // with a controller. Asks whether everything is still right when the player sits down for the first time.
     public class FurnitureMeasuring : MonoBehaviour
     {
         enum Step
         {
             None,
             Seat,
-            FirstCorner,
-            SecondCorner,
-            BackEdge,
+            FirstTouch,
+            SecondTouch,
+            ThirdTouch,
         }
 
         const string SeatRequest = "Sit down in your real seat, sit up straight\nand look ahead. Then pull a trigger.";
         const string StandingWarning = "It looks like you are standing. Sit down,\nlook ahead and pull a trigger.";
-        const string FirstRequest = "Put the bottom end of a controller on a front corner\nof your real table and pull its trigger.";
-        const string SecondRequest = "Now the other front corner.";
-        const string BackRequest = "Now the back edge, anywhere.";
-        const string TableWarning = "That is no table. Once more: bottom end of a controller\non a front corner, then pull its trigger.";
-        const string OtherTableWarning = "Those corners are not as far apart as before.\nOnce more: a front corner first.";
+        const string OtherPlaceWarning = "Those two are not as far apart as before.\nOnce more: the first one.";
+        const string OnlyPoles = "Two touches cannot put poles right.\nMeasure them again, or a wall or a table as well.";
         const string MatchQuestion = "The lines are your real seat and table.\nDo they match?";
+        const string MatchAllQuestion = "This is everything you measured.\nDoes it match what is really there?";
 
         // Settled in the seat, before being asked anything.
         const float SitTime = 1f;
@@ -42,26 +40,44 @@ namespace VrBaseline.Player
         [SerializeField] Transform[] _hands;
         [Tooltip("Show which end of each controller touches.")]
         [SerializeField] Transform[] _ends;
-        [Tooltip("Stay where the front corners were touched.")]
+        [Tooltip("Stay where the first two touches were.")]
         [SerializeField] Transform[] _marks;
 
         Step _step;
-        // The same corners again, because everything has moved.
+        // What is being touched; null for the table in front of the seat.
+        RealThingKind? _kind;
+        // Stays until the new touches are good.
+        RealThing _replaced;
+        // The same two points again, because everything has moved.
         bool _findsAgain;
+        RealEdge _edge;
         // Somebody with a very high seat pulls the trigger once more.
         bool _warned;
         Vector3 _first;
         Vector3 _second;
         float _satFor;
         bool _asksAboutLines;
+        RealThing _asksAbout;
 
         // The player is comparing them with what they feel.
         public bool ShowsLines => _asksAboutLines && _prompt.IsOpen;
+
+        // The only one to show, so that the player knows which one is meant.
+        public RealThing AsksAbout => _asksAbout != null && _prompt.IsOpen ? _asksAbout : null;
+
+        string Question => _furniture.Room.things.Count == 0 ? MatchQuestion : MatchAllQuestion;
+        string[] Requests => RealThingWords.Requests(_kind ?? RealThingKind.Table);
 
         void OnDisable() => Go(Step.None);
 
         void Update()
         {
+            if (!_prompt.IsOpen)
+            {
+                // The next question may be somebody else's.
+                _asksAboutLines = false;
+                _asksAbout = null;
+            }
             if (_step != Step.None)
                 Measure();
             else if (_furniture.IsDoubtful)
@@ -76,14 +92,29 @@ namespace VrBaseline.Player
 
         public void MeasureTable()
         {
-            _findsAgain = false;
-            Ask(Step.FirstCorner, FirstRequest);
+            _kind = null;
+            Touch();
+        }
+
+        public void MeasureThing(RealThingKind kind)
+        {
+            _kind = kind;
+            _replaced = null;
+            Touch();
+        }
+
+        public void AskToRemove(RealThing thing)
+        {
+            Go(Step.None);
+            _asksAboutLines = false;
+            _prompt.Ask($"{RealThingWords.Describe(thing)}.\nRemove it?", ("Keep it", null), ("Remove", () => Remove(thing)));
+            _asksAbout = thing;
         }
 
         public void Check()
         {
             Go(Step.None);
-            AskAboutLines(MatchQuestion, ("They match", Trust), ("Put them right", FindAgain), ("Not now", Trust));
+            AskAboutLines(Question, ("They match", Trust), ("Put them right", FindAgain), ("Not now", Trust));
         }
 
         public void Forget()
@@ -93,16 +124,38 @@ namespace VrBaseline.Player
             _furniture.Apply();
         }
 
+        void Remove(RealThing thing)
+        {
+            _furniture.Room.things.Remove(thing);
+            _furniture.ApplyThings();
+        }
+
         void Trust() => _furniture.IsDoubtful = false;
 
-        // Two touches put both right. Without a table the seat has to be measured again.
+        void Touch()
+        {
+            _findsAgain = false;
+            Ask(Step.FirstTouch, Requests[0]);
+        }
+
+        // Two touches put everything right, if there is something with two points to find.
         void FindAgain()
         {
-            _findsAgain = _furniture.Room.table != null;
-            if (_findsAgain)
-                Ask(Step.FirstCorner, FirstRequest);
-            else
+            if (_furniture.Room.TryGetEdge(out _edge, out RealThing of))
+            {
+                _findsAgain = true;
+                _kind = of?.kind;
+                Ask(Step.FirstTouch, _kind == RealThingKind.Wall ? RealThingWords.SameWall : Requests[0]);
+                _asksAbout = of;
+            }
+            else if (_furniture.HasSeat)
+            {
                 MeasureSeat();
+            }
+            else
+            {
+                _prompt.Ask(OnlyPoles, ("OK", null));
+            }
         }
 
         // Only whoever really sits is asked: the seat may also be a place for somebody standing.
@@ -141,21 +194,24 @@ namespace VrBaseline.Player
                 case Step.Seat:
                     TakeSeat();
                     break;
-                case Step.FirstCorner:
+                case Step.FirstTouch:
                     _first = touched;
                     Mark(0, touched);
-                    Continue(Step.SecondCorner, SecondRequest);
+                    Continue(Step.SecondTouch, Requests[1]);
                     break;
-                case Step.SecondCorner:
+                case Step.SecondTouch:
                     _second = touched;
                     Mark(1, touched);
                     if (_findsAgain)
                         TakeMove();
                     else
-                        Continue(Step.BackEdge, BackRequest);
+                        Continue(Step.ThirdTouch, Requests[2]);
                     break;
-                case Step.BackEdge:
-                    TakeTable(touched);
+                case Step.ThirdTouch:
+                    if (_kind == null)
+                        TakeTable(touched);
+                    else
+                        TakeThing(touched);
                     break;
             }
         }
@@ -176,38 +232,58 @@ namespace VrBaseline.Player
             if (_furniture.Room.table == null)
                 AskAboutLines("Your seat is measured. Is there a table\nin front of it?", ("Measure it", MeasureTable), ("No table", null));
             else
-                AskAboutLines(MatchQuestion, ("They match", null), ("Measure again", MeasureSeat));
+                AskAboutLines(Question, ("They match", null), ("Measure again", MeasureSeat));
         }
 
         void TakeTable(Vector3 back)
         {
             if (!RealTable.TryRead(_first, _second, back, out RealTable table))
             {
-                Ask(Step.FirstCorner, TableWarning);
+                Ask(Step.FirstTouch, RealThingWords.Warning(RealThingKind.Table));
                 return;
             }
             _furniture.Room.SetTable(table);
             Finish();
-            AskAboutLines($"Your table: {Centimetres(table.width)} x {Centimetres(table.depth)} cm, {Centimetres(table.front.y)} cm high.\nDo the lines match it?",
+            AskAboutLines($"Your table: {RealThingWords.Centimetres(table.width)} x {RealThingWords.Centimetres(table.depth)} cm, {RealThingWords.Centimetres(table.front.y)} cm high.\nDo the lines match it?",
                 ("They match", null), ("Measure again", MeasureTable));
+        }
+
+        void TakeThing(Vector3 third)
+        {
+            if (!RealThing.TryRead(_kind.Value, _first, _second, third, _furniture.ToRoom(_head.position), out RealThing thing))
+            {
+                Ask(Step.FirstTouch, RealThingWords.Warning(_kind.Value));
+                return;
+            }
+            Go(Step.None);
+            _furniture.Room.things.Remove(_replaced);
+            _furniture.Room.things.Add(thing);
+            _furniture.ApplyThings();
+            AskAboutLines(RealThingWords.Describe(thing) + ".\nDoes it match?", ("It matches", null), ("Measure again", () => MeasureAgain(thing)), ("Remove", () => Remove(thing)));
+        }
+
+        void MeasureAgain(RealThing thing)
+        {
+            _kind = thing.kind;
+            _replaced = thing;
+            Touch();
         }
 
         void TakeMove()
         {
-            RealTable table = _furniture.Room.table;
-            Vector3 before = table.front;
-            if (!table.TryFind(_first, _second, _furniture.ToRoom(_head.rotation), out Pose move))
+            if (!_edge.TryFind(_first, _second, _furniture.ToRoom(_head.rotation), out Pose move))
             {
-                Ask(Step.FirstCorner, OtherTableWarning);
+                RealThing asked = _asksAbout;
+                Ask(Step.FirstTouch, OtherPlaceWarning);
+                _asksAbout = asked;
                 return;
             }
+            float moved = Vector3.Distance(_edge.Middle, move.position + move.rotation * _edge.Middle);
             _furniture.Room.Move(move);
             Finish();
-            AskAboutLines($"Put right by {Centimetres(Vector3.Distance(before, table.front))} cm and {Quaternion.Angle(Quaternion.identity, move.rotation):0} degrees.\nDo the lines match now?",
+            AskAboutLines($"Put right by {RealThingWords.Centimetres(moved)} cm and {Quaternion.Angle(Quaternion.identity, move.rotation):0} degrees.\nDoes everything match now?",
                 ("They match", null), ("Once more", FindAgain));
         }
-
-        public static int Centimetres(float metres) => Mathf.RoundToInt(metres * 100f);
 
         void Finish()
         {
@@ -219,12 +295,14 @@ namespace VrBaseline.Player
         {
             Go(step);
             _asksAboutLines = false;
+            _asksAbout = null;
             _prompt.Ask(request, ("Cancel", null));
         }
 
         void AskAboutLines(string question, params (string Label, System.Action Action)[] answers)
         {
             _asksAboutLines = true;
+            _asksAbout = null;
             _prompt.Ask(question, answers);
         }
 
@@ -239,7 +317,7 @@ namespace VrBaseline.Player
         {
             _step = step;
             _satFor = 0f;
-            bool touches = step == Step.FirstCorner;
+            bool touches = step == Step.FirstTouch;
             for (int i = 0; i < _ends.Length; i++)
             {
                 if (_ends[i] == null)

@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. ve 2. adım (ölçüm, gerçek masaya uyan masalar) gözlükte kabul edildi, 3. adım (vinç operatörü) yapıldı, gözlük testini bekliyor.** Ardından Faz 3d gerçek nesneler (5.15), sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. ve 2. adım (ölçüm, gerçek masaya uyan masalar) gözlükte kabul edildi, 3. adım (vinç operatörü) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): 1. adım (ilk deneme) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-24
 
 ## 1. Amaç
@@ -502,14 +502,31 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 
 **Kurallar:**
 - **Ölçü oyuncunundur,** `.vrb` içine girmez (5.13 ile aynı).
-- **Ekleme dokunarak yapılır:** boru ve direk iki uç, duvar üç köşe, kutu ve basamak üç köşe ile bir yükseklik. Sandalye için oturma yeri. Kalınlık ve biçim sonra elle ayarlanır.
+- **Ekleme dokunarak yapılır,** her eşya üç dokunuş (1. adımın kararları).
 - **Dünyayı itmezler.** Oyuncu yürürken yanındaki duvar odaları ve eşyaları süpürürdü. Yalnız ele ve üstüne bırakılana karşı serttirler.
 - **Gerçek boruyu çekmek oyuncuyu sanal dünyada taşımaz.** Tırmanma tutamağından farkı budur: vücudu zaten gerçekte çeker.
 
 **Sınırlar ve riskler:**
 - **Kontrolcü elde kalır** (el takibi kapsam dışı). Yaslanmak, dokunmak, oturmak, basamağa çıkmak rahattır; boruyu kavramak kontrolcüyle zordur. İlk denemede bakılacak ilk şey budur.
-- **Gerçek merdiven tehlikelidir.** Gözlükle bir iki basamak denenir; yüksek merdiven önerilmez, ölçerken uyarı çıkar.
+- **Gerçek merdiven tehlikelidir.** Gözlükle bir iki basamak denenir; yüksek merdiven önerilmez.
 - **Yer hatası** 1–2 cm beklenir; gözlük yeniden ortalanınca hepsi birlikte kayar, iki dokunuş hepsini düzeltir.
+
+**1. adımda verilen kararlar (gözlük testi bekliyor):**
+- **Panel** (`RealThingsPanel`) Hub'da koltuk ve masa panelinin yanındadır: ekleme, listeden silme, "Do they match?" ve görünürlük. Ölçüm aynı `FurnitureMeasuring` içindedir, sonuç `profile.json` içinde `room.things` olarak saklanır.
+- **Üç dokunuş:**
+
+| Eşya | Dokunulan yerler | Çıkan bilgi |
+|---|---|---|
+| Boru, direk | İki uca yakın yan yüz, sonra karşı yüz | Yer, yön, uzunluk, kalınlık. 4°'den az eğikse tam dik ya da tam yatay sayılır; yere yakın biten direk yere iner |
+| Duvar | İki ucu, sonra istenen yükseklik | Yer, yön, en, yükseklik. Oyuncunun durduğu taraf ön yüzüdür |
+| Kutu, basamak, masa, sandalye | Üstün iki ön köşesi, sonra arka kenarı | Yer, yön, en, derinlik, yükseklik |
+
+- **Merdiven** basamak basamak eklenir (`Box or step`).
+- **Katı ve hep aynı renktir** (çizgilerle aynı mavi), gerçek olan böyle ayırt edilir. **Uzaktaki duvar yalnız çerçevedir,** kafa 80 cm'ye ya da el 40 cm'ye yaklaşınca dolar: dolu duvar arkasındaki bütün deneyimi ve Hub'ın panellerini kapatıyordu.
+- **Görünürlük oyuncunun seçimidir:** her zaman (hazır değer) ya da yalnız yaklaşınca. Edit mode'da hep yalnız yaklaşınca. Her şeyin üstünde çizilmezler.
+- **Hepsini düzeltmek** için koltuğun önündeki masa, yoksa bir kutu ya da masa, yoksa duvar, en son sandalye kullanılır; hangisine dokunulacağı tek başına gösterilir. Yalnız direk varsa iki dokunuş yetmez, yeniden ölçülür.
+- **Çarpışmaları henüz yoktur:** hiçbir şeyi itmez ve taşımazlar (2. adım).
+- **Maliyet:** hepsi tek mesh, 1 çizim. Yalnız görünenler değişince yeniden kurulur.
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -585,7 +602,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | 1. ve 2. adım kabul edildi, 3. adım gözlük testini bekliyor |
-| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor | |
+| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor | 1. adım gözlük testini bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -799,8 +816,8 @@ Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onun
 
 Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-24). Her adım kendi başına denenir; ilk deneme beğenilmezse gerisi yapılmaz.
 
-1. **İlk deneme:** Hub'da "Your real things" bölümü. Boru ya da direk, duvar, kutu ya da basamak ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
-2. **İşe yarasınlar:** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca çizgi, her zaman görünür.
+1. **İlk deneme (yapıldı, gözlük testi bekliyor):** Hub'da "Your real things" paneli. Boru ya da direk, duvar, kutu ya da basamak, masa ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
+2. **İşe yarasınlar:** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca, her zaman görünür. Basamak ölçülürken güvenlik uyarısı.
 3. **Eşleştirme:** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
 
 **Bitti:** odandaki bir direk ve bir duvar bir kez ölçülüyor; uçan platformda, vinçte ve yürürken elini uzatınca oradalar; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyorlar.

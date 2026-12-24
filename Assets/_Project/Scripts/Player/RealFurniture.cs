@@ -5,7 +5,7 @@ using UnityEngine.XR;
 
 namespace VrBaseline.Player
 {
-    // Where the player's real seat and table are. Its own space is the real room, with the floor at 0: it goes wherever
+    // Where the player's real seat, table and other things are. Its own space is the real room, with the floor at 0: it goes wherever
     // the rig goes and is lifted with it in seated experiences.
     public class RealFurniture : MonoBehaviour
     {
@@ -65,6 +65,9 @@ namespace VrBaseline.Player
             IsDoubtful = false;
             Changed?.Invoke();
         }
+
+        // The same, but it says nothing about whether the rest is still where it was.
+        public void ApplyThings() => Changed?.Invoke();
 
         public Vector3 ToRoom(Vector3 position) => _transform.InverseTransformPoint(position);
 

@@ -76,9 +76,9 @@ namespace VrBaseline.Experiences
         {
             RealSeat seat = _furniture.Room.seat;
             RealTable table = _furniture.Room.table;
-            _seat.text = "Seat: " + (seat != null ? $"eyes {FurnitureMeasuring.Centimetres(seat.eyes.y)} cm high" : "not measured");
+            _seat.text = "Seat: " + (seat != null ? $"eyes {RealThingWords.Centimetres(seat.eyes.y)} cm high" : "not measured");
             _table.text = "Table: " + (table != null
-                ? $"{FurnitureMeasuring.Centimetres(table.width)} x {FurnitureMeasuring.Centimetres(table.depth)} cm, {FurnitureMeasuring.Centimetres(table.front.y)} cm high"
+                ? $"{RealThingWords.Centimetres(table.width)} x {RealThingWords.Centimetres(table.depth)} cm, {RealThingWords.Centimetres(table.front.y)} cm high"
                 : "not measured");
             _check.interactable = _forget.interactable = seat != null || table != null;
         }

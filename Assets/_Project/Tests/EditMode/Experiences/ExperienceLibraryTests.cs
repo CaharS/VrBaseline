@@ -266,12 +266,30 @@ namespace VrBaseline.Tests.Experiences
             PlayerProfile profile = PlayerProfile.Load(_root);
             Assert.IsNull(profile.room.seat);
             profile.room.table = new RealTable { front = new Vector3(0.1f, 0.74f, 0.5f), turn = 30f, width = 1.2f, depth = 0.6f };
+            profile.room.things.Add(new RealThing { kind = RealThingKind.Wall, position = new Vector3(0f, 1f, 2f), rotation = new Vector3(0f, 40f, 0f), size = new Vector3(3f, 2f, 0.1f) });
+            profile.room.showsThingsOnlyNear = true;
             profile.Save();
 
             RealRoom loaded = PlayerProfile.Load(_root).room;
             Assert.IsNull(loaded.seat);
             Assert.AreEqual(profile.room.table.front, loaded.table.front);
             Assert.AreEqual(1.2f, loaded.table.width);
+            Assert.AreEqual(1, loaded.things.Count);
+            Assert.AreEqual(RealThingKind.Wall, loaded.things[0].kind);
+            Assert.AreEqual(profile.room.things[0].rotation, loaded.things[0].rotation);
+            Assert.AreEqual(profile.room.things[0].size, loaded.things[0].size);
+            Assert.IsTrue(loaded.showsThingsOnlyNear);
+        }
+
+        [Test]
+        public void OlderProfileHasNoOtherThings()
+        {
+            Directory.CreateDirectory(_root);
+            File.WriteAllText(Path.Combine(_root, "profile.json"), "{ \"id\": \"abc\", \"room\": { \"table\": { \"width\": 1.2 } } }");
+
+            RealRoom loaded = PlayerProfile.Load(_root).room;
+            Assert.AreEqual(1.2f, loaded.table.width);
+            Assert.IsEmpty(loaded.things);
         }
 
         [Test]
