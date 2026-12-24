@@ -140,7 +140,7 @@ namespace VrBaseline.Player
         {
             foreach (TrackedDeviceGraphicRaycaster panel in FindObjectsByType<TrackedDeviceGraphicRaycaster>(FindObjectsSortMode.None))
             {
-                if (!panel.enabled || panel.transform.IsChildOf(_canvas))
+                if (!panel.enabled || panel.transform.IsChildOf(transform))
                     continue;
                 panel.enabled = false;
                 _held.Add(panel);
