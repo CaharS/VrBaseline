@@ -3,7 +3,8 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
-    // Two sockets on the belt of the player's body. They never leave it, and tilt with it when the body leans.
+    // Two sockets on the belt of the player's body. They never leave it, tilt with it when the body leans, and stay on it
+    // when the player leaves it behind for a vehicle.
     [DefaultExecutionOrder(-200)]
     public class HipSockets : MonoBehaviour
     {
@@ -25,17 +26,26 @@ namespace VrBaseline.Behaviours.Objects
         void Apply()
         {
             PlayerSettings settings = _rig.Settings;
-            bool worn = settings != null && settings.hipSockets && settings.grab && !_rig.IsEditing && !_rig.IsVehicle;
+            bool worn = settings != null && settings.hipSockets && settings.grab && !_rig.IsEditing && (!_rig.IsVehicle || _rig.OwnPlace.HasValue);
             for (int i = 0; i < _sockets.Length; i++)
                 _sockets[i].SetActive(worn);
+            Place();
         }
 
+        void Update() => Place();
+
         // In the rig's own space, so turning and moving the rig takes the hips along.
-        void Update()
+        void Place()
         {
             BodyEstimate body = _rig.Body.Estimate;
-            _transform.localPosition = body.Waist;
-            _transform.localRotation = body.WaistTurn;
+            if (_rig.OwnPlace is Pose place)
+            {
+                _transform.SetPositionAndRotation(place.position + place.rotation * body.Waist, place.rotation * body.WaistTurn);
+                _transform.localScale = Vector3.one / _rig.transform.lossyScale.x;
+                return;
+            }
+            _transform.SetLocalPositionAndRotation(body.Waist, body.WaistTurn);
+            _transform.localScale = Vector3.one;
         }
     }
 }

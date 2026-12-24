@@ -8,8 +8,8 @@ namespace VrBaseline.Behaviours.Objects
 {
     // The player becomes this vehicle: looks from its eyes, at its size, and drives it. However it tips over, the eyes
     // stay level above it. Only a fixed camera leans into turns and speed, and a part named frame leans with it, or by
-    // itself below a gimbal. Left alone, it lands and waits there for its remote control. Without one it goes back to
-    // where it started, where the player can reach it.
+    // itself above a gimbal. Left alone, it stays where it is, also in the air, and waits for its remote control. Without
+    // one it goes back to where it started, where the player can reach it.
     [CatalogBehaviour("vehicle-body", typeof(VehicleBodySettings), Description = "The trigger turns the player into it: they see with its eyes and drive it. A leaves it again.",
         Needs = new[] { "vehicle", "car" })]
     // Before the player's eyes follow it.
@@ -22,12 +22,9 @@ namespace VrBaseline.Behaviours.Objects
         // Further over than this it is tumbling, and the view does not turn along.
         const float Tumbling = 0.3f;
         const float LeanTime = 0.12f;
-        const float GimbalTime = 0.2f;
-        // How close to the ground it is down. It never quite touches it.
-        const float Landed = 0.04f;
-        // Slower towards the end, as a share of how fast it can sink.
-        const float SlowestLanding = 0.4f;
-        const float LandingTimePerMetre = 4f;
+        // How close to the ground it stands on it. It never quite touches it.
+        const float Landed = 0.05f;
+        const float Pulled = 0.5f;
         // Speed tips it forwards less than going aside tips it over, or the way ahead would leave the picture.
         const float PitchShare = 0.4f;
         const float TurnShare = 0.8f;
@@ -37,6 +34,8 @@ namespace VrBaseline.Behaviours.Objects
         readonly EventPort _entered = new EventPort();
         readonly EventPort _left = new EventPort();
         readonly ValuePort _occupied = new ValuePort();
+        readonly ValuePort _running = new ValuePort();
+        readonly Gimbal _gimbal = new Gimbal();
 
         VehicleBodySettings _settings = new VehicleBodySettings();
         Transform _transform;
@@ -49,11 +48,6 @@ namespace VrBaseline.Behaviours.Objects
         IDrivable _drivable;
         Vector3 _startPosition;
         Quaternion _startRotation;
-        // In the world: the view itself is turned along with the vehicle.
-        Quaternion _looking = Quaternion.identity;
-        // Seconds left to come down in; 0 when it is not landing.
-        float _landing;
-        float _landsAt;
 
         public static IReadOnlyList<VehicleBody> All => s_All;
 
@@ -83,6 +77,8 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("entered", _entered);
             ports.Output("left", _left);
             ports.Output("occupied", _occupied);
+            // Also while it waits in the air.
+            ports.Output("running", _running);
         }
 
         void Awake()
@@ -97,7 +93,7 @@ namespace VrBaseline.Behaviours.Objects
             _startRotation = _transform.rotation;
             if (!TryGetComponent(out _drivable))
                 Debug.LogWarning("Vehicle body needs a vehicle or a car: " + name, this);
-            PlaceView(1f);
+            LookAhead();
         }
 
         void OnEnable()
@@ -120,92 +116,85 @@ namespace VrBaseline.Behaviours.Objects
         internal void Follow(float deltaTime)
         {
             _lean = Vector2.Lerp(_lean, _leansTo, 1f - Mathf.Exp(-deltaTime / LeanTime));
-            if (_landing > 0f)
-                Land(deltaTime);
-            PlaceView(1f - Mathf.Exp(-deltaTime / GimbalTime));
+            Quaternion ahead = Ahead();
+            _gimbal.Follow(ahead.eulerAngles.y, deltaTime);
+            PlaceView(ahead);
+        }
+
+        void LookAhead()
+        {
+            Quaternion ahead = Ahead();
+            _gimbal.Reset(ahead.eulerAngles.y);
+            PlaceView(ahead);
+        }
+
+        Quaternion Ahead()
+        {
+            Quaternion rotation = _transform.rotation;
+            return PlayerSeating.Ahead((rotation * Vector3.up).y > Tumbling ? rotation : _view.rotation);
         }
 
         // Leans around the eyes, so they stay where nothing is in their way.
-        void PlaceView(float gimbalBlend)
+        void PlaceView(Quaternion ahead)
         {
-            Quaternion rotation = _transform.rotation;
-            Quaternion ahead = PlayerSeating.Ahead((rotation * Vector3.up).y > Tumbling ? rotation : _view.rotation);
             Quaternion leaning = ahead * Quaternion.Euler(_lean.x, 0f, _lean.y);
-            _looking = _settings.gimbal ? Quaternion.Slerp(_looking, ahead, gimbalBlend) : leaning;
+            Quaternion looking = _settings.gimbal ? _gimbal.Rotation : leaning;
             var eyes = new Vector3(0f, _settings.eyeHeight, 0f);
             Vector3 eyesAt = _transform.position + eyes;
-            _view.SetPositionAndRotation(eyesAt - _looking * eyes, _looking);
+            _view.SetPositionAndRotation(eyesAt - looking * eyes, looking);
             if (_frame != null)
                 _frame.SetPositionAndRotation(eyesAt + leaning * (_frameRest.position - eyes), leaning * _frameRest.rotation);
         }
 
         public void SetOccupied(bool occupied)
         {
-            _landing = 0f;
             Drive(default);
-            if (!occupied)
-            {
-                if (!RemoteControl.IsFor(this))
-                    Place(_startPosition, _startRotation);
-                else if (Flies)
-                    StartLanding();
-            }
-            // Its rotors turn until it is down.
-            _occupied.Set(occupied || _landing > 0f);
+            if (!occupied && !RemoteControl.IsFor(this))
+                Place(_startPosition, _startRotation);
+            else if (!occupied && Flies)
+                // Stops at once, right there.
+                Place(_transform.position, _transform.rotation);
+            _occupied.Set(occupied);
+            _running.Set(occupied || Flies && !IsDown());
             (occupied ? _entered : _left).Raise(new EventSignal(gameObject, _transform.position));
-        }
-
-        void StartLanding()
-        {
-            _landsAt = GroundBelow(_transform.position).y + Landed;
-            float height = _transform.position.y - _landsAt;
-            // Over nothing at all it stays in the air.
-            if (height <= 0f)
-                return;
-            _landing = 2f + height * LandingTimePerMetre;
-        }
-
-        void Land(float deltaTime)
-        {
-            _landing -= deltaTime;
-            float height = _transform.position.y - _landsAt;
-            if (_landing > 0f && height > 0f)
-            {
-                Drive(new VehicleControls(Vector2.zero, new Vector2(0f, -Mathf.Clamp(height, SlowestLanding, 1f)), 0f, 0f));
-                return;
-            }
-            _landing = 0f;
-            Drive(default);
-            _occupied.Set(false);
         }
 
         public void Drive(in VehicleControls controls)
         {
+            Vector2 left = controls.Left;
+            Vector2 right = controls.Right;
+            // A car needs its triggers.
+            if (_settings.gimbal && Flies && _gimbal.Take(right, controls.Gas > Pulled || controls.Brake > Pulled))
+                right = Vector2.zero;
             if (_drivable != null)
-                _drivable.Drive(controls);
+                _drivable.Drive(new VehicleControls(left, right, controls.Gas, controls.Brake));
             if (!_settings.fixedCamera)
                 return;
-            float aside = Mathf.Clamp(controls.Left.x + controls.Right.x * Mathf.Max(0f, controls.Left.y) * TurnShare, -1f, 1f);
-            _leansTo = new Vector2(controls.Left.y * PitchShare, -aside) * _settings.lean;
+            float aside = Mathf.Clamp(left.x + right.x * Mathf.Max(0f, left.y) * TurnShare, -1f, 1f);
+            _leansTo = new Vector2(left.y * PitchShare, -aside) * _settings.lean;
         }
 
         public void PlaceAt(Vector3 eyes, Quaternion ahead)
         {
-            Place(Flies ? eyes - Vector3.up * _settings.eyeHeight : GroundBelow(eyes), ahead);
+            Vector3 place = eyes;
+            if (Flies)
+                place.y -= _settings.eyeHeight;
+            else if (TryFindGround(eyes, Mathf.Infinity, out float ground))
+                place.y = ground;
+            Place(place, ahead);
         }
 
-        Vector3 GroundBelow(Vector3 eyes)
+        bool IsDown() => TryFindGround(_transform.position + Vector3.up * _settings.eyeHeight, _settings.eyeHeight + Landed, out _);
+
+        bool TryFindGround(Vector3 from, float distance, out float height)
         {
-            Vector3 ground = eyes;
-            float best = float.MaxValue;
-            foreach (RaycastHit hit in Physics.RaycastAll(eyes, Vector3.down, Mathf.Infinity, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore))
+            height = float.MinValue;
+            foreach (RaycastHit hit in Physics.RaycastAll(from, Vector3.down, distance, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore))
             {
-                if (hit.distance >= best || hit.collider.transform.IsChildOf(_transform))
-                    continue;
-                best = hit.distance;
-                ground = hit.point;
+                if (!hit.collider.transform.IsChildOf(_transform))
+                    height = Mathf.Max(height, hit.point.y);
             }
-            return ground;
+            return height > float.MinValue;
         }
 
         void Place(Vector3 position, Quaternion rotation)
@@ -215,7 +204,7 @@ namespace VrBaseline.Behaviours.Objects
             else
                 _transform.SetPositionAndRotation(position, rotation);
             _lean = _leansTo = Vector2.zero;
-            PlaceView(1f);
+            LookAhead();
         }
     }
 }

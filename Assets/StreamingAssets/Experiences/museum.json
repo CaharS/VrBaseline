@@ -699,7 +699,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Hold it and pull the trigger to fly the drone that stood nearest to it. A: back to yourself, and it lands.",
+                "text": "Hold it and pull the trigger to fly the drone that stood nearest to it. A: back to yourself, and it waits in the air.",
                 "size": 0.04,
                 "width": 0.63,
                 "bold": false
@@ -2607,7 +2607,7 @@
           "behaviours": {
             "text": {
               "settings": {
-                "text": "Its camera hangs from a gimbal: the view stays level and turns softly. It stops where the sticks are let go.",
+                "text": "Its camera stays level on a gimbal. Hold a trigger and the right stick aims it. Tap the trigger to look ahead again.",
                 "size": 0.04,
                 "width": 0.89,
                 "bold": false

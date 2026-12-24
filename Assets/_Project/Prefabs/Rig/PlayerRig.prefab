@@ -1258,6 +1258,7 @@ GameObject:
   - component: {fileID: 3269679702799627308}
   - component: {fileID: 2184115861618506165}
   - component: {fileID: 7106298135374115035}
+  - component: {fileID: 8231233320797794076}
   m_Layer: 8
   m_Name: Body
   m_TagString: Untagged
@@ -1413,6 +1414,22 @@ MonoBehaviour:
   _haptics:
   - {fileID: 6173861714955926331}
   - {fileID: 7607297879410575029}
+--- !u!114 &8231233320797794076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3050919238624413633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83cf4497a9385456bacb1d144b7894cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Behaviours.Objects.OwnHands
+  _rig: {fileID: 7427237011477908017}
+  _hands:
+  - {fileID: 8148702831245592697}
+  - {fileID: 7526584197114182007}
 --- !u!1 &3406672534853864562
 GameObject:
   m_ObjectHideFlags: 0

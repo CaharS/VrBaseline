@@ -1433,19 +1433,19 @@
         }
       },
       "links": {
-        "spin": { "from": ":vehicle-body.occupied", "to": "frame/spinning:visibility.visible" },
-        "rest": { "from": ":vehicle-body.occupied", "to": "frame/blades:visibility.visible", "scale": -1, "offset": 1 },
-        "hum": { "from": ":vehicle-body.occupied", "to": ":motor.running" },
+        "spin": { "from": ":vehicle-body.running", "to": "frame/spinning:visibility.visible" },
+        "rest": { "from": ":vehicle-body.running", "to": "frame/blades:visibility.visible", "scale": -1, "offset": 1 },
+        "hum": { "from": ":vehicle-body.running", "to": ":motor.running" },
         "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" }
       }
     },
     "camera-drone": {
       "template": "drone",
       "name": "Camera drone",
-      "description": "Its camera hangs from a gimbal: the view stays level and turns softly. It stops where the sticks are let go.",
+      "description": "Its camera stays level on a gimbal. Hold a trigger and the right stick aims it. Tap the trigger to look ahead again.",
       "behaviours": {
         "vehicle": {
-          "settings": { "speed": 2.5, "liftSpeed": 1.2, "turnSpeed": 70, "easeTime": 1, "turnTime": 0.5, "drift": 0 }
+          "settings": { "turnSpeed": 100, "easeTime": 0.8, "turnTime": 0.3 }
         },
         "vehicle-body": {
           "settings": { "eyeHeight": 0.1, "room": [0.4, 0.18, 0.4], "lean": 16, "gimbal": true }
@@ -1543,7 +1543,7 @@
         }
       },
       "links": {
-        "hum": { "from": ":vehicle-body.occupied", "to": ":motor.running" },
+        "hum": { "from": ":vehicle-body.running", "to": ":motor.running" },
         "pitch": { "from": ":car.speed", "to": ":motor.speed" },
         "bump": { "from": ":car.bumped", "to": ":knock.play" }
       }
@@ -1551,7 +1551,7 @@
     "drone-remote": {
       "template": "grabbable",
       "name": "Drone remote",
-      "description": "Hold it and pull the trigger to fly the drone that stood nearest to it. A: back to yourself, and it lands.",
+      "description": "Hold it and pull the trigger to fly the drone that stood nearest to it. A: back to yourself, and it waits in the air.",
       "shape": "None",
       "physics": { "mass": 0.3 },
       "tags": ["remote"],

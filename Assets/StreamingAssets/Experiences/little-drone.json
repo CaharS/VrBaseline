@@ -796,7 +796,14 @@
         "text": {
           "position": [0, -0.045, 0.012],
           "behaviours": {
-            "text": { "settings": { "text": "Level view, softer turns.\nChoose it as your body\non your wrist (X)", "size": 0.042, "width": 0.74, "bold": false } }
+            "text": {
+              "settings": {
+                "text": "The view stays level. Hold a trigger and\nthe right stick aims the camera, tap it\nto look ahead again. Choose this drone as\nyour body on your wrist (X)",
+                "size": 0.036,
+                "width": 0.76,
+                "bold": false
+              }
+            }
           }
         }
       }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
@@ -38,6 +39,10 @@ namespace VrBaseline.Player
         public static int LayerMask => 1 << Layer;
 
         public event Action SettingsApplied;
+        // The player is about to leave their body behind for a vehicle; it is still where the rig is.
+        public event Action LeavingBody;
+        // True when they are back in that body.
+        public event Action<bool> LeftVehicle;
 
         public PlayerSettings Settings => _settings;
         public PlayerBody Body => _playerBody;
@@ -51,8 +56,8 @@ namespace VrBaseline.Player
         public bool IsVehicle { get; private set; }
         // Where the body stays behind that the player goes back to after being a vehicle. Null when there is none.
         public Pose? OwnPlace { get; private set; }
-        // What that body holds then, if anything.
-        public IRemoteControl Remote { get; private set; }
+        // What that body goes on holding meanwhile.
+        public List<Transform> StillHeld { get; } = new List<Transform>();
         public bool IsFalling { get; private set; }
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
@@ -74,11 +79,14 @@ namespace VrBaseline.Player
             ApplyLocomotion();
         }
 
-        internal void SetSeat(ISeat seat, Pose? ownPlace = null, IRemoteControl remote = null)
+        internal void ReportLeavingBody() => LeavingBody?.Invoke();
+
+        internal void ReportLeftVehicle(bool backInBody) => LeftVehicle?.Invoke(backInBody);
+
+        internal void SetSeat(ISeat seat, Pose? ownPlace = null)
         {
             _seat = seat;
             OwnPlace = ownPlace;
-            Remote = remote;
             bool isVehicle = seat is IVehicleBody;
             if (isVehicle != IsVehicle)
             {

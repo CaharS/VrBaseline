@@ -89,6 +89,23 @@ namespace VrBaseline.Tests.Behaviours
         }
 
         [Test]
+        public void HoldingATriggerAimsTheCameraInsteadOfTheDrone()
+        {
+            _object.AddComponent<Vehicle>();
+            var body = _object.AddComponent<VehicleBody>();
+            body.Configure(new VehicleBodySettings { gimbal = true });
+            Wake(_object.GetComponent<Vehicle>());
+            Wake(body);
+            body.Drive(new VehicleControls(Vector2.zero, new Vector2(0f, -1f), 1f, 0f));
+            body.Follow(1f);
+            Assert.Less(body.Frame.forward.y, -0.5f);
+            Assert.AreEqual(Vector3.forward, _object.transform.forward);
+
+            body.SetOccupied(false);
+            Assert.AreEqual(0f, body.Frame.forward.y, 1e-4f, "the next one starts by looking ahead");
+        }
+
+        [Test]
         public void ALargerVehicleHasALargerPlayer()
         {
             var settings = new VehicleBodySettings { playerSize = 0.25f, eyeHeight = 0.1f, room = Vector3.one, enterRadius = 1f };

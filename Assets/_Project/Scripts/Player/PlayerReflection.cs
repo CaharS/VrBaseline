@@ -96,13 +96,10 @@ namespace VrBaseline.Player
             _roots.Clear();
             Transform vehicle = _view.Vehicle;
             if (vehicle != null)
-            {
                 _roots.Add(vehicle);
-                if (_view.Remote != null)
-                    _roots.Add(_view.Remote);
-            }
-            else
+            if (vehicle == null || _view.IsLeftBehind)
                 _roots.AddRange(_worn);
+            _roots.AddRange(_view.StillHeld);
             // Grows while it runs: a held tool can hold something itself.
             for (int r = 0; r < _roots.Count; r++)
             {

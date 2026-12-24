@@ -51,6 +51,7 @@ namespace VrBaseline.Player
 
         Transform _originTransform;
         Camera _camera;
+        ViewZoom _zoom;
         Transform _head;
         float _nearClip;
         ISeat _seat;
@@ -61,9 +62,11 @@ namespace VrBaseline.Player
         Quaternion _lastRotation;
         Vector3 _sitPosition;
         Vector3 _exitOffset;
-        VehicleTurn _turning;
-        // From a fixed camera to the rig below it.
+        // From the way ahead of a vehicle to the rig.
         Quaternion _mount;
+        // How the rig is turned before a wide lens makes the player look further.
+        Quaternion _turn;
+        WideLook _look;
         // False until the triggers have been let go once: the pull that got the player in is no gas.
         bool _triggersReady;
         int _jumps;
@@ -82,6 +85,7 @@ namespace VrBaseline.Player
         {
             _originTransform = _origin.transform;
             _camera = _origin.Camera;
+            _camera.TryGetComponent(out _zoom);
             _nearClip = _camera.nearClipPlane;
             _head = _camera.transform;
         }
@@ -123,7 +127,7 @@ namespace VrBaseline.Player
             }
             ISeat nearest = FindSeat();
             if (nearest is IVehicleBody vehicle)
-                _change = StartCoroutine(Change(vehicle, null));
+                _change = StartCoroutine(Change(vehicle));
             else if (nearest != null)
                 Sit(nearest);
         }
@@ -131,14 +135,14 @@ namespace VrBaseline.Player
         void OnLeavePressed(InputAction.CallbackContext context)
         {
             if (_change == null && _vehicle != null && _rig.OwnPlace.HasValue)
-                _change = StartCoroutine(Change(null, null));
+                _change = StartCoroutine(Change(null));
         }
 
         // From wherever the vehicle is.
-        public void Steer(IVehicleBody vehicle, IRemoteControl remote)
+        public void Steer(IVehicleBody vehicle)
         {
             if (_change == null && _vehicle == null && !_rig.IsClimbing && !_rig.IsFalling && !_rig.IsDown)
-                _change = StartCoroutine(Change(vehicle, remote));
+                _change = StartCoroutine(Change(vehicle));
         }
 
         void CancelChange()
@@ -151,7 +155,7 @@ namespace VrBaseline.Player
         static bool Exists(ISeat seat) => seat as Object != null && seat.Frame != null && seat.Frame.gameObject.activeInHierarchy;
 
         // Into a vehicle, or with null back into the player's own body.
-        IEnumerator Change(IVehicleBody vehicle, IRemoteControl remote)
+        IEnumerator Change(IVehicleBody vehicle)
         {
             _fader.FadeTo(1f, FadeOut);
             yield return new WaitForSecondsRealtime(FadeOut);
@@ -161,19 +165,18 @@ namespace VrBaseline.Player
             {
                 // The body that stays behind stands.
                 Stand();
-                if (remote != null)
-                    remote.Take();
-                BecomeFrom(vehicle, new Pose(_originTransform.position, _originTransform.rotation), remote);
+                _rig.ReportLeavingBody();
+                BecomeFrom(vehicle, new Pose(_originTransform.position, _originTransform.rotation));
             }
             _fader.FadeTo(0f, FadeIn);
             _change = null;
         }
 
         // For good, with no body to go back to.
-        public void Become(IVehicleBody vehicle) => BecomeFrom(vehicle, null, null);
+        public void Become(IVehicleBody vehicle) => BecomeFrom(vehicle, null);
 
         // Looks where the vehicle points.
-        void BecomeFrom(IVehicleBody vehicle, Pose? ownPlace, IRemoteControl remote)
+        void BecomeFrom(IVehicleBody vehicle, Pose? ownPlace)
         {
             Leave(false);
             _vehicle = vehicle;
@@ -186,13 +189,14 @@ namespace VrBaseline.Player
             _mount = Quaternion.Inverse(frame.rotation) * _originTransform.rotation;
             _lastPosition = frame.position;
             _lastRotation = frame.rotation;
-            _turning = default;
+            _turn = _originTransform.rotation;
+            _look = default;
             _jumps = vehicle.Jumps;
             _originTransform.position += Eyes(vehicle) - _head.position;
             Physics.SyncTransforms();
             _triggersReady = false;
             EnableControls(true);
-            Take(vehicle, ownPlace, remote);
+            Take(vehicle, ownPlace);
         }
 
         public void Sit(ISeat seat)
@@ -207,13 +211,13 @@ namespace VrBaseline.Player
             _lastRotation = frame.rotation;
             _exitOffset = seat.ExitOffset;
             Physics.SyncTransforms();
-            Take(seat, null, null);
+            Take(seat, null);
         }
 
-        void Take(ISeat seat, Pose? ownPlace, IRemoteControl remote)
+        void Take(ISeat seat, Pose? ownPlace)
         {
             _gravity.TryLockGravity(this, GravityOverride.ForcedOff);
-            _rig.SetSeat(seat, ownPlace, remote);
+            _rig.SetSeat(seat, ownPlace);
             seat.SetOccupied(true);
         }
 
@@ -250,9 +254,9 @@ namespace VrBaseline.Player
             if (_seat == null)
                 return;
             ISeat seat = _seat;
-            IRemoteControl remote = _rig.Remote;
+            bool wasVehicle = _vehicle != null;
             _seat = null;
-            if (_vehicle != null)
+            if (wasVehicle)
             {
                 _vehicle = null;
                 EnableControls(false);
@@ -278,8 +282,8 @@ namespace VrBaseline.Player
             _rig.SetSeat(null);
             if (seat as Object != null)
                 seat.SetOccupied(false);
-            if (remote as Object != null)
-                remote.LetGo(goesBack);
+            if (wasVehicle)
+                _rig.ReportLeftVehicle(goesBack);
         }
 
         void EnableControls(bool on)
@@ -308,12 +312,10 @@ namespace VrBaseline.Player
             bool jumped = _vehicle.Jumps != _jumps;
             Vector3 moved = position - _lastPosition;
             if (_vehicle.FixesCamera)
-            {
-                _originTransform.rotation = rotation * _mount;
-                HoldCamera();
-            }
+                _turn = rotation * _mount;
             else
                 RideInside(frame, moved, Mathf.DeltaAngle(_lastRotation.eulerAngles.y, rotation.eulerAngles.y), jumped);
+            HoldCamera();
             _lastPosition = position;
             _lastRotation = rotation;
 
@@ -325,15 +327,16 @@ namespace VrBaseline.Player
                 ShowMotion(moved, 0f);
         }
 
-        // Its movement carries the rig, and its turning as the turn setting allows. The head moves freely within the
-        // vehicle and takes the rig's place along beyond that, so it never looks into a wall.
+        // Its movement carries the rig, and so does its turning, unless players turn only by themselves here. The head moves
+        // freely within the vehicle and takes the rig's place along beyond that, so it never looks into a wall.
         void RideInside(Transform frame, Vector3 moved, float turned, bool jumped)
         {
+            TurnAroundHead(_turn, _head.position);
             _originTransform.position += moved;
-            PlayerSettings settings = _rig.Settings;
-            float follow = jumped ? _turning.CatchUp(turned) : _turning.Follow(settings.turn, settings.snapTurnAngle, turned, Time.deltaTime);
-            if (follow != 0f)
-                _originTransform.RotateAround(frame.position, Vector3.up, follow);
+            // Steps, as when walking, would be a jolt every moment: a vehicle turns nearly all the time.
+            if (jumped || _rig.Settings.turn != TurnMode.Off)
+                _originTransform.RotateAround(frame.position, Vector3.up, turned);
+            _turn = _originTransform.rotation;
 
             Vector3 aside = frame.InverseTransformPoint(_head.position) - new Vector3(0f, _vehicle.EyeHeight, 0f);
             Vector3 kept = Within(aside, _vehicle.SlideLimit);
@@ -341,13 +344,24 @@ namespace VrBaseline.Player
                 _originTransform.position += frame.TransformVector(kept - aside);
         }
 
-        // However the head moves, a fixed camera stays on its vehicle. The head gets its latest pose just before the
-        // picture is drawn.
+        // However the head moves, a fixed camera stays on its vehicle. In any vehicle a wide lens makes the player look
+        // further than they turn their head. It gets its latest pose just before the picture is drawn.
         [BeforeRenderOrder(500)]
         void HoldCamera()
         {
-            if (_vehicle != null && _vehicle.FixesCamera && Exists(_vehicle))
-                _originTransform.position += Eyes(_vehicle) - _head.position;
+            if (_vehicle == null || !Exists(_vehicle))
+                return;
+            Vector3 eyes = _vehicle.FixesCamera ? Eyes(_vehicle) : _head.position;
+            Quaternion head = _mount * Quaternion.Inverse(_originTransform.rotation) * _head.rotation;
+            Quaternion further = _look.Further(head, _zoom != null ? _zoom.Zoom : 1f);
+            TurnAroundHead(_turn * Quaternion.Inverse(_mount) * further * _mount, eyes);
+        }
+
+        // Turns the rig and moves it to where the head is at the given place.
+        void TurnAroundHead(Quaternion rotation, Vector3 head)
+        {
+            _originTransform.rotation = rotation;
+            _originTransform.position += head - _head.position;
         }
 
         VehicleControls ReadControls()

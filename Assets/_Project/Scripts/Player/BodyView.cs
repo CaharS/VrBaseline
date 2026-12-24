@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace VrBaseline.Player
@@ -56,8 +57,9 @@ namespace VrBaseline.Player
         public bool IsShown => _renderer.enabled;
         // What the player looks like instead; null while they are themselves.
         public Transform Vehicle => _rig.IsVehicle && _rig.Seat is IVehicleBody vehicle ? vehicle.Whole : null;
-        // What it holds while it stays behind.
-        public Transform Remote => _rig.Remote as Object != null ? _rig.Remote.Whole : null;
+        public bool IsLeftBehind => _leftBehind;
+        // What it goes on holding then.
+        public List<Transform> StillHeld => _rig.StillHeld;
         public Mesh Mesh => _mesh;
 
         void Awake()

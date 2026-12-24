@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Player;
 
@@ -12,9 +11,7 @@ namespace VrBaseline.Behaviours.Objects
     // player into it, while the body they leave behind keeps holding this.
     [CatalogBehaviour("remote-control", typeof(RemoteControlSettings), Description = "While it is held, the trigger lets the player steer the vehicle that stood nearest to it. A stops.",
         Needs = new[] { "grabbable" })]
-    // After everything that moves the rig.
-    [DefaultExecutionOrder(210)]
-    public class RemoteControl : MonoBehaviour, ICatalogBehaviour, IRemoteControl
+    public class RemoteControl : MonoBehaviour, ICatalogBehaviour
     {
         static readonly List<RemoteControl> s_All = new List<RemoteControl>();
 
@@ -22,14 +19,6 @@ namespace VrBaseline.Behaviours.Objects
         VehicleBody _vehicle;
         Transform _transform;
         XRGrabInteractable _grab;
-        Rigidbody _body;
-        PlayerRig _rig;
-        XRBaseInputInteractor _hand;
-        // Seen from the hand.
-        Pose _grip;
-        bool _taken;
-
-        public Transform Whole => _transform;
 
         public void Configure(object settings) => _settings = (RemoteControlSettings)settings;
 
@@ -47,7 +36,6 @@ namespace VrBaseline.Behaviours.Objects
         {
             _transform = transform;
             _grab = GetComponent<XRGrabInteractable>();
-            _body = GetComponent<Rigidbody>();
             if (_grab == null)
                 Debug.LogWarning("Remote control needs a grabbable object: " + name, this);
         }
@@ -62,7 +50,6 @@ namespace VrBaseline.Behaviours.Objects
         void OnDisable()
         {
             s_All.Remove(this);
-            _taken = false;
             if (_grab != null)
                 _grab.activated.RemoveListener(OnActivated);
         }
@@ -88,43 +75,9 @@ namespace VrBaseline.Behaviours.Objects
         {
             if (_vehicle == null)
                 FindVehicle();
-            _hand = args.interactorObject as XRBaseInputInteractor;
-            _rig = _hand != null ? _hand.GetComponentInParent<PlayerRig>() : null;
-            if (_vehicle != null && _rig != null)
-                _rig.GetComponentInChildren<PlayerSeating>().Steer(_vehicle, this);
-        }
-
-        public void Take()
-        {
-            // Dropped while it got dark.
-            if (!_grab.IsSelected(_hand))
-                return;
-            Transform hand = _hand.transform;
-            Pose held = _grab.GetTargetPose();
-            _grip = new Pose(hand.InverseTransformPoint(held.position), Quaternion.Inverse(hand.rotation) * held.rotation);
-            // The real hand goes along with the vehicle.
-            _grab.enabled = false;
-            _taken = true;
-        }
-
-        public void LetGo(bool inHand)
-        {
-            if (!_taken)
-                return;
-            _taken = false;
-            _grab.enabled = true;
-            _body.isKinematic = !ObjectRules.Simulate;
-            if (inHand && _hand != null && _hand.isActiveAndEnabled && _hand.selectInput.ReadIsPerformed())
-                _grab.interactionManager.SelectEnter((IXRSelectInteractor)_hand, _grab);
-        }
-
-        void LateUpdate()
-        {
-            if (!_taken || !_rig.OwnPlace.HasValue)
-                return;
-            _body.isKinematic = true;
-            Pose hand = _rig.AtOwnPlace(_hand.transform);
-            _transform.SetPositionAndRotation(hand.position + hand.rotation * _grip.position, hand.rotation * _grip.rotation);
+            PlayerRig rig = args.interactorObject.transform.GetComponentInParent<PlayerRig>();
+            if (_vehicle != null && rig != null)
+                rig.GetComponentInChildren<PlayerSeating>().Steer(_vehicle);
         }
     }
 }
