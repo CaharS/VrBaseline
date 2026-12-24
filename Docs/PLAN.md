@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. Faz 3b'den gözlükte denenmeyen iki küçük şey kaldı: paraşütçü gibi düşme ve gimballı kamerada düzeltilen kısa basma. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. adım (koltuk ve masa ölçümü) yapıldı, gözlük testini bekliyor.** Ardından 2. adım masaya uyan parçalar, 3. adım vinç operatörü, sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. Faz 3b'den gözlükte denenmeyen tek küçük şey kaldı: paraşütçü gibi düşme. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. adım (koltuk ve masa ölçümü) gözlükte kabul edildi, 2. adım (gerçek masaya uyan masalar) yapıldı, gözlük testini bekliyor.** Ardından 3. adım vinç operatörü, sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-24
 
 ## 1. Amaç
@@ -379,7 +379,7 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Sürüş:** sol çubuk drone'un kendi yönüne göre ileri, geri ve yana uçurur. Sağ çubuk aynı anda hem döndürür hem yükseltir ya da alçaltır. Deneyimin dönüş ayarı drone'da geçmez, dönüş hep akıcıdır (saniyede 120°). En çok 3 m/s; dönerken hızını eski yönünde korur (`drift`), bırakınca yarım saniyede durur.
 - **Eğilerek uçar** (`lean`, en çok 20°): görüntü de drone'la birlikte, gözün çevresinde yatar. Mide bulandırırsa bu değer şablondan küçültülür. "Araçta kenar karartma" ayarı burada da geçerlidir, ama yalnız hıza bakar. Dönüş karartmaz: oyuncu aracı kendisi döndürür ve nereye döndüğünü görmek ister. (İlk sürümde bir işaret hatası yüzünden yalnız sağa dönüş karartıyordu.)
 - **Gimballı drone** (`camera-drone`, ayar `gimbal`): kamera gövdenin altında asılıdır. Görüntü hep düz kalır ve dönüşü yumuşak izler, yalnız gövde yatar. Çubuklar ve hızlar öteki drone'la aynıdır, yalnız dönüşü ve duruşu biraz yumuşaktır (saniyede 100°, 0,8 saniye). "Body" ayarında ayrı seçenektir; Little Drone'da ikinci pistte bekler.
-- **Kamerası ayrı yönetilir:** tetiklerden biri basılıyken sağ çubuk drone'u değil kamerayı çevirir; sol çubuk uçurmaya devam eder. Kamera her yöne döner, dümdüz aşağı ve 45° yukarı bakar. Bırakınca drone'a göre çevrildiği açıda kalır. Tetiğe kısa basmak yeniden öne baktırır: yarım saniyeye kadar süren, çeyreğine kadar çekilen ve baş parmağın çubuğu biraz oynattığı basış da sayılır (ilk sürümde sayılmıyordu, gözlükte çalışmadı). Tetik çubuktan önce bırakılırsa çubuk ortaya gelene kadar kameranındır, drone birden dönmez.
+- **Kamerası ayrı yönetilir:** tetiklerden biri basılıyken sağ çubuk drone'u değil kamerayı çevirir; sol çubuk uçurmaya devam eder. Kamera her yöne döner, dümdüz aşağı ve 45° yukarı bakar. Bırakınca drone'a göre çevrildiği açıda kalır. (Tetiğe kısa basınca öne baktırma denendi ve istenmediği için kaldırıldı.) Tetik çubuktan önce bırakılırsa çubuk ortaya gelene kadar kameranındır, drone birden dönmez.
 - **Duvarlar:** çarpan, gözün çevresindeki kutudur (40 × 30 × 40 cm). Eğilmez, hep düz durur. Göz duvara en çok 16 cm yaklaşır.
 - **İki giriş yolu:** (a) aracın **uzaktan kumandasını** elde tutup tetiğe basmak; A oyuncuyu kendi vücuduna döndürür. Kumandası olmayan araca yanında tetiğe basarak girilir. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, A onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
 - **Düzenleme modunda** oyuncu kendi boyuna döner; oynayınca drone, oyuncunun durduğu yerden devam eder. Y'yi basılı tutmak kalkış pistine döndürür.
@@ -411,12 +411,12 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 | Ne | Nasıl ölçülür | Çıkan bilgi |
 |---|---|---|
 | Koltuk | Otur, karşıya bak, tetiğe bas | Koltuğun yeri ve yönü, göz yüksekliği; oturma yüksekliği boydan tahmin edilir |
-| Masa | Ön kenarın sol ve sağ köşesine, sonra arka kenara dokun | Yer, yön, yükseklik, en ve derinlik |
+| Masa | Ön kenarın iki köşesine (sıra önemsiz), sonra arka kenara dokun | Yer, yön, yükseklik, en ve derinlik |
 | Oyuncu | Ayakta dur, kollarını yana aç | Boy ve kol uzunluğu. **Faz 3b'de yapıldı** (5.12) |
 
 **Kurallar:**
 - **Ölçü oyuncunundur, dosyanın değil.** Bu bilgisayardaki profilde saklanır, `.vrb` içine girmez. Aynı deneyim her odada o odanın eşyasına uyar.
-- **Deneyim neyin uyacağını söyler.** Koltuk nesnesi gerçek koltuğa bağlanır. Konsol gibi bir parça "gerçek masaya uy" diye işaretlenir ve sınırları vardır (ör. en fazla 25 cm yükselir ya da kayar). Sınırı aşan masa için parça sınırda durur, oyuncuya söylenir.
+- **Deneyim neyin uyacağını söyler.** Koltuk nesnesi gerçek koltuğa bağlanır. Masa ya da konsol "gerçek masa" (`real-table`) diye işaretlenir ve sınırları vardır. Uyması için konsol değil koltuk oynar (2. adımın kararları). Sınırı aşan masa için koltuk sınırda durur, gerçek masanın yeri çizgiyle gösterilir.
 - **Oturunca dünya oyuncuya göre yerleşir.** Bugün koltuk kafanın o anki yerine göre hizalanıyor; öne eğilmiş oturan biri yanlış yere oturuyor. Kalibre edilmiş koltukta gerçek koltuğun yeri esas alınır.
 - **Araç hareket edince hizalama bozulmaz,** çünkü oyuncu ve oyun alanı kabinle birlikte taşınır. Otururken çubukla yürüme ve dönme kapalıdır (bugün de öyle).
 - **Ayaktayken gerçek eşya görünür.** Oturmaya yaklaşınca gerçek koltuk ve masa ince çizgiyle gösterilir; oyuncu gözlüğü çıkarmadan yerini bulur ve çarpmaz.
@@ -425,7 +425,7 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 
 **Sınır:** kontrolcüler elde kalır. Gerçek direksiyon, kol ya da klavyenin oyunda takibi kapsam dışıdır.
 
-**1. adımda verilen kararlar (gözlük testi bekliyor):**
+**1. adımda verilen kararlar (gözlükte kabul edildi, 2026-12-24):**
 - **Ölçüm Hub'dadır:** aynanın solundaki "Your real seat and table" paneli (`FurniturePanel`, `FurnitureMeasuring`). Koltuk bir, masa üç tetikle ölçülür. Sonuç `profile.json` içinde saklanır (`room`).
 - **Dokunan uç** kontrolcünün sapının alt ucudur, ölçerken turuncu bir topla gösterilir. Kontrolcü mühür gibi dik tutulur. Ucun yeri tahminîdir; gözlükte birkaç cm sapma çıkarsa tek bir sayı düzeltilir (`HandToEnd`).
 - **Koltuğa hizalama:** oyuncu gerçek koltuğundaysa (ölçülen göz yerine yatayda 35, dikeyde 20 cm'den yakın) sanal koltuk tam onun üstüne gelir, öne eğilmiş olması fark etmez. Başka bir yerdeyse eskisi gibi kafasının yerine göre oturur. Ayaktayken sanal koltuğa oturup sonra gerçekten oturan, yarım saniye sonra kısa bir karartmayla yerine alınır.
@@ -435,6 +435,16 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - **Soru açıkken** tetik koltuktan kaldırmaz ve oturtmaz, arkadaki panellere de basılamaz. Yoksa Hub'da ölçerken tetik kütüphaneden bir deneyim açabilirdi. Bütün sorular için geçerlidir (`PromptPanel`).
 - **Ayaktaki uyarı** yalnız bir kez çıkar: oyunu oturarak açanın boyu küçük tahmin edilir, ölçüm yine de takılmaz.
 - **Kolçak ölçülmez.** Kullanan bir parça olunca (vinçte kolçağa takılı kollar gibi) eklenir.
+- **Gözlükte ölçülen (2026-12-24):** çizgiler gerçek masanın yerinde, ucun tahminî yeri (`HandToEnd`) düzeltme istemedi. Oyunu kapatıp açınca kayma 0 cm, 0°.
+- **Köşelerin sırası önemsizdir.** İlk sürümde iki dokunuşla düzeltirken önce sağ köşeye dokunmak odayı 180° çeviriyordu. Artık sağ köşe, oyuncunun sağında kalandır.
+
+**2. adımda verilen kararlar (gözlük testi bekliyor):**
+- **Konsol değil koltuk oynar,** araba koltuğu ayarlar gibi. Oyuncu gerçek koltuğundayken önündeki masa gerçek masanın yerine gelene kadar koltuk yükselir, alçalır, ileri ya da geri kayar; kalkınca yerine döner. Konsol oynasaydı üstündeki kollar, direkleri ve masanın üstünde duran eşyalar da taşınacak, uçan platformun parça adları değişip eski kayıtlardaki ayarları bozacaktı.
+- **`real-table` davranışı** (`TablePlace`) masanın tablasına eklenir. Nesnenin kendi şekli tabladır; dört kenarının hangisinde oturuluyorsa o kenar sayılır. Ayarı yalnız iki sınırdır: yukarı ve aşağı 20 cm, ileri ve geri 30 cm (hazır değerler).
+- **Hazır "Table" nesnesinde ve uçan platformun konsolunda açıktır.** Bir masanın önüne koltuk koymak yeter, başka ayar gerekmez.
+- **Yana kaydırılmaz:** gerçek masasının ucunda oturanın önünde de direksiyon ortada kalır. Masasına açılı oturan (en çok 45°) burada da aynı açıyla oturur.
+- **Sınıra takılırsa** gerçek eşyanın çizgileri otururken de görünür kalır. Soru ya da yazı çıkmaz.
+- **Uçan platforma tabla eklendi;** direksiyon ve kollar onun üstüne çıktı (yaklaşık 8 cm yukarı), çünkü gerçek masanın altında kalan kola el uzanamaz. Direksiyon daha yatıktır, yoksa ileriyi kapatıyordu. Masası olmayan da bu yeni yükseklikte kullanır.
 
 ### 5.14 Kamera: görüş açısı, efektler ve filtreler
 
@@ -540,7 +550,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
-| **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Sırada, 1. adım gözlük testini bekliyor |
+| **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | 1. adım kabul edildi, 2. adım gözlük testini bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -743,8 +753,8 @@ Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür
 
 Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onunla paylaşır. 1. adım bağımsızdır, istenirse öne alınabilir.
 
-1. **Koltuk ve masa ölçümü (yapıldı, gözlük testi bekliyor):** Hub'da ölçüm ekranı, profilde saklama, eşyayı çizgiyle gösterme, iki noktayla düzeltme. Bütün koltuklar ölçülen koltuğa göre hizalanır. Ayrıntılar 5.13'ün sonunda.
-2. **Masaya uyan parçalar:** nesnede "gerçek masaya uy" ayarı ve sınırları; uçan platformun konsolu ilk örnek.
+1. **Koltuk ve masa ölçümü (yapıldı, gözlükte kabul edildi):** Hub'da ölçüm ekranı, profilde saklama, eşyayı çizgiyle gösterme, iki noktayla düzeltme. Bütün koltuklar ölçülen koltuğa göre hizalanır. Ayrıntılar 5.13'ün sonunda.
+2. **Gerçek masaya uyan masalar (yapıldı, gözlük testi bekliyor):** `real-table` davranışı ve sınırları; hazır masa ve uçan platformun yeni konsolu ilk örnekler. Ayrıntılar 5.13'ün sonunda.
 3. **Vinç operatörü:** kabin, iki kol, kanca ve taşınacak yükler. Kabul deneyimi.
 
 **Bitti:** vinç kabininde elini konsola koyunca gerçek masaya dokunuyorsun; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyor.
@@ -794,7 +804,7 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 | Yalnızca Windows build'inde çıkan sorunlar (IL2CPP'nin kullanılmıyor sandığı kodu atması gibi) geç görülür, çünkü dağıtım Faz 6'da | Dağıtım adımı bağımsız tutulur, istenen anda öne alınır. İlk build çıkar çıkmaz dört hazır deneyim ve kaydetme onunla denenir |
 | Editörün hissi Mac'te ölçülemiyor | Faz 3'te el araçları panellerden önce yapılır, gerekirse faz ortasında kısa bir ara test istenir |
 | Vücut üç noktadan tahmin ediliyor; dirsek ve bacak gerçeğe uymazsa rahatsız eder | Önce üst vücut denenir. Uymayan parça kapatılabilir, "Hands only" hep kalır |
-| Ölçülen eşya, gözlük yeniden ortalanınca kayar (5.13) | Oturunca çizgiyle gösterilip sorulur, iki noktayla düzeltilir. SteamVR ve Steam Link'te ne kadar kaydığı 3c'nin ilk adımında ölçülür |
+| Ölçülen eşya, gözlük yeniden ortalanınca kayar (5.13) | Oturunca çizgiyle gösterilip sorulur, iki noktayla düzeltilir. Oyunu kapatıp açınca 0 cm, 0° kaydı (gözlükte, 2026-12-24) |
 | Oyuncu Quest'i zorlayan deneyimler kurabilir | Bütçe göstergesi Faz 3'ten itibaren görünür |
 
 ### Faz 1 çalışma şekli ve kararları

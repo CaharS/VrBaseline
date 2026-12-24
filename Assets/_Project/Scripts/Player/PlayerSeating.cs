@@ -12,7 +12,8 @@ namespace VrBaseline.Player
 {
     // Trigger near a seat sits down, trigger with an empty hand stands up. While seated the rig rides along
     // with the seat; moving inside it (pulling on a handle) stays within the seat's limits. Whoever sits in their real
-    // seat meanwhile, once it is measured, has it exactly where the seat is.
+    // seat meanwhile, once it is measured, has it exactly where the seat is. The seat first moves to where the table in
+    // front of it fits the real one.
     // A vehicle body is entered the same way or with its remote control, but the player becomes it: at its size, looking
     // from its eyes, with sticks and triggers driving it. Their own body stays behind until A takes them back to it,
     // unless they have been the vehicle from the start.
@@ -34,6 +35,7 @@ namespace VrBaseline.Player
         const float SettleTime = 0.5f;
 
         static readonly List<ISeat> s_Seats = new List<ISeat>();
+        static readonly List<ITable> s_Tables = new List<ITable>();
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] XROrigin _origin;
@@ -69,6 +71,8 @@ namespace VrBaseline.Player
         // The seat is where the real one is.
         bool _inRealSeat;
         float _satDownFor;
+        // How far the seat has moved for the table in front of it.
+        Pose _seatMoved = Pose.identity;
         // From the way ahead of a vehicle to the rig.
         Quaternion _mount;
         // How the rig is turned before a wide lens makes the player look further.
@@ -84,12 +88,19 @@ namespace VrBaseline.Player
         // A seat is in reach or taken, and the player could sit down in their real one for it.
         public bool IsNextToRealSeat { get; private set; }
 
+        // The seat could not move far enough: the player's real table is not where the one in front of them is.
+        public bool MissesRealTable { get; private set; }
+
         bool IGravityController.canProcess => isActiveAndEnabled;
         bool IGravityController.gravityPaused => false;
 
         public static void Register(ISeat seat) => s_Seats.Add(seat);
 
         public static void Unregister(ISeat seat) => s_Seats.Remove(seat);
+
+        public static void Register(ITable table) => s_Tables.Add(table);
+
+        public static void Unregister(ITable table) => s_Tables.Remove(table);
 
         void Awake()
         {
@@ -225,9 +236,12 @@ namespace VrBaseline.Player
         // Otherwise their head is where it should be right now.
         void Settle()
         {
+            PutSeatBack();
             Transform frame = _seat.Frame;
             _satDownFor = 0f;
             _inRealSeat = _furniture.HasPlayer;
+            if (_inRealSeat)
+                FitSeatToTable();
             _origin.MatchOriginUpCameraForward(Vector3.up, frame.forward);
             if (_inRealSeat)
                 _originTransform.rotation = Ahead(frame.rotation) * Quaternion.Inverse(_furniture.SeatPose.rotation) * _originTransform.rotation;
@@ -237,6 +251,47 @@ namespace VrBaseline.Player
             _lastPosition = frame.position;
             _lastRotation = frame.rotation;
             Physics.SyncTransforms();
+        }
+
+        void FitSeatToTable()
+        {
+            Transform frame = _seat.Frame;
+            Quaternion toSeat = Quaternion.Inverse(frame.rotation);
+            ITable table = null;
+            Pose edge = default;
+            float nearest = Mathf.Infinity;
+            for (int i = 0; i < s_Tables.Count; i++)
+            {
+                Pose inWorld = s_Tables[i].EdgeFor(Eyes(_seat));
+                var seen = new Pose(frame.InverseTransformPoint(inWorld.position), toSeat * inWorld.rotation);
+                float distance = TableFit.Distance(seen, _seat.EyeHeight);
+                if (distance >= nearest)
+                    continue;
+                nearest = distance;
+                edge = seen;
+                table = s_Tables[i];
+            }
+            if (table == null || !TableFit.TryFind(edge, _seat.EyeHeight, table, _furniture.Room, out Pose moved, out bool fits))
+                return;
+            MoveSeat(moved);
+            _seatMoved = moved;
+            MissesRealTable = !fits;
+        }
+
+        void PutSeatBack()
+        {
+            Quaternion back = Quaternion.Inverse(_seatMoved.rotation);
+            if (_seatMoved != Pose.identity && Exists(_seat))
+                MoveSeat(new Pose(back * -_seatMoved.position, back));
+            _seatMoved = Pose.identity;
+            MissesRealTable = false;
+        }
+
+        // Seen from where it is now.
+        void MoveSeat(Pose to)
+        {
+            Transform frame = _seat.Frame;
+            frame.SetPositionAndRotation(frame.TransformPoint(to.position), frame.rotation * to.rotation);
         }
 
         void OnFurnitureChanged()
@@ -308,6 +363,7 @@ namespace VrBaseline.Player
                 return;
             ISeat seat = _seat;
             bool wasVehicle = _vehicle != null;
+            PutSeatBack();
             _seat = null;
             if (wasVehicle)
             {

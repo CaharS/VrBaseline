@@ -50,7 +50,7 @@ namespace VrBaseline.Player
 
         void LateUpdate()
         {
-            bool shown = _measuring.ShowsLines || _seating.IsNextToRealSeat;
+            bool shown = _measuring.ShowsLines || _seating.IsNextToRealSeat || _seating.MissesRealTable;
             if (shown && !_isBuilt)
                 Build();
             if (shown != _renderer.enabled)

@@ -5,7 +5,7 @@ using VrBaseline.Player;
 namespace VrBaseline.Behaviours.Objects
 {
     [CatalogBehaviour("seat", typeof(SeatSettings), Description = "A place to sit.")]
-    public class Seat : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour, ISeat
+    public class Seat : MonoBehaviour, ICatalogBehaviour, IPortProvider, ISeat
     {
         readonly EventPort _entered = new EventPort();
         readonly EventPort _left = new EventPort();
