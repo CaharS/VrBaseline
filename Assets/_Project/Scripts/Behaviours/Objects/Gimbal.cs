@@ -14,13 +14,15 @@ namespace VrBaseline.Behaviours.Objects
         // Straight down, and above the horizon.
         const float Lowest = 90f;
         const float Highest = -45f;
-        const float TapTime = 0.3f;
+        // A finger takes its time, and the thumb on the stick is never quite still: that many degrees are no aiming yet.
+        const float TapTime = 0.5f;
+        const float TapMove = 5f;
 
         bool _held;
         bool _takesStick;
-        bool _moved;
         bool _returns;
         float _heldFor;
+        float _movedBy;
         Vector2 _stick;
         // Down and to the right of the way ahead, in degrees.
         Vector2 _aim;
@@ -33,20 +35,12 @@ namespace VrBaseline.Behaviours.Objects
         // when the trigger comes up first.
         public bool Take(Vector2 stick, bool held)
         {
-            _takesStick = held || _takesStick && stick != Vector2.zero;
-            _stick = _takesStick ? stick : Vector2.zero;
             if (held && !_held)
-            {
-                _heldFor = 0f;
-                _moved = false;
-            }
-            if (_stick != Vector2.zero)
-            {
-                _moved = true;
-                _returns = false;
-            }
-            else if (_held && !held && !_moved && _heldFor < TapTime)
-                _returns = true;
+                _heldFor = _movedBy = 0f;
+            bool tapped = _held && !held && _heldFor < TapTime && _movedBy < TapMove;
+            _returns |= tapped;
+            _takesStick = held || _takesStick && !tapped && stick != Vector2.zero;
+            _stick = _takesStick ? stick : Vector2.zero;
             _held = held;
             return _takesStick;
         }
@@ -55,10 +49,13 @@ namespace VrBaseline.Behaviours.Objects
         public void Follow(float ahead, float deltaTime)
         {
             _heldFor += deltaTime;
+            Vector2 turned = new Vector2(-Finer(_stick.y) * TiltSpeed, Finer(_stick.x) * TurnSpeed) * deltaTime;
+            _movedBy += turned.magnitude;
+            _returns &= _aim != Vector2.zero && !(_held && _movedBy >= TapMove);
             if (_returns)
                 _aim = Vector2.MoveTowards(_aim, Vector2.zero, ReturnSpeed * deltaTime);
-            _aim.x = Mathf.Clamp(_aim.x - Finer(_stick.y) * TiltSpeed * deltaTime, Highest, Lowest);
-            _aim.y = Mathf.DeltaAngle(0f, _aim.y + Finer(_stick.x) * TurnSpeed * deltaTime);
+            else
+                _aim = new Vector2(Mathf.Clamp(_aim.x + turned.x, Highest, Lowest), Mathf.DeltaAngle(0f, _aim.y + turned.y));
             float soft = 1f - Mathf.Exp(-deltaTime / Softness);
             _looks = new Vector2(Mathf.Lerp(_looks.x, _aim.x, soft), Mathf.LerpAngle(_looks.y, ahead + _aim.y, soft));
         }
