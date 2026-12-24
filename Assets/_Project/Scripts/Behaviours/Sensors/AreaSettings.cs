@@ -13,7 +13,7 @@ namespace VrBaseline.Behaviours.Sensors
         public string[] tags = { Filters.TagFilter.AnyTag };
         [Tooltip("Seconds until it can notice something again.")]
         [Range(0f, 10f)] public float cooldown = 1f;
-        [Tooltip("An object in someone's hand counts only once it is let go inside.")]
+        [Tooltip("An object in someone's hand or on a hook counts only once it is let go inside.")]
         public bool ignoreHeld;
 
         public void Scale(float factor) => size *= factor;

@@ -1706,6 +1706,204 @@
         "top": { "shape": "Cube", "size": [1.2, 0.05, 0.06], "position": [0, 1.025, 0.01], "color": "#33373D" },
         "bottom": { "shape": "Cube", "size": [1.2, 0.05, 0.06], "position": [0, -1.025, 0.01], "color": "#33373D" }
       }
+    },
+    "joystick": {
+      "name": "Joystick",
+      "description": "Leans to every side and springs back. The trigger on it can do one more thing.",
+      "behaviours": { "joystick": {} },
+      "children": {
+        "stick": { "shape": "Cube", "size": [0.022, 0.1, 0.022], "position": [0, 0.05, 0], "color": "#33373D" },
+        "knob": { "shape": "Sphere", "size": [0.055, 0.055, 0.055], "position": [0, 0.11, 0], "color": "#C8372D" }
+      }
+    },
+    "load": {
+      "template": "physical",
+      "name": "Load",
+      "description": "600 kg: nothing for your hands, but a crane can lift it.",
+      "size": [1.4, 1, 1.4],
+      "color": "#4C7DB8",
+      "tags": ["load"],
+      "physics": { "mass": 600, "friction": 0.8 }
+    },
+    "crane": {
+      "name": "Tower crane",
+      "description": "Two sticks turn it, move the hook out and in, and lift loads. Put it on a tower. Its console is where your real table is.",
+      "children": {
+        "base": { "shape": "Cylinder", "size": [2.2, 0.1, 2.2], "position": [0, 0.05, 0], "color": "#4A5059" },
+        "top": {
+          "name": "Turning part",
+          "position": [0, 0.1, 0],
+          "behaviours": {
+            "mover": { "settings": { "axis": [0, 1, 0], "endless": true, "speed": 9, "easeTime": 2 } }
+          },
+          "children": {
+            "deck": { "shape": "Cube", "size": [3.45, 0.12, 2.55], "position": [0.525, 0.06, -0.625], "color": "#8C949E" },
+            "window-floor": { "shape": "Cube", "size": [1.8, 0.04, 1.1], "position": [1.35, 0.1, 1.2], "color": "#3F6B7E30" },
+            "post-1": { "shape": "Cube", "size": [0.07, 2.2, 0.07], "position": [0.49, 1.22, 1.71], "color": "#33373D" },
+            "post-2": { "shape": "Cube", "size": [0.07, 2.2, 0.07], "position": [2.21, 1.22, 1.71], "color": "#33373D" },
+            "post-3": { "shape": "Cube", "size": [0.07, 2.2, 0.07], "position": [0.49, 1.22, -0.6], "color": "#33373D" },
+            "post-4": { "shape": "Cube", "size": [0.07, 2.2, 0.07], "position": [2.21, 1.22, -0.6], "color": "#33373D" },
+            "roof": { "shape": "Cube", "size": [1.95, 0.08, 2.6], "position": [1.35, 2.36, 0.55], "color": "#E9B32A" },
+            "side": { "shape": "Cube", "size": [0.04, 0.75, 2.3], "position": [2.23, 0.5, 0.55], "color": "#E9B32A" },
+            "rail-front": { "shape": "Cube", "size": [1.72, 0.05, 0.05], "position": [1.35, 0.75, 1.71], "color": "#33373D" },
+            "rail-left": { "shape": "Cube", "size": [0.05, 0.05, 2.3], "position": [0.49, 0.9, 0.55], "color": "#33373D" },
+            "seat": {
+              "template": "seat",
+              "position": [1.35, 0.12, 0.55],
+              "behaviours": {
+                "seat": { "settings": { "enterRadius": 1.7, "eyeHeight": 1.2, "slideLimit": [0.45, 0.2, 0.6], "exitOffset": [0, 0, -1] } }
+              }
+            },
+            "console": {
+              "shape": "Cube",
+              "size": [1.34, 0.03, 0.42],
+              "position": [1.35, 0.765, 1.11],
+              "color": "#3F6B7E30",
+              "behaviours": { "real-table": {} }
+            },
+            "console-edge": { "shape": "Cube", "size": [1.34, 0.034, 0.015], "position": [1.35, 0.765, 0.9], "color": "#33373D" },
+            "console-left": { "shape": "Cube", "size": [0.06, 0.63, 0.3], "position": [0.73, 0.435, 1.11], "color": "#33373D" },
+            "console-right": { "shape": "Cube", "size": [0.06, 0.63, 0.3], "position": [1.97, 0.435, 1.11], "color": "#33373D" },
+            "pad-left": { "shape": "Cube", "size": [0.17, 0.02, 0.24], "position": [0.93, 0.79, 1.07], "color": "#33373D" },
+            "pad-right": { "shape": "Cube", "size": [0.17, 0.02, 0.24], "position": [1.77, 0.79, 1.07], "color": "#33373D" },
+            "left-stick": { "template": "joystick", "position": [0.93, 0.8, 1.07] },
+            "right-stick": { "template": "joystick", "position": [1.77, 0.8, 1.07] },
+            "left-label": {
+              "template": "sign",
+              "position": [1.04, 0.83, 1.235],
+              "rotation": [-50, 180, 0],
+              "size": [0.24, 0.085, 0.008],
+              "solid": false,
+              "children": {
+                "words": {
+                  "position": [0, 0, 0.006],
+                  "behaviours": {
+                    "text": { "settings": { "text": "Left, right: turn\nPush, pull: out, in", "size": 0.021, "width": 0.22999999999999998, "bold": false } }
+                  }
+                }
+              }
+            },
+            "right-label": {
+              "template": "sign",
+              "position": [1.66, 0.83, 1.235],
+              "rotation": [-50, 180, 0],
+              "size": [0.24, 0.085, 0.008],
+              "solid": false,
+              "children": {
+                "words": {
+                  "position": [0, 0, 0.006],
+                  "behaviours": {
+                    "text": { "settings": { "text": "Push: down   Pull: up\nTrigger: hook", "size": 0.021, "width": 0.22999999999999998, "bold": false } }
+                  }
+                }
+              }
+            },
+            "hook-button": { "template": "button", "position": [1.58, 0.81, 1.05] },
+            "ready-lamp": { "template": "lamp", "position": [1.58, 0.81, 1.17], "size": [0.05, 0.05, 0.05] },
+            "display": {
+              "template": "sign",
+              "position": [1.35, 0.84, 1.235],
+              "rotation": [-50, 180, 0],
+              "size": [0.28, 0.1, 0.008],
+              "solid": false,
+              "children": {
+                "words": {
+                  "position": [0, 0, 0.006],
+                  "behaviours": {
+                    "text": { "settings": { "text": "# kg", "size": 0.05, "width": 0.28, "bold": true } }
+                  }
+                }
+              }
+            },
+            "engine": {
+              "shape": "Cube",
+              "size": [1, 0.9, 1.1],
+              "position": [-0.55, 0.57, -1.3],
+              "color": "#4A5059",
+              "behaviours": {
+                "motor": { "settings": { "frequency": 70, "rise": 0.5, "volume": 0.3 } }
+              }
+            },
+            "turning-gear": {
+              "position": [0, 0.2, 0],
+              "behaviours": {
+                "motor": { "settings": { "frequency": 48, "rise": 0.6, "volume": 0.2 } }
+              }
+            },
+            "mast-1": { "shape": "Cube", "size": [0.1, 4.35, 0.1], "position": [-0.32, 2.175, -0.32], "color": "#E9B32A" },
+            "mast-2": { "shape": "Cube", "size": [0.1, 4.35, 0.1], "position": [0.32, 2.175, -0.32], "color": "#E9B32A" },
+            "mast-3": { "shape": "Cube", "size": [0.1, 4.35, 0.1], "position": [-0.32, 2.175, 0.32], "color": "#E9B32A" },
+            "mast-4": { "shape": "Cube", "size": [0.1, 4.35, 0.1], "position": [0.32, 2.175, 0.32], "color": "#E9B32A" },
+            "mast-brace-1": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.0, 0.85, 0.32], "rotation": [-65.433, -90.0, 0], "color": "#E9B32A" },
+            "mast-brace-2": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.32, 0.85, 0.0], "rotation": [-65.433, 180.0, 0], "color": "#E9B32A" },
+            "mast-brace-3": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.0, 2.25, 0.32], "rotation": [-65.433, 90.0, 0], "color": "#E9B32A" },
+            "mast-brace-4": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.32, 2.25, 0.0], "rotation": [-65.433, 0.0, 0], "color": "#E9B32A" },
+            "mast-brace-5": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.0, 3.65, 0.32], "rotation": [-65.433, -90.0, 0], "color": "#E9B32A" },
+            "mast-brace-6": { "shape": "Cube", "size": [0.06, 0.06, 1.539], "position": [0.32, 3.65, 0.0], "rotation": [-65.433, 180.0, 0], "color": "#E9B32A" },
+            "jib-left": { "shape": "Cube", "size": [0.1, 0.1, 17.6], "position": [-0.45, 4.35, 8.4], "color": "#E9B32A" },
+            "jib-right": { "shape": "Cube", "size": [0.1, 0.1, 17.6], "position": [0.45, 4.35, 8.4], "color": "#E9B32A" },
+            "jib-top": { "shape": "Cube", "size": [0.09, 0.09, 15.6], "position": [0.0, 5.2, 8.0], "color": "#E9B32A" },
+            "jib-brace-1": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 0.688], "rotation": [38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-2": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 1.663], "rotation": [-38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-3": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 2.638], "rotation": [38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-4": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 3.612], "rotation": [-38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-5": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 4.587], "rotation": [38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-6": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 5.562], "rotation": [-38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-7": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 6.537], "rotation": [38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-8": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 7.512], "rotation": [-38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-9": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 8.488], "rotation": [38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-10": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 9.462], "rotation": [-38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-11": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 10.438], "rotation": [38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-12": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 11.412], "rotation": [-38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-13": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 12.387], "rotation": [38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-14": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 13.362], "rotation": [-38.364, -24.775, 0], "color": "#E9B32A" },
+            "jib-brace-15": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [0.225, 4.775, 14.337], "rotation": [38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-brace-16": { "shape": "Cube", "size": [0.06, 0.06, 1.37], "position": [-0.225, 4.775, 15.312], "rotation": [-38.364, 24.775, 0], "color": "#E9B32A" },
+            "jib-end": { "shape": "Cube", "size": [1.0, 0.1, 0.1], "position": [0, 4.35, 17.2], "color": "#E9B32A" },
+            "apex": { "shape": "Cube", "size": [0.14, 0.14, 2.05], "position": [0.0, 5.375, -0.001], "rotation": [-89.972, 180.0, 0], "color": "#E9B32A" },
+            "tie-front": { "shape": "Cube", "size": [0.05, 0.05, 11.065], "position": [0.0, 5.8, 5.5], "rotation": [6.226, 0.0, 0], "color": "#33373D" },
+            "tie-back": { "shape": "Cube", "size": [0.05, 0.05, 4.472], "position": [0.0, 5.4, -2.0], "rotation": [26.565, 180.0, 0], "color": "#33373D" },
+            "counter-jib": { "shape": "Cube", "size": [0.9, 0.12, 4], "position": [0, 4.35, -2.4], "color": "#E9B32A" },
+            "counterweight": { "shape": "Cube", "size": [1.1, 1.3, 0.9], "position": [0, 3.75, -3.9], "color": "#8C949E" },
+            "trolley": {
+              "name": "Trolley",
+              "position": [0, 4.23, 5],
+              "behaviours": {
+                "mover": { "settings": { "motion": "Slide", "axis": [0, 0, 1], "min": 0, "max": 11.5, "speed": 2.2, "easeTime": 1.2 } },
+                "winch": { "settings": { "shortest": 1.6, "longest": 20, "speed": 1.6, "easeTime": 0.6, "tags": ["load"], "reach": 1.1, "sling": 1.2, "swing": 0.3 } }
+              },
+              "children": {
+                "frame": { "shape": "Cube", "size": [1.1, 0.14, 0.8], "position": [0, 0.1, 0], "color": "#C8372D", "solid": false },
+                "hook": {
+                  "position": [0, -1.8, 0],
+                  "children": {
+                    "block": { "shape": "Cube", "size": [0.4, 0.42, 0.24], "position": [0, -0.2, 0], "color": "#C8372D", "solid": false },
+                    "shank": { "shape": "Cube", "size": [0.09, 0.22, 0.09], "position": [0, -0.5, 0], "color": "#8C949E", "solid": false },
+                    "bend": { "shape": "Cube", "size": [0.3, 0.09, 0.09], "position": [0.1, -0.65, 0], "color": "#8C949E", "solid": false },
+                    "tip": { "shape": "Cube", "size": [0.09, 0.2, 0.09], "position": [0.21, -0.56, 0], "color": "#8C949E", "solid": false }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "links": {
+        "turn": { "from": "top/left-stick:joystick.side", "to": "top:mover.speed" },
+        "out": { "from": "top/left-stick:joystick.forward", "to": "top/trolley:mover.speed" },
+        "lift": { "from": "top/right-stick:joystick.forward", "to": "top/trolley:winch.hoist", "scale": -1 },
+        "trigger": { "from": "top/right-stick:joystick.trigger", "to": "top/trolley:winch.hook" },
+        "button": { "from": "top/hook-button:pressable.pressed", "to": "top/trolley:winch.hook" },
+        "ready": { "from": "top/trolley:winch.ready", "to": "top/ready-lamp:light.intensity" },
+        "weight": { "from": "top/trolley:winch.weight", "to": "top/display/words:text.number" },
+        "driver-turn": { "from": "top/seat:seat.occupied", "to": "top:mover.power" },
+        "driver-out": { "from": "top/seat:seat.occupied", "to": "top/trolley:mover.power" },
+        "driver-lift": { "from": "top/seat:seat.occupied", "to": "top/trolley:winch.power" },
+        "engine-on": { "from": "top/trolley:winch.moving", "to": "top/engine:motor.running", "scale": 20 },
+        "engine-speed": { "from": "top/trolley:winch.moving", "to": "top/engine:motor.speed" },
+        "gear-on": { "from": "top:mover.moving", "to": "top/turning-gear:motor.running", "scale": 20 },
+        "gear-speed": { "from": "top:mover.moving", "to": "top/turning-gear:motor.speed" }
+      }
     }
   }
 }

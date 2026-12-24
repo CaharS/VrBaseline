@@ -20,7 +20,8 @@ namespace VrBaseline.Editor
         const float PedestalHeight = 0.85f;
         const float TallItem = 1.6f;
         const float LabelWidth = 0.95f;
-        const float YardDepth = 24f;
+        const float YardDepth = 40f;
+        const float YardWidth = 36f;
 
         const string FloorColor = "#A9B1BA";
         const string WallColor = "#E1E5E9";
@@ -31,7 +32,7 @@ namespace VrBaseline.Editor
             { "goal", "ball-launcher", "seat", "chair", "holster", "sign", "mirror", "rc-car" };
 
         static readonly HashSet<string> s_OnFloor = new HashSet<string>
-            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical", "mirror", "rc-car" };
+            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical", "load", "mirror", "rc-car" };
 
         // These fall over when they stand.
         static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow", "hunting-bow" };
@@ -59,8 +60,11 @@ namespace VrBaseline.Editor
         // Not a template: a magazine with nothing in it, so that there is something to load.
         const string EmptyMagazine = "magazine:empty";
 
-        // Too big for a stand; it waits in the yard behind the hall.
-        const string YardItem = "hover-platform";
+        // Too big for a stand; they wait in the yard behind the hall. Its jib must not reach the hall.
+        const string Platform = "hover-platform";
+        const float PlatformAt = 6f;
+        const string Crane = "crane";
+        const float CraneAt = 20f;
 
         sealed class Side
         {
@@ -122,12 +126,12 @@ namespace VrBaseline.Editor
             var stands = new Dictionary<string, List<string>>();
             foreach (string id in templates.Keys)
             {
-                if (IsStand(id, templates, parents))
+                if (IsStand(id, templates, parents) && id != Crane)
                     stands.Add(id, new List<string>());
             }
             foreach (string id in templates.Keys)
             {
-                if (IsStand(id, templates, parents))
+                if (IsStand(id, templates, parents) || id == Crane)
                     continue;
                 string parent = id;
                 while (!stands.ContainsKey(parent))
@@ -150,7 +154,7 @@ namespace VrBaseline.Editor
             float start = side.End;
             var items = new List<string> { id };
             items.AddRange(variants);
-            items.Remove(YardItem);
+            items.Remove(Platform);
             float at = start;
             foreach (string item in items)
                 at = AddItem(museum, resolver, builder, side, item, at);
@@ -248,28 +252,43 @@ namespace VrBaseline.Editor
         // Controls light a lamp, so there is something to control.
         static void AddLamp(ExperienceData museum, string id, ObjectData data, Vector3 wall, float height)
         {
-            string behaviour = data.behaviours.ContainsKey("mechanism") ? "mechanism"
-                : data.behaviours.ContainsKey("pressable") ? "pressable" : null;
-            if (behaviour == null)
+            string output = data.behaviours.ContainsKey("mechanism") ? "mechanism.value"
+                : data.behaviours.ContainsKey("pressable") ? "pressable.value"
+                : data.behaviours.ContainsKey("joystick") ? "joystick.forward" : null;
+            if (output == null)
                 return;
             museum.objects["lamp-" + id] = new JObject
             {
                 ["template"] = "lamp",
                 ["position"] = Vector(new Vector3(wall.x, Mathf.Min(height, 2.1f), wall.z + 0.3f)),
             };
-            museum.links["lamp-" + id] = new LinkData { from = $"item-{id}:{behaviour}.value", to = $"lamp-{id}:light.intensity" };
+            museum.links["lamp-" + id] = new LinkData { from = $"item-{id}:{output}", to = $"lamp-{id}:light.intensity" };
         }
 
         static void AddYard(ExperienceData museum, TemplateResolver resolver, float end)
         {
-            ObjectData data = resolver.ResolveTemplate(YardItem);
-            museum.objects["item-" + YardItem] = new JObject
+            AddYardItem(museum, resolver, Platform, new Vector3(0f, 0.05f, end + PlatformAt), new Vector3(-2.2f, 1.4f, end + PlatformAt));
+            AddYardItem(museum, resolver, Crane, new Vector3(0f, 0f, end + CraneAt), new Vector3(-2.6f, 1.4f, end + CraneAt - 3.5f));
+            AddLoad(museum, 1, new Vector3(-3f, 0.505f, end + CraneAt + 8f), "#C8372D");
+            AddLoad(museum, 2, new Vector3(2.5f, 0.505f, end + CraneAt + 10f), "#4C7DB8");
+        }
+
+        static void AddYardItem(ExperienceData museum, TemplateResolver resolver, string id, Vector3 position, Vector3 label)
+        {
+            ObjectData data = resolver.ResolveTemplate(id);
+            museum.objects["item-" + id] = new JObject { ["template"] = id, ["position"] = Vector(position) };
+            museum.objects["label-" + id] = Board(label, 180f, new Vector2(1.4f, 0.6f), data.name, data.description, 0.1f, 0.05f);
+        }
+
+        // Something for the crane to lift.
+        static void AddLoad(ExperienceData museum, int number, Vector3 position, string color)
+        {
+            museum.objects[$"extra-{Crane}-{number}"] = new JObject
             {
-                ["template"] = YardItem,
-                ["position"] = Vector(new Vector3(0f, 0.05f, end + 6f)),
+                ["template"] = "load",
+                ["position"] = Vector(position),
+                ["color"] = color,
             };
-            museum.objects["label-" + YardItem] = Board(new Vector3(-2.2f, 1.4f, end + 6f), 180f, new Vector2(1.4f, 0.6f),
-                data.name, data.description, 0.1f, 0.05f);
         }
 
         static void AddRoom(ExperienceData museum, float end)
@@ -277,7 +296,7 @@ namespace VrBaseline.Editor
             const float Back = -3f;
             float depth = end - Back;
             float middle = (end + Back) * 0.5f;
-            museum.objects["floor"] = Block(new Vector3(0f, -0.1f, (Back + end + YardDepth) * 0.5f), new Vector3(24f, 0.2f, depth + YardDepth), FloorColor);
+            museum.objects["floor"] = Block(new Vector3(0f, -0.1f, (Back + end + YardDepth) * 0.5f), new Vector3(YardWidth, 0.2f, depth + YardDepth), FloorColor);
             museum.objects["wall-left"] = Block(new Vector3(-WallX - 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
             museum.objects["wall-right"] = Block(new Vector3(WallX + 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
             museum.objects["wall-back"] = Block(new Vector3(0f, WallHeight * 0.5f, Back - 0.1f), new Vector3(WallX * 2f + 0.4f, WallHeight, 0.2f), WallColor);

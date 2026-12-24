@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. Faz 3b'den gözlükte denenmeyen tek küçük şey kaldı: paraşütçü gibi düşme. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. adım (koltuk ve masa ölçümü) gözlükte kabul edildi, 2. adım (gerçek masaya uyan masalar) yapıldı, gözlük testini bekliyor.** Ardından 3. adım vinç operatörü, sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13). 1. ve 2. adım (ölçüm, gerçek masaya uyan masalar) gözlükte kabul edildi, 3. adım (vinç operatörü) yapıldı, gözlük testini bekliyor.** Ardından Faz 3d gerçek nesneler (5.15), sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-24
 
 ## 1. Amaç
@@ -438,13 +438,26 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - **Gözlükte ölçülen (2026-12-24):** çizgiler gerçek masanın yerinde, ucun tahminî yeri (`HandToEnd`) düzeltme istemedi. Oyunu kapatıp açınca kayma 0 cm, 0°.
 - **Köşelerin sırası önemsizdir.** İlk sürümde iki dokunuşla düzeltirken önce sağ köşeye dokunmak odayı 180° çeviriyordu. Artık sağ köşe, oyuncunun sağında kalandır.
 
-**2. adımda verilen kararlar (gözlük testi bekliyor):**
+**2. adımda verilen kararlar (gözlükte kabul edildi, 2026-12-24):**
 - **Konsol değil koltuk oynar,** araba koltuğu ayarlar gibi. Oyuncu gerçek koltuğundayken önündeki masa gerçek masanın yerine gelene kadar koltuk yükselir, alçalır, ileri ya da geri kayar; kalkınca yerine döner. Konsol oynasaydı üstündeki kollar, direkleri ve masanın üstünde duran eşyalar da taşınacak, uçan platformun parça adları değişip eski kayıtlardaki ayarları bozacaktı.
 - **`real-table` davranışı** (`TablePlace`) masanın tablasına eklenir. Nesnenin kendi şekli tabladır; dört kenarının hangisinde oturuluyorsa o kenar sayılır. Ayarı yalnız iki sınırdır: yukarı ve aşağı 20 cm, ileri ve geri 30 cm (hazır değerler).
 - **Hazır "Table" nesnesinde ve uçan platformun konsolunda açıktır.** Bir masanın önüne koltuk koymak yeter, başka ayar gerekmez.
 - **Yana kaydırılmaz:** gerçek masasının ucunda oturanın önünde de direksiyon ortada kalır. Masasına açılı oturan (en çok 45°) burada da aynı açıyla oturur.
 - **Sınıra takılırsa** gerçek eşyanın çizgileri otururken de görünür kalır. Soru ya da yazı çıkmaz.
 - **Uçan platforma tabla eklendi;** direksiyon ve kollar onun üstüne çıktı (yaklaşık 8 cm yukarı), çünkü gerçek masanın altında kalan kola el uzanamaz. Direksiyon daha yatıktır, yoksa ileriyi kapatıyordu. Masası olmayan da bu yeni yükseklikte kullanır.
+
+**3. adımda verilen kararlar, vinç operatörü (gözlük testi bekliyor):**
+- **Üç küçük, genel davranış** eklendi; vincin kendisi yalnız veridir (`crane` şablonu). Aynı parçalarla asansör, döner kapı ya da kargo dronu da kurulabilir:
+  - `joystick`: her yöne yatan kol. İki değer verir, tetiği ayrıca bir iş yapar. Elin tuttuğu yer değil, ne kadar gittiği sayılır.
+  - `mover`: söylendiği hızla kendi kendine döner ya da kayar; yumuşak başlar, sonuna gelmeden yavaşlar.
+  - `winch`: halat ve kanca. Etiketi uyan, ağırlığı olan her nesneyi kaldırır.
+- **Kumanda:** sol kol döndürür ve kancayı ileri geri götürür, sağ kol itince indirir, çekince kaldırır (gerçek vinçteki gibi). Kancayı sağ koldaki tetik ya da konsoldaki kırmızı düğme takar ve bırakır. Kanca kendiliğinden takılmaz; yakında bir yük varsa lamba yeşil yanar.
+- **Kancanın altında yerde bir halka durur.** Gölge olmadığı için yükün nereye ineceği yukarıdan başka türlü anlaşılmıyordu.
+- **Yük gerçek fizikle sallanır,** çarptığını devirir, bir yere takılırsa halat boşalır. Sallanma ayarlıdır (`swing`): hazır vinçte iki üç saniyede durulur.
+- **Kabin altını göstermelidir:** konsolun ve tabanın önü camdır, kulede geniş bir tabla yoktur.
+- **"Elden bırakılınca say" diyen alanlar** kancadaki yükü de elde sayar; yük yerine konup bırakılınca sayılır.
+- **"Crane Operator" deneyimi:** 12 m yüksekte beş yük, her birinin yeri kendi renginde parlar. Hepsi bitince konfeti. Süre ve puan Faz 4'ü bekler.
+- **Maliyet:** en çok 100 çizim. Müzenin bahçesinde de yerde duran bir vinç var.
 
 ### 5.14 Kamera: görüş açısı, efektler ve filtreler
 
@@ -476,6 +489,27 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - **Üç kullanım yolu:** deneyim ayarı (hep açık), kural eylemi (geçici), takılan ya da bakılan nesne (gece görüş gözlüğü, dürbün).
 - **Bütçe:** renk filtreleri, pikselli ve balık gözü ekranı okuyan tek bir ek geçiş ister. "Post-processing yok" kuralı bozulmasın diye geçiş yalnız filtre açıkken çalışır ve hepsi aynı geçişte yapılır. Quest 2'de ölçülür; pahalıysa renk filtreleri orada nesnelerin kendi shader'ına taşınır, ötekiler PC'ye özel kalır.
 - **Konfor:** panel ve eller okunur kalır. Hızlı yanıp sönme yoktur (ışığa duyarlı epilepsi).
+
+### 5.15 Gerçek nesneler — Faz 3d
+
+Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki nesnelerin dijital karşılıklarını koyabilecekleri bir çevreleme yapısı oluşturmak istiyorum. oyuncu sanal olarak nereye giderse gitsin relatif olarak o nesnelerin yeri değişmiyecek olması lazım. sabit nesneler olarak ele alalım. tutunma borusu, direk, başka sandalyeler, duvar, merdiven aklıma gelen buraya konulabilecek şeyler. [...] bunları kaydedip bu yapıların konumlarını kalibre ettiği bir kısım da lazım. yapmak istediğim biraz daha etrafla etkileşime geçilebilecek objeleri fiziksel nesnelerle ilişkilendirebilmek."
+
+**Değerlendirme:** yapılabilir ve altyapının yarısı hazır. Ölçülen koltuk ve masa (5.13) zaten odanın içinde duruyor, profilde saklanıyor, çizgiyle gösteriliyor ve iki dokunuşla düzeliyor. Yenisi, bu iki eşyanın yerine sınırsız bir liste koymak ve onları gerçekten nesne yapmak.
+
+**İki ayrı iş var:**
+- **Yanında gelen oda** (istenen budur, önce yapılır): eşyalar oyun alanına bağlıdır. Çubukla yürüyünce, ışınlanınca, dönünce ya da araca binince seninle gelirler. Hangi deneyimde olduğun fark etmez.
+- **Eşleştirme** (sonra): deneyimin kendi direği gerçek direğin yerine oturur. Vagon ya da kokpit gibi belli bir yerde durulan deneyimler içindir.
+
+**Kurallar:**
+- **Ölçü oyuncunundur,** `.vrb` içine girmez (5.13 ile aynı).
+- **Ekleme dokunarak yapılır:** boru ve direk iki uç, duvar üç köşe, kutu ve basamak üç köşe ile bir yükseklik. Sandalye için oturma yeri. Kalınlık ve biçim sonra elle ayarlanır.
+- **Dünyayı itmezler.** Oyuncu yürürken yanındaki duvar odaları ve eşyaları süpürürdü. Yalnız ele ve üstüne bırakılana karşı serttirler.
+- **Gerçek boruyu çekmek oyuncuyu sanal dünyada taşımaz.** Tırmanma tutamağından farkı budur: vücudu zaten gerçekte çeker.
+
+**Sınırlar ve riskler:**
+- **Kontrolcü elde kalır** (el takibi kapsam dışı). Yaslanmak, dokunmak, oturmak, basamağa çıkmak rahattır; boruyu kavramak kontrolcüyle zordur. İlk denemede bakılacak ilk şey budur.
+- **Gerçek merdiven tehlikelidir.** Gözlükle bir iki basamak denenir; yüksek merdiven önerilmez, ölçerken uyarı çıkar.
+- **Yer hatası** 1–2 cm beklenir; gözlük yeniden ortalanınca hepsi birlikte kayar, iki dokunuş hepsini düzeltir.
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -550,7 +584,8 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **2 — Hub ve dosya** | Oyun Hub'da açılıyor. Müze dahil deneyimleri kütüphaneden seçip oynuyorsun. Klasöre atılan `.vrb` listede çıkıyor | Gözlükte kabul edildi |
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
-| **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | 1. adım kabul edildi, 2. adım gözlük testini bekliyor |
+| **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | 1. ve 2. adım kabul edildi, 3. adım gözlük testini bekliyor |
+| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor | |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -754,11 +789,22 @@ Tasarım 5.12'de. Faz 3'ten sonra gelir, çünkü ilk hedef remix döngüsüdür
 Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onunla paylaşır. 1. adım bağımsızdır, istenirse öne alınabilir.
 
 1. **Koltuk ve masa ölçümü (yapıldı, gözlükte kabul edildi):** Hub'da ölçüm ekranı, profilde saklama, eşyayı çizgiyle gösterme, iki noktayla düzeltme. Bütün koltuklar ölçülen koltuğa göre hizalanır. Ayrıntılar 5.13'ün sonunda.
-2. **Gerçek masaya uyan masalar (yapıldı, gözlük testi bekliyor):** `real-table` davranışı ve sınırları; hazır masa ve uçan platformun yeni konsolu ilk örnekler. Ayrıntılar 5.13'ün sonunda.
-3. **Vinç operatörü:** kabin, iki kol, kanca ve taşınacak yükler. Kabul deneyimi.
+2. **Gerçek masaya uyan masalar (yapıldı, gözlükte kabul edildi):** `real-table` davranışı ve sınırları; hazır masa ve uçan platformun yeni konsolu ilk örnekler. Ayrıntılar 5.13'ün sonunda.
+3. **Vinç operatörü (yapıldı, gözlük testi bekliyor):** kabin, iki kol, kanca ve taşınacak yükler. Kabul deneyimi. Ayrıntılar 5.13'ün sonunda.
 
 **Bitti:** vinç kabininde elini konsola koyunca gerçek masaya dokunuyorsun; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyor.
 **Gözlük testinin asıl odağı:** sanal kenar gerçek kenara kaç cm yakın, ölçüm oturumlar arasında kayıyor mu, ölçmek kaç saniye sürüyor.
+
+### Faz 3d — Gerçek nesneler
+
+Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-24). Her adım kendi başına denenir; ilk deneme beğenilmezse gerisi yapılmaz.
+
+1. **İlk deneme:** Hub'da "Your real things" bölümü. Boru ya da direk, duvar, kutu ya da basamak ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
+2. **İşe yarasınlar:** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca çizgi, her zaman görünür.
+3. **Eşleştirme:** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
+
+**Bitti:** odandaki bir direk ve bir duvar bir kez ölçülüyor; uçan platformda, vinçte ve yürürken elini uzatınca oradalar; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyorlar.
+**Gözlük testinin asıl odağı:** sanal yüzey gerçeğine kaç cm yakın, sana bağlı gelen eşya sanal dünyanın içinde garip duruyor mu, kontrolcü eldeyken neye tutunulabiliyor.
 
 ### Faz 4 — Kurallar
 

@@ -47,7 +47,6 @@ namespace VrBaseline.Behaviours.Effects
             main.playOnAwake = false;
             main.duration = 0.2f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2.5f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
             main.startColor = new ParticleSystem.MinMaxGradient(CreateColors()) { mode = ParticleSystemGradientMode.RandomColor };
             main.gravityModifier = 0.5f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -76,6 +75,7 @@ namespace VrBaseline.Behaviours.Effects
         {
             ParticleSystem.MainModule main = _particles.main;
             main.startSpeed = new ParticleSystem.MinMaxCurve(_settings.speed * 0.5f, _settings.speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f * _settings.size, 0.05f * _settings.size);
             main.maxParticles = _settings.count;
             ParticleSystem.EmissionModule emission = _particles.emission;
             emission.rateOverTime = 0f;

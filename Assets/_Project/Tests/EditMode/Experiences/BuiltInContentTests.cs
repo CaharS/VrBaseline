@@ -101,6 +101,23 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryLoadOfTheCraneHasAPlaceThatCounts()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("crane-operator")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            string[] loads = data.objects.Keys.Where(id => resolver.Resolve(data.objects[id]).tags.Contains("load")).ToArray();
+            float jobs = data.objects["jobs"].SelectToken("behaviours.resource.settings.amount").Value<float>();
+
+            Assert.AreEqual(jobs, loads.Length);
+            foreach (string load in loads)
+            {
+                ObjectData place = resolver.Resolve(data.objects["place-" + load]);
+                CollectionAssert.IsSubsetOf(place.behaviours["area"].settings["tags"].Values<string>(), resolver.Resolve(data.objects[load]).tags, load);
+                Assert.IsTrue(data.links.Values.Any(link => link.from == $"place-{load}:area.entered" && link.to == "jobs:consumer.use"), load);
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

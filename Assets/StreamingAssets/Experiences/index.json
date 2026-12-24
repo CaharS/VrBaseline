@@ -19,6 +19,15 @@
       }
     },
     {
+      "file": "crane-operator",
+      "manifest": {
+        "id": "builtin-crane-operator",
+        "name": "Crane Operator",
+        "author": "VrBaseline",
+        "description": "Sit down high above a building site and put every load in its place. Best with your real seat and table."
+      }
+    },
+    {
       "file": "little-drone",
       "manifest": {
         "id": "builtin-little-drone",

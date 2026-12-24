@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Player;
@@ -103,28 +102,8 @@ namespace VrBaseline.Behaviours.Objects
         // where they start.
         void MeasureHull()
         {
-            var parts = new List<Collider>();
-            GetComponentsInChildren(parts);
+            BodyBox.TryMeasure(_body, out Bounds hull);
             Matrix4x4 toLocal = _transform.worldToLocalMatrix;
-            var hull = new Bounds();
-            bool any = false;
-            foreach (Collider part in parts)
-            {
-                if (part.isTrigger || part.attachedRigidbody != _body)
-                    continue;
-                Bounds box = LocalBounds(part);
-                Matrix4x4 matrix = toLocal * part.transform.localToWorldMatrix;
-                for (int corner = 0; corner < 8; corner++)
-                {
-                    var sign = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner >> 1 & 2) - 1);
-                    Vector3 point = matrix.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, sign));
-                    if (any)
-                        hull.Encapsulate(point);
-                    else
-                        hull = new Bounds(point, Vector3.zero);
-                    any = true;
-                }
-            }
             foreach (Seat seat in GetComponentsInChildren<Seat>())
                 hull.Encapsulate(toLocal.MultiplyPoint3x4(seat.transform.TransformPoint(0f, seat.EyeHeight + HeadRoom, 0f)));
             _hullCenter = hull.center;
@@ -137,25 +116,6 @@ namespace VrBaseline.Behaviours.Objects
             _hull.excludeLayers = ~0;
             _hull.center = _hullCenter;
             _hull.size = _hullHalf * 2f;
-        }
-
-        static Bounds LocalBounds(Collider part)
-        {
-            switch (part)
-            {
-                case BoxCollider box:
-                    return new Bounds(box.center, box.size);
-                case SphereCollider sphere:
-                    return new Bounds(sphere.center, Vector3.one * (sphere.radius * 2f));
-                case CapsuleCollider capsule:
-                    Vector3 size = Vector3.one * (capsule.radius * 2f);
-                    size[capsule.direction] = Mathf.Max(capsule.height, capsule.radius * 2f);
-                    return new Bounds(capsule.center, size);
-                case MeshCollider mesh when mesh.sharedMesh != null:
-                    return mesh.sharedMesh.bounds;
-                default:
-                    return new Bounds(Vector3.zero, Vector3.zero);
-            }
         }
 
         void FixedUpdate()

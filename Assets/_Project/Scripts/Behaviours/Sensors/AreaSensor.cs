@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Filters;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Sensors
@@ -25,7 +26,7 @@ namespace VrBaseline.Behaviours.Sensors
         struct Held
         {
             public Collider Collider;
-            public XRBaseInteractable Interactable;
+            public Rigidbody Body;
         }
 
         public event Action<Collider> Triggered;
@@ -55,8 +56,8 @@ namespace VrBaseline.Behaviours.Sensors
         void OnTriggerEnter(Collider other)
         {
             Rigidbody holder = other.attachedRigidbody;
-            if (_ignoreHeld && holder != null && holder.TryGetComponent(out XRBaseInteractable held) && held.isSelected)
-                _held.Add(new Held { Collider = other, Interactable = held });
+            if (_ignoreHeld && IsHeld(holder))
+                _held.Add(new Held { Collider = other, Body = holder });
             else
                 Enter(other);
         }
@@ -77,7 +78,7 @@ namespace VrBaseline.Behaviours.Sensors
             for (int i = _held.Count - 1; i >= 0; i--)
             {
                 Held held = _held[i];
-                if (held.Interactable != null && held.Interactable.isSelected)
+                if (IsHeld(held.Body))
                     continue;
                 _held.RemoveAt(i);
                 // Gone or taken away from here by whoever noticed it first.
@@ -85,6 +86,10 @@ namespace VrBaseline.Behaviours.Sensors
                     Enter(held.Collider);
             }
         }
+
+        // In a hand or on the hook of a crane.
+        static bool IsHeld(Rigidbody body) => body != null
+            && (body.TryGetComponent(out XRBaseInteractable interactable) && interactable.isSelected || Winch.IsCarried(body));
 
         void Enter(Collider other)
         {
