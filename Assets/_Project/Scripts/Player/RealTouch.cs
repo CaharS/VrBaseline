@@ -22,6 +22,20 @@ namespace VrBaseline.Player
         // Null when there is no player.
         public static RealTouch Current { get; private set; }
 
+        // Null while neither hand holds on to anything real.
+        public RealThing Held
+        {
+            get
+            {
+                for (int i = 0; i < _hands.Length; i++)
+                {
+                    if (_holds[i])
+                        return _touched[i];
+                }
+                return null;
+            }
+        }
+
         // Kind: null for any. Where: the hand that does, one that holds before one that only touches.
         public bool Find(RealThingKind? kind, out bool holds, out Vector3 where)
         {

@@ -127,6 +127,7 @@ namespace VrBaseline.Player
             _estimate.Lying = Mathf.Max(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LiesDownFrom, LiesFrom, _fallTime)), _estimate.Lying - Time.deltaTime / GetUpTime);
             _estimate.Seat = SeatInRig(_player.IsVehicle ? null : _player.Seat, toRig);
             FindStep(head, toRig * _head.rotation);
+            _lastRig = Matrix4x4.TRS(_player.Step.position, _player.Step.rotation, Vector3.one) * _lastRig;
             _estimate.Move(head, toRig * _head.rotation,
                 _rig.InverseTransformPoint(_leftHand.position), toRig * _leftHand.rotation,
                 _rig.InverseTransformPoint(_rightHand.position), toRig * _rightHand.rotation, Time.deltaTime, Ride(head, toRig));

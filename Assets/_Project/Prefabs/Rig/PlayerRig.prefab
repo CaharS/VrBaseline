@@ -106,6 +106,7 @@ MonoBehaviour:
   _furniture: {fileID: 8027279008535632542}
   _measuring: {fileID: 1020590213516962147}
   _tops: {fileID: 1429200318653225506}
+  _matching: {fileID: 6286131205003729504}
   _rig: {fileID: 7427237011477908017}
   _head: {fileID: 4633792347528290358}
   _hands:
@@ -4107,6 +4108,7 @@ GameObject:
   - component: {fileID: 6771529670872043997}
   - component: {fileID: 4322944727908904415}
   - component: {fileID: 4160990780790224353}
+  - component: {fileID: 5095852761743198764}
   m_Layer: 8
   m_Name: PlayerRig
   m_TagString: Untagged
@@ -4283,6 +4285,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PanelPointer
   _leftRay: {fileID: 394884292367763179}
   _rightRay: {fileID: 5077377054371343275}
+--- !u!114 &5095852761743198764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7298248558539888642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4b1b0023a1dd48a99b2629050c61add, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.PlayerRide
+  _rig: {fileID: 7427237011477908017}
+  _climb: {fileID: 4946028582954202764}
+  _head: {fileID: 4633792347528290358}
+  _vignette: {fileID: 7952556351597124288}
 --- !u!1 &7365453897620128601
 GameObject:
   m_ObjectHideFlags: 0
@@ -5841,6 +5859,7 @@ GameObject:
   - component: {fileID: 1020590213516962147}
   - component: {fileID: 768980476955865034}
   - component: {fileID: 6167100029172478666}
+  - component: {fileID: 6286131205003729504}
   m_Layer: 0
   m_Name: Real Furniture
   m_TagString: Untagged
@@ -6004,6 +6023,24 @@ MonoBehaviour:
   _hands:
   - {fileID: 7866607053170514283}
   - {fileID: 9204326524622691304}
+--- !u!114 &6286131205003729504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8205634360530120499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d8ee2cc490f54d1fb71dbc85659cd68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealMatching
+  _rig: {fileID: 7427237011477908017}
+  _furniture: {fileID: 8027279008535632542}
+  _touch: {fileID: 6167100029172478666}
+  _head: {fileID: 4633792347528290358}
+  _respawner: {fileID: 6771529670872043997}
+  _fader: {fileID: 5564691069989142382}
 --- !u!1 &8417219232048997787
 GameObject:
   m_ObjectHideFlags: 0

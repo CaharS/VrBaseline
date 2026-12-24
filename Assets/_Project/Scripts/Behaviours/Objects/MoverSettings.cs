@@ -23,6 +23,10 @@ namespace VrBaseline.Behaviours.Objects
         [Min(0f)] public float speed = 20f;
         [Tooltip("Seconds it needs to get that fast, and to stop again.")]
         [Range(0f, 5f)] public float easeTime = 1f;
+        [Tooltip("Goes back by itself from both ends, like a tram. Not when it has none.")]
+        public bool returns;
+        [Tooltip("Seconds it waits at an end before that.")]
+        [Range(0f, 60f)] public float wait = 8f;
         [Tooltip("How fast it goes before anything tells it: 1 is full speed, -1 full speed the other way.")]
         [Range(-1f, 1f)] public float atStart;
 

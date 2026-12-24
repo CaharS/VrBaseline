@@ -174,6 +174,8 @@ namespace VrBaseline.Player
                 hands.Right = InRig(_rightHand);
             }
             Pose place = Place;
+            if (_rig.OwnPlace == null)
+                _feet.Ride(_rig.Step);
             _feet.Move(body, place, support, seatFloor, Time.deltaTime, hands);
             Leg(-1f, (int)BodyPart.LeftThigh, body, place);
             Leg(1f, (int)BodyPart.RightThigh, body, place);

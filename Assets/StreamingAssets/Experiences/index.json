@@ -28,6 +28,15 @@
       }
     },
     {
+      "file": "harbour-tram",
+      "manifest": {
+        "id": "builtin-harbour-tram",
+        "name": "Harbour Tram",
+        "author": "VrBaseline",
+        "description": "Ride through the town and hold on tight. Best with a real pole that you have measured in the hub."
+      }
+    },
+    {
       "file": "little-drone",
       "manifest": {
         "id": "builtin-little-drone",

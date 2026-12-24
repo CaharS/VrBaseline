@@ -38,6 +38,8 @@ namespace VrBaseline.Player
         bool _blocked;
         float _visualBlend;
         bool _visualDetached;
+        // Null when it is empty, or holds on to something that stays where it is.
+        Rigidbody _heldBody;
 
         public static IReadOnlyList<PhysicsHand> All => s_All;
 
@@ -67,6 +69,25 @@ namespace VrBaseline.Player
         }
 
         public void RemoveIgnoredCollider(Collider other) => _ignored.Remove(other);
+
+        // What the player stands on has moved them: turned around the origin of the world, then moved. The hand and what it
+        // holds would otherwise trail behind.
+        public void Carry(Pose step)
+        {
+            _commandedPosition = step.position + step.rotation * _commandedPosition;
+            Carry(_body, step);
+            if (_heldBody != null && !_heldBody.isKinematic)
+                Carry(_heldBody, step);
+        }
+
+        static void Carry(Rigidbody body, Pose step)
+        {
+            Vector3 position = step.position + step.rotation * body.position;
+            Quaternion rotation = step.rotation * body.rotation;
+            body.position = position;
+            body.rotation = rotation;
+            body.transform.SetPositionAndRotation(position, rotation);
+        }
 
         void Awake()
         {
@@ -255,12 +276,14 @@ namespace VrBaseline.Player
             if (index >= 0)
                 _released.RemoveAt(index);
             SetIgnore(args.interactableObject, true);
+            args.interactableObject.transform.TryGetComponent(out _heldBody);
         }
 
         // Collision comes back only once the released object is clear of the hand (and, separately, the body),
         // otherwise depenetration would kick it away.
         void OnSelectExited(SelectExitEventArgs args)
         {
+            _heldBody = null;
             if (IndexOfReleased(args.interactableObject) < 0)
                 {
                 _released.Add(new Released

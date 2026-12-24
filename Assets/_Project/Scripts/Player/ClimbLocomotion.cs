@@ -69,6 +69,8 @@ namespace VrBaseline.Player
         float[] _carriedKg;
 
         public bool IsClimbing => _grips.Count > 0;
+        // What carries the player right now; null when they hold on to nothing.
+        public Transform Hold => _grips.Count > 0 ? _grips[_grips.Count - 1].Frame : null;
 
         bool IGravityController.canProcess => isActiveAndEnabled;
         bool IGravityController.gravityPaused => false;

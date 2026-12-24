@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): 1. ve 2. adım yapıldı, gözlük testini bekliyor.** Sonra Faz 3d'nin 3. adımı (eşleştirme), ardından Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-24
 
 ## 1. Amaç
@@ -542,6 +542,18 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 - **Sanal ele karşı sertlik yapılmadı:** gerçek eli zaten gerçek eşya durdurur.
 - **Araçta** (drone, araba) dokunma ve basamak sayılmaz, orada beden yoktur.
 
+**3. adımda verilen kararlar, eşleştirme (gözlük testi bekliyor):**
+- **Oyundaki nesne değil oyuncu yerleşir** (`RealMatching`): deneyimin direği olduğu yerde kalır, oyuncu kendi direği tam oraya gelecek biçimde konur. Direk oynasaydı vagonun ortasında yürürdü.
+- **`real-place` davranışı** (`RealPlace`) "burada gerçek olanı var" der. Ayarları: ne olduğu (direk, duvar, kutu, masa, sandalye) ve oyuncunun en çok kaç metre kaydırılabileceği (1,5 m). Hazır "Pole" nesnesinde açıktır.
+- **Ne zaman olur:** deneyim başlarken yakınsa kendiliğinden. Sonradan oyuncu gerçek direğini tutup grip'e basınca oyundaki direk eline gelir. Çubukla yürüyünce ya da dönünce eşleşme biter, tutunca yeniden olur; ayrı bir düğmesi yoktur.
+- **Başta oyuncunun yönü değişebilir:** dik direğin çevresinde nerede durulduğu serbesttir, oyuncu başlangıç yerinin olduğu tarafa konur, yoksa duvarın içine düşebilirdi. Tutunca olanda dünya hiç dönmez.
+- **Tutarken çubuk ve ışınlanma kapalıdır,** gerçek direk seninle gelemez. Eşleşen oyun direğinden tırmanılmaz, oyuncuyu da engellemez.
+- **Eşleşen eşya bir kez görünür:** mavi olanı gizlenir, yerinde deneyimin kendi direği durur.
+- **Yatay boru, basamak, masa ve sandalyede** yükseklik farkı en çok 12 cm olabilir; daha fazlaysa eşleşmez ve gerçeği mavi görünür.
+- **Hareketli zemin ayakta duranı da taşır** (`PlayerRide`). Önceden yalnız koltuk taşıyordu, asansör ya da dönen platform oyuncunun altından kayıyordu. Kendi kendine hareket eden her `mover` için geçerlidir. Zemine bırakılan gevşek nesneler hâlâ taşınmaz.
+- **`mover` gidip gelebilir** (`returns`, `wait`): ucunda bekleyip döner. Tramvay, asansör, gezen platform kural yazmadan kurulur.
+- **"Harbour Tram" deneyimi:** 180 m'lik hatta iki durak arasında gidip gelen açık bir tramvay. Üç direk, dört koltuk, acil fren. Gerçek direği tutunca tavandaki lamba yanar. Gerçek direği olmayan da sarı direğe tutunabilir. En çok 99 çizim (Mac ölçümü).
+
 ## 6. Etkileşim ve fizik kuralları
 
 - **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
@@ -616,7 +628,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
-| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor | 1. ve 2. adım gözlük testini bekliyor |
+| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Yapıldı, gözlük testini bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -832,7 +844,7 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 
 1. **İlk deneme (yapıldı, gözlük testi bekliyor):** Hub'da "Your real things" paneli. Boru ya da direk, duvar, kutu ya da basamak, masa ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
 2. **İşe yarasınlar (yapıldı, gözlük testi bekliyor):** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca, her zaman görünür. Basamak ölçülürken güvenlik uyarısı.
-3. **Eşleştirme:** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
+3. **Eşleştirme (yapıldı, gözlük testi bekliyor):** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
 
 **Bitti:** odandaki bir direk ve bir duvar bir kez ölçülüyor; uçan platformda, vinçte ve yürürken elini uzatınca oradalar; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyorlar.
 **Gözlük testinin asıl odağı:** sanal yüzey gerçeğine kaç cm yakın, sana bağlı gelen eşya sanal dünyanın içinde garip duruyor mu, kontrolcü eldeyken neye tutunulabiliyor.

@@ -65,5 +65,23 @@ namespace VrBaseline.Tests.Behaviours
 
             Assert.AreEqual(80f, position, 0.1f);
         }
+
+        [Test]
+        public void ATramWaitsAndGoesBack()
+        {
+            var settings = new MoverSettings { max = 10f, speed = 2f, easeTime = 1f, returns = true, wait = 3f };
+            float speed = 0f, position = 0f, wanted = 1f, waited = 0f, arrived = -1f, left = -1f;
+            for (float time = 0f; time < 12f && left < 0f; time += Step)
+            {
+                wanted = Mover.Wanted(settings, position, speed, wanted, ref waited, Step);
+                position = Mover.Move(settings, false, position, wanted, ref speed, Step);
+                if (arrived < 0f && position == settings.max)
+                    arrived = time;
+                else if (arrived >= 0f && speed < 0f)
+                    left = time;
+            }
+            Assert.Greater(arrived, 0f);
+            Assert.AreEqual(3f, left - arrived, 0.1f);
+        }
     }
 }

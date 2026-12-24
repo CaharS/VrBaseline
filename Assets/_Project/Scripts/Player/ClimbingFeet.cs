@@ -71,6 +71,15 @@ namespace VrBaseline.Player
             _feet[1] = new Foot { At = right };
         }
 
+        public void Ride(Pose step)
+        {
+            for (int i = 0; i < _feet.Length; i++)
+            {
+                _feet[i].At = step.position + step.rotation * _feet[i].At;
+                _feet[i].From = step.position + step.rotation * _feet[i].From;
+            }
+        }
+
         public void Move(BodyEstimate body, Pose rig, ClimbingHands hands, float deltaTime)
         {
             Quaternion toBody = Quaternion.Inverse(body.HipFacing);

@@ -919,6 +919,15 @@
       "size": [0.03, 0.03, 0.5],
       "color": "#E67A26"
     },
+    "pole": {
+      "template": "climbable",
+      "name": "Pole",
+      "description": "Something to hold on to. When you have measured a pole of your own, it is where the real one is.",
+      "shape": "Cylinder",
+      "size": [0.04, 2.2, 0.04],
+      "color": "#E0A92C",
+      "behaviours": { "real-place": {} }
+    },
     "button": {
       "template": "pressable",
       "name": "Button",

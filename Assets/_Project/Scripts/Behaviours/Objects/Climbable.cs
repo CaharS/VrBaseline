@@ -42,8 +42,9 @@ namespace VrBaseline.Behaviours.Objects
                 _climb = FindAnyObjectByType<ClimbLocomotion>();
         }
 
+        // Whoever has the real one in their hand is pulled along by that.
         public override bool IsSelectableBy(IXRSelectInteractor interactor) =>
-            base.IsSelectableBy(interactor) && _climb != null && (IsSelected(interactor) || _climb.CanGrip(interactor));
+            base.IsSelectableBy(interactor) && _climb != null && !RealMatching.IsMatched(transform) && (IsSelected(interactor) || _climb.CanGrip(interactor));
 
         protected override void OnSelectEntered(SelectEnterEventArgs args)
         {

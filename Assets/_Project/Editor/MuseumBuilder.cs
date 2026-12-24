@@ -32,7 +32,7 @@ namespace VrBaseline.Editor
             { "goal", "ball-launcher", "seat", "chair", "holster", "sign", "mirror", "rc-car" };
 
         static readonly HashSet<string> s_OnFloor = new HashSet<string>
-            { "static", "door", "ladder", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical", "load", "mirror", "rc-car" };
+            { "static", "door", "ladder", "pole", "pressure-plate", "table", "seat", "chair", "goal", "crate", "physical", "load", "mirror", "rc-car" };
 
         // These fall over when they stand.
         static readonly HashSet<string> s_LyingDown = new HashSet<string> { "stick", "bow", "hunting-bow" };

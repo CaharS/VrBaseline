@@ -1,5 +1,6 @@
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Objects
 {
@@ -8,7 +9,7 @@ namespace VrBaseline.Behaviours.Objects
     [DefaultExecutionOrder(-310)]
     [CatalogBehaviour("mover", typeof(MoverSettings), Description = "Turns or slides by itself, as fast as it is told: a crane, a lift, a turntable.",
         Motion = ObjectMotion.Anchored)]
-    public class Mover : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
+    public class Mover : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider, ICarrier
     {
         const float EndTolerance = 1e-5f;
 
@@ -26,6 +27,7 @@ namespace VrBaseline.Behaviours.Objects
         bool _powered = true;
         float _position;
         float _speed;
+        float _waited;
 
         bool Endless => _settings.endless && _settings.motion == MechanismMotion.Rotate;
 
@@ -61,6 +63,8 @@ namespace VrBaseline.Behaviours.Objects
 
         void Update()
         {
+            if (_settings.returns && !Endless && _powered)
+                _wanted = Wanted(_settings, _position, _speed, _wanted, ref _waited, Time.deltaTime);
             float wanted = _powered ? _wanted : 0f;
             if (wanted == 0f && _speed == 0f)
                 return;
@@ -77,6 +81,17 @@ namespace VrBaseline.Behaviours.Objects
                 _reachedMax.Raise(new EventSignal(gameObject, _transform.position));
             else if (_position <= _settings.min && before > _settings.min)
                 _reachedMin.Raise(new EventSignal(gameObject, _transform.position));
+        }
+
+        // Turns around once it has waited at its end.
+        internal static float Wanted(MoverSettings settings, float position, float speed, float wanted, ref float waited, float deltaTime)
+        {
+            bool atEnd = speed == 0f && (wanted > 0f ? position >= settings.max : wanted < 0f && position <= settings.min);
+            waited = atEnd ? waited + deltaTime : 0f;
+            if (!atEnd || waited < settings.wait)
+                return wanted;
+            waited = 0f;
+            return -wanted;
         }
 
         // Slows down in time to stand still at the end.

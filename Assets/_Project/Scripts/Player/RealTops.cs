@@ -189,7 +189,8 @@ namespace VrBaseline.Player
         void Carry()
         {
             var place = new Pose(_transform.position, _transform.rotation);
-            if (place == _last)
+            // Compared with ==, a slow turn would count as none.
+            if (place.position.Equals(_last.position) && place.rotation.Equals(_last.rotation))
                 return;
             Quaternion turn = place.rotation * Quaternion.Inverse(_last.rotation);
             for (int i = 0; i < _riders.Count; i++)

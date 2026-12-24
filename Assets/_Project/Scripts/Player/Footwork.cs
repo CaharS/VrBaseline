@@ -118,6 +118,26 @@ namespace VrBaseline.Player
             _lastWaist = waist;
         }
 
+        // What the feet stand on has moved: turned around the origin of the world, then moved.
+        public void Ride(Pose step)
+        {
+            if (!_known)
+                return;
+            _rig = new Pose(step.position + step.rotation * _rig.position, step.rotation * _rig.rotation);
+            _lastWaist = step.position + step.rotation * _lastWaist;
+            _velocity = step.rotation * _velocity;
+            for (int i = 0; i < 2; i++)
+            {
+                ref Foot foot = ref _feet[i];
+                foot.Position = step.position + step.rotation * foot.Position;
+                foot.From = step.position + step.rotation * foot.From;
+                foot.To = step.position + step.rotation * foot.To;
+                foot.Turn = step.rotation * foot.Turn;
+                foot.FromTurn = step.rotation * foot.FromTurn;
+            }
+            _climbing.Ride(step);
+        }
+
         bool NearGround(BodyEstimate body, Pose rig)
         {
             Vector3 below = rig.position + rig.rotation * new Vector3(body.Neck.x, 0f, body.Neck.z);

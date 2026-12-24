@@ -29,6 +29,7 @@ namespace VrBaseline.Player
         [SerializeField] RealFurniture _furniture;
         [SerializeField] FurnitureMeasuring _measuring;
         [SerializeField] RealTops _tops;
+        [SerializeField] RealMatching _matching;
         [SerializeField] PlayerRig _rig;
         [SerializeField] Transform _head;
         [SerializeField] Transform[] _hands;
@@ -97,6 +98,9 @@ namespace VrBaseline.Player
         Look LookOf(RealThing thing, Look before, RealThing only, bool all)
         {
             if (only != null && thing != only)
+                return Look.Hidden;
+            // The experience shows the same in its place.
+            if (only == null && thing == _matching.Matched && !_measuring.ShowsLines)
                 return Look.Hidden;
             if (IsNear(thing, before == Look.Solid ? Longer : 0f) || _tops.IsUsed(thing))
                 return Look.Solid;

@@ -35,6 +35,7 @@ namespace VrBaseline.Player
         LayerMask _bodyExcludeLayers;
         bool _leftStickTaken;
         bool _rightStickTaken;
+        bool _holdsDouble;
         ISeat _seat;
 
         public static int Layer => s_Layer >= 0 ? s_Layer : s_Layer = UnityEngine.LayerMask.NameToLayer(LayerName);
@@ -64,6 +65,8 @@ namespace VrBaseline.Player
         // What that body goes on holding meanwhile.
         public List<Transform> StillHeld { get; } = new List<Transform>();
         public bool IsFalling { get; private set; }
+        // How far what they stand on has taken them in this frame: turned around the origin of the world, then moved.
+        public Pose Step { get; internal set; } = Pose.identity;
         // Lying in the dark after a hard landing.
         public bool IsDown { get; private set; }
 
@@ -144,6 +147,15 @@ namespace VrBaseline.Player
             ApplyLocomotion();
         }
 
+        // A real thing in their hand cannot come along, so neither the experience nor the player may move away from it.
+        internal void SetHoldsDouble(bool holds)
+        {
+            if (holds == _holdsDouble)
+                return;
+            _holdsDouble = holds;
+            ApplyLocomotion();
+        }
+
         // The body would be pushed around by the vehicle it sits in, and a fall passes everything on its way.
         // Decided in one place: a fall that ends in a seat must not leave the body hitting nothing for good.
         void ApplyBody()
@@ -200,12 +212,13 @@ namespace VrBaseline.Player
             SettingsApplied?.Invoke();
         }
 
-        // Sticks and teleport rest while the player is climbing, seated, falling or down; a seat also keeps its own direction.
+        // Sticks and teleport rest while the player is climbing, seated, falling, down or holding on to something real that
+        // is part of the experience; a seat also keeps its own direction.
         void ApplyLocomotion()
         {
             if (_settings == null)
                 return;
-            bool helpless = IsFalling || IsDown;
+            bool helpless = IsFalling || IsDown || _holdsDouble;
             bool turns = !IsSeated && !helpless && !_rightStickTaken;
             _move.enabled = (_settings.smoothMove || Floats) && !IsClimbing && !IsSeated && !helpless && !_leftStickTaken;
             _teleport.SetAllowed(_settings.teleport && !IsSupported && !helpless && !_rightStickTaken);
