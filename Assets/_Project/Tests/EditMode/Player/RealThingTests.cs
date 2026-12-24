@@ -115,5 +115,35 @@ namespace VrBaseline.Tests.Player
             Assert.IsFalse(room.TryGetEdge(out _, out _));
             Assert.IsFalse(room.IsEmpty);
         }
+
+        [Test]
+        public void ThereIsOnlyAirUnderATable()
+        {
+            RealThing table = Read(RealThingKind.Table, new Vector3(-0.5f, 0.7f, 0.5f), new Vector3(0.5f, 0.7f, 0.5f), new Vector3(0f, 0.7f, 1.1f));
+            Assert.AreEqual(0f, table.DistanceToTouch(new Vector3(0f, 0.7f, 0.8f)), 0.001f);
+            Assert.AreEqual(0.05f, table.DistanceToTouch(new Vector3(0f, 0.75f, 0.8f)), 0.001f);
+            Assert.AreEqual(0.35f, table.DistanceToTouch(new Vector3(0f, 0.3f, 0.8f)), 0.001f);
+            Assert.AreEqual(0f, table.Distance(new Vector3(0f, 0.3f, 0.8f)), 0.001f, "but it still stands there");
+        }
+
+        [Test]
+        public void OnlyALowBoxIsAStep()
+        {
+            Assert.IsTrue(Step().IsStep);
+            Assert.IsFalse(Read(RealThingKind.Box, new Vector3(-0.4f, 0.6f, 0.8f), new Vector3(0.4f, 0.6f, 0.8f), new Vector3(0f, 0.6f, 1.1f)).IsStep, "too high");
+            Assert.IsFalse(Read(RealThingKind.Chair, new Vector3(-0.2f, 0.4f, 0.8f), new Vector3(0.2f, 0.4f, 0.8f), new Vector3(0f, 0.4f, 1.2f)).IsStep, "not to stand on");
+            Assert.IsFalse(Wall().HasTop);
+        }
+
+        [Test]
+        public void SomethingIsOverATopThatIsTurned()
+        {
+            RealThing step = Step();
+            step.Move(new Pose(new Vector3(1f, 0f, 0f), Quaternion.Euler(0f, 90f, 0f)));
+            // Its long side runs along z now, around (1.95, 0).
+            Assert.IsTrue(step.IsOver(new Vector3(1.95f, 1f, 0.35f), 0f));
+            Assert.IsFalse(step.IsOver(new Vector3(2.3f, 1f, 0f), 0f));
+            Assert.IsTrue(step.IsOver(new Vector3(2.13f, 1f, 0f), 0.05f), "a little beside it");
+        }
     }
 }

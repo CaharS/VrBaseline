@@ -8,7 +8,7 @@ namespace VrBaseline.Behaviours.Objects
     // The trigger works the object while it is held. What happens is decided by links.
     [CatalogBehaviour("usable", typeof(UsableSettings), Description = "The trigger switches it on while it is held.",
         Needs = new[] { "grabbable", "mechanism" })]
-    public class Usable : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Usable : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         readonly EventPort _used = new EventPort();
         readonly EventPort _stopped = new EventPort();

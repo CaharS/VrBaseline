@@ -11,9 +11,11 @@ namespace VrBaseline.Player
     public class PlayerRig : MonoBehaviour
     {
         const string LayerName = "Player";
+        const string RealThingsLayerName = "Real Things";
         const float FlySpeed = 4f;
 
         static int s_Layer = -1;
+        static int s_RealThingsLayer = -1;
 
         [SerializeField] Transform _stanceOffset;
         [SerializeField] ContinuousMoveProvider _move;
@@ -36,7 +38,10 @@ namespace VrBaseline.Player
         ISeat _seat;
 
         public static int Layer => s_Layer >= 0 ? s_Layer : s_Layer = UnityEngine.LayerMask.NameToLayer(LayerName);
-        public static int LayerMask => 1 << Layer;
+        // Meets nothing by itself: only what is put down on one of them.
+        public static int RealThingsLayer => s_RealThingsLayer >= 0 ? s_RealThingsLayer : s_RealThingsLayer = UnityEngine.LayerMask.NameToLayer(RealThingsLayerName);
+        // All that belongs to the player and is no part of the world.
+        public static int LayerMask => 1 << Layer | 1 << RealThingsLayer;
 
         public event Action SettingsApplied;
         // The player is about to leave their body behind for a vehicle; it is still where the rig is.

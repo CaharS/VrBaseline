@@ -14,7 +14,7 @@ namespace VrBaseline.Behaviours.Objects
     [CatalogBehaviour("grabbable", typeof(GrabbableSettings), Description = "Can be picked up, carried and thrown.",
         Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody), typeof(XRGrabInteractable))]
-    public class Grabbable : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Grabbable : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         const float DefaultOneHandLiftKg = 12f;
         // Dragging along a surface takes less effort than lifting.

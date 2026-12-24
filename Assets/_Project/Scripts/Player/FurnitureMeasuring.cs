@@ -27,7 +27,7 @@ namespace VrBaseline.Player
         const float SitTime = 1f;
 
         // The bottom end of the controller's handle, seen from its pointing pose.
-        static readonly Vector3 HandToEnd = new Vector3(0f, -0.065f, -0.13f);
+        internal static readonly Vector3 HandToEnd = new Vector3(0f, -0.065f, -0.13f);
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] PlayerBody _body;
@@ -259,7 +259,7 @@ namespace VrBaseline.Player
             _furniture.Room.things.Remove(_replaced);
             _furniture.Room.things.Add(thing);
             _furniture.ApplyThings();
-            AskAboutLines(RealThingWords.Describe(thing) + ".\nDoes it match?", ("It matches", null), ("Measure again", () => MeasureAgain(thing)), ("Remove", () => Remove(thing)));
+            AskAboutLines(RealThingWords.Describe(thing) + ". Does it match?" + RealThingWords.Caution(thing), ("It matches", null), ("Measure again", () => MeasureAgain(thing)), ("Remove", () => Remove(thing)));
         }
 
         void MeasureAgain(RealThing thing)

@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Effects
 {
     // A hum that starts and stops softly. One second of it is made once and played over and over, faster for a higher one.
     [CatalogBehaviour("motor", typeof(MotorSettings), Description = "Hums like a motor while it runs, higher the faster it goes.")]
-    public class MotorSound : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class MotorSound : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         const int SampleRate = 22050;
         const int Harmonics = 7;

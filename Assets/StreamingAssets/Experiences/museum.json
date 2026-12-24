@@ -2869,6 +2869,52 @@
         }
       }
     },
+    "pedestal-room-lamp": {
+      "template": "static",
+      "position": [-3.425, 0.425, 35.813],
+      "size": [0.45, 0.85, 0.45],
+      "color": "#33373D"
+    },
+    "item-room-lamp": {
+      "template": "room-lamp",
+      "position": [-3.425, 0.925, 35.813],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-room-lamp": {
+      "template": "sign",
+      "position": [-3.94, 1.555, 35.813],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.69, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Room lamp",
+                "size": 0.06,
+                "width": 0.63,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Glows while you touch something that really stands in your room. The small one glows while you hold on to it.",
+                "size": 0.04,
+                "width": 0.63,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "board-lamp": {
       "template": "sign",
       "position": [-3.88, 2.65, 35.488],

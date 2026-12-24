@@ -8,7 +8,7 @@ namespace VrBaseline.Behaviours.Objects
     [DefaultExecutionOrder(-310)]
     [CatalogBehaviour("mover", typeof(MoverSettings), Description = "Turns or slides by itself, as fast as it is told: a crane, a lift, a turntable.",
         Motion = ObjectMotion.Anchored)]
-    public class Mover : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Mover : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         const float EndTolerance = 1e-5f;
 

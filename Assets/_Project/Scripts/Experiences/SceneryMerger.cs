@@ -5,8 +5,9 @@ using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Experiences
 {
-    // Draws the objects that can never move as a few large meshes instead of one by one. The objects and their
-    // colliders stay as they are, only their own renderers are switched off.
+    // Draws the objects that can never move as a few large meshes instead of one by one, and what moves with all its
+    // parts as one mesh for each of its colours. The objects and their colliders stay as they are, only their own
+    // renderers are switched off.
     sealed class SceneryMerger
     {
         // Merged pieces stay small enough to be left out when they are behind the player. Things bigger than a
@@ -19,15 +20,23 @@ namespace VrBaseline.Experiences
         public void Merge(IEnumerable<ExperienceObject> objects, Transform parent)
         {
             var groups = new Dictionary<(Material, float, int, int), List<MeshRenderer>>();
+            var moving = new Dictionary<(Material, Transform), List<MeshRenderer>>();
             foreach (ExperienceObject node in objects)
             {
                 if (IsScenery(node.Data))
                     Collect(node, groups);
+                else
+                    CollectMoving(node, null, moving);
             }
             foreach (KeyValuePair<(Material, float, int, int), List<MeshRenderer>> group in groups)
             {
                 if (group.Value.Count > 1)
                     MergeGroup(group.Key.Item1, group.Value, parent);
+            }
+            foreach (KeyValuePair<(Material, Transform), List<MeshRenderer>> group in moving)
+            {
+                if (group.Value.Count > 1)
+                    MergeGroup(group.Key.Item1, group.Value, group.Key.Item2);
             }
         }
 
@@ -41,12 +50,8 @@ namespace VrBaseline.Experiences
         // Nothing in it ever moves or changes how it looks.
         internal static bool IsScenery(ObjectData data)
         {
-            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
-            {
-                if (entry.Value.enabled && BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition)
-                    && !typeof(IStillBehaviour).IsAssignableFrom(definition.ComponentType))
-                    return false;
-            }
+            if (Has(data, out _))
+                return false;
             foreach (ObjectData child in data.children.Values)
             {
                 if (child.enabled && !IsScenery(child))
@@ -55,12 +60,28 @@ namespace VrBaseline.Experiences
             return true;
         }
 
+        // Whether anything on it can move it or change its looks. Whole: only together with all its parts.
+        static bool Has(ObjectData data, out bool whole)
+        {
+            bool any = false;
+            whole = true;
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+            {
+                if (!entry.Value.enabled || !BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition)
+                    || typeof(IStillBehaviour).IsAssignableFrom(definition.ComponentType))
+                    continue;
+                any = true;
+                whole &= typeof(IWholeBehaviour).IsAssignableFrom(definition.ComponentType);
+            }
+            return any;
+        }
+
         // Shapes with the same group are drawn as one. False for what has to be drawn by itself: see-through
         // surfaces are sorted by distance, and words are not shapes.
         internal static bool TryGroup(Renderer renderer, out (Material, float, int, int) group)
         {
             group = default;
-            if (renderer.name != ObjectBuilder.ShapeName || renderer.sharedMaterial.renderQueue >= (int)RenderQueue.Transparent)
+            if (!CanMerge(renderer))
                 return false;
             Bounds bounds = renderer.bounds;
             float cell = CellFor(bounds.size);
@@ -69,15 +90,33 @@ namespace VrBaseline.Experiences
             return true;
         }
 
+        static bool CanMerge(Renderer renderer) =>
+            renderer.name == ObjectBuilder.ShapeName && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent;
+
+        // Carrier: what all of this moves with. Null when its parts may move or change by themselves.
+        static void CollectMoving(ExperienceObject node, Transform carrier, Dictionary<(Material, Transform), List<MeshRenderer>> groups)
+        {
+            if (Has(node.Data, out bool whole))
+                carrier = whole ? node.transform : null;
+            Transform shape = carrier != null ? node.transform.Find(ObjectBuilder.ShapeName) : null;
+            if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && CanMerge(renderer))
+                AddTo(groups, (renderer.sharedMaterial, carrier), renderer);
+            foreach (ExperienceObject part in node.Parts.Values)
+                CollectMoving(part, carrier, groups);
+        }
+
+        static void AddTo<T>(Dictionary<T, List<MeshRenderer>> groups, T key, MeshRenderer renderer)
+        {
+            if (!groups.TryGetValue(key, out List<MeshRenderer> group))
+                groups.Add(key, group = new List<MeshRenderer>());
+            group.Add(renderer);
+        }
+
         static void Collect(ExperienceObject node, Dictionary<(Material, float, int, int), List<MeshRenderer>> groups)
         {
             Transform shape = node.transform.Find(ObjectBuilder.ShapeName);
             if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && TryGroup(renderer, out (Material, float, int, int) key))
-            {
-                if (!groups.TryGetValue(key, out List<MeshRenderer> group))
-                    groups.Add(key, group = new List<MeshRenderer>());
-                group.Add(renderer);
-            }
+                AddTo(groups, key, renderer);
             foreach (ExperienceObject part in node.Parts.Values)
                 Collect(part, groups);
         }

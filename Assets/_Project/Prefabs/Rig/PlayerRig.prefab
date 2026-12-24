@@ -105,6 +105,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealThingsView
   _furniture: {fileID: 8027279008535632542}
   _measuring: {fileID: 1020590213516962147}
+  _tops: {fileID: 1429200318653225506}
   _rig: {fileID: 7427237011477908017}
   _head: {fileID: 4633792347528290358}
   _hands:
@@ -1588,6 +1589,7 @@ MonoBehaviour:
   _head: {fileID: 4633792347528290358}
   _leftHand: {fileID: 7866607053170514283}
   _rightHand: {fileID: 9204326524622691304}
+  _furniture: {fileID: 8027279008535632542}
 --- !u!33 &569068804924388126
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -5838,6 +5840,7 @@ GameObject:
   - component: {fileID: 8027279008535632542}
   - component: {fileID: 1020590213516962147}
   - component: {fileID: 768980476955865034}
+  - component: {fileID: 6167100029172478666}
   m_Layer: 0
   m_Name: Real Furniture
   m_TagString: Untagged
@@ -5861,6 +5864,7 @@ Transform:
   - {fileID: 8485683391129059608}
   - {fileID: 4657260216945763017}
   - {fileID: 41654415582017212}
+  - {fileID: 7508763458910086523}
   m_Father: {fileID: 536899907165825335}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &5086528944540552822
@@ -5980,6 +5984,103 @@ MonoBehaviour:
   _furniture: {fileID: 8027279008535632542}
   _measuring: {fileID: 1020590213516962147}
   _seating: {fileID: 9190048491125110794}
+--- !u!114 &6167100029172478666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8205634360530120499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fd3568dfbf9b4e38a55e056027abf8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealTouch
+  _furniture: {fileID: 8027279008535632542}
+  _rig: {fileID: 7427237011477908017}
+  _interactors:
+  - {fileID: 8148702831245592697}
+  - {fileID: 7526584197114182007}
+  _hands:
+  - {fileID: 7866607053170514283}
+  - {fileID: 9204326524622691304}
+--- !u!1 &8417219232048997787
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7508763458910086523}
+  - component: {fileID: 2684793303136638278}
+  - component: {fileID: 1429200318653225506}
+  m_Layer: 9
+  m_Name: Real Tops
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7508763458910086523
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8417219232048997787}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6079491077694465777}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &2684793303136638278
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8417219232048997787}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &1429200318653225506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8417219232048997787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34b22ccd60a994972938404b220103f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealTops
+  _furniture: {fileID: 8027279008535632542}
+  _rig: {fileID: 7427237011477908017}
+  _interactors:
+  - {fileID: 8148702831245592697}
+  - {fileID: 7526584197114182007}
 --- !u!1 &8448946519991203103
 GameObject:
   m_ObjectHideFlags: 0

@@ -10,7 +10,7 @@ namespace VrBaseline.Behaviours.Objects
     // Works in its parent's space, so it behaves the same inside a moving vehicle or a held object.
     [CatalogBehaviour("mechanism", typeof(MechanismSettings), Description = "Turns or slides on its own track when pulled, like a door, a drawer or a lever.",
         Motion = ObjectMotion.Anchored)]
-    public class Mechanism : XRBaseInteractable, ICatalogBehaviour, IPortProvider
+    public class Mechanism : XRBaseInteractable, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         const int MaxHands = 2;
         // Closer to the axis than this the hand's angle is noise.

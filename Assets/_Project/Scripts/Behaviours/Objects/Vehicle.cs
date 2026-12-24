@@ -9,7 +9,7 @@ namespace VrBaseline.Behaviours.Objects
     [CatalogBehaviour("vehicle", typeof(VehicleSettings), Description = "Hovers and carries whoever is on it. Levers and wheels steer it.",
         Motion = ObjectMotion.Free)]
     [RequireComponent(typeof(Rigidbody))]
-    public class Vehicle : MonoBehaviour, ICatalogBehaviour, IPortProvider, IDrivable
+    public class Vehicle : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider, IDrivable
     {
         const float Skin = 0.02f;
         const int MaxSlides = 3;

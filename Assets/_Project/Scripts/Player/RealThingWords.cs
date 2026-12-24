@@ -63,6 +63,10 @@ namespace VrBaseline.Player
             _ => "a front corner of the seat.",
         };
 
+        // Said when it is measured: the headset shows a step, but not the player's feet.
+        public static string Caution(RealThing thing) =>
+            thing.kind != RealThingKind.Box ? "" : thing.IsStep ? "\nStep on it slowly, best with someone near." : "\nToo high to step on: only lean on it or sit.";
+
         public static string Name(RealThingKind kind) => kind == RealThingKind.Box ? "Box or step" : kind.ToString();
 
         public static string Describe(RealThing thing)

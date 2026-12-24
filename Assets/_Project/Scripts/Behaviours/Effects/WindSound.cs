@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Effects
 {
     [CatalogBehaviour("wind", typeof(WindSettings), Description = "Sounds like wind that comes and goes.")]
     [RequireComponent(typeof(AudioSource))]
-    public class WindSound : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class WindSound : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         [SerializeField, Range(0f, 1f)] float _volume = 0.4f;
         [Tooltip("Average seconds between gust changes.")]

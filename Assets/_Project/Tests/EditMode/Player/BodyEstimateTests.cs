@@ -92,6 +92,21 @@ namespace VrBaseline.Tests.Player
         }
 
         [Test]
+        public void OnAStepTheWholeBodyIsHigherAndOtherwiseTheSame()
+        {
+            BodyEstimate onFloor = Standing();
+            BodyEstimate onStep = Standing();
+            onStep.Floor = 0.2f;
+            var up = new Vector3(0f, 0.2f, 0f);
+            Hold(onFloor, new Vector3(0f, 1.3f, 0f), Quaternion.identity, 2f);
+            Hold(onStep, new Vector3(0f, 1.5f, 0f), Quaternion.identity, 2f, LeftDown + up, RightDown + up);
+            Assert.AreEqual(onFloor.StandingEyes, onStep.StandingEyes, 0.001f, "nobody grows on a step");
+            Assert.Less(Vector3.Distance(onFloor.Waist + up, onStep.Waist), 0.001f);
+            Assert.Less(Vector3.Distance(onFloor.Shoulders + up, onStep.Shoulders), 0.001f);
+            Assert.AreEqual(0.2f, onStep.Foot(1f).y, 0.001f);
+        }
+
+        [Test]
         public void TheBodyFollowsTheHeadOnlyBeyondAGlance()
         {
             BodyEstimate body = Standing();

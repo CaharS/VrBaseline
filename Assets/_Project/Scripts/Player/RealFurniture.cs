@@ -73,6 +73,21 @@ namespace VrBaseline.Player
 
         public Quaternion ToRoom(Quaternion rotation) => Quaternion.Inverse(_transform.rotation) * rotation;
 
+        public Vector3 ToWorld(Vector3 position) => _transform.TransformPoint(position);
+
+        // The highest step below a point of the real room; null when there is none.
+        public RealThing StepBelow(Vector3 point, float margin)
+        {
+            RealThing highest = null;
+            for (int i = 0; i < Room.things.Count; i++)
+            {
+                RealThing thing = Room.things[i];
+                if (thing.IsStep && thing.IsOver(point, margin) && (highest == null || thing.Top > highest.Top))
+                    highest = thing;
+            }
+            return highest;
+        }
+
         void OnCentred(XRInputSubsystem tracking) => IsDoubtful = true;
     }
 }

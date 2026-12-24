@@ -4,10 +4,12 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+using VrBaseline.Behaviours.Objects;
 
 namespace VrBaseline.Experiences
 {
-    // The player can teleport onto everything in an experience that stands still and faces up.
+    // The player can teleport onto everything in an experience that faces up and stands still, or turns and slides like
+    // the floor of a crane.
     sealed class TeleportSurfaces
     {
         const string Layer = "Teleport";
@@ -41,11 +43,13 @@ namespace VrBaseline.Experiences
             foreach (Collider collider in _root.GetComponentsInChildren<Collider>(true))
             {
                 if (!collider.isTrigger
-                    && collider.GetComponentInParent<Rigidbody>(true) == null
+                    && StandsStill(collider.GetComponentInParent<Rigidbody>(true))
                     && collider.GetComponentInParent<XRBaseInteractable>(true) == null)
                     surfaces.Add(collider);
             }
             _area.gameObject.SetActive(true);
         }
+
+        static bool StandsStill(Rigidbody body) => body == null || body.TryGetComponent(out Mover _);
     }
 }

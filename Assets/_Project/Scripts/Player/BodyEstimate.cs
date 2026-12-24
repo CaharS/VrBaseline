@@ -89,6 +89,8 @@ namespace VrBaseline.Player
         Vector3 _ride;
         Vector3 _stride;
         bool _moved;
+        // What the last pose was raised by.
+        float _raised;
 
         // How high the eyes are when the player stands up straight.
         public float StandingEyes { get; private set; } = UsualEyes;
@@ -97,6 +99,8 @@ namespace VrBaseline.Player
         public float ArmLength => _measuredArm > 0f ? _measuredArm : ArmPose.UsualLength * Size;
         // On a seat of the game: where the eyes of somebody who sits upright are, and where the seat looks.
         public Pose? Seat { get; set; }
+        // How high the player stands above the floor of the rig: on a step in their own room.
+        public float Floor { get; set; }
         // 0 upright, 1 lying face down on the air. The real player goes on standing, so only the looks change.
         public float Lying { get; set; }
         // Where the chest points.
@@ -119,6 +123,11 @@ namespace VrBaseline.Player
         // Rotations as the controllers report them. Ride: how fast the rig itself walks over the ground.
         public void Move(Vector3 head, Quaternion headTurn, Vector3 leftHand, Quaternion leftTurn, Vector3 rightHand, Quaternion rightTurn, float deltaTime, Vector3 ride = default)
         {
+            // Everything is worked out as if the player stood on the floor of the rig.
+            Raise(-_raised);
+            head.y -= Floor;
+            leftHand.y -= Floor;
+            rightHand.y -= Floor;
             Neck = NeckOf(head, headTurn);
             // Not from the eyes themselves: they sink with every look at the floor.
             Guess(EyesAbove(Neck), deltaTime);
@@ -130,6 +139,16 @@ namespace VrBaseline.Player
                 Sit(Seat.Value.rotation, headTurn);
             else
                 Bend(headTurn);
+            _raised = Floor;
+            Raise(Floor);
+        }
+
+        void Raise(float by)
+        {
+            var up = new Vector3(0f, by, 0f);
+            Neck += up;
+            Shoulders += up;
+            Waist += up;
         }
 
         public static Vector3 NeckOf(Vector3 head, Quaternion headTurn) => head + headTurn * EyesToNeck;
@@ -160,7 +179,7 @@ namespace VrBaseline.Player
         public Vector3 Foot(float side)
         {
             Vector3 foot = Neck + Facing * new Vector3(side * HalfFeet, 0f, 0f);
-            foot.y = 0f;
+            foot.y = Floor;
             return foot;
         }
 

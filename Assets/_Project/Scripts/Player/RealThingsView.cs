@@ -16,7 +16,7 @@ namespace VrBaseline.Player
         }
 
         // From the head and from the hands. What is near stays so a little longer.
-        const float NearHead = 0.8f;
+        const float NearBody = 0.8f;
         const float NearHand = 0.4f;
         const float Longer = 0.2f;
 
@@ -28,6 +28,7 @@ namespace VrBaseline.Player
 
         [SerializeField] RealFurniture _furniture;
         [SerializeField] FurnitureMeasuring _measuring;
+        [SerializeField] RealTops _tops;
         [SerializeField] PlayerRig _rig;
         [SerializeField] Transform _head;
         [SerializeField] Transform[] _hands;
@@ -76,11 +77,14 @@ namespace VrBaseline.Player
                 _isStale = true;
             }
             RealThing only = _measuring.AsksAbout;
+            RealThingsLook wanted = _rig.Settings.realThings;
+            bool always = wanted == RealThingsLook.PlayersChoice ? !room.showsThingsOnlyNear : wanted == RealThingsLook.Always;
             // Whoever builds has to see what they build.
-            bool all = _measuring.ShowsLines || !room.showsThingsOnlyNear && !_rig.IsEditing;
+            bool all = _measuring.ShowsLines || always && !_rig.IsEditing;
+            bool none = wanted == RealThingsLook.Hidden && only == null && !_measuring.ShowsLines;
             for (int i = 0; i < things.Count; i++)
             {
-                Look look = LookOf(things[i], _looks[i], only, all);
+                Look look = none ? Look.Hidden : LookOf(things[i], _looks[i], only, all);
                 if (look == _looks[i])
                     continue;
                 _looks[i] = look;
@@ -94,7 +98,7 @@ namespace VrBaseline.Player
         {
             if (only != null && thing != only)
                 return Look.Hidden;
-            if (IsNear(thing, before == Look.Solid ? Longer : 0f))
+            if (IsNear(thing, before == Look.Solid ? Longer : 0f) || _tops.IsUsed(thing))
                 return Look.Solid;
             if (only == null && !all)
                 return Look.Hidden;
@@ -104,7 +108,10 @@ namespace VrBaseline.Player
 
         bool IsNear(RealThing thing, float longer)
         {
-            if (thing.Distance(_furniture.ToRoom(_head.position)) < NearHead + longer)
+            // At its own height: a step is never near the eyes of whoever is about to walk into it.
+            Vector3 body = _furniture.ToRoom(_head.position);
+            body.y = Mathf.Min(body.y, thing.position.y);
+            if (thing.Distance(body) < NearBody + longer)
                 return true;
             for (int i = 0; i < _hands.Length; i++)
             {

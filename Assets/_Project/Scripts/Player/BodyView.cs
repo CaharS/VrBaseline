@@ -198,14 +198,17 @@ namespace VrBaseline.Player
             _parts[part + 2] = Matrix4x4.TRS(leg.Ankle, leg.FootTurn, Vector3.one * body.Size);
         }
 
-        static bool FindGround(Vector3 at, out float height)
+        bool FindGround(Vector3 at, out float height)
         {
             height = at.y;
+            bool onStep = _body.TryGetStep(at, out float step);
+            if (onStep)
+                height = step;
             if (!Physics.Raycast(at + new Vector3(0f, HighestGround, 0f), Vector3.down, out RaycastHit hit, HighestGround + LowestGround, GroundLayers, QueryTriggerInteraction.Ignore))
-                return false;
+                return onStep;
             // Not on top of what lies around. If the player really stands on it, the rig's own floor is up there too.
             if (hit.rigidbody == null || hit.rigidbody.isKinematic)
-                height = hit.point.y;
+                height = onStep ? Mathf.Max(step, hit.point.y) : hit.point.y;
             return true;
         }
 

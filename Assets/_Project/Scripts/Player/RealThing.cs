@@ -20,6 +20,9 @@ namespace VrBaseline.Player
         // Nobody touches that exactly, and nearly everything in a room is straight.
         const float Straight = 4f;
         const float AtFloor = 0.3f;
+        const float TopThickness = 0.05f;
+        // Nobody steps higher than this without holding on to something.
+        const float HighestStep = 0.45f;
 
         public RealThingKind kind;
         // The middle of all of it, in the real room.
@@ -29,6 +32,10 @@ namespace VrBaseline.Player
         public Vector3 size = Vector3.one;
 
         internal Quaternion Rotation => Quaternion.Euler(rotation);
+        // Something can lie on it, this high above the floor.
+        internal bool HasTop => kind is RealThingKind.Box or RealThingKind.Table or RealThingKind.Chair;
+        internal float Top => position.y + size.y * 0.5f;
+        internal bool IsStep => kind == RealThingKind.Box && Top <= HighestStep;
 
         // A pole: two touches along it and one on the opposite side. A wall: both ends and how high it is. Everything
         // else has a top: both front corners and the back edge.
@@ -61,11 +68,29 @@ namespace VrBaseline.Player
         }
 
         // From a point in the room to the box around it.
-        public float Distance(Vector3 point)
+        public float Distance(Vector3 point) => Distance(point, position, size);
+
+        // From a point to what can be touched of it: there is only air under a table.
+        public float DistanceToTouch(Vector3 point)
+        {
+            if (kind is not (RealThingKind.Table or RealThingKind.Chair))
+                return Distance(point);
+            float thickness = Mathf.Min(TopThickness, size.y);
+            return Distance(point, new Vector3(position.x, Top - thickness * 0.5f, position.z), new Vector3(size.x, thickness, size.z));
+        }
+
+        float Distance(Vector3 point, Vector3 middle, Vector3 whole)
+        {
+            Vector3 local = Quaternion.Inverse(Rotation) * (point - middle);
+            var outside = new Vector3(Mathf.Abs(local.x) - whole.x * 0.5f, Mathf.Abs(local.y) - whole.y * 0.5f, Mathf.Abs(local.z) - whole.z * 0.5f);
+            return Vector3.Max(outside, Vector3.zero).magnitude;
+        }
+
+        // Whether a point is above or below its top, or no further than this beside it.
+        public bool IsOver(Vector3 point, float margin)
         {
             Vector3 local = Quaternion.Inverse(Rotation) * (point - position);
-            var outside = new Vector3(Mathf.Abs(local.x) - size.x * 0.5f, Mathf.Abs(local.y) - size.y * 0.5f, Mathf.Abs(local.z) - size.z * 0.5f);
-            return Vector3.Max(outside, Vector3.zero).magnitude;
+            return Mathf.Abs(local.x) <= size.x * 0.5f + margin && Mathf.Abs(local.z) <= size.z * 0.5f + margin;
         }
 
         Vector3 ToRoom(Vector3 local) => position + Rotation * local;

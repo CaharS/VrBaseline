@@ -5,7 +5,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // The condition of a device: "use" and "run" only pass on while there is enough resource, which they spend.
     [CatalogBehaviour("consumer", typeof(ConsumerSettings), Description = "Works only as long as there is enough of a resource, which it uses up.")]
-    public class Consumer : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Consumer : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         readonly EventPort _used = new EventPort();
         readonly EventPort _failed = new EventPort();

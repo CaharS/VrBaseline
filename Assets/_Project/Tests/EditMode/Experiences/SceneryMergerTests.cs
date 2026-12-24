@@ -91,6 +91,27 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
+        public void PartsOfWhatMovesAsAWholeAreDrawnTogetherAndMoveWithIt()
+        {
+            BuildAndMerge(@"{ 'crane': { 'position': [0, 5, 0], 'behaviours': { 'mover': {} }, 'children': {
+                'a': { 'shape': 'Cube' }, 'b': { 'shape': 'Cube', 'position': [2, 0, 0] },
+                'cap': { 'shape': 'Cube', 'behaviours': { 'pressable': {} } } } } }");
+
+            MeshRenderer merged = Merged().Single();
+            Assert.AreSame(_built["crane"].transform, merged.transform.parent);
+            Assert.Less(Vector3.Distance(new Vector3(4f, 5f, 0f), merged.bounds.center), 0.001f);
+            Assert.IsTrue(_built["crane"].transform.Find("cap/" + ObjectBuilder.ShapeName).GetComponent<MeshRenderer>().enabled);
+        }
+
+        [Test]
+        public void PartsThatABehaviourMovesByNameStaySeparate()
+        {
+            BuildAndMerge(@"{ 'winch': { 'behaviours': { 'winch': {}, 'mover': {} }, 'children': { 'a': { 'shape': 'Cube' }, 'b': { 'shape': 'Cube' } } } }");
+
+            Assert.IsEmpty(Merged());
+        }
+
+        [Test]
         public void DifferentColoursAndFarApartObjectsStaySeparate()
         {
             BuildAndMerge(@"{ 'a': { 'shape': 'Cube' }, 'b': { 'shape': 'Cube', 'color': '#FF0000' }, 'c': { 'shape': 'Cube', 'position': [100, 0, 0] } }");

@@ -11,7 +11,7 @@ namespace VrBaseline.Behaviours.Objects
     // player into it, while the body they leave behind keeps holding this.
     [CatalogBehaviour("remote-control", typeof(RemoteControlSettings), Description = "While it is held, the trigger lets the player steer the vehicle that stood nearest to it. A stops.",
         Needs = new[] { "grabbable" })]
-    public class RemoteControl : MonoBehaviour, ICatalogBehaviour
+    public class RemoteControl : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour
     {
         static readonly List<RemoteControl> s_All = new List<RemoteControl>();
 

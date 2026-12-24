@@ -95,7 +95,7 @@ namespace VrBaseline.Behaviours.Sensors
             Vector3 half = new Vector3(_settings.size.x, travel, _settings.size.z) * 0.5f;
             Vector3 reach = half + Vector3.up * (Reach * 0.5f);
             int count = Physics.OverlapBoxNonAlloc(_transform.TransformPoint(0f, reach.y, 0f), reach, s_Hits,
-                _transform.rotation, ~0, QueryTriggerInteraction.Ignore);
+                _transform.rotation, ~(1 << PlayerRig.RealThingsLayer), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 Collider hit = s_Hits[i];

@@ -19,9 +19,15 @@ namespace VrBaseline.Behaviours.Objects
         const float SearchInterval = 0.1f;
         // Rope that may lie slack once the hook or the load stands on something.
         const float Slack = 0.25f;
-        // Rope runs out when the load is held back by more than this, and lets go of a load that was put elsewhere.
-        const float Strain = 0.3f;
+        // Rope runs out when the load is held back by more than this and what is wound up in one step, so a load that
+        // comes free does not leap. Lets go of a load that was put elsewhere.
+        const float Strain = 0.01f;
         const float Torn = 2f;
+        // How long a load stays slippery after it was held back.
+        const float SlipTime = 0.3f;
+        // An empty hook slides along what it touches, this many times a step.
+        const int Slides = 3;
+        const float Skin = 0.005f;
         const float HookRadius = 0.12f;
         // Shares of the speed taken each second at a swing of 0.
         const float SwingDamping = 1.6f;
@@ -45,6 +51,7 @@ namespace VrBaseline.Behaviours.Objects
         static readonly Color s_RingReady = new Color(0.25f, 0.85f, 0.35f);
 
         static readonly List<Winch> s_Carrying = new List<Winch>();
+        static PhysicsMaterial s_Slippery;
         static readonly Collider[] s_Near = new Collider[32];
         static readonly RaycastHit[] s_Hits = new RaycastHit[16];
 
@@ -74,12 +81,20 @@ namespace VrBaseline.Behaviours.Objects
         float _speed;
         Vector3 _anchorPosition;
         Vector3 _anchorVelocity;
+        // How fast the rope got longer in the last step.
+        float _paidOut;
+        // The load goes down along with it.
+        bool _paysOut;
         // The end of the rope, before and after the last physics step.
         Vector3 _before;
         Vector3 _end;
         Vector3 _endVelocity;
 
         Rigidbody _load;
+        readonly List<Collider> _loadColliders = new List<Collider>();
+        readonly List<PhysicsMaterial> _loadMaterials = new List<PhysicsMaterial>();
+        bool _slips;
+        float _slipsUntil;
         Bounds _loadBox;
         // Where the load hangs, in its own space.
         Vector3 _hold;
@@ -179,6 +194,11 @@ namespace VrBaseline.Behaviours.Objects
             Vector3 hold = _load.transform.TransformPoint(_hold);
             _length = Mathf.Clamp(Vector3.Distance(_transform.position, hold) - _settings.sling, _settings.shortest, _settings.longest);
             _speed = 0f;
+            _paysOut = false;
+            _load.GetComponentsInChildren(_loadColliders);
+            _loadMaterials.Clear();
+            for (int i = 0; i < _loadColliders.Count; i++)
+                _loadMaterials.Add(_loadColliders[i].sharedMaterial);
             HangUp();
             s_Carrying.Add(this);
             _carrying.Set(1f);
@@ -191,6 +211,7 @@ namespace VrBaseline.Behaviours.Objects
         {
             if (!s_Carrying.Remove(this))
                 return;
+            SetSlippery(false);
             Rigidbody load = _load;
             _load = null;
             if (_joint != null)
@@ -222,7 +243,7 @@ namespace VrBaseline.Behaviours.Objects
             _joint.autoConfigureConnectedAnchor = false;
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Limited;
             _joint.anchor = Vector3.zero;
-            _joint.linearLimit = new SoftJointLimit { limit = _length + _settings.sling };
+            _joint.linearLimit = RopeLimit;
             _joint.connectedBody = _load;
             _joint.connectedAnchor = _hold;
             _load.WakeUp();
@@ -248,7 +269,7 @@ namespace VrBaseline.Behaviours.Objects
 
             _before = _end;
             if (_load != null)
-                Carry(anchor, length, moved);
+                Carry(anchor, length, moved, dt);
             else
                 SwingHook(anchor, length, dt);
 
@@ -256,7 +277,7 @@ namespace VrBaseline.Behaviours.Objects
                 Search();
         }
 
-        void Carry(Vector3 anchor, float length, bool moved)
+        void Carry(Vector3 anchor, float length, bool moved, float dt)
         {
             if (!IsLiftable(_load))
             {
@@ -270,13 +291,24 @@ namespace VrBaseline.Behaviours.Objects
                 LetGo();
                 return;
             }
-            length = RopeFor(length, distance, _settings.shortest, _settings.longest);
-            if (moved || length != _length)
+            length = RopeFor(length, distance, Mathf.Max(0f, _length - length) + Strain, _settings.shortest, _settings.longest);
+            bool tight = distance > _length - Strain;
+            // Pressed against something from below, friction would keep it there for good.
+            if (distance > _length + Strain)
+                _slipsUntil = Time.time + SlipTime;
+            SetSlippery(Time.time < _slipsUntil);
+            float late = _length - distance;
+            bool paidOut = _paysOut;
+            _paidOut = (length - _length) / dt;
+            _paysOut = tight && _paidOut > 0f;
+            if (moved || length != _length || _paysOut != paidOut)
             {
                 _length = length;
                 _anchor.MovePosition(anchor);
-                _joint.linearLimit = new SoftJointLimit { limit = _length + _settings.sling };
+                _joint.linearLimit = RopeLimit;
                 _load.WakeUp();
+                if (_paysOut)
+                    GoDownWithRope((anchor - hold).normalized, late, dt);
             }
             _end = Vector3.MoveTowards(hold, anchor, _settings.sling);
             if (_load.IsSleeping() || distance < _length - 0.02f)
@@ -287,35 +319,79 @@ namespace VrBaseline.Behaviours.Objects
             _load.AddTorque(_load.angularVelocity * -SpinDamping, ForceMode.Acceleration);
         }
 
+        // At the end of the rope the joint would stop the load dead, again and again while there is more and more rope.
+        void GoDownWithRope(Vector3 up, float late, float dt)
+        {
+            float rising = Vector3.Dot(_load.linearVelocity - _anchorVelocity, up);
+            float wanted = -_paidOut - late / dt * 0.5f;
+            _load.AddForce(up * (wanted - rising), ForceMode.VelocityChange);
+            if (_load.useGravity)
+                _load.AddForce(up * -Vector3.Dot(Physics.gravity, up), ForceMode.Acceleration);
+        }
+
+        void SetSlippery(bool slips)
+        {
+            if (slips == _slips)
+                return;
+            _slips = slips;
+            if (slips && s_Slippery == null)
+                s_Slippery = new PhysicsMaterial("Caught load") { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum, hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < _loadColliders.Count; i++)
+            {
+                if (_loadColliders[i] != null)
+                    _loadColliders[i].sharedMaterial = slips ? s_Slippery : _loadMaterials[i];
+            }
+        }
+
+        SoftJointLimit RopeLimit => new SoftJointLimit { limit = _length + _settings.sling + (_paysOut ? Strain : 0f) };
+
         float Damping => Mathf.Lerp(SwingDamping, FreeDamping, _settings.swing);
 
         // Slack is wound up at once; a load that is held back pulls the rope out.
-        internal static float RopeFor(float length, float distance, float shortest, float longest) =>
-            Mathf.Clamp(Mathf.Clamp(length, distance - Strain, distance + Slack), shortest, longest);
+        internal static float RopeFor(float length, float distance, float strain, float shortest, float longest) =>
+            Mathf.Clamp(Mathf.Clamp(length, distance - strain, distance + Slack), shortest, longest);
 
         void SwingHook(Vector3 anchor, float length, float dt)
         {
+            float before = _length;
             _length = Mathf.Clamp(Mathf.Min(length, Vector3.Distance(anchor, _end) + Slack), _settings.shortest, _settings.longest);
+            _paidOut = Mathf.Max(0f, _length - before) / dt;
             Vector3 next = _end;
-            Swing(anchor, _anchorVelocity, _length, Damping, dt, ref next, ref _endVelocity);
+            Swing(anchor, _anchorVelocity, _length, _paidOut, Damping, dt, ref next, ref _endVelocity);
+            _end = SlideTo(next);
+            // Caught on something, the hook holds the rope. Pulled out completely, it comes free.
+            float distance = Vector3.Distance(anchor, _end);
+            if (distance > _settings.longest + Strain)
+                _end = next;
+            else
+                _length = Mathf.Max(_length, distance);
+        }
 
-            // Swept with the lowest bit of the hook, so it comes to rest on whatever is below.
-            Vector3 way = next - _end;
-            float distance = way.magnitude;
-            if (distance > 1e-5f)
+        // Swept with the lowest bit of the hook, so it comes to rest on whatever is below.
+        Vector3 SlideTo(Vector3 goal)
+        {
+            Vector3 drop = Vector3.down * Mathf.Max(0f, _hookDrop - HookRadius);
+            Vector3 at = _end;
+            for (int i = 0; i < Slides; i++)
             {
-                Vector3 lowest = _end + Vector3.down * Mathf.Max(0f, _hookDrop - HookRadius);
-                if (Physics.SphereCast(lowest, HookRadius, way / distance, out RaycastHit hit, distance, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore))
-                {
-                    next = _end + way / distance * Mathf.Max(0f, hit.distance - 0.005f);
+                Vector3 way = goal - at;
+                float distance = way.magnitude;
+                if (distance < 1e-5f)
+                    break;
+                way /= distance;
+                if (!Physics.SphereCast(at + drop, HookRadius, way, out RaycastHit hit, distance + Skin, ~PlayerRig.LayerMask, QueryTriggerInteraction.Ignore))
+                    return goal;
+                float free = Mathf.Clamp(hit.distance - Skin, 0f, distance);
+                at += way * free;
+                goal = at + Vector3.ProjectOnPlane(way * (distance - free), hit.normal);
+                if (Vector3.Dot(_endVelocity, hit.normal) < 0f)
                     _endVelocity = Vector3.ProjectOnPlane(_endVelocity, hit.normal) * 0.9f;
-                }
             }
-            _end = next;
+            return at;
         }
 
         // A point on a rope: free to fall until the rope is tight.
-        internal static void Swing(Vector3 anchor, Vector3 anchorVelocity, float length, float damping, float dt, ref Vector3 position, ref Vector3 velocity)
+        internal static void Swing(Vector3 anchor, Vector3 anchorVelocity, float length, float paidOut, float damping, float dt, ref Vector3 position, ref Vector3 velocity)
         {
             velocity += Physics.gravity * dt;
             Vector3 swing = velocity - anchorVelocity;
@@ -329,7 +405,7 @@ namespace VrBaseline.Behaviours.Objects
                 return;
             Vector3 direction = rope / distance;
             position = anchor + direction * length;
-            float outward = Vector3.Dot(velocity - anchorVelocity, direction);
+            float outward = Vector3.Dot(velocity - anchorVelocity, direction) - paidOut;
             if (outward > 0f)
                 velocity -= direction * outward;
         }

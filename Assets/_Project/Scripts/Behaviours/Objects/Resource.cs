@@ -6,7 +6,7 @@ namespace VrBaseline.Behaviours.Objects
 {
     // An amount of something. On its own object (a battery) it is used through a socket; on a device it is built in.
     [CatalogBehaviour("resource", typeof(ResourceSettings), Description = "Holds an amount of something, like a battery or a magazine.")]
-    public class Resource : MonoBehaviour, ICatalogBehaviour, IPortProvider
+    public class Resource : MonoBehaviour, ICatalogBehaviour, IWholeBehaviour, IPortProvider
     {
         readonly ValuePort _amount = new ValuePort();
         readonly ValuePort _fraction = new ValuePort();

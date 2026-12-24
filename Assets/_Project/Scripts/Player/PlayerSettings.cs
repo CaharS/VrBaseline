@@ -37,6 +37,8 @@ namespace VrBaseline.Player
         // A hand carrying less than this recovers.
         [Range(5f, 75f)] public float climbRestKg = 40f;
         public bool vehicleVignette = true;
+        // What stands in the player's own room and comes along with them.
+        public RealThingsLook realThings = RealThingsLook.PlayersChoice;
         // 1 is what the eyes see. Less fits more into the view like a wide lens, more brings it closer like a telescope.
         [Range(0.4f, 4f), Step(0.1f)] public float zoom = 1f;
         [Range(0.5f, 5f)] public float moveSpeed = 2f;
