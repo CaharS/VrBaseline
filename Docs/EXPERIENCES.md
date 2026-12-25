@@ -1,6 +1,6 @@
 # Deneyim fikirleri ve öncelikleri
 
-> Son güncelleme: 2026-12-25. Hedefler, mimari ve aşamalar için `PLAN.md`. Burada yalnızca "bu parçalarla neler oynanabilir" sorusunun cevabı var.
+> Son güncelleme: 2026-12-26. Hedefler, mimari ve aşamalar için `PLAN.md`. Burada yalnızca "bu parçalarla neler oynanabilir" sorusunun cevabı var.
 
 **Kural:** deneyimler yalnızca Hub'da ve müzede bulunan özelliklerle kurulur; ayarları, etiketleri ve bağlantıları değiştirilir. Yeni kod isteyen fikirler burada durur ama işaretlidir.
 
@@ -16,7 +16,7 @@
 | Head Ball | Spor | Fiziksel kafa, top atıcı |
 | Physics Room | Fizik | Tutma, ağırlık, yuva |
 
-**Bu listeden çıkan oyunlar:** sıralamanın ilk onu (bölüm 3) yapıldı; tablo ondan önceki durumu gösterir.
+**Bu listeden çıkan oyunlar:** sıralamanın ilk on beşi (bölüm 3) yapıldı; tablo onlardan önceki durumu gösterir.
 
 **Müzeden çıkmamış parçalar:** 62 şablonun 28'i hiçbir oyunda kullanılmıyordu. Sıralamada bunları oyuna sokan fikirler öne alındı:
 
@@ -44,6 +44,7 @@
 | **Castle Archery** | Surdan yayla kuşatma araçlarının kalkanlarını kırıyorsun, hendeğe varan bir kalp götürüyor | yay, av yayı, sadak, alan, `mover` | Var | Rahat |
 | Duck Gallery | Arka arkaya geçen ördekleri deviriyorsun | blaster, `mover`, sayaç | Hazır | Rahat |
 | Bottle Alley | Duvar üstündeki şişeleri mermiyle ya da topla düşürüyorsun | `physical`, `reset`, blaster, top | Hazır | Rahat |
+| **Mine Cart** | Vagonla eski madenin içinden gidip dönüyor, yolda kristal, yarasa ve barut fıçısı vuruyorsun | iç içe `mover`, koltuk, kılıf, blaster | Var | Yoğun |
 | Pop-Up Alley | Hedefler her seferinde başka yerden çıkıyor | hedefler, rastgelelik | Kural ister | Rahat |
 | Wave Defence | Üstüne gelen düşmanları durduruyorsun | kovalayan nesne | Kod ister | Orta |
 
@@ -110,6 +111,7 @@
 |---|---|---|---|---|
 | Head Ball | Ortaya kafa vuruyorsun | top atıcı, fiziksel kafa | Var | Rahat |
 | **Goalkeeper** | Üç turda gelen 20 şutu eldivenlerinle kurtarıyorsun | `launcher`, tutulan eldiven, `mover`, kale | Var | Rahat |
+| **Fruit Dojo** | Gölden fırlayan meyveleri iki kılıçla kesiyor, bombalara dokunmuyorsun | `launcher`, tutulan kılıç, alan, `visibility` | Var | Rahat |
 | Free Throws | 60 saniyede kaç basket | top, alan, süre | Hazır | Rahat |
 | Bowling Alley | Labutları deviriyorsun, düğmeyle diziliyorlar | top, `physical`, `reset` | Hazır | Rahat |
 | Batting Cage | Gelen topa sopayla vuruyorsun | `launcher`, sopa | Denenmeli² | Rahat |
@@ -122,7 +124,7 @@
 | Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
 |---|---|---|---|---|
 | Physics Room | Eşyaları kaldırıp fırlatıyorsun | tutma, ağırlık | Var | Rahat |
-| **Chain Reaction** | Domino, rampa ve toplarla düzenek kurup bir itişle çalıştırıyorsun | `physical`, `reset`, düğme | Hazır | Rahat |
+| **Chain Reaction** | Yarım düzeneğin eksik parçalarını yerine koyuyor, son bölümü kendin kuruyor, bir itişle çana ulaştırıyorsun | `physical`, `reset`, alan, düğme | Var | Rahat |
 | Tower Builder | Blokları çizgiye kadar üst üste diziyorsun | tutulabilir, `ignoreHeld` alan | Hazır | Rahat |
 | Zero-G Lab | Yerçekimsiz odada eşyalarla oynuyorsun | `objectGravity` kapalı | Hazır | Rahat |
 | Marble Run | Boruları yuvalara takıp bilyeyi hedefe ulaştırıyorsun | yuva, top, alan | Hazır | Rahat |
@@ -145,10 +147,21 @@
 | Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
 |---|---|---|---|---|
 | Harbour Tram | Tuttuğun direk gerçek direğin | `real-place`, `mover` | Var | Orta |
-| **Submarine** | Koltuğunda oturup gerçek masandaki kumandalarla dalıyorsun | koltuk, `real-table`, joystick, araç | Hazır | Orta |
+| **Submarine** | İki kolla dalıp havan bitmeden beş sandığı topluyorsun | koltuk, joystick, araç, kaynak akışı | Var⁴ | Orta |
 | Space Capsule | Kalkış listesini masandaki düğmelerle tamamlıyorsun | `real-table`, düğme, anahtar, aşama | Hazır | Rahat |
 | Train Cabin | Koltukta otururken manzara geçiyor, masanda eşyalar duruyor | gerçek koltuk ve masa, `mover` | Hazır | Orta |
 | Watch Your Wall | Gerçek duvarına dokununca oyundaki duvar yanıt veriyor | `real-thing`, lamba, ses | Hazır | Rahat |
+
+⁴ Kumandalar denizaltının içinde, gerçek masaya bağlı değil: araç hareket ederken gerçek masa yerinde kalır. Böylece masasını ölçmemiş oyuncu da oynar.
+
+### 2.11 Müzik ve ritim
+
+| Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
+|---|---|---|---|---|
+| **Beat Studio** | Ksilofon ve davul çalıyor, yanan ışığı izleyip şarkı çıkarıyor, çarkta kendi ritmini kuruyorsun | tokmak, alan, `sound`, `pressable`, dönen `mover` | Var | Rahat |
+| Bell Tower | Halatları çekip kuledeki çanları sırayla çalıyorsun | tutamak, `mover`, `sound` | Hazır | Rahat |
+| Sound Garden | Dokununca ses veren taşlar ve rüzgâr çanları arasında geziyorsun | alan, `physical`, `sound` | Hazır | Rahat |
+| Note Rush | Üstüne gelen notalara zamanında vuruyorsun | `launcher`, sopa, sıralı atış | Denenmeli | Rahat |
 
 ## 3. Kesin olmalı: öncelik sırası
 
@@ -174,8 +187,16 @@
 | **8** | **Skydive Rings** | ●●● | ●○○ | ●●● | ●○○ | ●●○ | ●●○ | Var |
 | **9** | **Castle Archery** | ●●● | ●○○ | ●○○ | ●●● | ●●○ | ●●● | Var |
 | **10** | **Night Shift** | ●●○ | ●●○ | ●●● | ●●○ | ●●○ | ●●○ | Var |
-| 11 | Submarine | ●●○ | ●●○ | ●●○ | ●●○ | ●○○ | ●○○ | Sırada |
-| 12 | Chain Reaction | ●●○ | ●○○ | ●●○ | ●●● | ●●● | ●●● | Sırada |
+| **11** | **Submarine** | ●●○ | ●●○ | ●●○ | ●●○ | ●○○ | ●○○ | Var |
+| **12** | **Chain Reaction** | ●●○ | ●○○ | ●●○ | ●●● | ●●● | ●●● | Var |
+| **13** | **Fruit Dojo** | ●●● | ●○○ | ●●○ | ●●● | ●●○ | ●●○ | Var |
+| **14** | **Mine Cart** | ●●● | ●○○ | ●●● | ●○○ | ●○○ | ●○○ | Var |
+| **15** | **Beat Studio** | ●●● | ●○○ | ●●● | ●●● | ●●● | ●●○ | Var |
+| 16 | Bowling Alley | ●●● | ●○○ | ●●○ | ●●● | ●●○ | ●●● | Sırada |
+| 17 | Window Cleaner | ●●○ | ●○○ | ●●● | ●●○ | ●●○ | ●●○ | Sırada |
+| 18 | Marble Run | ●●○ | ●○○ | ●●○ | ●●● | ●●● | ●●○ | Sırada |
+| 19 | Space Capsule | ●●○ | ●●○ | ●●○ | ●●● | ●●○ | ●●○ | Sırada |
+| 20 | Parcel Office | ●●○ | ●○○ | ●○○ | ●●● | ●●● | ●●● | Sırada |
 
 **Neden bu sıra:**
 
@@ -189,12 +210,20 @@
 8. **Skydive Rings.** Başka yerde olmayan bir his, ama herkes rahat etmez.
 9. **Castle Archery.** Panayırdaki yayın uzun menzilli, baskı altındaki hâli.
 10. **Night Shift.** Tek gerilim oyunu. Asıl gücü "bakmadığında oldu" ile gelir, o da Faz 4'te.
-11. **Submarine.** Yalnızca masasını ve koltuğunu ölçmüş oyuncuya tam çalışır.
+11. **Submarine.** Oturarak oynanan tek keşif oyunu.
 12. **Chain Reaction.** Oyundan çok kurma alanı; edit mode'un reklamı olur.
+13. **Fruit Dojo.** Anlatmaya gerek yok ve iki kolu da çalıştırır. Listede yoktu, sonradan eklendi.
+14. **Mine Cart.** Lunapark treni ile atışın birleşimi; en gösterişli bölüm ama herkes rahat etmez. Sonradan eklendi.
+15. **Beat Studio.** Müzik hiç yoktu. Kazanma ya da kaybetme yok, istediğin kadar kalırsın. Sonradan eklendi.
+16. **Bowling Alley.** Herkes biliyor; dizme ve skor hazır tariflerle kurulur.
+17. **Window Cleaner.** Yüksekliği işle birleştirir; kalastaki gibi düşüş zorunlu değil.
+18. **Marble Run.** Chain Reaction'ın yuvalara takılan, daha sakin kardeşi.
+19. **Space Capsule.** Oturarak, düğme ve anahtarlarla; gerçek masanın asıl vitrini bu olabilir.
+20. **Parcel Office.** Juice Bar'dan sonra ikinci iş oyunu, bu yüzden sonda.
 
 ## 4. Mantık tarifleri
 
-Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On oyun da bunları kullanır; örnekler dosyalarda.
+Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On beş oyun da bunları kullanır; örnekler dosyalarda.
 
 | İstediğin | Nasıl | Örnek |
 |---|---|---|
@@ -216,5 +245,17 @@ Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On oyun da b
 | **Gelen ve başa dönen araç** | 0 ya da 1 olan kaynak → `mover.speed`: 1 iken yavaş ileri, 0 iken tam hızla geri (`scale`, `offset: -1`). Gövde gizliyken döner | `castle-archery` araçları |
 | **Oyuncuyu geri götürme** | `reset` davranışında hedef `Player`: başlangıç noktasına götürür | `skydive-rings`: yerdeki düğmeler |
 | **Süre bitince puan sayılmasın** | Puan önce `consumer` olan bir nesneden geçer; süre bitince onun kaynağı boşaltılır | `fairground`: `turns` |
+| **Eksik parçayı yerine koyma** | Saydam işarette yalnızca o parçanın etiketini kabul eden alan; orada bırakılan parça `converter` ile tüketilir, yerinde gizli duran asıl parça gösterilir | `chain-reaction`: `mark-…` |
+| **Kesilen nesne** | Meyvenin içindeki alana kılıç girince meyve gizlenir, iki `spawner` birer yarım fırlatır. Puan etiketi yarımların yalnızca birindedir; böylece bir meyve bir kez sayılır | `fruit-dojo` |
+| **Yalnızca düşen eşyayı geri getirme** | Her eşyanın kendi etiketi ve kendi zemin alanı olur. `reset.play` eşyayı elden de alır; ortak alan, düşmeyeni de yerine götürür | `fruit-dojo`: `pond-1`, `beat-studio`: `floor-1` |
+| **Raylı yol** | Her yol parçası bir öncekinin içindeki `mover`. `reachedMax` sıradakini başlatır, dönüşte `reachedMin` bir öncekini. Yumuşak kalkış için gizli bir `mover`'ın değeri hepsinin hızına bağlanır | `mine-cart` |
+| **Uzağı çizmeme** | Yol bölümlere ayrılır; her bölüm `visibility` ile yalnızca yaklaşınca gösterilir | `mine-cart` |
+| **Açık/kapalı adımlar ve döngü** | Toggle düğme bir pimi iter; sürekli dönen kolun alanı yalnızca itilmiş pime değer ve sesi çalar | `beat-studio`: `wheel` |
+| **Sıradaki notayı gösterme** | Her nota 0 ya da 1 olan bir kaynak: doluyken lambası yanar, doğru çubuk onu harcar, `used` sıradakini doldurur. Aynı çubuktaki notalar sondan başa bağlanır, yoksa bir vuruş ikisini birden geçer | `beat-studio`: `twinkle-…` |
+
+**Dikkat:**
+- Bir eksende uzatılmış `Sphere` en uzun kenarı kadar bir top gibi çarpışır. Katı olması gerekiyorsa silindir ya da küp kullan.
+- İç içe nesne en çok 16 kat olabilir.
+- Etiketle aranan nesnenin bir gövdesi olmalı (`mover`, tutulabilir, fiziksel); duran bir şekli alan göremez.
 
 **Bağlantıların yapamadıkları (Faz 4):** rastgele seçim, bakışla tetikleme, alandan çıkışı ve içeridekileri sayma, oyuncuyu nesnelerden ayıran alan, kontrol noktası, çarpma hızı, patlama. Kovalayan ya da karar veren karakter kural sisteminin de dışında, yeni kod ister.

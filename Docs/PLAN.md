@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. On yeni deneyim (7.4, 7.5) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-25
 
 ## 1. Amaç
@@ -579,6 +579,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
 | 2 | Kalasta yürümek, eşyalarla fizik, ortaya kafa vurmak | Oyuncu fiziği, tutma, alan ve etki | 2 |
 | 3 | **Shooting Range, Escape Room, Rock Tower, Fairground, Juice Bar** (7.4) | Var olan parçalarla ve bağlantılarla kurulan oyunlar: skor, süre, aşama, kilit | Faz 4'ten önce, 2026-12-25 |
 | 4 | **Sky Courier, Goalkeeper, Skydive Rings, Castle Archery, Night Shift** (7.5) | Araçla görev, dalgalar, düşüş, gerilim; yine yalnızca bağlantılarla | Faz 4'ten önce, 2026-12-25 |
+| 5 | **Submarine, Chain Reaction, Fruit Dojo, Mine Cart, Beat Studio** (7.6) | Araçla keşif, düzenek kurma, refleks, raylı yolculuk, müzik; yine yalnızca bağlantılarla | Faz 4'ten önce, 2026-12-26 |
 
 Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 
@@ -631,6 +632,17 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 - **Castle Archery:** 3 dalga, 9 araç, 18 kalkan, 3 kalp; araçlar 50 m'yi saniyede 1–2 m ile gelir.
 - **Night Shift:** altı nokta, 45'lik eski pil ve iki dolu yedek (dakikada 60 harcar), beş küçük korku. Quest ayarında ek ışıklar kapalı olduğu için ortam ışığı bilerek yüksek tutuldu.
 - **Açık:** beşinin de gözlük testi yapılmadı. Zorluk Mac'te betikle oynatılarak ayarlandı. Skydive Rings ve Sky Courier için konfor ayrıca denenmeli.
+
+### 7.6 Üçüncü beşli (2026-12-26)
+
+- **Karar:** 7.4 ile aynı kural geçerli: yeni davranış yok, `platform.json` değişmedi. Listede iki bölüm kalmıştı (Submarine, Chain Reaction); Fruit Dojo, Mine Cart ve Beat Studio yeni fikir olarak eklendi. Sıradaki beş aday `EXPERIENCES.md` bölüm 3'te.
+- **Submarine:** beş sandık, hava yaklaşık 3 dk yeter ve yol üstünde yenilenir. Hava ya da gövde bitince denizaltı istasyona döner, bulunan sandıklar kalır. Kumandalar gerçek masaya bağlı değil: araç hareket ederken gerçek masa yerinde kalır.
+- **Chain Reaction:** altı eksik parça ve işaretsiz bir son bölüm. SET UP her şeyi yeniden dizer, yerine konmuş parçalar yerinde kalır.
+- **Fruit Dojo:** tur 60 sn, en çok 154 puan, bomba −5. Madalyalar 43 / 77 / 111.
+- **Mine Cart:** 120 m yol, gidiş 40 sn, dönüş aynı yoldan; en çok 1480 puan, madalyalar 270 / 550 / 810. Yol iç içe `mover`'lardan oluşur; 16 kat sınırı yolun uzunluğunu da sınırlar.
+- **Beat Studio:** sekiz çubuklu ksilofon, beş davul, iki rehberli şarkı, 4 ses × 8 adımlık döngü çarkı. Düğmeler açık başlayamadığı için hazır ritim yok, ilk ritim küçük beyaz noktalarla gösterilir.
+- **Kod düzeltmesi:** uzun süre dönen bir zeminde ayakların dönüşü zamanla bozuluyordu (`Footwork.Ride`); düzeltildi ve teste bağlandı.
+- **Açık:** beşinin de gözlük testi yapılmadı. Mine Cart ve Submarine'de konfor, Fruit Dojo ve Beat Studio'da kılıç ve tokmağın eldeki açısı ayrıca denenmeli.
 
 ## 8. Görseller ve içerik
 
