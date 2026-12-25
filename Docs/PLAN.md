@@ -1,7 +1,7 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
-> Son güncelleme: 2026-12-24
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. Beş yeni deneyim (7.4) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
+> Son güncelleme: 2026-12-25
 
 ## 1. Amaç
 
@@ -577,10 +577,10 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
 |---|---|---|---|
 | 1 | **Müze** (5.11) | Bütün base'ler ve türevleri | 2, sonra her fazda büyür |
 | 2 | Kalasta yürümek, eşyalarla fizik, ortaya kafa vurmak | Oyuncu fiziği, tutma, alan ve etki | 2 |
-| 3 | **Atış poligonu** | Kurallar, sayaç, süre, patlama. Parçalarının çoğu hazır | 4 |
-| 4 | **Kaçış odası** | Durum, koşul ve değişkenler | 4 |
-| İsteğe bağlı | Tırmanma parkuru | Tırmanma, yorgunluk, kontrol noktası | 6 |
-| İsteğe bağlı | Uçan platform görevi | Araç ve değer bağlantıları | 6 |
+| 3 | **Shooting Range, Escape Room, Rock Tower, Fairground, Juice Bar** (7.4) | Var olan parçalarla ve bağlantılarla kurulan oyunlar: skor, süre, aşama, kilit | Faz 4'ten önce, 2026-12-25 |
+| İsteğe bağlı | Uçan platform görevi (Sky Courier) | Araç ve değer bağlantıları | 6 |
+
+Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 
 ### 7.1 Kalasta yürümek
 
@@ -610,6 +610,12 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
 - Kale, "kale alanı + `top` + konfeti" hazır nesnesiyle kurulur. Top kaleye girince belli olur.
 - Skor yok. Deneysel ve sade.
 
+### 7.4 Beş yeni deneyim (2026-12-25)
+
+- **Karar:** yalnızca var olan şablonlar, davranışlar ve bağlantılar kullanıldı. Yeni davranış yazılmadı, `platform.json` değişmedi. Deneyime özel varyantlar kendi dosyasının `templates` bölümünde.
+- **Sıra değişikliği:** atış poligonu ve kaçış odası Faz 4'ü beklemedi. Faz 4'te ikisinin mantığı kural kartlarıyla yeniden kurulur; kural sisteminin yeterli olup olmadığı böyle sınanır.
+- Skor, süre, aşama ve kilidin bağlantılarla nasıl kurulduğu `EXPERIENCES.md` bölüm 4'te.
+
 ## 8. Görseller ve içerik
 
 - Faz 5'e kadar her şey temel Unity şekilleriyle kurulur.
@@ -629,7 +635,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Yapıldı, gözlük testini bekliyor |
-| **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odası oynanıyor | |
+| **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
@@ -855,9 +861,9 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 2. **Patlama** (5.10) ve yazı nesnesi.
 3. **Kural kartları,** ardından **kablolar.** Kart tek başına yeterli olmalı, kablo üstüne gelir.
 4. **Kamera efektleri ve filtreler** (5.14): önce kenar efektleri, sonra tek ek geçişle filtreler. Quest maliyeti ölçülür.
-5. **Atış poligonu ve kaçış odası,** müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
+5. **Atış poligonu ve kaçış odası** (7.4) bağlantılardan kural kartlarına çevrilir, poligona patlayan hedef eklenir; müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
 
-**Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; iki yeni deneyim oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
+**Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; atış poligonu ve kaçış odası kural kartlarıyla oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
 **Gözlük testinin asıl odağı:** kural kurmak anlaşılır mı, kablolar sahneyi karıştırıyor mu, görme algısı doğru mu.
 
 ### Faz 5 — Sıfırdan inşa
@@ -872,7 +878,7 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 1. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
    - **Claude hazırlar:** tek menü komutuyla build alan editör aracı, gereken build ayarları ve `Docs/WINDOWS_SETUP.md` içinde kısa adım listesi (IL2CPP için gereken Windows modülleri dahil).
    - **Kullanıcı yapar:** build'i Windows makinesinde alır ve arkadaşına verir.
-2. **Cila:** müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses cilası, vakit kalırsa tırmanma parkuru ve uçan platform görevi.
+2. **Cila:** müzede kısa öğretici, performans ve GTX 1050 kalite seviyesi, menü ve ses cilası, vakit kalırsa uçan platform görevi.
 
 1. adım öncekilere bağlı değil, istenirse öne alınabilir.
 

@@ -118,6 +118,18 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryTargetOfTheRangeCounts()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("shooting-range")));
+            string[] targets = new TemplateResolver(data.templates, Templates()).Resolve(data.objects["gallery"]).children.Keys.ToArray();
+
+            Assert.AreEqual(10, targets.Length);
+            foreach (string target in targets)
+                foreach (string counter in new[] { "score:", "medals:" })
+                    Assert.AreEqual(1, data.links.Values.Count(link => link.from == $"gallery/{target}:consumer.used" && link.to.StartsWith(counter) && link.to.EndsWith(".start")), target + " " + counter);
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

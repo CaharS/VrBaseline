@@ -1,0 +1,526 @@
+{
+  "format": 1,
+  "name": "Shooting Range",
+  "settings": { "player": { "turn": "Snap" } },
+  "spawn": { "position": [0, 0.1, -0.35], "facing": 0, "resetHeight": -20 },
+  "environment": { "sunColor": "#FFF1D8", "sunIntensity": 1.15 },
+  "templates": {
+    "tracer": { "template": "bullet", "name": "Tracer", "size": [0.045, 0.045, 0.045], "color": "#FFC23D" },
+    "range-blaster": {
+      "template": "blaster",
+      "name": "Range blaster",
+      "description": "Shoots faster than the one in the museum, so that far targets can be reached.",
+      "children": { "muzzle": { "behaviours": { "spawner": { "settings": { "template": "tracer", "speed": 60 } } } }, "body": { "color": "#3E6FA3" } }
+    },
+    "target-near": {
+      "name": "Near target",
+      "behaviours": {
+        "resource": { "settings": { "kind": "upright", "amount": 1, "max": 1, "flowPerSecond": 0.5, "display": "None" } },
+        "consumer": { "settings": { "kind": "upright", "perUse": 1 } },
+        "sound": { "settings": { "frequency": 420, "duration": 0.18, "volume": 0.9, "noise": 0.35 } }
+      },
+      "children": {
+        "foot": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.5, 0.1, 0.34], "color": "#33373D" },
+        "arm": {
+          "template": "mechanism",
+          "shape": "None",
+          "position": [0, 0.1, 0],
+          "behaviours": { "mechanism": { "settings": { "min": 0, "max": 82, "moveSpeed": 5 } } },
+          "children": {
+            "post": { "shape": "Cube", "position": [0, 0.625, 0.03], "size": [0.05, 1.25, 0.03], "color": "#8C949E" },
+            "plate": { "shape": "Cylinder", "position": [0, 1.25, 0], "rotation": [90, 0, 0], "size": [0.54, 0.04, 0.54], "color": "#3E7CB8" },
+            "ring": { "shape": "Cylinder", "position": [0, 1.25, -0.004], "rotation": [90, 0, 0], "size": [0.351, 0.04, 0.351], "color": "#F1EADB", "solid": false },
+            "middle": { "shape": "Cylinder", "position": [0, 1.25, -0.008], "rotation": [90, 0, 0], "size": [0.162, 0.04, 0.162], "color": "#3E7CB8", "solid": false },
+            "hit": {
+              "template": "area",
+              "position": [0, 1.25, 0],
+              "behaviours": { "area": { "settings": { "size": [0.54, 0.54, 1.1], "tags": ["bullet"], "cooldown": 0.05 } } }
+            }
+          }
+        }
+      },
+      "links": {
+        "stand": { "from": ":resource.fraction", "to": "arm:mechanism.target", "scale": -1, "offset": 1 },
+        "hit": { "from": "arm/hit:area.entered", "to": ":consumer.use" },
+        "clang": { "from": ":consumer.used", "to": ":sound.play" }
+      }
+    },
+    "target-middle": {
+      "name": "Middle target",
+      "behaviours": {
+        "resource": { "settings": { "kind": "upright", "amount": 1, "max": 1, "flowPerSecond": 0.333, "display": "None" } },
+        "consumer": { "settings": { "kind": "upright", "perUse": 1 } },
+        "sound": { "settings": { "frequency": 420, "duration": 0.18, "volume": 0.9, "noise": 0.35 } }
+      },
+      "children": {
+        "foot": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.5, 0.1, 0.34], "color": "#33373D" },
+        "arm": {
+          "template": "mechanism",
+          "shape": "None",
+          "position": [0, 0.1, 0],
+          "behaviours": { "mechanism": { "settings": { "min": 0, "max": 82, "moveSpeed": 5 } } },
+          "children": {
+            "post": { "shape": "Cube", "position": [0, 0.7, 0.03], "size": [0.05, 1.4, 0.03], "color": "#8C949E" },
+            "plate": { "shape": "Cylinder", "position": [0, 1.4, 0], "rotation": [90, 0, 0], "size": [0.58, 0.04, 0.58], "color": "#E08A2C" },
+            "ring": { "shape": "Cylinder", "position": [0, 1.4, -0.004], "rotation": [90, 0, 0], "size": [0.377, 0.04, 0.377], "color": "#F1EADB", "solid": false },
+            "middle": { "shape": "Cylinder", "position": [0, 1.4, -0.008], "rotation": [90, 0, 0], "size": [0.174, 0.04, 0.174], "color": "#E08A2C", "solid": false },
+            "hit": { "template": "area", "position": [0, 1.4, 0], "behaviours": { "area": { "settings": { "size": [0.58, 0.58, 1.1], "tags": ["bullet"], "cooldown": 0.05 } } } }
+          }
+        }
+      },
+      "links": {
+        "stand": { "from": ":resource.fraction", "to": "arm:mechanism.target", "scale": -1, "offset": 1 },
+        "hit": { "from": "arm/hit:area.entered", "to": ":consumer.use" },
+        "clang": { "from": ":consumer.used", "to": ":sound.play" }
+      }
+    },
+    "target-far": {
+      "name": "Far target",
+      "behaviours": {
+        "resource": { "settings": { "kind": "upright", "amount": 1, "max": 1, "flowPerSecond": 0.25, "display": "None" } },
+        "consumer": { "settings": { "kind": "upright", "perUse": 1 } },
+        "sound": { "settings": { "frequency": 420, "duration": 0.18, "volume": 0.9, "noise": 0.35 } }
+      },
+      "children": {
+        "foot": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.5, 0.1, 0.34], "color": "#33373D" },
+        "arm": {
+          "template": "mechanism",
+          "shape": "None",
+          "position": [0, 0.1, 0],
+          "behaviours": { "mechanism": { "settings": { "min": 0, "max": 82, "moveSpeed": 5 } } },
+          "children": {
+            "post": { "shape": "Cube", "position": [0, 0.825, 0.03], "size": [0.05, 1.65, 0.03], "color": "#8C949E" },
+            "plate": { "shape": "Cylinder", "position": [0, 1.65, 0], "rotation": [90, 0, 0], "size": [0.66, 0.04, 0.66], "color": "#C8372D" },
+            "ring": { "shape": "Cylinder", "position": [0, 1.65, -0.004], "rotation": [90, 0, 0], "size": [0.429, 0.04, 0.429], "color": "#F1EADB", "solid": false },
+            "middle": { "shape": "Cylinder", "position": [0, 1.65, -0.008], "rotation": [90, 0, 0], "size": [0.198, 0.04, 0.198], "color": "#C8372D", "solid": false },
+            "hit": {
+              "template": "area",
+              "position": [0, 1.65, 0],
+              "behaviours": { "area": { "settings": { "size": [0.66, 0.66, 1.1], "tags": ["bullet"], "cooldown": 0.05 } } }
+            }
+          }
+        }
+      },
+      "links": {
+        "stand": { "from": ":resource.fraction", "to": "arm:mechanism.target", "scale": -1, "offset": 1 },
+        "hit": { "from": "arm/hit:area.entered", "to": ":consumer.use" },
+        "clang": { "from": ":consumer.used", "to": ":sound.play" }
+      }
+    }
+  },
+  "objects": {
+    "ground": { "template": "static", "position": [0, -0.1, 12], "size": [90, 0.2, 90], "color": "#8DAE6B" },
+    "lane": { "template": "static", "position": [0, 0.01, 11.5], "size": [13, 0.02, 21], "color": "#C9B48C" },
+    "deck": { "template": "static", "position": [0, 0.05, -0.9], "size": [6.4, 0.1, 4.2], "color": "#9C6B3F" },
+    "counter": { "template": "static", "position": [0, 0.5, 0.75], "size": [5.4, 0.8, 0.5], "color": "#6B4A2E" },
+    "counter-top": { "template": "static", "position": [0, 0.925, 0.75], "size": [5.6, 0.05, 0.6], "color": "#9C6B3F" },
+    "rail-left": { "template": "static", "position": [-3, 0.6, -0.55], "size": [0.1, 1, 2.7], "color": "#6B4A2E" },
+    "rail-right": { "template": "static", "position": [3, 0.6, -0.55], "size": [0.1, 1, 2.7], "color": "#6B4A2E" },
+    "post-1": { "template": "static", "position": [-3, 1.55, 0.95], "size": [0.14, 2.9, 0.14], "color": "#6B4A2E" },
+    "post-2": { "template": "static", "position": [3, 1.55, 0.95], "size": [0.14, 2.9, 0.14], "color": "#6B4A2E" },
+    "post-3": { "template": "static", "position": [-3, 1.55, -2.8], "size": [0.14, 2.9, 0.14], "color": "#6B4A2E" },
+    "post-4": { "template": "static", "position": [3, 1.55, -2.8], "size": [0.14, 2.9, 0.14], "color": "#6B4A2E" },
+    "roof": { "template": "static", "position": [0, 3.08, -0.9], "rotation": [-4, 0, 0], "size": [6.9, 0.12, 4.6], "color": "#A4463A" },
+    "beam": { "template": "static", "position": [0, 2.86, 0.95], "size": [6.1, 0.16, 0.14], "color": "#6B4A2E" },
+    "bank-back": { "template": "static", "position": [0, 1.6, 25.5], "rotation": [-24, 0, 0], "size": [20, 5, 3], "color": "#7A9A5A" },
+    "bank-left": { "template": "static", "position": [-8.6, 0.9, 12], "rotation": [0, 0, -28], "size": [2.6, 3, 27], "color": "#7A9A5A" },
+    "bank-right": { "template": "static", "position": [8.6, 0.9, 12], "rotation": [0, 0, 28], "size": [2.6, 3, 27], "color": "#7A9A5A" },
+    "line-10": { "template": "static", "position": [0, 0.025, 7.2], "size": [12.4, 0.02, 0.12], "color": "#3E7CB8", "solid": false },
+    "points-10": {
+      "template": "sign",
+      "position": [-5.6, 0.75, 8],
+      "rotation": [0, 160, 0],
+      "size": [1.3, 0.8, 0.02],
+      "solid": false,
+      "color": "#3E7CB8",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "10", "size": 0.6, "width": 1.22, "color": "#FFFFFF", "bold": true } } } } }
+    },
+    "line-25": { "template": "static", "position": [0, 0.025, 13.2], "size": [12.4, 0.02, 0.12], "color": "#E08A2C", "solid": false },
+    "points-25": {
+      "template": "sign",
+      "position": [-5.6, 0.75, 14],
+      "rotation": [0, 160, 0],
+      "size": [1.3, 0.8, 0.02],
+      "solid": false,
+      "color": "#E08A2C",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "25", "size": 0.6, "width": 1.22, "color": "#FFFFFF", "bold": true } } } } }
+    },
+    "line-50": { "template": "static", "position": [0, 0.025, 19.2], "size": [12.4, 0.02, 0.12], "color": "#C8372D", "solid": false },
+    "points-50": {
+      "template": "sign",
+      "position": [-5.6, 0.75, 20],
+      "rotation": [0, 160, 0],
+      "size": [1.3, 0.8, 0.02],
+      "solid": false,
+      "color": "#C8372D",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "50", "size": 0.6, "width": 1.22, "color": "#FFFFFF", "bold": true } } } } }
+    },
+    "tree-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-13, 1.25, 6],
+      "size": [0.35, 2.5, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.75, 0], "size": [2.75, 2.5, 2.75], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3, 0.05], "size": [1.9, 2, 1.9], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-14.5, 1.625, 15],
+      "size": [0.35, 3.25, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.275, 0], "size": [3.575, 3.25, 3.575], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.9, 0.05], "size": [2.47, 2.6, 2.47], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-3": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-12.5, 1.375, 24],
+      "size": [0.35, 2.75, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.925, 0], "size": [3.025, 2.75, 3.025], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.3, 0.05], "size": [2.09, 2.2, 2.09], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-4": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [13.5, 1.5, 9],
+      "size": [0.35, 3, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.1, 0], "size": [3.3, 3, 3.3], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.6, 0.05], "size": [2.28, 2.4, 2.28], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-5": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [14, 1.25, 19],
+      "size": [0.35, 2.5, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.75, 0], "size": [2.75, 2.5, 2.75], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3, 0.05], "size": [1.9, 2, 1.9], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-6": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [6, 1.625, 31],
+      "size": [0.35, 3.25, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.275, 0], "size": [3.575, 3.25, 3.575], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.9, 0.05], "size": [2.47, 2.6, 2.47], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-7": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-5, 1.375, 32],
+      "size": [0.35, 2.75, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.925, 0], "size": [3.025, 2.75, 3.025], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.3, 0.05], "size": [2.09, 2.2, 2.09], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-8": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-16, 1.5, -4],
+      "size": [0.35, 3, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.1, 0], "size": [3.3, 3, 3.3], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.6, 0.05], "size": [2.28, 2.4, 2.28], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "tree-9": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [15.5, 1.375, -3],
+      "size": [0.35, 2.75, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.925, 0], "size": [3.025, 2.75, 3.025], "color": "#5E8C4A", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.3, 0.05], "size": [2.09, 2.2, 2.09], "color": "#5E8C4A", "solid": false }
+      }
+    },
+    "warm-up": {
+      "name": "Warm-up targets",
+      "behaviours": { "visibility": {} },
+      "children": {
+        "a": { "template": "target-near", "position": [-1.6, 0.02, 8] },
+        "b": { "template": "target-middle", "position": [0, 0.02, 14] },
+        "c": { "template": "target-far", "position": [1.8, 0.02, 20] }
+      }
+    },
+    "gallery": {
+      "name": "Targets of the round",
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "near-1": { "template": "target-near", "position": [-3.6, 0.02, 8] },
+        "near-2": { "template": "target-near", "position": [-1.2, 0.02, 8] },
+        "near-3": { "template": "target-near", "position": [1.2, 0.02, 8] },
+        "near-4": { "template": "target-near", "position": [3.6, 0.02, 8] },
+        "middle-1": {
+          "template": "target-middle",
+          "position": [-3.4, 0.02, 14],
+          "behaviours": {
+            "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -1.3, "max": 1.3, "speed": 0.9, "easeTime": 0.4, "returns": true, "wait": 0, "atStart": 1 } }
+          }
+        },
+        "middle-2": { "template": "target-middle", "position": [0, 0.02, 14.6] },
+        "middle-3": {
+          "template": "target-middle",
+          "position": [3.4, 0.02, 14],
+          "behaviours": {
+            "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -1.3, "max": 1.3, "speed": 1.2, "easeTime": 0.4, "returns": true, "wait": 0, "atStart": -1 } }
+          }
+        },
+        "far-1": { "template": "target-far", "position": [-3.2, 0.02, 20] },
+        "far-2": {
+          "template": "target-far",
+          "position": [0.4, 0.02, 20.8],
+          "behaviours": {
+            "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -2.2, "max": 2.2, "speed": 1.6, "easeTime": 0.4, "returns": true, "wait": 0, "atStart": 1 } }
+          }
+        },
+        "far-3": { "template": "target-far", "position": [4, 0.02, 20] }
+      }
+    },
+    "blaster": { "template": "range-blaster", "position": [0.25, 0.975, 0.72], "rotation": [0, 0, 90] },
+    "magazine-1": { "template": "magazine", "position": [-0.12, 0.975, 0.72], "rotation": [90, 0, 0] },
+    "magazine-2": { "template": "magazine", "position": [-0.24, 0.975, 0.72], "rotation": [90, 0, 0] },
+    "ammo-loader": { "template": "ammo-loader", "position": [-0.6, 0.98, 0.78] },
+    "loader-sign": {
+      "template": "sign",
+      "position": [-0.6, 1.11, 1],
+      "rotation": [0, 180, 0],
+      "size": [0.36, 0.13, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Fills magazines", "size": 0.034, "width": 0.28 } } } } }
+    },
+    "holster": { "template": "holster", "position": [2.86, 1.3, -0.1], "rotation": [0, -90, 0], "behaviours": { "socket": { "settings": { "startWith": "range-blaster" } } } },
+    "holster-sign": {
+      "template": "sign",
+      "position": [2.92, 1.62, -0.1],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.14, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "One for your other hand", "size": 0.034, "width": 0.42 } } } } }
+    },
+    "start": {
+      "template": "button",
+      "name": "Start button",
+      "position": [1, 0.98, 0.68],
+      "behaviours": { "pressable": { "settings": { "size": [0.13, 0.025, 0.13], "tags": ["player"] } } },
+      "children": { "base": { "size": [0.19, 0.03, 0.19] }, "cap": { "size": [0.13, 0.025, 0.13], "position": [0, 0.013, 0], "color": "#3FA65A" } }
+    },
+    "start-sign": {
+      "template": "sign",
+      "position": [1, 1.12, 0.98],
+      "rotation": [0, 180, 0],
+      "size": [0.5, 0.2, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.035, 0.012], "behaviours": { "text": { "settings": { "text": "START", "size": 0.07, "width": 0.42, "color": "#6FE08A", "bold": true } } } },
+        "text": { "position": [0, -0.05, 0.012], "behaviours": { "text": { "settings": { "text": "60 seconds", "size": 0.035, "width": 0.42 } } } }
+      }
+    },
+    "rules": {
+      "template": "sign",
+      "position": [-2.93, 1.75, -0.6],
+      "rotation": [0, 90, 0],
+      "size": [1.5, 1, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.37, 0.012], "behaviours": { "text": { "settings": { "text": "Shooting Range", "size": 0.11, "width": 1.42, "bold": true } } } },
+        "text": {
+          "position": [0, -0.08, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Blue 10, orange 25, red 50 points.\nA target counts again once it stands up straight.\n\nWarm up as long as you like, then press START.\n\nEmpty? Pull the magazine out and put in another one, or fill it on the counter.",
+                "size": 0.052,
+                "width": 1.42
+              }
+            }
+          }
+        }
+      }
+    },
+    "score": {
+      "name": "Score",
+      "position": [0, 2.4, 1],
+      "behaviours": {
+        "resource": { "settings": { "kind": "score", "amount": 0, "max": 100000, "display": "None" } },
+        "ten": { "type": "converter", "settings": { "duration": 0, "outputKind": "score", "outputAmount": 10 } },
+        "twenty-five": { "type": "converter", "settings": { "duration": 0, "outputKind": "score", "outputAmount": 25 } },
+        "fifty": { "type": "converter", "settings": { "duration": 0, "outputKind": "score", "outputAmount": 50 } },
+        "ding-ten": { "type": "sound", "settings": { "frequency": 700, "duration": 0.12, "volume": 0.4 } },
+        "ding-twenty-five": { "type": "sound", "settings": { "frequency": 950, "duration": 0.14, "volume": 0.4 } },
+        "ding-fifty": { "type": "sound", "settings": { "frequency": 1300, "duration": 0.2, "volume": 0.4 } }
+      }
+    },
+    "medals": {
+      "name": "Medal points",
+      "position": [0, 2.4, 1],
+      "behaviours": {
+        "resource": { "settings": { "kind": "medal", "amount": 0, "max": 100000, "display": "None" } },
+        "ten": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 10 } },
+        "twenty-five": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 25 } },
+        "fifty": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 50 } },
+        "gold": { "type": "consumer", "settings": { "kind": "medal", "perUse": 700 } },
+        "silver": { "type": "consumer", "settings": { "kind": "medal", "perUse": 400 } },
+        "bronze": { "type": "consumer", "settings": { "kind": "medal", "perUse": 200 } }
+      }
+    },
+    "clock": {
+      "name": "Clock",
+      "position": [0, 2.4, 1],
+      "behaviours": {
+        "resource": { "settings": { "kind": "seconds", "amount": 60, "max": 60, "flowPerSecond": -1, "display": "None" } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      }
+    },
+    "horn": {
+      "name": "Horn",
+      "position": [0, 2.4, 1],
+      "behaviours": {
+        "go": { "type": "sound", "settings": { "frequency": 880, "duration": 0.5, "volume": 0.5 } },
+        "over": { "type": "sound", "settings": { "frequency": 220, "duration": 1.2, "volume": 0.6, "noise": 0.1 } }
+      }
+    },
+    "board": {
+      "template": "sign",
+      "position": [0, 2.38, 1.06],
+      "rotation": [8, 180, 0],
+      "size": [2.6, 0.72, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.13, 0.012], "behaviours": { "text": { "settings": { "text": "Score #", "size": 0.24, "width": 2.52, "color": "#F2C14E", "bold": true } } } },
+        "time": { "position": [0, -0.2, 0.012], "behaviours": { "text": { "settings": { "text": "Time #", "size": 0.15, "width": 2.52, "bold": true } } } }
+      }
+    },
+    "gold": {
+      "template": "sign",
+      "position": [-2.12, 2.36, 0.98],
+      "rotation": [0, 162, 0],
+      "size": [1.5, 0.42, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.07, 0.012], "behaviours": { "text": { "settings": { "text": "GOLD", "size": 0.15, "width": 1.42, "color": "#F2C14E", "bold": true } } } },
+        "text": {
+          "position": [0, -0.11, 0.012],
+          "behaviours": { "text": { "settings": { "text": "700 points or more. Nobody shoots like you.", "size": 0.056, "width": 1.42 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "silver": {
+      "template": "sign",
+      "position": [-2.12, 2.36, 0.98],
+      "rotation": [0, 162, 0],
+      "size": [1.5, 0.42, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.07, 0.012], "behaviours": { "text": { "settings": { "text": "SILVER", "size": 0.15, "width": 1.42, "color": "#D5DCE4", "bold": true } } } },
+        "text": { "position": [0, -0.11, 0.012], "behaviours": { "text": { "settings": { "text": "400 points or more. 700 is gold.", "size": 0.056, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "bronze": {
+      "template": "sign",
+      "position": [-2.12, 2.36, 0.98],
+      "rotation": [0, 162, 0],
+      "size": [1.5, 0.42, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.07, 0.012], "behaviours": { "text": { "settings": { "text": "BRONZE", "size": 0.15, "width": 1.42, "color": "#D98C5F", "bold": true } } } },
+        "text": { "position": [0, -0.11, 0.012], "behaviours": { "text": { "settings": { "text": "200 points or more. 400 is silver.", "size": 0.056, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "none": {
+      "template": "sign",
+      "position": [-2.12, 2.36, 0.98],
+      "rotation": [0, 162, 0],
+      "size": [1.5, 0.42, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.07, 0.012], "behaviours": { "text": { "settings": { "text": "Time is up", "size": 0.15, "width": 1.42, "bold": true } } } },
+        "text": { "position": [0, -0.11, 0.012], "behaviours": { "text": { "settings": { "text": "200 points is bronze. Have another go!", "size": 0.056, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "party": { "name": "Confetti", "position": [0, 2.2, 3], "behaviours": { "confetti": { "settings": { "count": 200, "speed": 6, "size": 2.5 } } } }
+  },
+  "links": {
+    "near-1-score": { "from": "gallery/near-1:consumer.used", "to": "score:ten.start" },
+    "near-1-medal": { "from": "gallery/near-1:consumer.used", "to": "medals:ten.start" },
+    "near-1-ding": { "from": "gallery/near-1:consumer.used", "to": "score:ding-ten.play" },
+    "near-2-score": { "from": "gallery/near-2:consumer.used", "to": "score:ten.start" },
+    "near-2-medal": { "from": "gallery/near-2:consumer.used", "to": "medals:ten.start" },
+    "near-2-ding": { "from": "gallery/near-2:consumer.used", "to": "score:ding-ten.play" },
+    "near-3-score": { "from": "gallery/near-3:consumer.used", "to": "score:ten.start" },
+    "near-3-medal": { "from": "gallery/near-3:consumer.used", "to": "medals:ten.start" },
+    "near-3-ding": { "from": "gallery/near-3:consumer.used", "to": "score:ding-ten.play" },
+    "near-4-score": { "from": "gallery/near-4:consumer.used", "to": "score:ten.start" },
+    "near-4-medal": { "from": "gallery/near-4:consumer.used", "to": "medals:ten.start" },
+    "near-4-ding": { "from": "gallery/near-4:consumer.used", "to": "score:ding-ten.play" },
+    "middle-1-score": { "from": "gallery/middle-1:consumer.used", "to": "score:twenty-five.start" },
+    "middle-1-medal": { "from": "gallery/middle-1:consumer.used", "to": "medals:twenty-five.start" },
+    "middle-1-ding": { "from": "gallery/middle-1:consumer.used", "to": "score:ding-twenty-five.play" },
+    "middle-2-score": { "from": "gallery/middle-2:consumer.used", "to": "score:twenty-five.start" },
+    "middle-2-medal": { "from": "gallery/middle-2:consumer.used", "to": "medals:twenty-five.start" },
+    "middle-2-ding": { "from": "gallery/middle-2:consumer.used", "to": "score:ding-twenty-five.play" },
+    "middle-3-score": { "from": "gallery/middle-3:consumer.used", "to": "score:twenty-five.start" },
+    "middle-3-medal": { "from": "gallery/middle-3:consumer.used", "to": "medals:twenty-five.start" },
+    "middle-3-ding": { "from": "gallery/middle-3:consumer.used", "to": "score:ding-twenty-five.play" },
+    "far-1-score": { "from": "gallery/far-1:consumer.used", "to": "score:fifty.start" },
+    "far-1-medal": { "from": "gallery/far-1:consumer.used", "to": "medals:fifty.start" },
+    "far-1-ding": { "from": "gallery/far-1:consumer.used", "to": "score:ding-fifty.play" },
+    "far-2-score": { "from": "gallery/far-2:consumer.used", "to": "score:fifty.start" },
+    "far-2-medal": { "from": "gallery/far-2:consumer.used", "to": "medals:fifty.start" },
+    "far-2-ding": { "from": "gallery/far-2:consumer.used", "to": "score:ding-fifty.play" },
+    "far-3-score": { "from": "gallery/far-3:consumer.used", "to": "score:fifty.start" },
+    "far-3-medal": { "from": "gallery/far-3:consumer.used", "to": "medals:fifty.start" },
+    "far-3-ding": { "from": "gallery/far-3:consumer.used", "to": "score:ding-fifty.play" },
+    "show-score": { "from": "score:resource.amount", "to": "board/words:text.number" },
+    "show-time": { "from": "clock:resource.amount", "to": "board/time:text.number" },
+    "start-score": { "from": "start:pressable.pressed", "to": "score:resource.empty" },
+    "start-medals": { "from": "start:pressable.pressed", "to": "medals:resource.empty" },
+    "start-clock": { "from": "start:pressable.pressed", "to": "clock:visibility.show" },
+    "start-time": { "from": "start:pressable.pressed", "to": "clock:resource.refill" },
+    "start-warm-up": { "from": "start:pressable.pressed", "to": "warm-up:visibility.hide" },
+    "start-gallery": { "from": "start:pressable.pressed", "to": "gallery:visibility.show" },
+    "start-horn": { "from": "start:pressable.pressed", "to": "horn:go.play" },
+    "start-gold": { "from": "start:pressable.pressed", "to": "gold:visibility.hide" },
+    "start-silver": { "from": "start:pressable.pressed", "to": "silver:visibility.hide" },
+    "start-bronze": { "from": "start:pressable.pressed", "to": "bronze:visibility.hide" },
+    "start-none": { "from": "start:pressable.pressed", "to": "none:visibility.hide" },
+    "over-clock": { "from": "clock:resource.emptied", "to": "clock:visibility.hide" },
+    "over-gallery": { "from": "clock:resource.emptied", "to": "gallery:visibility.hide" },
+    "over-warm-up": { "from": "clock:resource.emptied", "to": "warm-up:visibility.show" },
+    "over-horn": { "from": "clock:resource.emptied", "to": "horn:over.play" },
+    "over-medals": { "from": "clock:resource.emptied", "to": "medals:gold.use" },
+    "gold-won": { "from": "medals:gold.used", "to": "gold:visibility.show" },
+    "gold-party": { "from": "medals:gold.used", "to": "party:confetti.play" },
+    "gold-missed": { "from": "medals:gold.failed", "to": "medals:silver.use" },
+    "silver-won": { "from": "medals:silver.used", "to": "silver:visibility.show" },
+    "silver-party": { "from": "medals:silver.used", "to": "party:confetti.play" },
+    "silver-missed": { "from": "medals:silver.failed", "to": "medals:bronze.use" },
+    "bronze-won": { "from": "medals:bronze.used", "to": "bronze:visibility.show" },
+    "bronze-party": { "from": "medals:bronze.used", "to": "party:confetti.play" },
+    "bronze-missed": { "from": "medals:bronze.failed", "to": "none:visibility.show" }
+  }
+}

@@ -10,6 +10,15 @@
       }
     },
     {
+      "file": "shooting-range",
+      "manifest": {
+        "id": "builtin-shooting-range",
+        "name": "Shooting Range",
+        "author": "VrBaseline",
+        "description": "Targets that fall and get up again. Sixty seconds, three distances and a medal to win."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
