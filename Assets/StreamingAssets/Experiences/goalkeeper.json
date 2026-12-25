@@ -1,0 +1,1381 @@
+{
+  "format": 1,
+  "name": "Goalkeeper",
+  "settings": { "player": { "teleport": false, "turn": "Snap", "physicalHead": true } },
+  "spawn": { "position": [0, 0, 0.7], "facing": 0, "resetHeight": -20 },
+  "environment": {
+    "sunColor": "#FFEBCB",
+    "sunIntensity": 1.15,
+    "sunRotation": [44, 25, 0],
+    "skyColor": "#BFD4E8",
+    "ambientColor": "#8E98A8",
+    "fog": true,
+    "fogStart": 80,
+    "fogEnd": 400
+  },
+  "templates": {
+    "football": {
+      "template": "physical",
+      "name": "Football",
+      "shape": "Sphere",
+      "size": [0.22, 0.22, 0.22],
+      "color": "#F5F2E6",
+      "tags": ["ball"],
+      "physics": { "mass": 0.43, "bounciness": 0.45, "friction": 0.5 },
+      "behaviours": { "physical": { "settings": { "fast": true } } }
+    },
+    "glove": {
+      "template": "grabbable",
+      "name": "Goalkeeper glove",
+      "description": "Hold it and get in the way of the ball.",
+      "shape": "None",
+      "tags": ["glove"],
+      "physics": { "mass": 0.5, "friction": 0.8 },
+      "behaviours": { "grabbable": { "settings": { "fixedGrip": true, "gripPosition": [0, 0, -0.04], "fast": true } } },
+      "children": {
+        "palm": { "shape": "Cube", "position": [0, 0, 0.03], "size": [0.13, 0.24, 0.2], "color": "#E0692C" },
+        "finger-1": { "shape": "Cube", "position": [0, -0.09, 0.2], "size": [0.11, 0.052, 0.17], "color": "#F1EADB" },
+        "finger-2": { "shape": "Cube", "position": [0, -0.03, 0.2], "size": [0.11, 0.052, 0.17], "color": "#F1EADB" },
+        "finger-3": { "shape": "Cube", "position": [0, 0.03, 0.2], "size": [0.11, 0.052, 0.17], "color": "#F1EADB" },
+        "finger-4": { "shape": "Cube", "position": [0, 0.09, 0.2], "size": [0.11, 0.052, 0.17], "color": "#F1EADB" },
+        "cuff": { "shape": "Cube", "position": [0, 0, -0.1], "size": [0.12, 0.16, 0.07], "color": "#33373D" }
+      }
+    }
+  },
+  "objects": {
+    "ground": { "template": "static", "position": [0, -0.1, 20], "size": [160, 0.2, 160], "color": "#5E9C52" },
+    "pitch": { "template": "static", "position": [0, -0.04, 13], "size": [26, 0.1, 30], "color": "#4C8F43" },
+    "stripe-1": { "template": "static", "position": [0, 0.012, 1], "size": [26, 0.004, 3], "color": "#559A4A", "solid": false },
+    "stripe-2": { "template": "static", "position": [0, 0.012, 7], "size": [26, 0.004, 3], "color": "#559A4A", "solid": false },
+    "stripe-3": { "template": "static", "position": [0, 0.012, 13], "size": [26, 0.004, 3], "color": "#559A4A", "solid": false },
+    "stripe-4": { "template": "static", "position": [0, 0.012, 19], "size": [26, 0.004, 3], "color": "#559A4A", "solid": false },
+    "stripe-5": { "template": "static", "position": [0, 0.012, 25], "size": [26, 0.004, 3], "color": "#559A4A", "solid": false },
+    "line-goal": { "template": "static", "position": [0, 0.018, 0], "size": [22, 0.006, 0.1], "color": "#EBF0EB", "solid": false },
+    "line-area": { "template": "static", "position": [0, 0.018, 4.5], "size": [7.6, 0.006, 0.1], "color": "#EBF0EB", "solid": false },
+    "line-area-left": { "template": "static", "position": [-3.8, 0.018, 2.25], "size": [0.1, 0.006, 4.5], "color": "#EBF0EB", "solid": false },
+    "line-area-right": { "template": "static", "position": [3.8, 0.018, 2.25], "size": [0.1, 0.006, 4.5], "color": "#EBF0EB", "solid": false },
+    "line-box": { "template": "static", "position": [0, 0.018, 9], "size": [14, 0.006, 0.1], "color": "#EBF0EB", "solid": false },
+    "line-box-left": { "template": "static", "position": [-7, 0.018, 4.5], "size": [0.1, 0.006, 9], "color": "#EBF0EB", "solid": false },
+    "line-box-right": { "template": "static", "position": [7, 0.018, 4.5], "size": [0.1, 0.006, 9], "color": "#EBF0EB", "solid": false },
+    "spot": { "template": "static", "position": [0, 0.018, 7], "size": [0.2, 0.006, 0.2], "color": "#EBF0EB", "solid": false },
+    "post-1": { "template": "static", "position": [-1.85, 1.15, 0], "size": [0.1, 2.3, 0.1], "color": "#F4F4EF", "shape": "Cylinder" },
+    "post-2": { "template": "static", "position": [1.85, 1.15, 0], "size": [0.1, 2.3, 0.1], "color": "#F4F4EF", "shape": "Cylinder" },
+    "bar": { "template": "static", "position": [0, 2.35, 0], "rotation": [0, 0, 90], "size": [0.1, 3.8, 0.1], "color": "#F4F4EF", "shape": "Cylinder" },
+    "net-back": { "template": "static", "position": [0, 1.15, -1.5], "rotation": [-6, 0, 0], "size": [3.8, 2.4, 0.04], "color": "#F4F4EF44" },
+    "net-side-1": { "template": "static", "position": [-1.86, 1.15, -0.75], "size": [0.03, 2.3, 1.5], "color": "#F4F4EF33" },
+    "net-side-2": { "template": "static", "position": [1.86, 1.15, -0.75], "size": [0.03, 2.3, 1.5], "color": "#F4F4EF33" },
+    "net-top": { "template": "static", "position": [0, 2.34, -0.75], "size": [3.72, 0.03, 1.5], "color": "#F4F4EF33" },
+    "net-line-1": { "template": "static", "position": [-1.8, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-2": { "template": "static", "position": [-1.35, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-3": { "template": "static", "position": [-0.9, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-4": { "template": "static", "position": [-0.45, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-5": { "template": "static", "position": [0, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-6": { "template": "static", "position": [0.45, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-7": { "template": "static", "position": [0.9, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-8": { "template": "static", "position": [1.35, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-line-9": { "template": "static", "position": [1.8, 1.15, -1.45], "rotation": [-6, 0, 0], "size": [0.02, 2.3, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-row-1": { "template": "static", "position": [0, 0.3, -1.539], "size": [3.6, 0.02, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-row-2": { "template": "static", "position": [0, 0.75, -1.492], "size": [3.6, 0.02, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-row-3": { "template": "static", "position": [0, 1.2, -1.445], "size": [3.6, 0.02, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-row-4": { "template": "static", "position": [0, 1.65, -1.397], "size": [3.6, 0.02, 0.02], "color": "#F4F4EF", "solid": false },
+    "net-row-5": { "template": "static", "position": [0, 2.1, -1.35], "size": [3.6, 0.02, 0.02], "color": "#F4F4EF", "solid": false },
+    "goal-floor": { "template": "static", "position": [0, 0, -0.8], "rotation": [-4, 0, 0], "size": [3.6, 0.02, 1.5], "color": "#3F7F45", "solid": false },
+    "goal": {
+      "template": "area",
+      "name": "Goal",
+      "position": [0, 1.15, -0.75],
+      "behaviours": {
+        "area": { "settings": { "size": [3.5, 2.3, 1.1], "tags": ["ball"], "cooldown": 0.6 } },
+        "sound": { "settings": { "frequency": 190, "duration": 0.7, "volume": 0.8, "noise": 0.2 } }
+      },
+      "links": { "ouch": { "from": ":area.entered", "to": ":sound.play" } }
+    },
+    "stand-1": {
+      "template": "static",
+      "shape": "None",
+      "name": "Stand",
+      "position": [-15.5, 0, 12],
+      "rotation": [0, 90, 0],
+      "children": {
+        "step-1": { "shape": "Cube", "position": [0, 0.35, 0], "size": [26, 0.7, 1], "color": "#959BA2" },
+        "step-2": { "shape": "Cube", "position": [0, 0.85, -1], "size": [26, 1.7, 1], "color": "#A7ADB3" },
+        "step-3": { "shape": "Cube", "position": [0, 1.35, -2], "size": [26, 2.7, 1], "color": "#959BA2" },
+        "step-4": { "shape": "Cube", "position": [0, 1.85, -3], "size": [26, 3.7, 1], "color": "#A7ADB3" },
+        "fan-1": {
+          "shape": "Cylinder",
+          "position": [-11.4, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-2": {
+          "shape": "Cylinder",
+          "position": [-9.12, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-3": {
+          "shape": "Cylinder",
+          "position": [-6.84, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-4": {
+          "shape": "Cylinder",
+          "position": [-2.28, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-5": {
+          "shape": "Cylinder",
+          "position": [0, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-6": {
+          "shape": "Cylinder",
+          "position": [2.28, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-7": {
+          "shape": "Cylinder",
+          "position": [6.84, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-8": {
+          "shape": "Cylinder",
+          "position": [9.12, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-9": {
+          "shape": "Cylinder",
+          "position": [11.4, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-10": {
+          "shape": "Cylinder",
+          "position": [-9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-11": {
+          "shape": "Cylinder",
+          "position": [-6.84, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-12": {
+          "shape": "Cylinder",
+          "position": [-4.56, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-13": {
+          "shape": "Cylinder",
+          "position": [0, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-14": {
+          "shape": "Cylinder",
+          "position": [2.28, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-15": {
+          "shape": "Cylinder",
+          "position": [4.56, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-16": {
+          "shape": "Cylinder",
+          "position": [9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-17": {
+          "shape": "Cylinder",
+          "position": [11.4, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-18": {
+          "shape": "Cylinder",
+          "position": [-11.4, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-19": {
+          "shape": "Cylinder",
+          "position": [-6.84, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-20": {
+          "shape": "Cylinder",
+          "position": [-4.56, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-21": {
+          "shape": "Cylinder",
+          "position": [-2.28, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-22": {
+          "shape": "Cylinder",
+          "position": [2.28, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-23": {
+          "shape": "Cylinder",
+          "position": [4.56, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-24": {
+          "shape": "Cylinder",
+          "position": [6.84, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-25": {
+          "shape": "Cylinder",
+          "position": [11.4, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-26": {
+          "shape": "Cylinder",
+          "position": [-11.4, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-27": {
+          "shape": "Cylinder",
+          "position": [-9.12, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-28": {
+          "shape": "Cylinder",
+          "position": [-4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-29": {
+          "shape": "Cylinder",
+          "position": [-2.28, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-30": {
+          "shape": "Cylinder",
+          "position": [0, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-31": {
+          "shape": "Cylinder",
+          "position": [4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-32": {
+          "shape": "Cylinder",
+          "position": [6.84, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-33": {
+          "shape": "Cylinder",
+          "position": [9.12, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        }
+      }
+    },
+    "stand-2": {
+      "template": "static",
+      "shape": "None",
+      "name": "Stand",
+      "position": [15.5, 0, 12],
+      "rotation": [0, -90, 0],
+      "children": {
+        "step-1": { "shape": "Cube", "position": [0, 0.35, 0], "size": [26, 0.7, 1], "color": "#959BA2" },
+        "step-2": { "shape": "Cube", "position": [0, 0.85, -1], "size": [26, 1.7, 1], "color": "#A7ADB3" },
+        "step-3": { "shape": "Cube", "position": [0, 1.35, -2], "size": [26, 2.7, 1], "color": "#959BA2" },
+        "step-4": { "shape": "Cube", "position": [0, 1.85, -3], "size": [26, 3.7, 1], "color": "#A7ADB3" },
+        "fan-1": {
+          "shape": "Cylinder",
+          "position": [-11.4, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-2": {
+          "shape": "Cylinder",
+          "position": [-9.12, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-3": {
+          "shape": "Cylinder",
+          "position": [-4.56, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-4": {
+          "shape": "Cylinder",
+          "position": [-2.28, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-5": {
+          "shape": "Cylinder",
+          "position": [0, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-6": {
+          "shape": "Cylinder",
+          "position": [4.56, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-7": {
+          "shape": "Cylinder",
+          "position": [6.84, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-8": {
+          "shape": "Cylinder",
+          "position": [9.12, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-9": {
+          "shape": "Cylinder",
+          "position": [-11.4, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-10": {
+          "shape": "Cylinder",
+          "position": [-9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-11": {
+          "shape": "Cylinder",
+          "position": [-6.84, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-12": {
+          "shape": "Cylinder",
+          "position": [-2.28, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-13": {
+          "shape": "Cylinder",
+          "position": [0, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-14": {
+          "shape": "Cylinder",
+          "position": [2.28, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-15": {
+          "shape": "Cylinder",
+          "position": [6.84, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-16": {
+          "shape": "Cylinder",
+          "position": [9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-17": {
+          "shape": "Cylinder",
+          "position": [11.4, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-18": {
+          "shape": "Cylinder",
+          "position": [-9.12, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-19": {
+          "shape": "Cylinder",
+          "position": [-6.84, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-20": {
+          "shape": "Cylinder",
+          "position": [-4.56, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-21": {
+          "shape": "Cylinder",
+          "position": [0, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-22": {
+          "shape": "Cylinder",
+          "position": [2.28, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-23": {
+          "shape": "Cylinder",
+          "position": [4.56, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-24": {
+          "shape": "Cylinder",
+          "position": [9.12, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-25": {
+          "shape": "Cylinder",
+          "position": [11.4, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-26": {
+          "shape": "Cylinder",
+          "position": [-11.4, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-27": {
+          "shape": "Cylinder",
+          "position": [-6.84, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-28": {
+          "shape": "Cylinder",
+          "position": [-4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-29": {
+          "shape": "Cylinder",
+          "position": [-2.28, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-30": {
+          "shape": "Cylinder",
+          "position": [2.28, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-31": {
+          "shape": "Cylinder",
+          "position": [4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-32": {
+          "shape": "Cylinder",
+          "position": [6.84, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-33": {
+          "shape": "Cylinder",
+          "position": [11.4, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        }
+      }
+    },
+    "stand-3": {
+      "template": "static",
+      "shape": "None",
+      "name": "Stand",
+      "position": [0, 0, 30.5],
+      "rotation": [0, 180, 0],
+      "children": {
+        "step-1": { "shape": "Cube", "position": [0, 0.35, 0], "size": [26, 0.7, 1], "color": "#959BA2" },
+        "step-2": { "shape": "Cube", "position": [0, 0.85, -1], "size": [26, 1.7, 1], "color": "#A7ADB3" },
+        "step-3": { "shape": "Cube", "position": [0, 1.35, -2], "size": [26, 2.7, 1], "color": "#959BA2" },
+        "step-4": { "shape": "Cube", "position": [0, 1.85, -3], "size": [26, 3.7, 1], "color": "#A7ADB3" },
+        "fan-1": {
+          "shape": "Cylinder",
+          "position": [-11.4, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-2": {
+          "shape": "Cylinder",
+          "position": [-6.84, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-3": {
+          "shape": "Cylinder",
+          "position": [-4.56, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-4": {
+          "shape": "Cylinder",
+          "position": [-2.28, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-5": {
+          "shape": "Cylinder",
+          "position": [2.28, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-6": {
+          "shape": "Cylinder",
+          "position": [4.56, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-7": {
+          "shape": "Cylinder",
+          "position": [6.84, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-8": {
+          "shape": "Cylinder",
+          "position": [11.4, 1.02, 0],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-9": {
+          "shape": "Cylinder",
+          "position": [-11.4, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-10": {
+          "shape": "Cylinder",
+          "position": [-9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-11": {
+          "shape": "Cylinder",
+          "position": [-4.56, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-12": {
+          "shape": "Cylinder",
+          "position": [-2.28, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-13": {
+          "shape": "Cylinder",
+          "position": [0, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-14": {
+          "shape": "Cylinder",
+          "position": [4.56, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-15": {
+          "shape": "Cylinder",
+          "position": [6.84, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-16": {
+          "shape": "Cylinder",
+          "position": [9.12, 2.02, -1],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-17": {
+          "shape": "Cylinder",
+          "position": [-11.4, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-18": {
+          "shape": "Cylinder",
+          "position": [-9.12, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-19": {
+          "shape": "Cylinder",
+          "position": [-6.84, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-20": {
+          "shape": "Cylinder",
+          "position": [-2.28, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-21": {
+          "shape": "Cylinder",
+          "position": [0, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-22": {
+          "shape": "Cylinder",
+          "position": [2.28, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-23": {
+          "shape": "Cylinder",
+          "position": [6.84, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-24": {
+          "shape": "Cylinder",
+          "position": [9.12, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-25": {
+          "shape": "Cylinder",
+          "position": [11.4, 3.02, -2],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-26": {
+          "shape": "Cylinder",
+          "position": [-9.12, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-27": {
+          "shape": "Cylinder",
+          "position": [-6.84, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-28": {
+          "shape": "Cylinder",
+          "position": [-4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F2C330",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-29": {
+          "shape": "Cylinder",
+          "position": [0, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#C98F63", "solid": false } }
+        },
+        "fan-30": {
+          "shape": "Cylinder",
+          "position": [2.28, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#2F78D0",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-31": {
+          "shape": "Cylinder",
+          "position": [4.56, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#C8372D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        },
+        "fan-32": {
+          "shape": "Cylinder",
+          "position": [9.12, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#F1EADB",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#E8B98F", "solid": false } }
+        },
+        "fan-33": {
+          "shape": "Cylinder",
+          "position": [11.4, 4.02, -3],
+          "size": [0.42, 0.64, 0.3],
+          "color": "#33373D",
+          "solid": false,
+          "children": { "head": { "shape": "Sphere", "position": [0, 0.44, 0], "size": [0.24, 0.24, 0.24], "color": "#8A5A3C", "solid": false } }
+        }
+      }
+    },
+    "mast-1": { "template": "static", "position": [-12.5, 4.5, -1.5], "size": [0.22, 9, 0.22], "color": "#8C949E" },
+    "floodlight-1": { "template": "static", "position": [-12.5, 9, -1.5], "rotation": [0, 45, 0], "size": [1.8, 0.9, 0.2], "color": "#F4F4EF", "solid": false },
+    "mast-2": { "template": "static", "position": [12.5, 4.5, -1.5], "size": [0.22, 9, 0.22], "color": "#8C949E" },
+    "floodlight-2": { "template": "static", "position": [12.5, 9, -1.5], "rotation": [0, -45, 0], "size": [1.8, 0.9, 0.2], "color": "#F4F4EF", "solid": false },
+    "mast-3": { "template": "static", "position": [-12.5, 4.5, 27], "size": [0.22, 9, 0.22], "color": "#8C949E" },
+    "floodlight-3": { "template": "static", "position": [-12.5, 9, 27], "rotation": [0, -45, 0], "size": [1.8, 0.9, 0.2], "color": "#F4F4EF", "solid": false },
+    "mast-4": { "template": "static", "position": [12.5, 4.5, 27], "size": [0.22, 9, 0.22], "color": "#8C949E" },
+    "floodlight-4": { "template": "static", "position": [12.5, 9, 27], "rotation": [0, 45, 0], "size": [1.8, 0.9, 0.2], "color": "#F4F4EF", "solid": false },
+    "cannon-easy": {
+      "name": "Ball cannon",
+      "description": "Rides on its rail and aims at whoever stands in the goal.",
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -3.2, "max": 3.2, "speed": 1.2, "easeTime": 0.8, "returns": true, "wait": 0, "atStart": 1 } },
+        "sound": { "settings": { "frequency": 140, "duration": 0.18, "volume": 0.9, "noise": 0.5 } }
+      },
+      "children": {
+        "cart": { "shape": "Cube", "position": [0, 0.28, 0], "size": [0.9, 0.3, 0.9], "color": "#A8811C", "solid": false },
+        "wheel-1": { "shape": "Cylinder", "position": [-0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-2": { "shape": "Cylinder", "position": [0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-3": { "shape": "Cylinder", "position": [-0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-4": { "shape": "Cylinder", "position": [0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "stand": { "shape": "Cube", "position": [0, 0.62, 0], "size": [0.3, 0.5, 0.4], "color": "#33373D", "solid": false },
+        "barrel": { "shape": "Cylinder", "position": [0, 0.98, -0.1], "rotation": [78, 0, 0], "size": [0.36, 0.95, 0.36], "color": "#F2C330", "solid": false },
+        "ring": { "shape": "Cylinder", "position": [0, 1.07, -0.53], "rotation": [78, 0, 0], "size": [0.42, 0.1, 0.42], "color": "#A8811C", "solid": false },
+        "mouth": { "shape": "Cylinder", "position": [0, 1.085, -0.585], "rotation": [78, 0, 0], "size": [0.29, 0.02, 0.29], "color": "#14171A", "solid": false },
+        "ready": { "template": "lamp", "position": [0, 1.32, 0.1], "size": [0.2, 0.2, 0.2], "behaviours": { "light": { "settings": { "color": "#F2C330", "brightness": 0 } } } },
+        "muzzle": {
+          "position": [0, 1.1, -0.75],
+          "behaviours": {
+            "launcher": {
+              "settings": {
+                "projectile": "football",
+                "poolSize": 4,
+                "targetOffset": [0, -0.5, -0.35],
+                "landingRadius": 0.75,
+                "heightSpread": 0.6,
+                "minFlightTime": 1.1,
+                "maxFlightTime": 1.25,
+                "maxSpin": 8,
+                "autoFire": false,
+                "showTrajectory": true,
+                "trajectoryFloor": 0.1
+              }
+            }
+          }
+        }
+      },
+      "position": [0, 0, 9.5]
+    },
+    "rail-easy-1": { "template": "static", "position": [0, 0.03, 9.18], "size": [7.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "rail-easy-2": { "template": "static", "position": [0, 0.03, 9.82], "size": [7.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "cannon-fast": {
+      "name": "Ball cannon",
+      "description": "Rides on its rail and aims at whoever stands in the goal.",
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -4.2, "max": 4.2, "speed": 1.9, "easeTime": 0.8, "returns": true, "wait": 0, "atStart": -1 } },
+        "sound": { "settings": { "frequency": 140, "duration": 0.18, "volume": 0.9, "noise": 0.5 } }
+      },
+      "children": {
+        "cart": { "shape": "Cube", "position": [0, 0.28, 0], "size": [0.9, 0.3, 0.9], "color": "#94411A", "solid": false },
+        "wheel-1": { "shape": "Cylinder", "position": [-0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-2": { "shape": "Cylinder", "position": [0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-3": { "shape": "Cylinder", "position": [-0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-4": { "shape": "Cylinder", "position": [0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "stand": { "shape": "Cube", "position": [0, 0.62, 0], "size": [0.3, 0.5, 0.4], "color": "#33373D", "solid": false },
+        "barrel": { "shape": "Cylinder", "position": [0, 0.98, -0.1], "rotation": [78, 0, 0], "size": [0.36, 0.95, 0.36], "color": "#E0692C", "solid": false },
+        "ring": { "shape": "Cylinder", "position": [0, 1.07, -0.53], "rotation": [78, 0, 0], "size": [0.42, 0.1, 0.42], "color": "#94411A", "solid": false },
+        "mouth": { "shape": "Cylinder", "position": [0, 1.085, -0.585], "rotation": [78, 0, 0], "size": [0.29, 0.02, 0.29], "color": "#14171A", "solid": false },
+        "ready": { "template": "lamp", "position": [0, 1.32, 0.1], "size": [0.2, 0.2, 0.2], "behaviours": { "light": { "settings": { "color": "#E0692C", "brightness": 0 } } } },
+        "muzzle": {
+          "position": [0, 1.1, -0.75],
+          "behaviours": {
+            "launcher": {
+              "settings": {
+                "projectile": "football",
+                "poolSize": 4,
+                "targetOffset": [0, -0.5, -0.35],
+                "landingRadius": 0.9,
+                "heightSpread": 0.6,
+                "minFlightTime": 0.95,
+                "maxFlightTime": 1.08,
+                "maxSpin": 8,
+                "autoFire": false,
+                "showTrajectory": false,
+                "trajectoryFloor": 0.1
+              }
+            }
+          }
+        }
+      },
+      "position": [0, 0, 11.3]
+    },
+    "rail-fast-1": { "template": "static", "position": [0, 0.03, 10.98], "size": [9.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "rail-fast-2": { "template": "static", "position": [0, 0.03, 11.62], "size": [9.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "cannon-turbo": {
+      "name": "Ball cannon",
+      "description": "Rides on its rail and aims at whoever stands in the goal.",
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": -5.2, "max": 5.2, "speed": 2.6, "easeTime": 0.8, "returns": true, "wait": 0, "atStart": 1 } },
+        "sound": { "settings": { "frequency": 140, "duration": 0.18, "volume": 0.9, "noise": 0.5 } }
+      },
+      "children": {
+        "cart": { "shape": "Cube", "position": [0, 0.28, 0], "size": [0.9, 0.3, 0.9], "color": "#7F1F18", "solid": false },
+        "wheel-1": { "shape": "Cylinder", "position": [-0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-2": { "shape": "Cylinder", "position": [0.46, 0.17, -0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-3": { "shape": "Cylinder", "position": [-0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "wheel-4": { "shape": "Cylinder", "position": [0.46, 0.17, 0.32], "rotation": [0, 0, 90], "size": [0.32, 0.08, 0.32], "color": "#33373D", "solid": false },
+        "stand": { "shape": "Cube", "position": [0, 0.62, 0], "size": [0.3, 0.5, 0.4], "color": "#33373D", "solid": false },
+        "barrel": { "shape": "Cylinder", "position": [0, 0.98, -0.1], "rotation": [78, 0, 0], "size": [0.36, 0.95, 0.36], "color": "#C8372D", "solid": false },
+        "ring": { "shape": "Cylinder", "position": [0, 1.07, -0.53], "rotation": [78, 0, 0], "size": [0.42, 0.1, 0.42], "color": "#7F1F18", "solid": false },
+        "mouth": { "shape": "Cylinder", "position": [0, 1.085, -0.585], "rotation": [78, 0, 0], "size": [0.29, 0.02, 0.29], "color": "#14171A", "solid": false },
+        "ready": { "template": "lamp", "position": [0, 1.32, 0.1], "size": [0.2, 0.2, 0.2], "behaviours": { "light": { "settings": { "color": "#C8372D", "brightness": 0 } } } },
+        "muzzle": {
+          "position": [0, 1.1, -0.75],
+          "behaviours": {
+            "launcher": {
+              "settings": {
+                "projectile": "football",
+                "poolSize": 4,
+                "targetOffset": [0, -0.5, -0.35],
+                "landingRadius": 0.95,
+                "heightSpread": 0.6,
+                "minFlightTime": 0.8,
+                "maxFlightTime": 0.9,
+                "maxSpin": 8,
+                "autoFire": false,
+                "showTrajectory": false,
+                "trajectoryFloor": 0.1
+              }
+            }
+          }
+        }
+      },
+      "position": [0, 0, 13.1]
+    },
+    "rail-turbo-1": { "template": "static", "position": [0, 0.03, 12.78], "size": [11.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "rail-turbo-2": { "template": "static", "position": [0, 0.03, 13.42], "size": [11.6, 0.05, 0.06], "color": "#8C949E", "solid": false },
+    "scoreboard": {
+      "template": "sign",
+      "position": [0, 5.1, 17],
+      "rotation": [0, 180, 0],
+      "size": [8.4, 2.9, 0.02],
+      "solid": false,
+      "color": "#1E2226",
+      "children": {
+        "words": { "position": [2.3, -0.25, 0.012], "behaviours": { "text": { "settings": { "text": "#", "size": 1.5, "width": 3, "color": "#F2C14E", "bold": true } } } },
+        "caption": { "position": [2.3, 0.95, 0.012], "behaviours": { "text": { "settings": { "text": "let in", "size": 0.42, "width": 3, "bold": true } } } },
+        "left": { "position": [-2.3, -0.25, 0.012], "behaviours": { "text": { "settings": { "text": "#", "size": 1.5, "width": 3, "bold": true } } } },
+        "caption-2": { "position": [-2.3, 0.95, 0.012], "behaviours": { "text": { "settings": { "text": "shots to come", "size": 0.42, "width": 4, "bold": true } } } }
+      }
+    },
+    "scoreboard-leg-1": { "template": "static", "position": [-3.4, 1.85, 17.1], "size": [0.18, 3.7, 0.18], "color": "#33373D" },
+    "scoreboard-leg-2": { "template": "static", "position": [3.4, 1.85, 17.1], "size": [0.18, 3.7, 0.18], "color": "#33373D" },
+    "round-easy": {
+      "template": "sign",
+      "position": [0, 7.05, 17],
+      "rotation": [0, 180, 0],
+      "size": [8.4, 0.9, 0.02],
+      "solid": false,
+      "color": "#F2C330",
+      "children": {
+        "words": {
+          "position": [0, 0, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Round 1: follow the line", "size": 0.5, "width": 8.32, "color": "#24292F", "bold": true } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "round-fast": {
+      "template": "sign",
+      "position": [0, 7.05, 17],
+      "rotation": [0, 180, 0],
+      "size": [8.4, 0.9, 0.02],
+      "solid": false,
+      "color": "#E0692C",
+      "children": {
+        "words": {
+          "position": [0, 0, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Round 2: faster, and no line", "size": 0.5, "width": 8.32, "color": "#FFFFFF", "bold": true } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "round-turbo": {
+      "template": "sign",
+      "position": [0, 7.05, 17],
+      "rotation": [0, 180, 0],
+      "size": [8.4, 0.9, 0.02],
+      "solid": false,
+      "color": "#C8372D",
+      "children": {
+        "words": {
+          "position": [0, 0, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Round 3: turbo", "size": 0.5, "width": 8.32, "color": "#FFFFFF", "bold": true } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "desk": { "template": "static", "position": [2.55, 0.42, 0.55], "size": [0.62, 0.84, 0.36], "color": "#2F78D0" },
+    "desk-top": { "template": "static", "position": [2.55, 0.86, 0.55], "size": [0.7, 0.04, 0.42], "color": "#33373D" },
+    "start": {
+      "template": "button",
+      "name": "Start button",
+      "position": [2.78, 0.895, 0.5],
+      "behaviours": { "pressable": { "settings": { "size": [0.13, 0.025, 0.13], "tags": ["player", "glove"] } } },
+      "children": { "base": { "size": [0.19, 0.03, 0.19] }, "cap": { "size": [0.13, 0.025, 0.13], "position": [0, 0.013, 0], "color": "#3FA65A" } }
+    },
+    "glove-1": { "template": "glove", "position": [2.33, 1, 0.55], "rotation": [0, 0, 0] },
+    "glove-2": { "template": "glove", "position": [2.53, 1, 0.55], "rotation": [0, 0, 0] },
+    "start-sign": {
+      "template": "sign",
+      "position": [2.78, 1.06, 0.72],
+      "rotation": [0, 180, 0],
+      "size": [0.3, 0.13, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "START", "size": 0.065, "width": 0.22, "color": "#6FE08A", "bold": true } } } }
+      }
+    },
+    "sign-post": { "template": "static", "position": [-3.1, 0.6, 2.62], "size": [0.06, 1.2, 0.06], "color": "#33373D" },
+    "welcome": {
+      "template": "sign",
+      "position": [-3.1, 1.75, 2.6],
+      "rotation": [0, 155, 0],
+      "size": [1.7, 1.25, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.47, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Goalkeeper", "size": 0.17, "width": 1.62, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "20 shots in three rounds. Every one of them comes close to you.\n\nStop them with the gloves, your fists, your head or your body.\n\nTake both gloves, press START and get back into the middle of the goal.",
+                "size": 0.07,
+                "width": 1.62
+              }
+            }
+          }
+        }
+      },
+      "behaviours": { "visibility": {} }
+    },
+    "gold": {
+      "template": "sign",
+      "position": [-3.1, 1.75, 2.6],
+      "rotation": [0, 155, 0],
+      "size": [1.7, 1.25, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Gold!", "size": 0.2, "width": 1.62, "color": "#F2C14E", "bold": true } } } },
+        "words": {
+          "position": [0, 0.02, 0.012],
+          "behaviours": { "text": { "settings": { "text": "# of 20 saved", "size": 0.18, "width": 1.62, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": { "position": [0, -0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Nothing gets past you.", "size": 0.07, "width": 1.62 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "silver": {
+      "template": "sign",
+      "position": [-3.1, 1.75, 2.6],
+      "rotation": [0, 155, 0],
+      "size": [1.7, 1.25, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Silver!", "size": 0.2, "width": 1.62, "color": "#D5DAE0", "bold": true } } } },
+        "words": {
+          "position": [0, 0.02, 0.012],
+          "behaviours": { "text": { "settings": { "text": "# of 20 saved", "size": 0.18, "width": 1.62, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": { "position": [0, -0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Save 16 for gold.", "size": 0.07, "width": 1.62 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "bronze": {
+      "template": "sign",
+      "position": [-3.1, 1.75, 2.6],
+      "rotation": [0, 155, 0],
+      "size": [1.7, 1.25, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Bronze!", "size": 0.2, "width": 1.62, "color": "#D08A4E", "bold": true } } } },
+        "words": {
+          "position": [0, 0.02, 0.012],
+          "behaviours": { "text": { "settings": { "text": "# of 20 saved", "size": 0.18, "width": 1.62, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": { "position": [0, -0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Save 12 for silver.", "size": 0.07, "width": 1.62 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "none": {
+      "template": "sign",
+      "position": [-3.1, 1.75, 2.6],
+      "rotation": [0, 155, 0],
+      "size": [1.7, 1.25, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.38, 0.012], "behaviours": { "text": { "settings": { "text": "Full time", "size": 0.2, "width": 1.62, "bold": true } } } },
+        "words": {
+          "position": [0, 0.02, 0.012],
+          "behaviours": { "text": { "settings": { "text": "# of 20 saved", "size": 0.18, "width": 1.62, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.38, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Save 7 for bronze. Press START to try again.", "size": 0.07, "width": 1.62 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "beat": {
+      "name": "Beat",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.4, "display": "None" } } }
+    },
+    "beat-turbo": {
+      "name": "Beat turbo",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.526, "display": "None" } } }
+    },
+    "wait-easy": {
+      "name": "Wait easy",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.333, "display": "None" } } }
+    },
+    "wait-fast": {
+      "name": "Wait fast",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.222, "display": "None" } } }
+    },
+    "wait-turbo": {
+      "name": "Wait turbo",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.222, "display": "None" } } }
+    },
+    "wait-end": {
+      "name": "Wait end",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "flowPerSecond": 0.312, "display": "None" } } }
+    },
+    "shots-easy": {
+      "name": "Shots of the easy cannon",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "shot", "amount": 0, "max": 5, "display": "None" } }, "consumer": { "settings": { "kind": "shot" } } }
+    },
+    "shots-fast": {
+      "name": "Shots of the fast cannon",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "shot", "amount": 0, "max": 7, "display": "None" } }, "consumer": { "settings": { "kind": "shot" } } }
+    },
+    "shots-turbo": {
+      "name": "Shots of the turbo cannon",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "shot", "amount": 0, "max": 8, "display": "None" } }, "consumer": { "settings": { "kind": "shot" } } }
+    },
+    "to-come": {
+      "name": "Shots to come",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "left", "amount": 20, "max": 20, "display": "None" } }, "consumer": { "settings": { "kind": "left" } } }
+    },
+    "goals": {
+      "name": "Goals",
+      "position": [0, 0, 8],
+      "behaviours": {
+        "resource": { "settings": { "kind": "goal", "amount": 0, "max": 1000, "display": "None" } },
+        "converter": { "settings": { "duration": 0, "outputKind": "goal", "outputAmount": 1 } }
+      }
+    },
+    "saved": {
+      "name": "Medals",
+      "position": [0, 2, 1.5],
+      "behaviours": {
+        "resource": { "settings": { "kind": "save", "amount": 20, "max": 20, "display": "None" } },
+        "consumer": { "settings": { "kind": "save" } },
+        "gold": { "type": "consumer", "settings": { "kind": "save", "perUse": 16 } },
+        "silver": { "type": "consumer", "settings": { "kind": "save", "perUse": 12 } },
+        "bronze": { "type": "consumer", "settings": { "kind": "save", "perUse": 7 } },
+        "whistle": { "type": "sound", "settings": { "frequency": 2300, "duration": 0.5, "volume": 0.5, "noise": 0.15 } },
+        "confetti": { "settings": { "count": 160, "speed": 6, "size": 2.5 } }
+      }
+    },
+    "match": {
+      "name": "Match",
+      "position": [0, 0, 8],
+      "behaviours": { "resource": { "settings": { "kind": "match", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "match" } } }
+    }
+  },
+  "links": {
+    "beat-again": { "from": "beat:resource.filled", "to": "beat:resource.empty" },
+    "beat-turbo-again": { "from": "beat-turbo:resource.filled", "to": "beat-turbo:resource.empty" },
+    "easy-turn": { "from": "beat:resource.filled", "to": "shots-easy:consumer.use" },
+    "easy-fires": { "from": "shots-easy:consumer.used", "to": "cannon-easy/muzzle:launcher.fire" },
+    "easy-bang": { "from": "shots-easy:consumer.used", "to": "cannon-easy:sound.play" },
+    "easy-counts": { "from": "shots-easy:consumer.used", "to": "to-come:consumer.use" },
+    "easy-lamp": { "from": "shots-easy:resource.fraction", "to": "cannon-easy/ready:light.intensity" },
+    "easy-starts": { "from": "wait-easy:resource.filled", "to": "shots-easy:resource.refill" },
+    "easy-beat": { "from": "wait-easy:resource.filled", "to": "beat:resource.empty" },
+    "fast-turn": { "from": "beat:resource.filled", "to": "shots-fast:consumer.use" },
+    "fast-fires": { "from": "shots-fast:consumer.used", "to": "cannon-fast/muzzle:launcher.fire" },
+    "fast-bang": { "from": "shots-fast:consumer.used", "to": "cannon-fast:sound.play" },
+    "fast-counts": { "from": "shots-fast:consumer.used", "to": "to-come:consumer.use" },
+    "fast-lamp": { "from": "shots-fast:resource.fraction", "to": "cannon-fast/ready:light.intensity" },
+    "fast-starts": { "from": "wait-fast:resource.filled", "to": "shots-fast:resource.refill" },
+    "fast-beat": { "from": "wait-fast:resource.filled", "to": "beat:resource.empty" },
+    "turbo-turn": { "from": "beat-turbo:resource.filled", "to": "shots-turbo:consumer.use" },
+    "turbo-fires": { "from": "shots-turbo:consumer.used", "to": "cannon-turbo/muzzle:launcher.fire" },
+    "turbo-bang": { "from": "shots-turbo:consumer.used", "to": "cannon-turbo:sound.play" },
+    "turbo-counts": { "from": "shots-turbo:consumer.used", "to": "to-come:consumer.use" },
+    "turbo-lamp": { "from": "shots-turbo:resource.fraction", "to": "cannon-turbo/ready:light.intensity" },
+    "turbo-starts": { "from": "wait-turbo:resource.filled", "to": "shots-turbo:resource.refill" },
+    "turbo-beat": { "from": "wait-turbo:resource.filled", "to": "beat-turbo:resource.empty" },
+    "goal-counts": { "from": "goal:area.entered", "to": "goals:converter.start" },
+    "goal-costs": { "from": "goal:area.entered", "to": "saved:consumer.use" },
+    "easy-done": { "from": "shots-easy:resource.emptied", "to": "wait-fast:resource.empty" },
+    "fast-done": { "from": "shots-fast:resource.emptied", "to": "wait-turbo:resource.empty" },
+    "turbo-done": { "from": "shots-turbo:resource.emptied", "to": "wait-end:resource.empty" },
+    "start-match": { "from": "start:pressable.pressed", "to": "match:consumer.use" },
+    "start-goals": { "from": "match:consumer.used", "to": "goals:resource.empty" },
+    "start-saved": { "from": "match:consumer.used", "to": "saved:resource.refill" },
+    "start-shots": { "from": "match:consumer.used", "to": "to-come:resource.refill" },
+    "start-wait": { "from": "match:consumer.used", "to": "wait-easy:resource.empty" },
+    "start-welcome": { "from": "match:consumer.used", "to": "welcome:visibility.hide" },
+    "start-round": { "from": "match:consumer.used", "to": "round-easy:visibility.show" },
+    "start-whistle": { "from": "match:consumer.used", "to": "saved:whistle.play" },
+    "start-gold": { "from": "match:consumer.used", "to": "gold:visibility.hide" },
+    "start-silver": { "from": "match:consumer.used", "to": "silver:visibility.hide" },
+    "start-bronze": { "from": "match:consumer.used", "to": "bronze:visibility.hide" },
+    "start-none": { "from": "match:consumer.used", "to": "none:visibility.hide" },
+    "easy-over": { "from": "wait-fast:resource.emptied", "to": "round-easy:visibility.hide" },
+    "fast-next": { "from": "wait-fast:resource.emptied", "to": "round-fast:visibility.show" },
+    "fast-whistle": { "from": "wait-fast:resource.emptied", "to": "saved:whistle.play" },
+    "fast-over": { "from": "wait-turbo:resource.emptied", "to": "round-fast:visibility.hide" },
+    "turbo-next": { "from": "wait-turbo:resource.emptied", "to": "round-turbo:visibility.show" },
+    "turbo-whistle": { "from": "wait-turbo:resource.emptied", "to": "saved:whistle.play" },
+    "end-round": { "from": "wait-end:resource.filled", "to": "round-turbo:visibility.hide" },
+    "end-match": { "from": "wait-end:resource.filled", "to": "match:resource.refill" },
+    "end-whistle": { "from": "wait-end:resource.filled", "to": "saved:whistle.play" },
+    "end-gold": { "from": "wait-end:resource.filled", "to": "saved:gold.use" },
+    "gold-won": { "from": "saved:gold.used", "to": "gold:visibility.show" },
+    "gold-party": { "from": "saved:gold.used", "to": "saved:confetti.play" },
+    "gold-missed": { "from": "saved:gold.failed", "to": "saved:silver.use" },
+    "silver-won": { "from": "saved:silver.used", "to": "silver:visibility.show" },
+    "silver-party": { "from": "saved:silver.used", "to": "saved:confetti.play" },
+    "silver-missed": { "from": "saved:silver.failed", "to": "saved:bronze.use" },
+    "bronze-won": { "from": "saved:bronze.used", "to": "bronze:visibility.show" },
+    "bronze-party": { "from": "saved:bronze.used", "to": "saved:confetti.play" },
+    "bronze-missed": { "from": "saved:bronze.failed", "to": "none:visibility.show" },
+    "show-goals": { "from": "goals:resource.amount", "to": "scoreboard/words:text.number" },
+    "show-left": { "from": "to-come:resource.amount", "to": "scoreboard/left:text.number" },
+    "show-gold": { "from": "goals:resource.amount", "to": "gold/words:text.number", "scale": -1, "offset": 20 },
+    "show-silver": { "from": "goals:resource.amount", "to": "silver/words:text.number", "scale": -1, "offset": 20 },
+    "show-bronze": { "from": "goals:resource.amount", "to": "bronze/words:text.number", "scale": -1, "offset": 20 },
+    "show-none": { "from": "goals:resource.amount", "to": "none/words:text.number", "scale": -1, "offset": 20 }
+  }
+}

@@ -260,6 +260,26 @@ namespace VrBaseline.Tests.Experiences
                 Assert.IsFalse(part.Value.solid, part.Key);
         }
 
+        [Test]
+        public void TheGoalkeeperFacesEveryShotOnce()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("goalkeeper")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+            int Most(string id) => data.objects[id].SelectToken("behaviours.resource.settings.max").Value<int>();
+
+            string[] rounds = data.objects.Keys.Where(id => id.StartsWith("cannon-")).Select(id => id.Substring("cannon-".Length)).ToArray();
+            Assert.AreEqual(3, rounds.Length);
+            Assert.AreEqual(Most("to-come"), rounds.Sum(id => Most("shots-" + id)));
+            Assert.AreEqual(Most("to-come"), Most("saved"));
+            foreach (string id in rounds)
+            {
+                Assert.IsFalse(data.objects["cannon-" + id].SelectToken("children.muzzle.behaviours.launcher.settings.autoFire").Value<bool>(), id);
+                Assert.AreEqual(1, data.links.Values.Count(link => link.to == $"cannon-{id}/muzzle:launcher.fire"), id);
+                Assert.IsTrue(Linked($"shots-{id}:consumer.used", $"cannon-{id}/muzzle:launcher.fire"), id);
+                Assert.IsTrue(Linked($"wait-{id}:resource.filled", $"shots-{id}:resource.refill"), id);
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

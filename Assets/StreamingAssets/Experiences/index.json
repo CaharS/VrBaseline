@@ -64,6 +64,15 @@
       }
     },
     {
+      "file": "goalkeeper",
+      "manifest": {
+        "id": "builtin-goalkeeper",
+        "name": "Goalkeeper",
+        "author": "VrBaseline",
+        "description": "Twenty shots in three rounds. Take the gloves and let nothing past you."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
