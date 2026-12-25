@@ -16,6 +16,8 @@
 | Head Ball | Spor | Fiziksel kafa, top atıcı |
 | Physics Room | Fizik | Tutma, ağırlık, yuva |
 
+**Bu listeden çıkan oyunlar:** sıralamanın ilk onu (bölüm 3) yapıldı; tablo ondan önceki durumu gösterir.
+
 **Müzeden çıkmamış parçalar:** 62 şablonun 28'i hiçbir oyunda kullanılmıyordu. Sıralamada bunları oyuna sokan fikirler öne alındı:
 
 - **Eller:** yay, av yayı, sadak, ok, fener, sopa, yastık, elma, kılıf
@@ -39,7 +41,7 @@
 | Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
 |---|---|---|---|---|
 | **Shooting Range** | 60 saniyede üç mesafedeki hedefleri vuruyorsun | blaster, şarjör, doldurucu, `mechanism`, `mover` | Var | Rahat |
-| **Castle Archery** | Surdan av yayıyla uzaktaki kalkanları vuruyorsun | av yayı, sadak, alan, `mover` | Hazır | Rahat |
+| **Castle Archery** | Surdan yayla kuşatma araçlarının kalkanlarını kırıyorsun, hendeğe varan bir kalp götürüyor | yay, av yayı, sadak, alan, `mover` | Var | Rahat |
 | Duck Gallery | Arka arkaya geçen ördekleri deviriyorsun | blaster, `mover`, sayaç | Hazır | Rahat |
 | Bottle Alley | Duvar üstündeki şişeleri mermiyle ya da topla düşürüyorsun | `physical`, `reset`, blaster, top | Hazır | Rahat |
 | Pop-Up Alley | Hedefler her seferinde başka yerden çıkıyor | hedefler, rastgelelik | Kural ister | Rahat |
@@ -62,12 +64,12 @@
 |---|---|---|---|---|
 | Plank Walk | 500 m yukarıda ince kalasta yürüyorsun | düşüş, şehir | Var | Yoğun |
 | **Rock Tower** | Üç rotadan birinden kulenin tepesine çıkıp zipline'la iniyorsun | tırmanma, yorgunluk, `mover` | Var | Orta |
-| **Skydive Rings** | Kollarınla yönlenip düşerken halkalardan geçiyorsun | `steerFall`, alan, fiziksel kafa | Denenmeli¹ | Yoğun |
+| **Skydive Rings** | Zeplinden atlayıp kollarınla yönlenerek on halkadan geçiyorsun | `steerFall`, alan, fiziksel kafa | Var¹ | Yoğun |
 | Window Cleaner | Gökdelenin dışındaki asansörde camları siliyorsun | `mover` (asansör), sünger, alan, `visibility` | Hazır | Orta |
 | Tree House | Dallardan ağaç eve çıkıp yukarıdan ip merdiveni indiriyorsun | dal, merdiven, `visibility` | Hazır | Orta |
 | Rope Bridge | Sallanan köprüde karşıya geçiyorsun | esneyen zemin | Kod ister | Yoğun |
 
-¹ Düşerken oyuncunun gövdesi her şeyin içinden geçer, alanlar onu görmez. Halkayı fiziksel kafanın (`physicalHead`) tetiklemesi beklenir; yapmadan önce bu denenmeli.
+¹ Düşerken oyuncunun gövdesi her şeyin içinden geçer, halkayı fiziksel kafa (`physicalHead`) tetikler. Denendi, saniyede 110 m'de bile çalışıyor. İki şartı var: alan bir fizik adımında düşülen yoldan derin olmalı (burada 8 m) ve halkanın kendisi katı olmamalı, yoksa düşüş onun üstünde biter.
 
 ### 2.4 Panayır ve parti
 
@@ -97,7 +99,7 @@
 |---|---|---|---|---|
 | Little Drone | Küçük bir drone olup kapılardan geçiyorsun | drone, kapılar | Var | Yoğun |
 | Tabletop Rally | Oyuncak araba olup masada yarışıyorsun | RC araba | Var | Yoğun |
-| **Sky Courier** | Uçan platformla çatılar arasında kargo taşıyorsun | uçan platform, sandık, alan | Hazır | Orta |
+| **Sky Courier** | Uçan platformla beş koliyi rengine uyan çatıya götürüyorsun | uçan platform, yuva, alan | Var | Orta |
 | Rescue Search | Kameralı drone'la kaybolanları buluyorsun | kameralı drone, kumanda, zoom | Hazır | Orta |
 | Night Parking | Dar garajda platformu çarpmadan park ediyorsun | uçan platform, `bumped`, sayaç | Hazır | Orta |
 | Street Race | Rakiplerle yarışıyorsun | rakip sürücü | Kod ister | Yoğun |
@@ -107,7 +109,7 @@
 | Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
 |---|---|---|---|---|
 | Head Ball | Ortaya kafa vuruyorsun | top atıcı, fiziksel kafa | Var | Rahat |
-| **Goalkeeper** | Üstüne gelen şutları ellerinle kurtarıyorsun | `launcher`, somut eller, kale | Hazır | Rahat |
+| **Goalkeeper** | Üç turda gelen 20 şutu eldivenlerinle kurtarıyorsun | `launcher`, tutulan eldiven, `mover`, kale | Var | Rahat |
 | Free Throws | 60 saniyede kaç basket | top, alan, süre | Hazır | Rahat |
 | Bowling Alley | Labutları deviriyorsun, düğmeyle diziliyorlar | top, `physical`, `reset` | Hazır | Rahat |
 | Batting Cage | Gelen topa sopayla vuruyorsun | `launcher`, sopa | Denenmeli² | Rahat |
@@ -130,13 +132,13 @@
 
 | Fikir | Ne yapıyorsun | Parçalar | Durum | Konfor |
 |---|---|---|---|---|
-| **Night Shift** | Karanlık depoda pili biten fenerle devriye geziyorsun | fener, pil, şarj istasyonu, sis | Hazır³ | Orta |
+| **Night Shift** | Karanlık depoda pili biten fenerle altı noktayı geziyorsun | fener, pil, şarj istasyonu, sis, `visibility` | Var³ | Orta |
 | Storm Lighthouse | Fırtınada merdivenle çıkıp feneri yeniden yakıyorsun | merdiven, vana, pil, rüzgâr sesi | Hazır³ | Orta |
 | Night Sky | Uzanıp gökyüzünü ve yavaşça dönen yıldızları izliyorsun | koltuk, `mover` | Hazır | Rahat |
 | Deep Blue | Camın arkasından balıkların geçişini izliyorsun | `mover`, sis, koltuk | Hazır | Rahat |
 | Haunted House | Bakmadığında eşyalar yer değiştiriyor | bakışla tetikleme | Kural ister | Yoğun |
 
-³ Fenerin ışığı yalnızca PC kalite seviyesinde görünür; Quest ayarında ek ışıklar kapalı. Quest'te karanlık deneyimler bu hâliyle oynanamaz.
+³ Fenerin ve lambaların ışığı yalnızca PC kalite seviyesinde görünür; Quest ayarında ek ışıklar kapalı. Night Shift bu yüzden zifiri karanlık değil: Quest'te loş kalır, yol bulunur ama fenerin etkisi görünmez.
 
 ### 2.10 Gerçek eşyayla
 
@@ -167,11 +169,11 @@
 | **3** | **Rock Tower** | ●●● | ●●○ | ●●● | ●●○ | ●●● | ●●○ | Var |
 | **4** | **Fairground** | ●●● | ●●● | ●●○ | ●●● | ●●○ | ●●○ | Var |
 | **5** | **Juice Bar** | ●●○ | ●●● | ●●● | ●●● | ●●○ | ●●○ | Var |
-| 6 | Sky Courier | ●●○ | ●●● | ●○○ | ●●○ | ●●○ | ●●○ | Sırada |
-| 7 | Goalkeeper | ●●● | ●○○ | ●●○ | ●●● | ●●○ | ●●● | Sırada |
-| 8 | Skydive Rings | ●●● | ●○○ | ●●● | ●○○ | ●●○ | ●●○ | Önce denenmeli |
-| 9 | Castle Archery | ●●● | ●○○ | ●○○ | ●●● | ●●○ | ●●● | Sırada |
-| 10 | Night Shift | ●●○ | ●●○ | ●●● | ●●○ | ●●○ | ●●○ | Faz 4'te daha güçlü |
+| **6** | **Sky Courier** | ●●○ | ●●● | ●○○ | ●●○ | ●●○ | ●●○ | Var |
+| **7** | **Goalkeeper** | ●●● | ●○○ | ●●○ | ●●● | ●●○ | ●●● | Var |
+| **8** | **Skydive Rings** | ●●● | ●○○ | ●●● | ●○○ | ●●○ | ●●○ | Var |
+| **9** | **Castle Archery** | ●●● | ●○○ | ●○○ | ●●● | ●●○ | ●●● | Var |
+| **10** | **Night Shift** | ●●○ | ●●○ | ●●● | ●●○ | ●●○ | ●●○ | Var |
 | 11 | Submarine | ●●○ | ●●○ | ●●○ | ●●○ | ●○○ | ●○○ | Sırada |
 | 12 | Chain Reaction | ●●○ | ●○○ | ●●○ | ●●● | ●●● | ●●● | Sırada |
 
@@ -185,14 +187,14 @@
 6. **Sky Courier.** Uçan platformun ilk görevi. Araç grubu zaten kalabalık olduğu için ilk 5'in dışında kaldı.
 7. **Goalkeeper.** Head Ball'un kardeşi. En ucuz ekleme.
 8. **Skydive Rings.** Başka yerde olmayan bir his, ama herkes rahat etmez.
-9. **Castle Archery.** Panayırdaki yay beğenilirse büyütülür.
-10. **Night Shift.** Asıl gerilim "bakmadığında oldu" ile gelir, o da Faz 4'te.
+9. **Castle Archery.** Panayırdaki yayın uzun menzilli, baskı altındaki hâli.
+10. **Night Shift.** Tek gerilim oyunu. Asıl gücü "bakmadığında oldu" ile gelir, o da Faz 4'te.
 11. **Submarine.** Yalnızca masasını ve koltuğunu ölçmüş oyuncuya tam çalışır.
 12. **Chain Reaction.** Oyundan çok kurma alanı; edit mode'un reklamı olur.
 
 ## 4. Mantık tarifleri
 
-Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. Beş deneyim de bunları kullanır; örnekler dosyalarda.
+Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On oyun da bunları kullanır; örnekler dosyalarda.
 
 | İstediğin | Nasıl | Örnek |
 |---|---|---|
@@ -208,6 +210,11 @@ Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. Beş deneyim
 | **Yeniden dizme** | Her yerde bir `spawner` (`maxAlive: 1`, hız 0): `spawn` eskisini alıp yenisini koyar. Tek bir eşyayı geri getirmek için `reset.play` | `fairground`: tenekeler, yay |
 | **Bitmeyen raf** | Yuvada `socket` ve `refill`; eşya alınınca yenisi gelir | `fairground` topları, `juice-bar` meyveleri |
 | **Kısa bekleme, açılışta bir kez** | 0'dan dolan `resource`: `empty` beklemeyi başlatır, `filled` işi yapar. Deneyim açılınca da bir kez dolar | `fairground`: `cans-stack` |
+| **Belli aralıkla yinelenen olay** | 0'dan dolan `resource`, kendi `filled` çıkışı kendi `empty` girişine bağlı. Her dolduğunda bir kez vurur; gizliyken durur | `goalkeeper`: `beat`, `night-shift` bipleri |
+| **Yalnızca sırası gelince çalışsın** | Olay önce `consumer`'dan geçer (kaynak en çok 1). Sırası gelince `refill` açar, `used` işi yapar, yenilmek ya da bitmek `empty` ile kapatır | `night-shift` noktaları, `castle-archery`: `go-wave-…` |
+| **Dalgalar** | Dalganın kaynağı araç sayısıyla dolar, giden her araç bir eksiltir, `emptied` sonraki dalganın beklemesini başlatır | `castle-archery`: `wave-1` |
+| **Gelen ve başa dönen araç** | 0 ya da 1 olan kaynak → `mover.speed`: 1 iken yavaş ileri, 0 iken tam hızla geri (`scale`, `offset: -1`). Gövde gizliyken döner | `castle-archery` araçları |
+| **Oyuncuyu geri götürme** | `reset` davranışında hedef `Player`: başlangıç noktasına götürür | `skydive-rings`: yerdeki düğmeler |
 | **Süre bitince puan sayılmasın** | Puan önce `consumer` olan bir nesneden geçer; süre bitince onun kaynağı boşaltılır | `fairground`: `turns` |
 
 **Bağlantıların yapamadıkları (Faz 4):** rastgele seçim, bakışla tetikleme, alandan çıkışı ve içeridekileri sayma, oyuncuyu nesnelerden ayıran alan, kontrol noktası, çarpma hızı, patlama. Kovalayan ya da karar veren karakter kural sisteminin de dışında, yeni kod ister.

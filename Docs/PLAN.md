@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. Beş yeni deneyim (7.4) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. On yeni deneyim (7.4, 7.5) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-25
 
 ## 1. Amaç
@@ -578,7 +578,7 @@ Oyunla gelen ve remix edilebilen deneyimler. İlk üç kabul deneyimi ayrıca ed
 | 1 | **Müze** (5.11) | Bütün base'ler ve türevleri | 2, sonra her fazda büyür |
 | 2 | Kalasta yürümek, eşyalarla fizik, ortaya kafa vurmak | Oyuncu fiziği, tutma, alan ve etki | 2 |
 | 3 | **Shooting Range, Escape Room, Rock Tower, Fairground, Juice Bar** (7.4) | Var olan parçalarla ve bağlantılarla kurulan oyunlar: skor, süre, aşama, kilit | Faz 4'ten önce, 2026-12-25 |
-| İsteğe bağlı | Uçan platform görevi (Sky Courier) | Araç ve değer bağlantıları | 6 |
+| 4 | **Sky Courier, Goalkeeper, Skydive Rings, Castle Archery, Night Shift** (7.5) | Araçla görev, dalgalar, düşüş, gerilim; yine yalnızca bağlantılarla | Faz 4'ten önce, 2026-12-25 |
 
 Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 
@@ -621,6 +621,16 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 - **Fairground:** üç stant ortak bilete yazar, bir oyuncunun turu 2 dk.
 - **Juice Bar:** 12 sipariş sırayla döner (1–3 şişe), vardiya 3 dk.
 - **Açık:** beşinin de gözlük testi yapılmadı. Mesafe, zorluk ve yorgunluk sayıları ilk tahmindir.
+
+### 7.5 İkinci beşli (2026-12-25)
+
+- **Karar:** 7.4 ile aynı kural geçerli: yeni davranış yok, `platform.json` değişmedi. Uçan platform görevi (Sky Courier) Faz 6'dan öne alındı.
+- **Sky Courier:** beş koli, beş çatı, süre ileri sayar. Aracın çarpışma kutusu katı parçalarının hepsini sarar ve içinde kalan koliyi duvar sayar; bu yüzden kargo parçaları katı değildir. Sokağa düşen koli rafa döner.
+- **Goalkeeper:** 5 + 7 + 8 = 20 şut, topun uçuşu yaklaşık 1,2 / 1,0 / 0,85 sn. Madalyalar 7 / 12 / 16 kurtarış. Eller yalnızca kavrarken katıdır; hep katı olunca el eldiveni masadan itiyordu.
+- **Skydive Rings:** 820 m'den kolay ve zor iki rota, onar halka, düşüş yaklaşık 13 sn. Madalyalar 5 / 8 / 10 halka.
+- **Castle Archery:** 3 dalga, 9 araç, 18 kalkan, 3 kalp; araçlar 50 m'yi saniyede 1–2 m ile gelir.
+- **Night Shift:** altı nokta, 45'lik eski pil ve iki dolu yedek (dakikada 60 harcar), beş küçük korku. Quest ayarında ek ışıklar kapalı olduğu için ortam ışığı bilerek yüksek tutuldu.
+- **Açık:** beşinin de gözlük testi yapılmadı. Zorluk Mac'te betikle oynatılarak ayarlandı. Skydive Rings ve Sky Courier için konfor ayrıca denenmeli.
 
 ## 8. Görseller ve içerik
 
