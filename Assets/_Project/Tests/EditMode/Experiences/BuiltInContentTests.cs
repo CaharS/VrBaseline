@@ -238,6 +238,28 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryParcelHasARoof()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("sky-courier")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            string[] parcels = data.objects.Keys.Where(id => id.StartsWith("parcel-")).Select(id => id.Substring("parcel-".Length)).ToArray();
+            Assert.AreEqual(data.objects["jobs"].SelectToken("behaviours.resource.settings.amount").Value<int>(), parcels.Length);
+            foreach (string id in parcels)
+            {
+                Assert.Contains(id, resolver.Resolve(data.objects["parcel-" + id]).tags);
+                Assert.AreEqual(id, (string)resolver.Resolve(data.objects["box-" + id]).children["in"].behaviours["area"].settings["tags"][0]);
+                Assert.IsTrue(Linked($"box-{id}:consumer.used", "jobs:consumer.use"), id);
+                Assert.IsTrue(Linked($"lost-{id}:area.entered", $"parcel-{id}:reset.play"), id);
+            }
+
+            // A vehicle runs from a parcel in a slot inside the box around its solid parts.
+            foreach (KeyValuePair<string, ObjectData> part in resolver.Resolve(data.objects["platform"]).children.Where(part => part.Key.StartsWith("cargo-")))
+                Assert.IsFalse(part.Value.solid, part.Key);
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

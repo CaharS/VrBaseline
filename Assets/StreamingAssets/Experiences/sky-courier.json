@@ -1,0 +1,606 @@
+{
+  "format": 1,
+  "name": "Sky Courier",
+  "settings": { "player": { "teleport": false, "turn": "Snap", "restartAfterFall": true } },
+  "spawn": { "position": [0, 0, -1.2], "facing": 0, "resetHeight": -50 },
+  "environment": {
+    "sunColor": "#FFE3BC",
+    "sunIntensity": 1.15,
+    "sunRotation": [38, 40, 0],
+    "skyColor": "#C4D3E4",
+    "ambientColor": "#8E98A8",
+    "fog": true,
+    "fogStart": 90,
+    "fogEnd": 420
+  },
+  "templates": {
+    "parcel": {
+      "template": "grabbable",
+      "name": "Parcel",
+      "description": "Goes to the roof of its colour.",
+      "shape": "Cube",
+      "size": [0.28, 0.24, 0.28],
+      "color": "#C79A63",
+      "tags": ["parcel"],
+      "physics": { "mass": 2, "friction": 0.9, "bounciness": 0.05 },
+      "behaviours": { "reset": {} },
+      "children": {
+        "band": { "shape": "Cube", "position": [0, 0, 0], "size": [0.29, 0.25, 0.1], "color": "#F1EADB", "solid": false },
+        "band-2": { "shape": "Cube", "position": [0, 0, 0], "size": [0.1, 0.248, 0.29], "color": "#F1EADB", "solid": false }
+      }
+    },
+    "slot": {
+      "template": "socket",
+      "name": "Parcel slot",
+      "behaviours": { "socket": { "settings": { "acceptTags": ["parcel"], "radius": 0.17 } } },
+      "children": { "plate": { "shape": "Cube", "position": [0, -0.135, 0], "size": [0.32, 0.02, 0.32], "color": "#33373D", "solid": false } }
+    },
+    "drop-box": {
+      "name": "Drop box",
+      "description": "Takes the parcel of its colour once.",
+      "tags": ["drop-box"],
+      "behaviours": {
+        "resource": { "settings": { "kind": "wish", "amount": 1, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "wish" } },
+        "sound": { "settings": { "frequency": 990, "duration": 0.4, "volume": 0.8 } },
+        "confetti": { "settings": { "count": 60, "speed": 4, "size": 2 } }
+      },
+      "children": {
+        "floor": { "shape": "Cube", "position": [0, 0.03, 0], "size": [2.2, 0.06, 2.2], "color": "#33373D" },
+        "side-1": { "shape": "Cube", "position": [0, 0.4, 1.1], "size": [2.3, 0.8, 0.1], "color": "#F1EADB" },
+        "side-2": { "shape": "Cube", "position": [0, 0.4, -1.1], "size": [2.3, 0.8, 0.1], "color": "#F1EADB" },
+        "side-3": { "shape": "Cube", "position": [1.1, 0.4, 0], "size": [0.1, 0.8, 2.2], "color": "#F1EADB" },
+        "side-4": { "shape": "Cube", "position": [-1.1, 0.4, 0], "size": [0.1, 0.8, 2.2], "color": "#F1EADB" },
+        "in": {
+          "template": "area",
+          "position": [0, 0.46, 0],
+          "behaviours": { "area": { "settings": { "size": [2.1, 0.8, 2.1], "tags": ["parcel"], "cooldown": 0, "ignoreHeld": true } } }
+        },
+        "beam": { "shape": "Cylinder", "position": [0, 26, 0], "size": [1.1, 50, 1.1], "color": "#FFFFFF55", "solid": false, "behaviours": { "visibility": {} } }
+      },
+      "links": {
+        "comes": { "from": "in:area.entered", "to": ":consumer.use" },
+        "ding": { "from": ":consumer.used", "to": ":sound.play" },
+        "cheer": { "from": ":consumer.used", "to": ":confetti.play" },
+        "beam-off": { "from": ":consumer.used", "to": "beam:visibility.hide" },
+        "beam-on": { "from": ":resource.filled", "to": "beam:visibility.show" }
+      }
+    }
+  },
+  "objects": {
+    "depot": { "template": "static", "position": [0, -21.15, 0], "size": [16, 41.7, 13], "color": "#8E979F", "material": "facade" },
+    "depot-roof": { "template": "static", "position": [0, -0.15, 0], "size": [16.4, 0.3, 13.4], "color": "#7D8288" },
+    "depot-mark": { "template": "static", "position": [-2.9, 0.012, 1.1], "size": [3.6, 0.02, 3.4], "color": "#E0A92C", "solid": false },
+    "depot-mark-in": { "template": "static", "position": [-2.9, 0.016, 1.1], "size": [3.3, 0.02, 3.1], "color": "#5B6167", "solid": false },
+    "shed-back": { "template": "static", "position": [3.7, 1.25, 0.9], "size": [0.12, 2.5, 4.2], "color": "#A8927C" },
+    "shed-roof": { "template": "static", "position": [2.9, 2.55, 0.9], "size": [1.9, 0.1, 4.5], "color": "#C8372D" },
+    "shed-post-1": { "template": "static", "position": [2.05, 1.25, -1.2], "size": [0.08, 2.5, 0.08], "color": "#33373D" },
+    "shed-post-2": { "template": "static", "position": [2.05, 1.25, 3], "size": [0.08, 2.5, 0.08], "color": "#33373D" },
+    "shelf": { "template": "static", "position": [2.95, 0.78, 0.9], "size": [0.55, 0.05, 3.6], "color": "#9C6B3F" },
+    "shelf-leg-1": { "template": "static", "position": [3.05, 0.38, -0.75], "size": [0.3, 0.76, 0.06], "color": "#33373D" },
+    "shelf-leg-2": { "template": "static", "position": [3.05, 0.38, 0.9], "size": [0.3, 0.76, 0.06], "color": "#33373D" },
+    "shelf-leg-3": { "template": "static", "position": [3.05, 0.38, 2.55], "size": [0.3, 0.76, 0.06], "color": "#33373D" },
+    "parcel-red": {
+      "template": "parcel",
+      "name": "Red parcel",
+      "position": [2.9, 0.93, 2.3],
+      "tags": ["parcel", "red"],
+      "children": { "band": { "color": "#D8382C" }, "band-2": { "color": "#D8382C" } }
+    },
+    "shelf-sign-red": {
+      "template": "sign",
+      "position": [3.62, 1.35, 2.3],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.17, 0.02],
+      "solid": false,
+      "color": "#D8382C",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Red", "size": 0.09, "width": 0.42, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "parcel-blue": {
+      "template": "parcel",
+      "name": "Blue parcel",
+      "position": [2.9, 0.93, 1.6],
+      "tags": ["parcel", "blue"],
+      "children": { "band": { "color": "#2F78D0" }, "band-2": { "color": "#2F78D0" } }
+    },
+    "shelf-sign-blue": {
+      "template": "sign",
+      "position": [3.62, 1.35, 1.6],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.17, 0.02],
+      "solid": false,
+      "color": "#2F78D0",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Blue", "size": 0.09, "width": 0.42, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "parcel-green": {
+      "template": "parcel",
+      "name": "Green parcel",
+      "position": [2.9, 0.93, 0.9],
+      "tags": ["parcel", "green"],
+      "children": { "band": { "color": "#35A853" }, "band-2": { "color": "#35A853" } }
+    },
+    "shelf-sign-green": {
+      "template": "sign",
+      "position": [3.62, 1.35, 0.9],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.17, 0.02],
+      "solid": false,
+      "color": "#35A853",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Green", "size": 0.09, "width": 0.42, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "parcel-yellow": {
+      "template": "parcel",
+      "name": "Yellow parcel",
+      "position": [2.9, 0.93, 0.2],
+      "tags": ["parcel", "yellow"],
+      "children": { "band": { "color": "#F2C330" }, "band-2": { "color": "#F2C330" } }
+    },
+    "shelf-sign-yellow": {
+      "template": "sign",
+      "position": [3.62, 1.35, 0.2],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.17, 0.02],
+      "solid": false,
+      "color": "#F2C330",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Yellow", "size": 0.09, "width": 0.42, "color": "#24292F", "bold": true } } } }
+      }
+    },
+    "parcel-purple": {
+      "template": "parcel",
+      "name": "Purple parcel",
+      "position": [2.9, 0.93, -0.5],
+      "tags": ["parcel", "purple"],
+      "children": { "band": { "color": "#8E4FC0" }, "band-2": { "color": "#8E4FC0" } }
+    },
+    "shelf-sign-purple": {
+      "template": "sign",
+      "position": [3.62, 1.35, -0.5],
+      "rotation": [0, -90, 0],
+      "size": [0.5, 0.17, 0.02],
+      "solid": false,
+      "color": "#8E4FC0",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Purple", "size": 0.09, "width": 0.42, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [0.15, 1.75, 2.5],
+      "rotation": [0, 180, 0],
+      "size": [2.1, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.56, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Sky Courier", "size": 0.18, "width": 2.02, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Five parcels, five roofs. Each one goes to the roof under the light of its colour.\n\nCarry up to three parcels to the slots beside the seat. Sit down with the trigger.\n\nWheel: turn. Green: ahead and back. Blue: up and down.\n\nThrow the parcel into the box, or land and carry it.",
+                "size": 0.072,
+                "width": 2.02
+              }
+            }
+          }
+        }
+      },
+      "behaviours": { "visibility": {} }
+    },
+    "sign-post-1": { "template": "static", "position": [-0.8, 0.6, 2.54], "size": [0.05, 1.2, 0.05], "color": "#33373D" },
+    "sign-post-2": { "template": "static", "position": [1, 0.6, 2.54], "size": [0.05, 1.2, 0.05], "color": "#33373D" },
+    "result": {
+      "template": "sign",
+      "position": [0.15, 1.75, 2.5],
+      "rotation": [0, 180, 0],
+      "size": [2.1, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "title": {
+          "position": [0, 0.3, 0.012],
+          "behaviours": { "text": { "settings": { "text": "All delivered!", "size": 0.17, "width": 2.02, "color": "#6FE08A", "bold": true } } }
+        },
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "# seconds", "size": 0.2, "width": 2.02, "color": "#F2C14E", "bold": true } } } },
+        "text": { "position": [0, -0.33, 0.012], "behaviours": { "text": { "settings": { "text": "Press NEW SHIFT to go again.", "size": 0.07, "width": 2.02 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "desk": { "template": "static", "position": [1.55, 0.45, 2.3], "size": [0.4, 0.9, 0.3], "color": "#C8372D" },
+    "new-shift": {
+      "template": "button",
+      "position": [1.55, 0.93, 2.25],
+      "behaviours": { "pressable": { "settings": { "size": [0.12, 0.025, 0.12], "tags": ["player"] } } },
+      "children": { "base": { "size": [0.17, 0.03, 0.17] }, "cap": { "size": [0.12, 0.025, 0.12], "position": [0, 0.013, 0], "color": "#3FA65A" } }
+    },
+    "new-shift-sign": {
+      "template": "sign",
+      "position": [1.55, 1.12, 2.4],
+      "rotation": [0, 180, 0],
+      "size": [0.42, 0.16, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "NEW SHIFT", "size": 0.062, "width": 0.34, "color": "#6FE08A", "bold": true } } } }
+      }
+    },
+    "call-post": { "template": "static", "position": [-4.9, 0.45, -0.9], "size": [0.3, 0.9, 0.3], "color": "#2F78D0" },
+    "call": {
+      "template": "button",
+      "position": [-4.9, 0.93, -0.9],
+      "behaviours": { "pressable": { "settings": { "size": [0.12, 0.025, 0.12], "tags": ["player"] } } },
+      "children": { "base": { "size": [0.17, 0.03, 0.17] }, "cap": { "size": [0.12, 0.025, 0.12], "position": [0, 0.013, 0], "color": "#2F78D0" } }
+    },
+    "call-sign": {
+      "template": "sign",
+      "position": [-4.9, 1.14, -0.76],
+      "rotation": [0, 180, 0],
+      "size": [0.6, 0.18, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Call the platform back", "size": 0.048, "width": 0.52, "bold": true } } } }
+      }
+    },
+    "platform": {
+      "template": "hover-platform",
+      "name": "Courier platform",
+      "position": [-3.1, 0.02, 1],
+      "behaviours": {
+        "vehicle": { "settings": { "speed": 9, "liftSpeed": 3.5, "turnSpeed": 50, "easeTime": 1.4 } },
+        "motor": { "settings": { "frequency": 75, "rise": 0.8, "volume": 0.22 } },
+        "wind": { "settings": { "volume": 0, "gustInterval": 2 } },
+        "reset": {}
+      },
+      "children": {
+        "right-rail": { "enabled": false },
+        "right-rail-front": { "enabled": false },
+        "right-rail-back": { "enabled": false },
+        "floor": { "color": "#5B6167" },
+        "nose": { "color": "#E0A92C" },
+        "cargo-floor": { "shape": "Cube", "position": [1.2, 0.05, -0.4], "size": [0.7, 0.1, 1.3], "color": "#5B6167", "solid": false },
+        "cargo-stand": { "shape": "Cube", "position": [1.2, 0.29, -0.4], "size": [0.36, 0.38, 1.16], "color": "#E0A92C", "solid": false },
+        "cargo-edge": { "shape": "Cube", "position": [1.4, 0.5, -0.4], "size": [0.04, 0.06, 1.2], "color": "#33373D", "solid": false },
+        "cargo-edge-2": { "shape": "Cube", "position": [1, 0.5, -0.4], "size": [0.04, 0.06, 1.2], "color": "#33373D", "solid": false },
+        "slot-1": { "template": "slot", "position": [1.2, 0.62, -0.02] },
+        "slot-2": { "template": "slot", "position": [1.2, 0.62, -0.4] },
+        "slot-3": { "template": "slot", "position": [1.2, 0.62, -0.78] },
+        "board-leg-1": { "shape": "Cube", "position": [-0.4, 0.76, 1.08], "size": [0.03, 0.36, 0.03], "color": "#33373D" },
+        "board-leg-2": { "shape": "Cube", "position": [0.4, 0.76, 1.08], "size": [0.03, 0.36, 0.03], "color": "#33373D" },
+        "board": {
+          "template": "sign",
+          "position": [0, 1.02, 1.06],
+          "rotation": [0, 180, 0],
+          "size": [0.95, 0.2, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0.22, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "# to go", "size": 0.1, "width": 0.45, "color": "#F2C14E", "bold": true } } }
+            },
+            "time": { "position": [-0.24, 0, 0.012], "behaviours": { "text": { "settings": { "text": "# s", "size": 0.1, "width": 0.42, "bold": true } } } }
+          }
+        },
+        "done": {
+          "template": "sign",
+          "position": [0, 1.26, 1.06],
+          "rotation": [0, 180, 0],
+          "size": [0.95, 0.2, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "All delivered!", "size": 0.11, "width": 0.87, "color": "#6FE08A", "bold": true } } }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        }
+      },
+      "links": {
+        "hum": { "from": "seat:seat.occupied", "to": ":motor.running" },
+        "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" },
+        "rush": { "from": ":vehicle.speed", "to": ":wind.volume", "scale": 0.6 }
+      }
+    },
+    "house-red": { "template": "static", "position": [-34, -17.65, 26], "size": [13, 48.7, 13], "color": "#B59A86", "material": "facade" },
+    "house-red-roof": { "template": "static", "position": [-34, 6.85, 26], "size": [13.4, 0.3, 13.4], "color": "#7D8288" },
+    "box-red": {
+      "template": "drop-box",
+      "name": "Red drop box",
+      "position": [-34, 7, 26],
+      "children": {
+        "side-1": { "color": "#D8382C" },
+        "side-2": { "color": "#D8382C" },
+        "side-3": { "color": "#D8382C" },
+        "side-4": { "color": "#D8382C" },
+        "in": { "behaviours": { "area": { "settings": { "tags": ["red"] } } } },
+        "beam": { "color": "#D8382C55" }
+      }
+    },
+    "pad-red": { "template": "static", "position": [-30.3, 7.012, 26], "size": [3.4, 0.02, 3.4], "color": "#D8382C", "solid": false },
+    "pad-in-red": { "template": "static", "position": [-30.3, 7.016, 26], "size": [3, 0.02, 3], "color": "#5B6167", "solid": false },
+    "house-blue": { "template": "static", "position": [5, -25.65, 47], "size": [15, 32.7, 12], "color": "#9AA5A0", "material": "facade" },
+    "house-blue-roof": { "template": "static", "position": [5, -9.15, 47], "size": [15.4, 0.3, 12.4], "color": "#7D8288" },
+    "box-blue": {
+      "template": "drop-box",
+      "name": "Blue drop box",
+      "position": [5, -9, 47],
+      "children": {
+        "side-1": { "color": "#2F78D0" },
+        "side-2": { "color": "#2F78D0" },
+        "side-3": { "color": "#2F78D0" },
+        "side-4": { "color": "#2F78D0" },
+        "in": { "behaviours": { "area": { "settings": { "tags": ["blue"] } } } },
+        "beam": { "color": "#2F78D055" }
+      }
+    },
+    "pad-blue": { "template": "static", "position": [8.7, -8.988, 47], "size": [3.4, 0.02, 3.4], "color": "#2F78D0", "solid": false },
+    "pad-in-blue": { "template": "static", "position": [8.7, -8.984, 47], "size": [3, 0.02, 3], "color": "#5B6167", "solid": false },
+    "house-green": { "template": "static", "position": [43, -15.15, 20], "size": [12, 53.7, 14], "color": "#A39A92", "material": "facade" },
+    "house-green-roof": { "template": "static", "position": [43, 11.85, 20], "size": [12.4, 0.3, 14.4], "color": "#7D8288" },
+    "box-green": {
+      "template": "drop-box",
+      "name": "Green drop box",
+      "position": [43, 12, 20],
+      "children": {
+        "side-1": { "color": "#35A853" },
+        "side-2": { "color": "#35A853" },
+        "side-3": { "color": "#35A853" },
+        "side-4": { "color": "#35A853" },
+        "in": { "behaviours": { "area": { "settings": { "tags": ["green"] } } } },
+        "beam": { "color": "#35A85355" }
+      }
+    },
+    "pad-green": { "template": "static", "position": [46.7, 12.012, 20], "size": [3.4, 0.02, 3.4], "color": "#35A853", "solid": false },
+    "pad-in-green": { "template": "static", "position": [46.7, 12.016, 20], "size": [3, 0.02, 3], "color": "#5B6167", "solid": false },
+    "house-yellow": { "template": "static", "position": [30, -28.65, -27], "size": [14, 26.7, 13], "color": "#87919C", "material": "facade" },
+    "house-yellow-roof": { "template": "static", "position": [30, -15.15, -27], "size": [14.4, 0.3, 13.4], "color": "#7D8288" },
+    "box-yellow": {
+      "template": "drop-box",
+      "name": "Yellow drop box",
+      "position": [30, -15, -27],
+      "children": {
+        "side-1": { "color": "#F2C330" },
+        "side-2": { "color": "#F2C330" },
+        "side-3": { "color": "#F2C330" },
+        "side-4": { "color": "#F2C330" },
+        "in": { "behaviours": { "area": { "settings": { "tags": ["yellow"] } } } },
+        "beam": { "color": "#F2C33055" }
+      }
+    },
+    "pad-yellow": { "template": "static", "position": [33.7, -14.988, -27], "size": [3.4, 0.02, 3.4], "color": "#F2C330", "solid": false },
+    "pad-in-yellow": { "template": "static", "position": [33.7, -14.984, -27], "size": [3, 0.02, 3], "color": "#5B6167", "solid": false },
+    "house-purple": { "template": "static", "position": [-29, -23.15, -30], "size": [13, 37.7, 12], "color": "#A8927C", "material": "facade" },
+    "house-purple-roof": { "template": "static", "position": [-29, -4.15, -30], "size": [13.4, 0.3, 12.4], "color": "#7D8288" },
+    "box-purple": {
+      "template": "drop-box",
+      "name": "Purple drop box",
+      "position": [-29, -4, -30],
+      "children": {
+        "side-1": { "color": "#8E4FC0" },
+        "side-2": { "color": "#8E4FC0" },
+        "side-3": { "color": "#8E4FC0" },
+        "side-4": { "color": "#8E4FC0" },
+        "in": { "behaviours": { "area": { "settings": { "tags": ["purple"] } } } },
+        "beam": { "color": "#8E4FC055" }
+      }
+    },
+    "pad-purple": { "template": "static", "position": [-25.3, -3.988, -30], "size": [3.4, 0.02, 3.4], "color": "#8E4FC0", "solid": false },
+    "pad-in-purple": { "template": "static", "position": [-25.3, -3.984, -30], "size": [3, 0.02, 3], "color": "#5B6167", "solid": false },
+    "tank-red": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-38.2, 9.1, 30],
+      "size": [2, 2, 2],
+      "color": "#8A5A3C",
+      "children": {
+        "lid": { "shape": "Cylinder", "position": [0, 1.1, 0], "size": [2.2, 0.25, 2.2], "color": "#33373D" },
+        "leg-1": { "shape": "Cube", "position": [-0.6, -1.55, -0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-2": { "shape": "Cube", "position": [0.6, -1.55, -0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-3": { "shape": "Cube", "position": [-0.6, -1.55, 0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-4": { "shape": "Cube", "position": [0.6, -1.55, 0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" }
+      }
+    },
+    "vent-red": { "template": "static", "position": [-37.5, 7.5, 21.5], "size": [1.4, 1, 1], "color": "#8C949E" },
+    "tank-yellow": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [25.6, -12.9, -31],
+      "size": [2, 2, 2],
+      "color": "#8A5A3C",
+      "children": {
+        "lid": { "shape": "Cylinder", "position": [0, 1.1, 0], "size": [2.2, 0.25, 2.2], "color": "#33373D" },
+        "leg-1": { "shape": "Cube", "position": [-0.6, -1.55, -0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-2": { "shape": "Cube", "position": [0.6, -1.55, -0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-3": { "shape": "Cube", "position": [-0.6, -1.55, 0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" },
+        "leg-4": { "shape": "Cube", "position": [0.6, -1.55, 0.6], "size": [0.1, 1.15, 0.1], "color": "#33373D" }
+      }
+    },
+    "vent-blue": { "template": "static", "position": [0.2, -8.5, 51], "size": [1.4, 1, 1], "color": "#8C949E" },
+    "vent-green": { "template": "static", "position": [39.5, 12.5, 25], "size": [2.2, 1, 1], "color": "#8C949E" },
+    "vent-purple": { "template": "static", "position": [-33.6, -3.5, -34.2], "size": [2, 1, 1], "color": "#8C949E" },
+    "chimney": { "template": "static", "position": [-24.2, -2.2, -34.4], "size": [0.9, 3.6, 0.9], "color": "#A0523D" },
+    "billboard": { "template": "static", "position": [5, -4.6, 52.6], "size": [9, 4.4, 0.2], "color": "#2F78D0" },
+    "billboard-words": {
+      "template": "sign",
+      "position": [5, -4.6, 52.45],
+      "rotation": [0, 180, 0],
+      "size": [8.6, 4, 0.02],
+      "solid": false,
+      "color": "#24579A",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "SKY COURIER", "size": 1, "width": 8.52, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "billboard-leg-1": { "template": "static", "position": [1.6, -7.9, 52.6], "size": [0.2, 2.4, 0.2], "color": "#33373D" },
+    "billboard-leg-2": { "template": "static", "position": [8.4, -7.9, 52.6], "size": [0.2, 2.4, 0.2], "color": "#33373D" },
+    "street": { "template": "static", "position": [0, -42.1, 0], "size": [600, 0.2, 600], "color": "#6F757B" },
+    "city-1": { "template": "static", "position": [-84.705, -15.934, -85.397], "size": [11.29, 52.132, 13.144], "color": "#8E979F", "material": "facade" },
+    "city-2": { "template": "static", "position": [-84.537, -18.374, -64.768], "size": [11.15, 47.253, 12.735], "color": "#B59A86", "material": "facade" },
+    "city-3": { "template": "static", "position": [-85.721, -19.783, -43.637], "size": [14.307, 44.434, 11.495], "color": "#9AA5A0", "material": "facade" },
+    "city-4": { "template": "static", "position": [-85.107, -10.889, -20.49], "size": [13.308, 62.222, 12.587], "color": "#A39A92", "material": "facade" },
+    "city-5": { "template": "static", "position": [-82.095, -12.406, -1.814], "size": [12.158, 59.188, 11.577], "color": "#87919C", "material": "facade" },
+    "city-6": { "template": "static", "position": [-85.529, -13.126, 20.234], "size": [11.723, 57.748, 13.326], "color": "#A8927C", "material": "facade" },
+    "city-7": { "template": "static", "position": [-83.444, -17.688, 41.49], "size": [11.251, 48.623, 11.238], "color": "#8E979F", "material": "facade" },
+    "city-8": { "template": "static", "position": [-85.176, -19.731, 63.722], "size": [12.257, 44.538, 13.342], "color": "#B59A86", "material": "facade" },
+    "city-9": { "template": "static", "position": [-84.187, -13.496, 83.199], "size": [13.796, 57.009, 11.976], "color": "#9AA5A0", "material": "facade" },
+    "city-10": { "template": "static", "position": [-62.702, -12.123, -83.899], "size": [13.918, 59.755, 12.152], "color": "#A39A92", "material": "facade" },
+    "city-11": { "template": "static", "position": [-61.079, -31.491, -64.528], "size": [14.029, 21.017, 11.608], "color": "#87919C", "material": "facade" },
+    "city-12": { "template": "static", "position": [-63.044, -29.991, -43.843], "size": [14.058, 24.019, 13.292], "color": "#A8927C", "material": "facade" },
+    "city-13": { "template": "static", "position": [-61.498, -29.828, -21.745], "size": [13.377, 24.344, 13.32], "color": "#8E979F", "material": "facade" },
+    "city-14": { "template": "static", "position": [-63.175, -28.332, 1.36], "size": [12.896, 27.336, 13.657], "color": "#B59A86", "material": "facade" },
+    "city-15": { "template": "static", "position": [-64.757, -30.117, 21.806], "size": [14.972, 23.766, 14.288], "color": "#9AA5A0", "material": "facade" },
+    "city-16": { "template": "static", "position": [-63.862, -29.988, 41.543], "size": [11.09, 24.024, 12.847], "color": "#A39A92", "material": "facade" },
+    "city-17": { "template": "static", "position": [-64.328, -33.646, 61.468], "size": [14.073, 16.707, 11.517], "color": "#87919C", "material": "facade" },
+    "city-18": { "template": "static", "position": [-64.01, -12.186, 83.564], "size": [11.322, 59.628, 12.797], "color": "#A8927C", "material": "facade" },
+    "city-19": { "template": "static", "position": [-41.802, -13.072, -82.466], "size": [14.456, 57.856, 12.114], "color": "#8E979F", "material": "facade" },
+    "city-20": { "template": "static", "position": [-42.339, -28.695, -63.565], "size": [14.831, 26.61, 11.604], "color": "#B59A86", "material": "facade" },
+    "city-21": { "template": "static", "position": [-41.644, -33.975, -0.949], "size": [12.676, 16.049, 12.477], "color": "#9AA5A0", "material": "facade" },
+    "city-22": { "template": "static", "position": [-41.53, -33.676, 63.705], "size": [14.598, 16.648, 14.12], "color": "#A39A92", "material": "facade" },
+    "city-23": { "template": "static", "position": [-40.502, -20.33, 85.191], "size": [12.596, 43.341, 11.414], "color": "#87919C", "material": "facade" },
+    "city-24": { "template": "static", "position": [-20.463, -25.855, -85.751], "size": [11.835, 32.29, 11.649], "color": "#A8927C", "material": "facade" },
+    "city-25": { "template": "static", "position": [-21.64, -33.999, -64.79], "size": [11.605, 16.003, 11.406], "color": "#8E979F", "material": "facade" },
+    "city-26": { "template": "static", "position": [-22.406, -31.916, -0.991], "size": [12.457, 20.169, 11.491], "color": "#B59A86", "material": "facade" },
+    "city-27": { "template": "static", "position": [-22.656, -31.944, 61.409], "size": [12.059, 20.112, 14.315], "color": "#9AA5A0", "material": "facade" },
+    "city-28": { "template": "static", "position": [-22.354, -10.833, 82.092], "size": [13.113, 62.334, 11.586], "color": "#A39A92", "material": "facade" },
+    "city-29": { "template": "static", "position": [0.173, -18.022, -85.892], "size": [14.914, 47.956, 14.453], "color": "#87919C", "material": "facade" },
+    "city-30": { "template": "static", "position": [0.785, -31.8, -63.956], "size": [11.668, 20.4, 14.088], "color": "#A8927C", "material": "facade" },
+    "city-31": { "template": "static", "position": [0.13, -32.022, -40.884], "size": [11.892, 19.956, 14.246], "color": "#8E979F", "material": "facade" },
+    "city-32": { "template": "static", "position": [1.94, -29.164, -19.589], "size": [14.273, 25.673, 13.959], "color": "#B59A86", "material": "facade" },
+    "city-33": { "template": "static", "position": [-0.578, -33.832, 19.116], "size": [12.118, 16.335, 12.037], "color": "#9AA5A0", "material": "facade" },
+    "city-34": { "template": "static", "position": [1.952, -20.801, 85.82], "size": [11.882, 42.398, 11.907], "color": "#A39A92", "material": "facade" },
+    "city-35": { "template": "static", "position": [19.787, -16.391, -85.183], "size": [14.601, 51.218, 14.362], "color": "#87919C", "material": "facade" },
+    "city-36": { "template": "static", "position": [20.918, -29.202, -62.388], "size": [11.339, 25.596, 13.642], "color": "#A8927C", "material": "facade" },
+    "city-37": { "template": "static", "position": [19.714, -32.005, 1.157], "size": [14.203, 19.99, 14.887], "color": "#8E979F", "material": "facade" },
+    "city-38": { "template": "static", "position": [20.583, -28.319, 20.606], "size": [13.899, 27.362, 11.68], "color": "#B59A86", "material": "facade" },
+    "city-39": { "template": "static", "position": [19.585, -10.335, 85.306], "size": [13.629, 63.33, 12.402], "color": "#9AA5A0", "material": "facade" },
+    "city-40": { "template": "static", "position": [42.195, -26.758, -85.476], "size": [14.884, 30.484, 13.599], "color": "#A39A92", "material": "facade" },
+    "city-41": { "template": "static", "position": [42.106, -31.397, -61.266], "size": [14.487, 21.206, 14.305], "color": "#87919C", "material": "facade" },
+    "city-42": { "template": "static", "position": [42.346, -31.486, -0.963], "size": [11.524, 21.028, 14.64], "color": "#A8927C", "material": "facade" },
+    "city-43": { "template": "static", "position": [42.333, -31.476, 43.617], "size": [14.671, 21.048, 13.007], "color": "#8E979F", "material": "facade" },
+    "city-44": { "template": "static", "position": [42.127, -33.888, 63.094], "size": [12.76, 16.224, 11.732], "color": "#B59A86", "material": "facade" },
+    "city-45": { "template": "static", "position": [40.016, -24.07, 85.197], "size": [12.894, 35.86, 13.901], "color": "#9AA5A0", "material": "facade" },
+    "city-46": { "template": "static", "position": [63.226, -18.188, -84.696], "size": [13.222, 47.624, 14.137], "color": "#A39A92", "material": "facade" },
+    "city-47": { "template": "static", "position": [61.424, -32.509, -62.759], "size": [12.108, 18.982, 14.089], "color": "#87919C", "material": "facade" },
+    "city-48": { "template": "static", "position": [63.031, -29.44, -41.753], "size": [14.65, 25.12, 12.773], "color": "#A8927C", "material": "facade" },
+    "city-49": { "template": "static", "position": [63.45, -30.927, -20.978], "size": [13.771, 22.146, 12.809], "color": "#8E979F", "material": "facade" },
+    "city-50": { "template": "static", "position": [63.133, -28.351, -0.088], "size": [13.797, 27.298, 14.506], "color": "#B59A86", "material": "facade" },
+    "city-51": { "template": "static", "position": [64.769, -30.643, 20.038], "size": [14.773, 22.714, 14.36], "color": "#9AA5A0", "material": "facade" },
+    "city-52": { "template": "static", "position": [61.549, -31.347, 40.486], "size": [11.29, 21.305, 11.963], "color": "#A39A92", "material": "facade" },
+    "city-53": { "template": "static", "position": [61.292, -29.296, 63.678], "size": [14.588, 25.407, 11.618], "color": "#87919C", "material": "facade" },
+    "city-54": { "template": "static", "position": [63.864, -24.569, 84.641], "size": [14.531, 34.861, 14.87], "color": "#A8927C", "material": "facade" },
+    "city-55": { "template": "static", "position": [82.878, -20.23, -82.19], "size": [12.949, 43.541, 14.959], "color": "#8E979F", "material": "facade" },
+    "city-56": { "template": "static", "position": [85.33, -19.664, -64.354], "size": [13.062, 44.672, 12.356], "color": "#B59A86", "material": "facade" },
+    "city-57": { "template": "static", "position": [82.783, -14.723, -42.726], "size": [11.078, 54.553, 13.216], "color": "#9AA5A0", "material": "facade" },
+    "city-58": { "template": "static", "position": [83.762, -21.365, -22.928], "size": [13.496, 41.271, 13.049], "color": "#A39A92", "material": "facade" },
+    "city-59": { "template": "static", "position": [82.257, -13.598, 1.94], "size": [14.887, 56.804, 11.419], "color": "#87919C", "material": "facade" },
+    "city-60": { "template": "static", "position": [83.062, -13.757, 19.158], "size": [12.082, 56.486, 11.518], "color": "#A8927C", "material": "facade" },
+    "city-61": { "template": "static", "position": [83.689, -13.077, 43.646], "size": [12.034, 57.845, 11.597], "color": "#8E979F", "material": "facade" },
+    "city-62": { "template": "static", "position": [85.677, -15.093, 63.282], "size": [11.358, 53.814, 11.23], "color": "#B59A86", "material": "facade" },
+    "city-63": { "template": "static", "position": [84.753, -25.769, 83.701], "size": [14.753, 32.462, 13.538], "color": "#9AA5A0", "material": "facade" },
+    "tower-1": { "template": "static", "position": [-15.5, -10.5, 19], "size": [7, 63, 7], "color": "#9AA5A0", "material": "facade" },
+    "tower-2": { "template": "static", "position": [23, -9, 1.5], "size": [7, 66, 7], "color": "#A8927C", "material": "facade" },
+    "tower-3": { "template": "static", "position": [-19, -14.5, -8.5], "size": [7, 55, 7], "color": "#A39A92", "material": "facade" },
+    "jobs": {
+      "name": "Jobs",
+      "position": [0, 4, 0],
+      "behaviours": {
+        "resource": { "settings": { "kind": "job", "amount": 5, "max": 5, "display": "None" } },
+        "consumer": { "settings": { "kind": "job" } },
+        "sound": { "settings": { "frequency": 1320, "duration": 0.9, "volume": 0.8 } },
+        "confetti": { "settings": { "count": 200, "speed": 7, "size": 3 } }
+      }
+    },
+    "clock": {
+      "name": "Clock",
+      "position": [0, 4, 0],
+      "behaviours": {
+        "resource": { "settings": { "kind": "seconds", "amount": 0, "max": 100000, "flowPerSecond": 1, "display": "None" } },
+        "visibility": { "settings": { "visibleAtStart": false } }
+      }
+    },
+    "lost-red": {
+      "template": "area",
+      "name": "Lost and found",
+      "position": [0, -39, 0],
+      "behaviours": { "area": { "settings": { "size": [600, 6, 600], "tags": ["red"], "cooldown": 0.5 } } }
+    },
+    "lost-blue": {
+      "template": "area",
+      "name": "Lost and found",
+      "position": [0, -39, 0],
+      "behaviours": { "area": { "settings": { "size": [600, 6, 600], "tags": ["blue"], "cooldown": 0.5 } } }
+    },
+    "lost-green": {
+      "template": "area",
+      "name": "Lost and found",
+      "position": [0, -39, 0],
+      "behaviours": { "area": { "settings": { "size": [600, 6, 600], "tags": ["green"], "cooldown": 0.5 } } }
+    },
+    "lost-yellow": {
+      "template": "area",
+      "name": "Lost and found",
+      "position": [0, -39, 0],
+      "behaviours": { "area": { "settings": { "size": [600, 6, 600], "tags": ["yellow"], "cooldown": 0.5 } } }
+    },
+    "lost-purple": {
+      "template": "area",
+      "name": "Lost and found",
+      "position": [0, -39, 0],
+      "behaviours": { "area": { "settings": { "size": [600, 6, 600], "tags": ["purple"], "cooldown": 0.5 } } }
+    },
+    "working": {
+      "name": "Shift starts once",
+      "position": [0, 4, 0],
+      "behaviours": { "resource": { "settings": { "kind": "start", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "start" } } }
+    }
+  },
+  "links": {
+    "red-counts": { "from": "box-red:consumer.used", "to": "jobs:consumer.use" },
+    "red-lost": { "from": "lost-red:area.entered", "to": "parcel-red:reset.play" },
+    "new-red": { "from": "new-shift:pressable.pressed", "to": "parcel-red:reset.play" },
+    "new-box-red": { "from": "new-shift:pressable.pressed", "to": "box-red:resource.refill" },
+    "blue-counts": { "from": "box-blue:consumer.used", "to": "jobs:consumer.use" },
+    "blue-lost": { "from": "lost-blue:area.entered", "to": "parcel-blue:reset.play" },
+    "new-blue": { "from": "new-shift:pressable.pressed", "to": "parcel-blue:reset.play" },
+    "new-box-blue": { "from": "new-shift:pressable.pressed", "to": "box-blue:resource.refill" },
+    "green-counts": { "from": "box-green:consumer.used", "to": "jobs:consumer.use" },
+    "green-lost": { "from": "lost-green:area.entered", "to": "parcel-green:reset.play" },
+    "new-green": { "from": "new-shift:pressable.pressed", "to": "parcel-green:reset.play" },
+    "new-box-green": { "from": "new-shift:pressable.pressed", "to": "box-green:resource.refill" },
+    "yellow-counts": { "from": "box-yellow:consumer.used", "to": "jobs:consumer.use" },
+    "yellow-lost": { "from": "lost-yellow:area.entered", "to": "parcel-yellow:reset.play" },
+    "new-yellow": { "from": "new-shift:pressable.pressed", "to": "parcel-yellow:reset.play" },
+    "new-box-yellow": { "from": "new-shift:pressable.pressed", "to": "box-yellow:resource.refill" },
+    "purple-counts": { "from": "box-purple:consumer.used", "to": "jobs:consumer.use" },
+    "purple-lost": { "from": "lost-purple:area.entered", "to": "parcel-purple:reset.play" },
+    "new-purple": { "from": "new-shift:pressable.pressed", "to": "parcel-purple:reset.play" },
+    "new-box-purple": { "from": "new-shift:pressable.pressed", "to": "box-purple:resource.refill" },
+    "first-sit": { "from": "platform/seat:seat.entered", "to": "working:consumer.use" },
+    "clock-runs": { "from": "working:consumer.used", "to": "clock:visibility.show" },
+    "done-clock": { "from": "jobs:resource.emptied", "to": "clock:visibility.hide" },
+    "done-result": { "from": "jobs:resource.emptied", "to": "result:visibility.show" },
+    "done-welcome": { "from": "jobs:resource.emptied", "to": "welcome:visibility.hide" },
+    "done-board": { "from": "jobs:resource.emptied", "to": "platform/done:visibility.show" },
+    "done-bell": { "from": "jobs:resource.emptied", "to": "jobs:sound.play" },
+    "done-party": { "from": "jobs:resource.emptied", "to": "jobs:confetti.play" },
+    "new-clock": { "from": "new-shift:pressable.pressed", "to": "clock:visibility.hide" },
+    "new-time": { "from": "new-shift:pressable.pressed", "to": "clock:resource.empty" },
+    "new-result": { "from": "new-shift:pressable.pressed", "to": "result:visibility.hide" },
+    "new-welcome": { "from": "new-shift:pressable.pressed", "to": "welcome:visibility.show" },
+    "new-board": { "from": "new-shift:pressable.pressed", "to": "platform/done:visibility.hide" },
+    "new-jobs": { "from": "new-shift:pressable.pressed", "to": "jobs:resource.refill" },
+    "new-start": { "from": "new-shift:pressable.pressed", "to": "working:resource.refill" },
+    "new-platform": { "from": "new-shift:pressable.pressed", "to": "platform:reset.play" },
+    "call-back": { "from": "call:pressable.pressed", "to": "platform:reset.play" },
+    "show-left": { "from": "jobs:resource.amount", "to": "platform/board/words:text.number" },
+    "show-time": { "from": "clock:resource.amount", "to": "platform/board/time:text.number" },
+    "show-result": { "from": "clock:resource.amount", "to": "result/words:text.number" }
+  }
+}

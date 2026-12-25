@@ -55,6 +55,15 @@
       }
     },
     {
+      "file": "sky-courier",
+      "manifest": {
+        "id": "builtin-sky-courier",
+        "name": "Sky Courier",
+        "author": "VrBaseline",
+        "description": "Fly a hover platform over the roofs and throw every parcel into the box of its colour."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
