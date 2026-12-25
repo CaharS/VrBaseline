@@ -1,0 +1,1680 @@
+{
+  "format": 1,
+  "name": "Submarine",
+  "settings": { "player": { "teleport": false, "smoothMove": true, "turn": "Snap", "hipSockets": false, "moveSpeed": 1.2 } },
+  "spawn": { "position": [0, 0.12, -0.75], "facing": 0, "resetHeight": -70 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#0C4A66",
+    "ambientColor": "#7FA6B2",
+    "sunColor": "#E6FAFF",
+    "sunIntensity": 0.75,
+    "sunRotation": [78, 20, 0],
+    "fog": true,
+    "fogStart": 4,
+    "fogEnd": 62
+  },
+  "templates": {
+    "treasure": {
+      "name": "Treasure",
+      "description": "Bring the submarine to it when its light is on.",
+      "behaviours": {
+        "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "turn" } },
+        "sound": { "settings": { "frequency": 1180, "duration": 0.8, "volume": 1 } },
+        "confetti": { "settings": { "count": 90, "speed": 3, "size": 4 } }
+      },
+      "children": {
+        "chest": {
+          "behaviours": { "visibility": {} },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.45, 0], "size": [1.5, 0.9, 1], "color": "#7A4B28", "solid": false },
+            "lid": { "shape": "Cube", "position": [0, 1.05, 0.42], "rotation": [-50, 0, 0], "size": [1.5, 0.14, 1], "color": "#8C5A32", "solid": false },
+            "band-1": { "shape": "Cube", "position": [-0.5, 0.46, 0], "size": [0.12, 0.92, 1.04], "color": "#F2C14E", "solid": false },
+            "band-2": { "shape": "Cube", "position": [0.5, 0.46, 0], "size": [0.12, 0.92, 1.04], "color": "#F2C14E", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.86, 0], "size": [1.3, 0.6, 0.8], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "beacon": {
+          "behaviours": {
+            "visibility": { "settings": { "visibleAtStart": false } },
+            "resource": { "settings": { "kind": "time", "amount": 0, "max": 1, "display": "None", "flowPerSecond": 0.5 } },
+            "sound": { "settings": { "frequency": 1320, "duration": 0.35, "volume": 1 } }
+          },
+          "children": {
+            "beam": { "shape": "Cylinder", "position": [0, 17, 0], "size": [1.3, 32, 1.3], "color": "#4BE08A66", "solid": false },
+            "ring": { "shape": "Cylinder", "position": [0, 0.06, 0], "size": [4.2, 0.05, 4.2], "color": "#4BE08A88", "solid": false }
+          },
+          "links": { "again": { "from": ":resource.filled", "to": ":resource.empty" }, "ping": { "from": ":resource.filled", "to": ":sound.play" } }
+        },
+        "in": { "template": "area", "position": [0, 1.6, 0], "behaviours": { "area": { "settings": { "size": [6, 6, 6], "tags": ["sub"], "cooldown": 0.3 } } } }
+      },
+      "links": {
+        "near": { "from": "in:area.entered", "to": ":consumer.use" },
+        "ding": { "from": ":consumer.used", "to": ":sound.play" },
+        "glitter": { "from": ":consumer.used", "to": ":confetti.play" },
+        "took": { "from": ":consumer.used", "to": "chest:visibility.hide" },
+        "dark": { "from": ":consumer.used", "to": "beacon:visibility.hide" }
+      }
+    },
+    "air-vent": {
+      "name": "Air vent",
+      "description": "Fills the air of the submarine.",
+      "behaviours": { "sound": { "settings": { "frequency": 500, "duration": 0.9, "volume": 1, "noise": 0.8 } } },
+      "children": {
+        "rock": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [3, 1.2, 2.6], "color": "#46555F", "solid": false },
+        "mouth": { "shape": "Cylinder", "position": [0, 0.68, 0], "size": [1, 0.1, 1], "color": "#1A2228", "solid": false },
+        "glow": { "shape": "Cylinder", "position": [0, 7, 0], "size": [2.6, 13, 2.6], "color": "#BDEBFF30", "solid": false },
+        "rise": {
+          "position": [0, 1, 0],
+          "behaviours": { "mover": { "settings": { "axis": [0, -1, 0], "endless": true, "speed": 75, "atStart": 1 } } },
+          "children": {
+            "bubble-0": { "shape": "Sphere", "position": [0.55, 0, 0], "size": [0.34, 0.34, 0.34], "color": "#D8F6FF99", "solid": false },
+            "bubble-1": { "shape": "Sphere", "position": [0.225, 0.95, 0.502], "size": [0.39, 0.39, 0.39], "color": "#D8F6FF99", "solid": false },
+            "bubble-2": { "shape": "Sphere", "position": [-0.366, 1.9, 0.41], "size": [0.44, 0.44, 0.44], "color": "#D8F6FF99", "solid": false },
+            "bubble-3": { "shape": "Sphere", "position": [-0.524, 2.85, -0.167], "size": [0.34, 0.34, 0.34], "color": "#D8F6FF99", "solid": false },
+            "bubble-4": { "shape": "Sphere", "position": [-0.062, 3.8, -0.547], "size": [0.39, 0.39, 0.39], "color": "#D8F6FF99", "solid": false },
+            "bubble-5": { "shape": "Sphere", "position": [0.474, 4.75, -0.28], "size": [0.44, 0.44, 0.44], "color": "#D8F6FF99", "solid": false },
+            "bubble-6": { "shape": "Sphere", "position": [0.449, 5.7, 0.318], "size": [0.34, 0.34, 0.34], "color": "#D8F6FF99", "solid": false },
+            "bubble-7": { "shape": "Sphere", "position": [-0.107, 6.65, 0.539], "size": [0.39, 0.39, 0.39], "color": "#D8F6FF99", "solid": false },
+            "bubble-8": { "shape": "Sphere", "position": [-0.536, 7.6, 0.123], "size": [0.44, 0.44, 0.44], "color": "#D8F6FF99", "solid": false },
+            "bubble-9": { "shape": "Sphere", "position": [-0.331, 8.55, -0.439], "size": [0.34, 0.34, 0.34], "color": "#D8F6FF99", "solid": false },
+            "bubble-10": { "shape": "Sphere", "position": [0.266, 9.5, -0.481], "size": [0.39, 0.39, 0.39], "color": "#D8F6FF99", "solid": false },
+            "bubble-11": { "shape": "Sphere", "position": [0.548, 10.45, 0.046], "size": [0.44, 0.44, 0.44], "color": "#D8F6FF99", "solid": false }
+          }
+        },
+        "in": { "template": "area", "position": [0, 6, 0], "behaviours": { "area": { "settings": { "size": [5, 12, 5], "tags": ["sub"], "cooldown": 2 } } } }
+      },
+      "links": { "hiss": { "from": "in:area.entered", "to": ":sound.play" } }
+    },
+    "buoy": {
+      "name": "Buoy",
+      "children": {
+        "rope": { "shape": "Cylinder", "position": [0, 1.1, 0], "size": [0.05, 2.2, 0.05], "color": "#2B3138", "solid": false },
+        "lamp": { "template": "lamp", "position": [0, 2.35, 0], "size": [0.45, 0.45, 0.45], "behaviours": { "light": { "settings": { "color": "#4BE08A", "brightness": 0 } } } }
+      }
+    }
+  },
+  "objects": {
+    "sub": {
+      "template": "vehicle",
+      "name": "Submarine",
+      "description": "Two sticks steer it. Its console is where your real table is.",
+      "position": [0, 0.45, 0],
+      "tags": ["sub"],
+      "behaviours": {
+        "vehicle": { "settings": { "speed": 6, "liftSpeed": 3, "turnSpeed": 45, "easeTime": 1.8, "turnTime": 0.8, "brakeTime": 1 } },
+        "motor": { "settings": { "frequency": 62, "rise": 0.7, "volume": 0.28 } },
+        "reset": {},
+        "clang": { "type": "sound", "settings": { "frequency": 110, "duration": 0.5, "volume": 0.8, "noise": 0.25 } },
+        "sound": { "settings": { "frequency": 1180, "duration": 0.5, "volume": 0.5 } }
+      },
+      "children": {
+        "floor": { "shape": "Cube", "position": [0, 0.06, -0.1], "size": [1.9, 0.12, 2.9], "color": "#56616B" },
+        "ceiling": { "shape": "Cube", "position": [0, 2.24, -0.45], "size": [1.9, 0.1, 2.2], "color": "#D9A32A" },
+        "back": { "shape": "Cube", "position": [0, 1.15, -1.5], "size": [1.9, 2.2, 0.1], "color": "#C7CED3" },
+        "side-left": { "shape": "Cube", "position": [-0.92, 0.48, -0.1], "size": [0.07, 0.75, 2.9], "color": "#C7CED3" },
+        "side-right": { "shape": "Cube", "position": [0.92, 0.48, -0.1], "size": [0.07, 0.75, 2.9], "color": "#C7CED3" },
+        "panel-left": { "shape": "Cube", "position": [-0.92, 1.52, -1], "size": [0.07, 1.4, 1.1], "color": "#C7CED3" },
+        "panel-right": { "shape": "Cube", "position": [0.92, 1.52, -1], "size": [0.07, 1.4, 1.1], "color": "#C7CED3" },
+        "front": { "shape": "Cube", "position": [0, 0.42, 1.32], "size": [1.9, 0.66, 0.07], "color": "#C7CED3" },
+        "post-1": { "shape": "Cube", "position": [-0.92, 1.5, 1.32], "size": [0.07, 1.5, 0.07], "color": "#F0B429" },
+        "post-2": { "shape": "Cube", "position": [0.92, 1.5, 1.32], "size": [0.07, 1.5, 0.07], "color": "#F0B429" },
+        "beam-front": { "shape": "Cube", "position": [0, 2.21, 1.32], "size": [1.9, 0.07, 0.07], "color": "#F0B429" },
+        "beam-left": { "shape": "Cube", "position": [-0.92, 2.2, 0.45], "size": [0.07, 0.08, 1.8], "color": "#F0B429" },
+        "beam-right": { "shape": "Cube", "position": [0.92, 2.2, 0.45], "size": [0.07, 0.08, 1.8], "color": "#F0B429" },
+        "rail-front": { "shape": "Cube", "position": [0, 0.77, 1.32], "size": [1.9, 0.05, 0.1], "color": "#F0B429" },
+        "rail-left": { "shape": "Cube", "position": [-0.92, 0.87, 0.45], "size": [0.1, 0.05, 1.8], "color": "#F0B429" },
+        "rail-right": { "shape": "Cube", "position": [0.92, 0.87, 0.45], "size": [0.1, 0.05, 1.8], "color": "#F0B429" },
+        "seat": {
+          "template": "seat",
+          "position": [0, 0.12, 0],
+          "behaviours": { "seat": { "settings": { "enterRadius": 1.7, "eyeHeight": 1.2, "slideLimit": [0.4, 0.2, 0.5], "exitOffset": [0, 0, -0.8] } } }
+        },
+        "console": { "shape": "Cube", "position": [0, 0.765, 0.56], "size": [1.34, 0.03, 0.42], "color": "#4A5059", "behaviours": { "real-table": {} } },
+        "console-edge": { "shape": "Cube", "position": [0, 0.765, 0.35], "size": [1.34, 0.034, 0.015], "color": "#2B3138" },
+        "console-left": { "shape": "Cube", "position": [-0.62, 0.435, 0.56], "size": [0.06, 0.63, 0.3], "color": "#2B3138" },
+        "console-right": { "shape": "Cube", "position": [0.62, 0.435, 0.56], "size": [0.06, 0.63, 0.3], "color": "#2B3138" },
+        "pad-left": { "shape": "Cube", "position": [-0.42, 0.79, 0.52], "size": [0.17, 0.02, 0.24], "color": "#2B3138" },
+        "pad-right": { "shape": "Cube", "position": [0.42, 0.79, 0.52], "size": [0.17, 0.02, 0.24], "color": "#2B3138" },
+        "left-stick": { "template": "joystick", "position": [-0.42, 0.8, 0.52] },
+        "right-stick": { "template": "joystick", "position": [0.42, 0.8, 0.52] },
+        "lights-switch": { "template": "switch", "position": [-0.22, 0.81, 0.51], "children": { "cap": { "color": "#F2C14E" } } },
+        "left-label": {
+          "template": "sign",
+          "position": [-0.38, 0.83, 0.685],
+          "rotation": [-50, 180, 0],
+          "size": [0.26, 0.085, 0.008],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0, 0.006],
+              "behaviours": { "text": { "settings": { "text": "Push, pull: ahead, back\nLeft, right: turn", "size": 0.021, "width": 0.25 } } }
+            }
+          }
+        },
+        "right-label": {
+          "template": "sign",
+          "position": [0.38, 0.83, 0.685],
+          "rotation": [-50, 180, 0],
+          "size": [0.26, 0.085, 0.008],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0, 0.006],
+              "behaviours": { "text": { "settings": { "text": "Push: down   Pull: up\nLeft, right: sideways", "size": 0.021, "width": 0.25 } } }
+            }
+          }
+        },
+        "lights-label": {
+          "template": "sign",
+          "position": [-0.16, 0.822, 0.685],
+          "rotation": [-50, 180, 0],
+          "size": [0.1, 0.05, 0.008],
+          "solid": false,
+          "children": { "words": { "position": [0, 0, 0.006], "behaviours": { "text": { "settings": { "text": "Lights", "size": 0.024, "width": 0.09 } } } } }
+        },
+        "dash": { "shape": "Cube", "position": [0, 0.86, 0.93], "size": [1.3, 0.2, 0.05], "color": "#2B3138", "solid": false },
+        "air": {
+          "template": "sign",
+          "position": [-0.42, 0.91, 0.9],
+          "rotation": [-28, 180, 0],
+          "size": [0.36, 0.13, 0.008],
+          "solid": false,
+          "children": {
+            "words": { "position": [0, 0, 0.006], "behaviours": { "text": { "settings": { "text": "Air #%", "size": 0.066, "width": 0.35, "color": "#8FE3FF", "bold": true } } } }
+          },
+          "color": "#10151A"
+        },
+        "found": {
+          "template": "sign",
+          "position": [0, 0.91, 0.9],
+          "rotation": [-28, 180, 0],
+          "size": [0.36, 0.13, 0.008],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0, 0.006],
+              "behaviours": { "text": { "settings": { "text": "#/5 chests", "size": 0.058, "width": 0.35, "color": "#F2C14E", "bold": true } } }
+            }
+          },
+          "color": "#10151A"
+        },
+        "hull": {
+          "template": "sign",
+          "position": [0.42, 0.91, 0.9],
+          "rotation": [-28, 180, 0],
+          "size": [0.36, 0.13, 0.008],
+          "solid": false,
+          "children": {
+            "words": { "position": [0, 0, 0.006], "behaviours": { "text": { "settings": { "text": "Hull #%", "size": 0.066, "width": 0.35, "color": "#9BE8A8", "bold": true } } } }
+          },
+          "color": "#10151A"
+        },
+        "shelf": { "shape": "Cube", "position": [0.72, 0.95, -0.95], "size": [0.36, 0.03, 1], "color": "#7A4B28", "solid": false },
+        "loot-1": {
+          "position": [0.74, 0.965, -1.17],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.17, 0.1, 0.13], "color": "#7A4B28", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [0.15, 0.08, 0.11], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "loot-2": {
+          "position": [0.74, 0.965, -0.96],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.17, 0.1, 0.13], "color": "#7A4B28", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [0.15, 0.08, 0.11], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "loot-3": {
+          "position": [0.74, 0.965, -0.75],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.17, 0.1, 0.13], "color": "#7A4B28", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [0.15, 0.08, 0.11], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "loot-4": {
+          "position": [0.74, 0.965, -0.54],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.17, 0.1, 0.13], "color": "#7A4B28", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [0.15, 0.08, 0.11], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "loot-5": {
+          "position": [0.74, 0.965, -0.33],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": {
+            "box": { "shape": "Cube", "position": [0, 0.05, 0], "size": [0.17, 0.1, 0.13], "color": "#7A4B28", "solid": false },
+            "gold": { "shape": "Sphere", "position": [0, 0.1, 0], "size": [0.15, 0.08, 0.11], "color": "#FFD24A", "solid": false }
+          }
+        },
+        "welcome": {
+          "template": "sign",
+          "position": [0, 1.6, 1.24],
+          "rotation": [0, 180, 0],
+          "size": [1.5, 0.95, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0.32, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Submarine", "size": 0.13, "width": 1.42, "color": "#F2C14E", "bold": true } } }
+            },
+            "text": {
+              "position": [0, -0.08, 0.012],
+              "behaviours": {
+                "text": {
+                  "settings": {
+                    "text": "Five gold chests went down with the Marigold.\n\nFollow the green lamps. Touch the chest under the green beam. The next beam lights up when you have it.\n\nWatch your air. White bubbles fill it again.\nSit down with the trigger.",
+                    "size": 0.052,
+                    "width": 1.42
+                  }
+                }
+              }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } }
+        },
+        "rescued": {
+          "template": "sign",
+          "position": [0, 1.75, 1.24],
+          "rotation": [0, 180, 0],
+          "size": [1.2, 0.5, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0.1, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Towed home", "size": 0.13, "width": 1.12, "color": "#D8483A", "bold": true } } }
+            },
+            "text": {
+              "position": [0, -0.12, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Air and hull are full again. You keep your chests.", "size": 0.055, "width": 1.12 } } }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        },
+        "home-sign": {
+          "template": "sign",
+          "position": [0, 1.8, 1.24],
+          "rotation": [0, 180, 0],
+          "size": [1.2, 0.42, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0.08, 0.012],
+              "behaviours": { "text": { "settings": { "text": "All five!", "size": 0.13, "width": 1.12, "color": "#4BE08A", "bold": true } } }
+            },
+            "text": {
+              "position": [0, -0.1, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Now back to the station. Follow the lamps.", "size": 0.055, "width": 1.12 } } }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        },
+        "result": {
+          "template": "sign",
+          "position": [0, 1.62, 1.24],
+          "rotation": [0, 180, 0],
+          "size": [1.2, 0.68, 0.02],
+          "solid": false,
+          "children": {
+            "title": {
+              "position": [0, 0.2, 0.012],
+              "behaviours": { "text": { "settings": { "text": "All home!", "size": 0.14, "width": 1.12, "color": "#4BE08A", "bold": true } } }
+            },
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "# seconds", "size": 0.14, "width": 1.12, "color": "#F2C14E", "bold": true } } }
+            },
+            "text": { "position": [0, -0.2, 0.012], "behaviours": { "text": { "settings": { "text": "Press the red button to dive again.", "size": 0.05, "width": 1.12 } } } }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        },
+        "again": {
+          "position": [0.17, 0.81, 0.51],
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+          "children": { "button": { "template": "button", "behaviours": { "pressable": { "settings": { "tags": ["player"] } } } } }
+        },
+        "shell": { "shape": "Sphere", "position": [0, 1.2, -0.75], "size": [3.5, 3.7, 4.6], "color": "#F0B429", "solid": false },
+        "glass": { "shape": "Sphere", "position": [0, 1.3, 0.55], "size": [2.9, 2.7, 3], "color": "#7FD3EA", "solid": false },
+        "tower": { "shape": "Cylinder", "position": [0, 3.1, -1.1], "size": [1.2, 0.8, 1.2], "color": "#F0B429", "solid": false },
+        "tower-top": { "shape": "Cylinder", "position": [0, 3.55, -1.1], "size": [1.3, 0.1, 1.3], "color": "#2B3138", "solid": false },
+        "scope": { "shape": "Cylinder", "position": [0.2, 3.95, -1.1], "size": [0.1, 0.8, 0.1], "color": "#7F8B95", "solid": false },
+        "scope-eye": { "shape": "Cube", "position": [0.2, 4.35, -1.03], "size": [0.14, 0.14, 0.26], "color": "#7F8B95", "solid": false },
+        "fin-1": { "shape": "Cube", "position": [-1.6, 1.2, -2.3], "size": [1.3, 0.12, 0.9], "color": "#D8483A", "solid": false },
+        "fin-2": { "shape": "Cube", "position": [1.6, 1.2, -2.3], "size": [1.3, 0.12, 0.9], "color": "#D8483A", "solid": false },
+        "fin-top": { "shape": "Cube", "position": [0, 2.7, -2.5], "size": [0.12, 1.2, 0.9], "color": "#D8483A", "solid": false },
+        "shaft": { "shape": "Cylinder", "position": [0, 1.2, -3.15], "rotation": [90, 0, 0], "size": [0.24, 0.6, 0.24], "color": "#7F8B95", "solid": false },
+        "blade-1": { "shape": "Cube", "position": [0, 1.2, -3.35], "rotation": [0, 0, 0], "size": [1.7, 0.26, 0.06], "color": "#7F8B95", "solid": false },
+        "blade-2": { "shape": "Cube", "position": [0, 1.2, -3.35], "rotation": [0, 0, 60], "size": [1.7, 0.26, 0.06], "color": "#7F8B95", "solid": false },
+        "blade-3": { "shape": "Cube", "position": [0, 1.2, -3.35], "rotation": [0, 0, 120], "size": [1.7, 0.26, 0.06], "color": "#7F8B95", "solid": false },
+        "skid-1": { "shape": "Cube", "position": [-0.9, -0.32, -0.6], "size": [0.2, 0.2, 3.2], "color": "#2B3138", "solid": false },
+        "skid-2": { "shape": "Cube", "position": [0.9, -0.32, -0.6], "size": [0.2, 0.2, 3.2], "color": "#2B3138", "solid": false },
+        "port-1": { "shape": "Sphere", "position": [-1.62, 1.5, -1], "size": [0.3, 0.6, 0.6], "color": "#BFF3FF", "solid": false },
+        "port-2": { "shape": "Sphere", "position": [1.62, 1.5, -1], "size": [0.3, 0.6, 0.6], "color": "#BFF3FF", "solid": false },
+        "beam-1": {
+          "template": "lamp",
+          "position": [-1.15, 0, 1.5],
+          "rotation": [14, 0, 0],
+          "size": [0.36, 0.36, 0.2],
+          "behaviours": { "light": { "settings": { "color": "#FFF2CC", "brightness": 20, "range": 30, "spotAngle": 70 } } }
+        },
+        "beam-2": {
+          "template": "lamp",
+          "position": [1.15, 0, 1.5],
+          "rotation": [14, 0, 0],
+          "size": [0.36, 0.36, 0.2],
+          "behaviours": { "light": { "settings": { "color": "#FFF2CC", "brightness": 20, "range": 30, "spotAngle": 70 } } }
+        }
+      },
+      "links": {
+        "ahead": { "from": "left-stick:joystick.forward", "to": ":vehicle.throttle" },
+        "turn": { "from": "left-stick:joystick.side", "to": ":vehicle.turn" },
+        "dive": { "from": "right-stick:joystick.forward", "to": ":vehicle.lift", "scale": -1 },
+        "aside": { "from": "right-stick:joystick.side", "to": ":vehicle.strafe", "scale": 0.6 },
+        "driver": { "from": "seat:seat.occupied", "to": ":vehicle.power" },
+        "hum": { "from": "seat:seat.occupied", "to": ":motor.running" },
+        "pitch": { "from": ":vehicle.speed", "to": ":motor.speed" },
+        "read": { "from": "seat:seat.entered", "to": "welcome:visibility.hide" },
+        "light-1": { "from": "lights-switch:pressable.value", "to": "beam-1:light.intensity" },
+        "light-2": { "from": "lights-switch:pressable.value", "to": "beam-2:light.intensity" }
+      }
+    },
+    "cliff": { "template": "static", "position": [0, -12, 1], "size": [20, 23.5, 20], "color": "#53626B" },
+    "cliff-2": { "template": "static", "position": [0, -17, 10], "rotation": [0, 20, 0], "size": [15, 13, 14], "color": "#46555F" },
+    "cliff-3": { "template": "static", "position": [-9, -14, -4], "rotation": [0, -25, 4], "size": [12, 18, 14], "color": "#46555F" },
+    "pad": { "template": "static", "position": [0, -0.1, 0], "size": [6, 0.3, 7], "color": "#6A757E" },
+    "pad-mark": { "template": "static", "position": [0, 0.055, 0], "size": [4.4, 0.02, 5.4], "color": "#F2C14E", "solid": false },
+    "pad-mark-in": { "template": "static", "position": [0, 0.06, 0], "size": [4, 0.02, 5], "color": "#6A757E", "solid": false },
+    "dome-1": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-7, 1, -5],
+      "size": [6.5, 6.5, 6.5],
+      "color": "#E8EEF0",
+      "children": {
+        "window-1": { "shape": "Sphere", "position": [-2.366, 0.7, 1.877], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "window-2": { "shape": "Sphere", "position": [0, 0.7, 3.02], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "window-3": { "shape": "Sphere", "position": [2.366, 0.7, 1.877], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "foot": { "shape": "Cylinder", "position": [0, -1.4, 0], "size": [6.2, 0.7, 6.2], "color": "#7F8B95" }
+      }
+    },
+    "dome-2": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [6.8, 1, -5.6],
+      "size": [6.5, 6.5, 6.5],
+      "color": "#E8EEF0",
+      "children": {
+        "window-1": { "shape": "Sphere", "position": [-2.366, 0.7, 1.877], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "window-2": { "shape": "Sphere", "position": [0, 0.7, 3.02], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "window-3": { "shape": "Sphere", "position": [2.366, 0.7, 1.877], "size": [0.95, 0.95, 0.95], "color": "#FFE08A", "solid": false },
+        "foot": { "shape": "Cylinder", "position": [0, -1.4, 0], "size": [6.2, 0.7, 6.2], "color": "#7F8B95" }
+      }
+    },
+    "tunnel": { "template": "static", "position": [0, 1.1, -5.8], "size": [8, 1.8, 1.8], "color": "#E8EEF0" },
+    "tunnel-stripe": { "template": "static", "position": [0, 1.1, -4.88], "size": [7, 0.3, 0.05], "color": "#FFE08A", "solid": false },
+    "gate-post-1": { "template": "static", "position": [-3.6, 2.4, 3.2], "size": [0.4, 5, 0.4], "color": "#F0B429" },
+    "gate-post-2": { "template": "static", "position": [3.6, 2.4, 3.2], "size": [0.4, 5, 0.4], "color": "#F0B429" },
+    "gate-top": { "template": "static", "position": [0, 5, 3.2], "size": [7.6, 0.5, 0.5], "color": "#F0B429" },
+    "gate-sign": {
+      "template": "sign",
+      "position": [0, 5, 2.92],
+      "rotation": [0, 180, 0],
+      "size": [4.6, 0.46, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "MARIGOLD STATION", "size": 0.34, "width": 4.52, "bold": true } } } } }
+    },
+    "station-post": { "template": "static", "position": [3.6, 2, -2.2], "size": [0.12, 4, 0.12], "color": "#7F8B95" },
+    "floor-west": { "template": "static", "position": [-30, -30, 0], "size": [160, 16, 220], "color": "#8E8A6E" },
+    "floor-east": { "template": "static", "position": [88, -30, 0], "size": [44, 16, 220], "color": "#8E8A6E" },
+    "floor-north": { "template": "static", "position": [58, -30, 83], "size": [16, 16, 54], "color": "#8E8A6E" },
+    "floor-south": { "template": "static", "position": [58, -30, -57], "size": [16, 16, 106], "color": "#8E8A6E" },
+    "trench-floor": { "template": "static", "position": [58, -37, 26], "size": [18, 2, 62], "color": "#6D6A5A" },
+    "edge-1": { "template": "static", "position": [-110, -4, 0], "size": [4, 44, 220], "color": "#53626B" },
+    "edge-2": { "template": "static", "position": [110, -4, 0], "size": [4, 44, 220], "color": "#53626B" },
+    "edge-3": { "template": "static", "position": [0, -4, -110], "size": [220, 44, 4], "color": "#53626B" },
+    "edge-4": { "template": "static", "position": [0, -4, 110], "size": [220, 44, 4], "color": "#53626B" },
+    "surface": { "template": "static", "position": [0, 15, 0], "size": [220, 0.4, 220], "color": "#8FE6F5" },
+    "rock-1": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-32.232, -20.206, -39.525],
+      "rotation": [1.383, 104.175, 13.721],
+      "size": [5.98, 5.98, 5.98],
+      "color": "#53626B"
+    },
+    "rock-2": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-34.491, -20.385, 25.502],
+      "rotation": [12.403, 9.23, 3.939],
+      "size": [5.383, 5.383, 5.383],
+      "color": "#46555F"
+    },
+    "rock-3": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [58.072, -20.335, -25.985],
+      "rotation": [9.759, 134.062, 9.654],
+      "size": [5.549, 5.549, 5.549],
+      "color": "#46555F"
+    },
+    "rock-4": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [37.472, -20.533, 20.893],
+      "rotation": [8.901, 339.195, 9.533],
+      "size": [4.889, 4.889, 4.889],
+      "color": "#53626B"
+    },
+    "rock-5": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [75.419, -19.477, 30.855],
+      "rotation": [-2.136, 103.753, -1.362],
+      "size": [8.412, 8.412, 8.412],
+      "color": "#53626B"
+    },
+    "rock-6": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-21.182, -20.735, 66.889],
+      "rotation": [0.528, 233.279, 5.625],
+      "size": [4.216, 4.216, 4.216],
+      "color": "#53626B"
+    },
+    "rock-7": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [89.565, -20.181, -25.664],
+      "rotation": [-8.856, 156.933, 2.486],
+      "size": [6.064, 6.064, 6.064],
+      "color": "#5D6A66"
+    },
+    "rock-8": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [19.365, -20.649, 80.647],
+      "rotation": [2.302, 310.356, -10.58],
+      "size": [4.505, 4.505, 4.505],
+      "color": "#53626B"
+    },
+    "rock-9": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [-23.452, -20.877, -51.149],
+      "rotation": [12.876, 6.548, -5.908],
+      "size": [5.785, 3.743, 6.176],
+      "color": "#53626B"
+    },
+    "rock-10": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [60.868, -20.513, -10.988],
+      "rotation": [2.767, 57.206, 2.047],
+      "size": [4.957, 4.957, 4.957],
+      "color": "#46555F"
+    },
+    "rock-11": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [-62.832, -20.121, -29.565],
+      "rotation": [-1.699, 74.605, 11.663],
+      "size": [7.919, 6.265, 7.806],
+      "color": "#53626B"
+    },
+    "rock-12": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-60.506, -20.547, -46.709],
+      "rotation": [1.294, 209.759, -5],
+      "size": [4.843, 4.843, 4.843],
+      "color": "#53626B"
+    },
+    "rock-13": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-50.436, -19.639, 24.386],
+      "rotation": [-7.228, 147.824, -12.968],
+      "size": [7.869, 7.869, 7.869],
+      "color": "#46555F"
+    },
+    "rock-14": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-39.966, -20.42, -49.479],
+      "rotation": [-6.673, 117.005, 10.949],
+      "size": [5.267, 5.267, 5.267],
+      "color": "#46555F"
+    },
+    "rock-15": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [20.455, -20.196, 93.586],
+      "rotation": [6.086, 14.581, -3.151],
+      "size": [6.015, 6.015, 6.015],
+      "color": "#46555F"
+    },
+    "rock-16": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [-36.253, -18.604, 76.071],
+      "rotation": [-0.806, 324.251, -5.179],
+      "size": [8.499, 11.321, 7.208],
+      "color": "#46555F"
+    },
+    "rock-17": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [77.648, -20.688, 88.442],
+      "rotation": [-12.753, 323.629, -10.426],
+      "size": [4.372, 4.372, 4.372],
+      "color": "#46555F"
+    },
+    "rock-18": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [36.75, -20.549, -45.928],
+      "rotation": [-2.696, 140.559, 8.344],
+      "size": [4.836, 4.836, 4.836],
+      "color": "#53626B"
+    },
+    "rock-19": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [77.578, -20.787, -53.033],
+      "rotation": [1.417, 316.335, -8.353],
+      "size": [8.382, 4.043, 9.547],
+      "color": "#5D6A66"
+    },
+    "rock-20": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [76.438, -20.682, 10.946],
+      "rotation": [10.212, 218.925, -10.115],
+      "size": [4.395, 4.395, 4.395],
+      "color": "#46555F"
+    },
+    "rock-21": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [-57.25, -20.298, 76.861],
+      "rotation": [-11.616, 195.616, -3.328],
+      "size": [8.525, 5.672, 9.495],
+      "color": "#46555F"
+    },
+    "rock-22": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-7.819, -19.517, 58.807],
+      "rotation": [3.387, 318.723, 0.349],
+      "size": [8.277, 8.277, 8.277],
+      "color": "#46555F"
+    },
+    "rock-23": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [80.515, -19.405, 40.541],
+      "rotation": [-9.313, 314.743, -9.062],
+      "size": [8.649, 8.649, 8.649],
+      "color": "#53626B"
+    },
+    "rock-24": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [-17.751, -20.412, 73.973],
+      "rotation": [-13.844, 112.254, 1.259],
+      "size": [5.293, 5.293, 5.293],
+      "color": "#46555F"
+    },
+    "rock-25": {
+      "template": "static",
+      "shape": "Sphere",
+      "position": [68.232, -20.721, -54.746],
+      "rotation": [-0.923, 328.107, -5.442],
+      "size": [4.265, 4.265, 4.265],
+      "color": "#5D6A66"
+    },
+    "rock-26": {
+      "template": "static",
+      "shape": "Cube",
+      "position": [-56.79, -20.62, -33.409],
+      "rotation": [8.229, 242.988, 10.731],
+      "size": [8.045, 4.599, 6.426],
+      "color": "#53626B"
+    },
+    "weed-1": {
+      "name": "Weed",
+      "position": [-7, -22, 30],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.518, 2.506, -1.24], "size": [0.22, 5.013, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [0.062, 3.84, 0.662], "size": [0.22, 7.681, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [0.783, 1.949, 0.799], "size": [0.22, 3.898, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [-0.888, 3.136, 0.219], "size": [0.22, 6.271, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.419, 2.317, 1.281], "size": [0.22, 4.633, 0.1], "color": "#3F7D4E", "solid": false }
+      }
+    },
+    "weed-2": {
+      "name": "Weed",
+      "position": [7, -22, 38],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": -1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [0.638, 3.401, 0.306], "size": [0.22, 6.801, 0.1], "color": "#58924A", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [-0.513, 3.921, 1.112], "size": [0.22, 7.842, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [0.991, 1.792, -0.683], "size": [0.22, 3.584, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [0.529, 3.129, -0.495], "size": [0.22, 6.258, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.639, 3.188, 0.097], "size": [0.22, 6.377, 0.1], "color": "#58924A", "solid": false }
+      }
+    },
+    "weed-3": {
+      "name": "Weed",
+      "position": [14, -22, 56],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.562, 3.991, -0.23], "size": [0.22, 7.982, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [-0.647, 3.748, 1.033], "size": [0.22, 7.495, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [0.503, 2.501, 0.298], "size": [0.22, 5.001, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [-0.249, 2.502, -0.29], "size": [0.22, 5.003, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [-0.894, 3.544, -1.124], "size": [0.22, 7.087, 0.1], "color": "#58924A", "solid": false }
+      }
+    },
+    "weed-4": {
+      "name": "Weed",
+      "position": [24, -22, 60],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": -1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.722, 3.8, 1.113], "size": [0.22, 7.6, 0.1], "color": "#58924A", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [0.723, 3.01, -0.913], "size": [0.22, 6.019, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [-1.12, 2.281, -0.955], "size": [0.22, 4.561, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [-0.875, 1.728, 0.755], "size": [0.22, 3.457, 0.1], "color": "#58924A", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.314, 2.145, 0.554], "size": [0.22, 4.29, 0.1], "color": "#58924A", "solid": false }
+      }
+    },
+    "weed-5": {
+      "name": "Weed",
+      "position": [-8, -22, 52],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.477, 2.156, -0.983], "size": [0.22, 4.312, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [0.985, 2.811, 0.373], "size": [0.22, 5.622, 0.1], "color": "#58924A", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [1.015, 1.894, 0.525], "size": [0.22, 3.788, 0.1], "color": "#58924A", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [-0.912, 1.742, -0.221], "size": [0.22, 3.484, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.984, 1.579, 0.571], "size": [0.22, 3.159, 0.1], "color": "#58924A", "solid": false }
+      }
+    },
+    "weed-6": {
+      "name": "Weed",
+      "position": [40, -22, 76],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": -1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.741, 2.411, -0.525], "size": [0.22, 4.822, 0.1], "color": "#58924A", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [-1.124, 1.506, -0.863], "size": [0.22, 3.013, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [0.039, 3.701, 0.097], "size": [0.22, 7.403, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [0.94, 1.889, -0.446], "size": [0.22, 3.779, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [-1.139, 2.53, 1.249], "size": [0.22, 5.06, 0.1], "color": "#2F6B45", "solid": false }
+      }
+    },
+    "weed-7": {
+      "name": "Weed",
+      "position": [12, -22, -20],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [0.906, 3.692, 0.841], "size": [0.22, 7.383, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [-0.699, 1.547, -1.278], "size": [0.22, 3.095, 0.1], "color": "#58924A", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [0.084, 3.9, 1.002], "size": [0.22, 7.8, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [1.291, 1.881, 0.537], "size": [0.22, 3.763, 0.1], "color": "#58924A", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [1.137, 1.892, -0.313], "size": [0.22, 3.783, 0.1], "color": "#3F7D4E", "solid": false }
+      }
+    },
+    "weed-8": {
+      "name": "Weed",
+      "position": [-22, -22, 8],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": -1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-0.507, 3.584, 0.382], "size": [0.22, 7.169, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [0.26, 2.968, -1.203], "size": [0.22, 5.936, 0.1], "color": "#58924A", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [-0.749, 1.768, 0.205], "size": [0.22, 3.536, 0.1], "color": "#58924A", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [0.237, 3.048, 0.739], "size": [0.22, 6.096, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.325, 3.779, -0.418], "size": [0.22, 7.559, 0.1], "color": "#3F7D4E", "solid": false }
+      }
+    },
+    "weed-9": {
+      "name": "Weed",
+      "position": [-18, -22, -14],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [0.272, 3.729, 0.07], "size": [0.22, 7.458, 0.1], "color": "#2F6B45", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [1.114, 3.733, -0.839], "size": [0.22, 7.466, 0.1], "color": "#3F7D4E", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [-0.005, 3.708, 0.119], "size": [0.22, 7.416, 0.1], "color": "#58924A", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [0.549, 3.146, -1.199], "size": [0.22, 6.292, 0.1], "color": "#58924A", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [-1.115, 3.247, 0.732], "size": [0.22, 6.494, 0.1], "color": "#3F7D4E", "solid": false }
+      }
+    },
+    "weed-10": {
+      "name": "Weed",
+      "position": [-40, -22, 6],
+      "behaviours": { "mover": { "settings": { "axis": [0, 0, 1], "min": -5, "max": 5, "speed": 4, "easeTime": 1.6, "returns": true, "wait": 0, "atStart": -1 } } },
+      "children": {
+        "leaf-1": { "shape": "Cylinder", "position": [-1.298, 3.242, 0.894], "size": [0.22, 6.484, 0.1], "color": "#58924A", "solid": false },
+        "leaf-2": { "shape": "Cylinder", "position": [-0.587, 1.792, 1.182], "size": [0.22, 3.584, 0.1], "color": "#58924A", "solid": false },
+        "leaf-3": { "shape": "Cylinder", "position": [1.231, 3.946, -1.273], "size": [0.22, 7.893, 0.1], "color": "#58924A", "solid": false },
+        "leaf-4": { "shape": "Cylinder", "position": [-0.923, 3.567, -0.364], "size": [0.22, 7.133, 0.1], "color": "#58924A", "solid": false },
+        "leaf-5": { "shape": "Cylinder", "position": [0.646, 2.773, 0.821], "size": [0.22, 5.547, 0.1], "color": "#2F6B45", "solid": false }
+      }
+    },
+    "wreck-bow": {
+      "template": "static",
+      "shape": "None",
+      "name": "Half a wreck",
+      "position": [49.5, -22.4, 64],
+      "rotation": [-5, 100, 7],
+      "children": {
+        "keel": { "shape": "Cube", "position": [0, 0.5, 0], "size": [3.4, 1, 11], "color": "#4F3726" },
+        "left": { "shape": "Cube", "position": [-2.6, 2.7, 0], "rotation": [0, 0, 18], "size": [0.4, 4.6, 11], "color": "#6A4A34" },
+        "right": { "shape": "Cube", "position": [2.6, 2.7, 0], "rotation": [0, 0, -18], "size": [0.4, 4.6, 11], "color": "#6A4A34" },
+        "deck": { "shape": "Cube", "position": [0, 3.6, 1.6], "size": [6, 0.25, 7.8], "color": "#8A6A48" },
+        "end": { "shape": "Cube", "position": [0, 2.8, 5.5], "size": [6.2, 4.8, 0.5], "color": "#6A4A34" },
+        "mast": { "shape": "Cylinder", "position": [0, 7.4, 1.4], "size": [0.5, 8, 0.5], "color": "#4F3726" },
+        "yard": { "shape": "Cylinder", "position": [0, 9.2, 1.4], "rotation": [0, 0, 90], "size": [0.26, 6, 0.26], "color": "#4F3726", "solid": false },
+        "sprit": { "shape": "Cylinder", "position": [0, 5.6, 7.1], "rotation": [62, 0, 0], "size": [0.35, 5, 0.35], "color": "#4F3726", "solid": false }
+      }
+    },
+    "wreck-stern": {
+      "template": "static",
+      "shape": "None",
+      "name": "Half a wreck",
+      "position": [26.5, -22.4, 68],
+      "rotation": [5, 100, -7],
+      "children": {
+        "keel": { "shape": "Cube", "position": [0, 0.5, 0], "size": [3.4, 1, 11], "color": "#4F3726" },
+        "left": { "shape": "Cube", "position": [-2.6, 2.7, 0], "rotation": [0, 0, 18], "size": [0.4, 4.6, 11], "color": "#6A4A34" },
+        "right": { "shape": "Cube", "position": [2.6, 2.7, 0], "rotation": [0, 0, -18], "size": [0.4, 4.6, 11], "color": "#6A4A34" },
+        "deck": { "shape": "Cube", "position": [0, 3.6, -1.6], "size": [6, 0.25, 7.8], "color": "#8A6A48" },
+        "end": { "shape": "Cube", "position": [0, 2.8, -5.5], "size": [6.2, 4.8, 0.5], "color": "#6A4A34" },
+        "mast": { "shape": "Cylinder", "position": [0, 7.4, -1.4], "size": [0.5, 8, 0.5], "color": "#4F3726" },
+        "yard": { "shape": "Cylinder", "position": [0, 9.2, -1.4], "rotation": [0, 0, 90], "size": [0.26, 6, 0.26], "color": "#4F3726", "solid": false },
+        "house": { "shape": "Cube", "position": [0, 5, -3.2], "size": [5.4, 2.8, 3.6], "color": "#7D5A3C" },
+        "name": {
+          "template": "sign",
+          "position": [0, 3.4, -5.77],
+          "rotation": [0, 180, 0],
+          "size": [4.2, 0.9, 0.02],
+          "solid": false,
+          "color": "#3A281B",
+          "children": {
+            "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "MARIGOLD", "size": 0.7, "width": 4.12, "color": "#F2C14E", "bold": true } } } }
+          }
+        }
+      }
+    },
+    "trench-rock-1": { "template": "static", "shape": "Cube", "position": [51.5, -34.08, 34], "rotation": [-2.726, 62.231, -0.177], "size": [4, 6.4, 4.064], "color": "#53626B" },
+    "trench-rock-2": { "template": "static", "shape": "Sphere", "position": [64.8, -34.5, 12], "rotation": [-5.634, 248.664, 8.087], "size": [5, 5, 5], "color": "#5D6A66" },
+    "trench-rock-3": { "template": "static", "shape": "Sphere", "position": [51.4, -34.8, 8], "rotation": [-9.104, 6.46, 10.836], "size": [4, 4, 4], "color": "#46555F" },
+    "trench-rock-4": { "template": "static", "shape": "Cube", "position": [64.6, -34.08, 44], "rotation": [-2.601, 225.907, 9.573], "size": [4, 6.4, 4.312], "color": "#46555F" },
+    "crystals-1": {
+      "template": "static",
+      "shape": "None",
+      "name": "Crystals",
+      "position": [52.5, -36, 26],
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "crystal-1": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.501, 0.7, -0.58],
+          "rotation": [-11.018, 7.795, -4.848],
+          "size": [0.4, 2.252, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FA8FF", "brightness": 0 } } }
+        },
+        "crystal-2": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.351, 0.7, 0.283],
+          "rotation": [5.646, 28.15, 21.762],
+          "size": [0.4, 2.495, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FA8FF", "brightness": 0 } } }
+        },
+        "crystal-3": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.24, 0.7, 0.402],
+          "rotation": [21.72, 22.824, -14.194],
+          "size": [0.4, 2.299, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FA8FF", "brightness": 0 } } }
+        },
+        "crystal-4": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.529, 0.7, 0.291],
+          "rotation": [-24.602, 51.307, -14.813],
+          "size": [0.4, 1.531, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FA8FF", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "crystal-1:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "crystal-2:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "crystal-3:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "crystal-4:light.intensity" }
+      }
+    },
+    "crystals-2": {
+      "template": "static",
+      "shape": "None",
+      "name": "Crystals",
+      "position": [64, -36, 20],
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "crystal-1": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.038, 0.7, -0.809],
+          "rotation": [14.877, 28.449, 18.462],
+          "size": [0.4, 2.215, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#C58BFF", "brightness": 0 } } }
+        },
+        "crystal-2": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.698, 0.7, 0.493],
+          "rotation": [8.085, 89.42, 19.954],
+          "size": [0.4, 2.446, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#C58BFF", "brightness": 0 } } }
+        },
+        "crystal-3": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.512, 0.7, 0.602],
+          "rotation": [8.83, 23.664, 4.683],
+          "size": [0.4, 2.284, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#C58BFF", "brightness": 0 } } }
+        },
+        "crystal-4": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.472, 0.7, 0.54],
+          "rotation": [17.189, 88.766, -16.882],
+          "size": [0.4, 2.458, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#C58BFF", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "crystal-1:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "crystal-2:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "crystal-3:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "crystal-4:light.intensity" }
+      }
+    },
+    "crystals-3": {
+      "template": "static",
+      "shape": "None",
+      "name": "Crystals",
+      "position": [53, -36, 14],
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "crystal-1": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.901, 0.7, -0.893],
+          "rotation": [-16.972, 84.574, 21.44],
+          "size": [0.4, 2.342, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        },
+        "crystal-2": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.476, 0.7, 0.842],
+          "rotation": [8.519, 44.448, 17.343],
+          "size": [0.4, 2.517, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        },
+        "crystal-3": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.215, 0.7, 0.203],
+          "rotation": [-0.206, 29.134, -3.5],
+          "size": [0.4, 1.968, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        },
+        "crystal-4": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.928, 0.7, 0.837],
+          "rotation": [-15.938, 32.235, -10.166],
+          "size": [0.4, 1.909, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "crystal-1:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "crystal-2:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "crystal-3:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "crystal-4:light.intensity" }
+      }
+    },
+    "arch-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [39.2, -16, 2.4],
+      "rotation": [-5, 53, 0],
+      "size": [4.2, 15, 4.8],
+      "color": "#53626B",
+      "children": { "foot": { "shape": "Sphere", "position": [0, -5.5, 0], "size": [7.5, 5, 7.5], "color": "#53626B", "solid": false } }
+    },
+    "arch-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [48.8, -16, -10.4],
+      "rotation": [5, 53, 0],
+      "size": [4.2, 15, 4.8],
+      "color": "#53626B",
+      "children": { "foot": { "shape": "Sphere", "position": [0, -5.5, 0], "size": [7.5, 5, 7.5], "color": "#53626B", "solid": false } }
+    },
+    "arch-top": { "template": "static", "position": [44, -8, -4], "rotation": [0, 53, 0], "size": [21, 3.6, 4.6], "color": "#46555F" },
+    "needle": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [30, -18, -26],
+      "size": [7, 8, 7],
+      "color": "#53626B",
+      "children": {
+        "top": { "shape": "Cylinder", "position": [0, 3.7, 0], "size": [8.6, 0.6, 8.6], "color": "#46555F" },
+        "foot": { "shape": "Sphere", "position": [0, -4, 0], "size": [13, 5, 13], "color": "#46555F", "solid": false }
+      }
+    },
+    "cave-north": { "template": "static", "position": [-34, -17.5, 0.2], "size": [17, 10, 3.4], "color": "#53626B" },
+    "cave-south": { "template": "static", "position": [-34, -17.5, -12.2], "size": [17, 10, 3.4], "color": "#53626B" },
+    "cave-west": { "template": "static", "position": [-41.6, -17.5, -6], "size": [3, 10, 15], "color": "#53626B" },
+    "cave-roof": { "template": "static", "position": [-34, -11.4, -6], "size": [18, 3, 15.5], "color": "#46555F" },
+    "cave-rock-1": { "template": "static", "shape": "Sphere", "position": [-24.6, -20.5, 2], "rotation": [4.969, 138.13, 0.996], "size": [5, 5, 5], "color": "#53626B" },
+    "cave-rock-2": { "template": "static", "shape": "Sphere", "position": [-24.8, -20.5, -14.4], "rotation": [-4.249, 353.362, -8.047], "size": [5, 5, 5], "color": "#53626B" },
+    "cave-top": { "template": "static", "shape": "Sphere", "position": [-34, -10.2, -6], "size": [19, 6, 17], "color": "#53626B", "solid": false },
+    "crystals-4": {
+      "template": "static",
+      "shape": "None",
+      "name": "Crystals",
+      "position": [-39, -22, -2.6],
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "crystal-1": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.764, 0.7, -0.406],
+          "rotation": [9.5, 28.945, 2.053],
+          "size": [0.4, 2.718, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#FF9BD0", "brightness": 0 } } }
+        },
+        "crystal-2": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.901, 0.7, 0.601],
+          "rotation": [15.108, 14.736, 24.762],
+          "size": [0.4, 2.264, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#FF9BD0", "brightness": 0 } } }
+        },
+        "crystal-3": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.299, 0.7, -0.988],
+          "rotation": [9.899, 40.27, 12.166],
+          "size": [0.4, 2.692, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#FF9BD0", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "crystal-1:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "crystal-2:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "crystal-3:light.intensity" }
+      }
+    },
+    "crystals-5": {
+      "template": "static",
+      "shape": "None",
+      "name": "Crystals",
+      "position": [-39, -22, -9.4],
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "crystal-1": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [0.433, 0.7, -0.577],
+          "rotation": [-8.475, 53.784, -22.283],
+          "size": [0.4, 1.51, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        },
+        "crystal-2": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.677, 0.7, 0.351],
+          "rotation": [-21.947, 75.155, -12.948],
+          "size": [0.4, 1.866, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        },
+        "crystal-3": {
+          "template": "lamp",
+          "shape": "Cube",
+          "position": [-0.961, 0.7, 0.322],
+          "rotation": [-5.86, 20.822, 4.265],
+          "size": [0.4, 2.27, 0.4],
+          "behaviours": { "light": { "settings": { "color": "#7FF0E0", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "crystal-1:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "crystal-2:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "crystal-3:light.intensity" }
+      }
+    },
+    "fish-orange": {
+      "name": "Fish",
+      "position": [0, -12, 30],
+      "behaviours": { "mover": { "settings": { "endless": true, "speed": 24, "atStart": 1 } } },
+      "children": {
+        "fish-1": {
+          "position": [-0.372, -0.485, 7.264],
+          "rotation": [0, 87.072, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-2": {
+          "position": [1.252, -0.233, 6.995],
+          "rotation": [0, 100.148, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-3": {
+          "position": [2.547, 0.613, 7.703],
+          "rotation": [0, 108.297, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-4": {
+          "position": [3.147, -0.282, 6.463],
+          "rotation": [0, 115.961, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-5": {
+          "position": [4.554, -0.852, 6.831],
+          "rotation": [0, 123.689, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-6": {
+          "position": [4.458, 0.643, 5.633],
+          "rotation": [0, 128.36, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        },
+        "fish-7": {
+          "position": [5.957, -0.775, 5.119],
+          "rotation": [0, 139.326, 0],
+          "shape": "Sphere",
+          "size": [0.193, 0.33, 0.715],
+          "color": "#FF8A3C",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.396], "size": [0.033, 0.275, 0.22], "color": "#FF8A3C", "solid": false } }
+        }
+      }
+    },
+    "fish-silver": {
+      "name": "Fish",
+      "position": [34, -14, 60],
+      "behaviours": { "mover": { "settings": { "endless": true, "speed": 20, "atStart": 1 } } },
+      "children": {
+        "fish-1": {
+          "position": [0.182, -0.621, 10.208],
+          "rotation": [0, 91.021, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-2": {
+          "position": [1.511, 0.615, 9.95],
+          "rotation": [0, 98.637, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-3": {
+          "position": [3.058, 0.799, 10.149],
+          "rotation": [0, 106.767, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-4": {
+          "position": [4.361, 0.613, 8.801],
+          "rotation": [0, 116.359, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-5": {
+          "position": [5.095, 0.227, 8.787],
+          "rotation": [0, 120.108, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-6": {
+          "position": [7.63, -0.399, 9.255],
+          "rotation": [0, 129.504, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        },
+        "fish-7": {
+          "position": [9.012, 0.054, 7.425],
+          "rotation": [0, 140.512, 0],
+          "shape": "Sphere",
+          "size": [0.21, 0.36, 0.78],
+          "color": "#D7E5EC",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.432], "size": [0.036, 0.3, 0.24], "color": "#D7E5EC", "solid": false } }
+        }
+      }
+    },
+    "fish-yellow": {
+      "name": "Fish",
+      "position": [-14, -17, 2],
+      "behaviours": { "mover": { "settings": { "endless": true, "speed": 26, "atStart": 1 } } },
+      "children": {
+        "fish-1": {
+          "position": [0.208, -0.654, 5.859],
+          "rotation": [0, 92.029, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        },
+        "fish-2": {
+          "position": [1.168, -0.279, 5.699],
+          "rotation": [0, 101.579, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        },
+        "fish-3": {
+          "position": [2.402, -0.254, 7.72],
+          "rotation": [0, 107.285, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        },
+        "fish-4": {
+          "position": [2.829, 0.547, 6.903],
+          "rotation": [0, 112.287, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        },
+        "fish-5": {
+          "position": [3.336, -0.548, 4.725],
+          "rotation": [0, 125.226, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        },
+        "fish-6": {
+          "position": [4.2, -0.597, 4.573],
+          "rotation": [0, 132.564, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#FFD84A",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#FFD84A", "solid": false } }
+        }
+      }
+    },
+    "fish-violet": {
+      "name": "Fish",
+      "position": [58, -27, 30],
+      "behaviours": { "mover": { "settings": { "endless": true, "speed": 30, "atStart": 1 } } },
+      "children": {
+        "fish-1": {
+          "position": [0.154, -0.763, 5.138],
+          "rotation": [0, 91.722, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#C58BFF",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#C58BFF", "solid": false } }
+        },
+        "fish-2": {
+          "position": [0.478, 0.83, 5.489],
+          "rotation": [0, 94.974, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#C58BFF",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#C58BFF", "solid": false } }
+        },
+        "fish-3": {
+          "position": [1.305, -0.792, 4.375],
+          "rotation": [0, 106.616, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#C58BFF",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#C58BFF", "solid": false } }
+        },
+        "fish-4": {
+          "position": [1.716, -0.603, 3.702],
+          "rotation": [0, 114.872, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#C58BFF",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#C58BFF", "solid": false } }
+        },
+        "fish-5": {
+          "position": [2.539, -0.797, 4.308],
+          "rotation": [0, 120.515, 0],
+          "shape": "Sphere",
+          "size": [0.175, 0.3, 0.65],
+          "color": "#C58BFF",
+          "solid": false,
+          "children": { "tail": { "shape": "Cube", "position": [0, 0, -0.36], "size": [0.03, 0.25, 0.2], "color": "#C58BFF", "solid": false } }
+        }
+      }
+    },
+    "whale": {
+      "name": "Whale",
+      "position": [20, -4, 28],
+      "behaviours": { "mover": { "settings": { "endless": true, "speed": 4.2, "atStart": 1 } } },
+      "children": {
+        "body": {
+          "position": [46, 0, 0],
+          "rotation": [0, 180, 0],
+          "children": {
+            "trunk": { "shape": "Sphere", "position": [0, 0, 0], "size": [4.6, 4.2, 14], "color": "#3E5C73", "solid": false },
+            "belly": { "shape": "Sphere", "position": [0, -0.7, 0.8], "size": [4, 3.4, 11.5], "color": "#A9BFCB", "solid": false },
+            "tail": { "shape": "Sphere", "position": [0, 0.3, -8], "size": [1.6, 1.4, 6], "color": "#3E5C73", "solid": false },
+            "fluke-1": { "shape": "Cube", "position": [-1.7, 0.5, -11], "rotation": [0, -28, 0], "size": [3.6, 0.3, 1.8], "color": "#3E5C73", "solid": false },
+            "fluke-2": { "shape": "Cube", "position": [1.7, 0.5, -11], "rotation": [0, 28, 0], "size": [3.6, 0.3, 1.8], "color": "#3E5C73", "solid": false },
+            "fin-1": { "shape": "Cube", "position": [-3.2, -1.2, 2.4], "rotation": [0, 25, 24], "size": [3.4, 0.25, 1.4], "color": "#3E5C73", "solid": false },
+            "fin-2": { "shape": "Cube", "position": [3.2, -1.2, 2.4], "rotation": [0, -25, -24], "size": [3.4, 0.25, 1.4], "color": "#3E5C73", "solid": false },
+            "eye-1": { "shape": "Sphere", "position": [-2.05, -0.1, 4.2], "size": [0.34, 0.34, 0.34], "color": "#0C1216", "solid": false },
+            "eye-2": { "shape": "Sphere", "position": [2.05, -0.1, 4.2], "size": [0.34, 0.34, 0.34], "color": "#0C1216", "solid": false }
+          }
+        }
+      }
+    },
+    "jelly-1": {
+      "name": "Jellyfish",
+      "position": [10, -10, 52],
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "min": -1.6, "max": 1.6, "speed": 0.8, "easeTime": 1.4, "returns": true, "wait": 0, "atStart": 1 } }
+      },
+      "children": {
+        "bell": { "shape": "Sphere", "position": [0, 0, 0], "size": [2.2, 1.5, 2.2], "color": "#FF9BD066", "solid": false },
+        "arm-1": { "shape": "Cylinder", "position": [0, -1.7, 0.55], "size": [0.09, 2.8, 0.09], "color": "#FF9BD0", "solid": false },
+        "arm-2": { "shape": "Cylinder", "position": [-0.55, -1.7, 0.001], "size": [0.09, 2.8, 0.09], "color": "#FF9BD0", "solid": false },
+        "arm-3": { "shape": "Cylinder", "position": [-0.001, -1.7, -0.55], "size": [0.09, 2.8, 0.09], "color": "#FF9BD0", "solid": false },
+        "arm-4": { "shape": "Cylinder", "position": [0.55, -1.7, -0.002], "size": [0.09, 2.8, 0.09], "color": "#FF9BD0", "solid": false }
+      }
+    },
+    "jelly-2": {
+      "name": "Jellyfish",
+      "position": [47, -12, 12],
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "min": -1.6, "max": 1.6, "speed": 0.8, "easeTime": 1.4, "returns": true, "wait": 0, "atStart": 1 } }
+      },
+      "children": {
+        "bell": { "shape": "Sphere", "position": [0, 0, 0], "size": [2.2, 1.5, 2.2], "color": "#C58BFF66", "solid": false },
+        "arm-1": { "shape": "Cylinder", "position": [0, -1.7, 0.55], "size": [0.09, 2.8, 0.09], "color": "#C58BFF", "solid": false },
+        "arm-2": { "shape": "Cylinder", "position": [-0.55, -1.7, 0.001], "size": [0.09, 2.8, 0.09], "color": "#C58BFF", "solid": false },
+        "arm-3": { "shape": "Cylinder", "position": [-0.001, -1.7, -0.55], "size": [0.09, 2.8, 0.09], "color": "#C58BFF", "solid": false },
+        "arm-4": { "shape": "Cylinder", "position": [0.55, -1.7, -0.002], "size": [0.09, 2.8, 0.09], "color": "#C58BFF", "solid": false }
+      }
+    },
+    "jelly-3": {
+      "name": "Jellyfish",
+      "position": [6, -13, -24],
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "min": -1.6, "max": 1.6, "speed": 0.8, "easeTime": 1.4, "returns": true, "wait": 0, "atStart": 1 } }
+      },
+      "children": {
+        "bell": { "shape": "Sphere", "position": [0, 0, 0], "size": [2.2, 1.5, 2.2], "color": "#9BF0E066", "solid": false },
+        "arm-1": { "shape": "Cylinder", "position": [0, -1.7, 0.55], "size": [0.09, 2.8, 0.09], "color": "#9BF0E0", "solid": false },
+        "arm-2": { "shape": "Cylinder", "position": [-0.55, -1.7, 0.001], "size": [0.09, 2.8, 0.09], "color": "#9BF0E0", "solid": false },
+        "arm-3": { "shape": "Cylinder", "position": [-0.001, -1.7, -0.55], "size": [0.09, 2.8, 0.09], "color": "#9BF0E0", "solid": false },
+        "arm-4": { "shape": "Cylinder", "position": [0.55, -1.7, -0.002], "size": [0.09, 2.8, 0.09], "color": "#9BF0E0", "solid": false }
+      }
+    },
+    "vent-1": { "template": "air-vent", "position": [16, -22, 50] },
+    "vent-2": { "template": "air-vent", "position": [44, -22, -22] },
+    "vent-3": { "template": "air-vent", "position": [-14, -22, -18] },
+    "way-1": {
+      "name": "Lamps to chest 1",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": true } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [0, -22, 18.25] },
+        "buoy-2": { "template": "buoy", "position": [0, -22, 27.5] },
+        "buoy-3": { "template": "buoy", "position": [0, -22, 36.75] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" }
+      }
+    },
+    "way-2": {
+      "name": "Lamps to chest 2",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [8, -22, 48] },
+        "buoy-2": { "template": "buoy", "position": [16, -22, 50] },
+        "buoy-3": { "template": "buoy", "position": [25, -22, 50] },
+        "buoy-4": { "template": "buoy", "position": [34, -22, 50] },
+        "buoy-5": { "template": "buoy", "position": [36, -22, 58] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "buoy-4/lamp:light.intensity" },
+        "lit-5": { "from": ":resource.amount", "to": "buoy-5/lamp:light.intensity" }
+      }
+    },
+    "way-3": {
+      "name": "Lamps to chest 3",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [40, -22, 59.5] },
+        "buoy-2": { "template": "buoy", "position": [42, -22, 53] },
+        "buoy-3": { "template": "buoy", "position": [55, -36, 52] },
+        "buoy-4": { "template": "buoy", "position": [56, -36, 45] },
+        "buoy-5": { "template": "buoy", "position": [57, -36, 38] },
+        "buoy-6": { "template": "buoy", "position": [57.5, -36, 30] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "buoy-4/lamp:light.intensity" },
+        "lit-5": { "from": ":resource.amount", "to": "buoy-5/lamp:light.intensity" },
+        "lit-6": { "from": ":resource.amount", "to": "buoy-6/lamp:light.intensity" }
+      }
+    },
+    "way-4": {
+      "name": "Lamps to chest 4",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [56, -36, 13] },
+        "buoy-2": { "template": "buoy", "position": [54, -36, 4] },
+        "buoy-3": { "template": "buoy", "position": [49, -22, -2] },
+        "buoy-4": { "template": "buoy", "position": [44, -22, -8] },
+        "buoy-5": { "template": "buoy", "position": [39.333, -22, -14] },
+        "buoy-6": { "template": "buoy", "position": [34.667, -22, -20] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "buoy-4/lamp:light.intensity" },
+        "lit-5": { "from": ":resource.amount", "to": "buoy-5/lamp:light.intensity" },
+        "lit-6": { "from": ":resource.amount", "to": "buoy-6/lamp:light.intensity" }
+      }
+    },
+    "way-5": {
+      "name": "Lamps to chest 5",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [21.333, -22, -26] },
+        "buoy-2": { "template": "buoy", "position": [12.667, -22, -26] },
+        "buoy-3": { "template": "buoy", "position": [4, -22, -26] },
+        "buoy-4": { "template": "buoy", "position": [-3.333, -22, -21.333] },
+        "buoy-5": { "template": "buoy", "position": [-10.667, -22, -16.667] },
+        "buoy-6": { "template": "buoy", "position": [-18, -22, -12] },
+        "buoy-7": { "template": "buoy", "position": [-26, -22, -9] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "buoy-4/lamp:light.intensity" },
+        "lit-5": { "from": ":resource.amount", "to": "buoy-5/lamp:light.intensity" },
+        "lit-6": { "from": ":resource.amount", "to": "buoy-6/lamp:light.intensity" },
+        "lit-7": { "from": ":resource.amount", "to": "buoy-7/lamp:light.intensity" }
+      }
+    },
+    "way-6": {
+      "name": "Lamps home",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } }, "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "buoy-1": { "template": "buoy", "position": [-29.333, -22, 0.667] },
+        "buoy-2": { "template": "buoy", "position": [-24.667, -22, 7.333] },
+        "buoy-3": { "template": "buoy", "position": [-20, -22, 14] },
+        "buoy-4": { "template": "buoy", "position": [-13, -22, 17] },
+        "buoy-5": { "template": "buoy", "position": [-6, -22, 20] }
+      },
+      "links": {
+        "lit-1": { "from": ":resource.amount", "to": "buoy-1/lamp:light.intensity" },
+        "lit-2": { "from": ":resource.amount", "to": "buoy-2/lamp:light.intensity" },
+        "lit-3": { "from": ":resource.amount", "to": "buoy-3/lamp:light.intensity" },
+        "lit-4": { "from": ":resource.amount", "to": "buoy-4/lamp:light.intensity" },
+        "lit-5": { "from": ":resource.amount", "to": "buoy-5/lamp:light.intensity" }
+      }
+    },
+    "chest-1": {
+      "template": "treasure",
+      "name": "Chest 1",
+      "position": [0, -22, 46],
+      "rotation": [0, 180, 0],
+      "behaviours": { "resource": { "settings": { "amount": 1 } } },
+      "children": { "beacon": { "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } } } }
+    },
+    "chest-2": { "template": "treasure", "name": "Chest 2", "position": [38, -22, 66], "rotation": [0, 230, 0] },
+    "chest-3": { "template": "treasure", "name": "Chest 3", "position": [58, -36, 22], "rotation": [0, 0, 0] },
+    "chest-4": { "template": "treasure", "name": "Chest 4", "position": [30, -13.7, -26], "rotation": [0, 330, 0] },
+    "chest-5": {
+      "template": "treasure",
+      "name": "Chest 5",
+      "position": [-34, -22, -6],
+      "rotation": [0, 90, 0],
+      "children": { "beacon": { "children": { "beam": { "position": [0, 4.2, 0], "size": [1.3, 8, 1.3] } } } }
+    },
+    "score": {
+      "name": "Score",
+      "position": [0, 3, 0],
+      "behaviours": {
+        "resource": { "settings": { "kind": "chest", "amount": 0, "max": 5, "display": "None" } },
+        "converter": { "settings": { "duration": 0, "outputKind": "chest", "outputAmount": 1 } }
+      }
+    },
+    "air": {
+      "name": "Air",
+      "position": [0, 3, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } },
+        "resource": { "settings": { "kind": "air", "amount": 100, "max": 100, "display": "None", "flowPerSecond": -0.55 } },
+        "sound": { "settings": { "frequency": 300, "duration": 1.2, "volume": 1, "noise": 0.5 } }
+      }
+    },
+    "hull": {
+      "name": "Hull",
+      "position": [0, 3, 0],
+      "behaviours": { "resource": { "settings": { "kind": "hull", "amount": 100, "max": 100, "display": "None" } }, "consumer": { "settings": { "kind": "hull", "perUse": 10 } } }
+    },
+    "bump": {
+      "name": "Bump",
+      "position": [0, 3, 0],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "display": "None", "flowPerSecond": 0.7 } }, "consumer": { "settings": { "kind": "time" } } }
+    },
+    "clock": {
+      "name": "Clock",
+      "position": [0, 3, 0],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } },
+        "resource": { "settings": { "kind": "second", "amount": 0, "max": 36000, "display": "None", "flowPerSecond": 1 } }
+      }
+    },
+    "first": {
+      "name": "First",
+      "position": [0, 3, 0],
+      "behaviours": { "resource": { "settings": { "kind": "start", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "start" } } }
+    },
+    "tow": {
+      "name": "Tow",
+      "position": [0, 3, 0],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "display": "None", "flowPerSecond": 0.16 } } }
+    },
+    "home": {
+      "template": "area",
+      "name": "Back on the pad",
+      "position": [0, 1.6, 0],
+      "behaviours": {
+        "area": { "settings": { "size": [5, 3.6, 5], "tags": ["sub"], "cooldown": 0.3 } },
+        "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "turn" } },
+        "sound": { "settings": { "frequency": 880, "duration": 1.2, "volume": 1 } },
+        "confetti": { "settings": { "count": 200, "speed": 7, "size": 4 } }
+      },
+      "links": {
+        "arrive": { "from": ":area.entered", "to": ":consumer.use" },
+        "bell": { "from": ":consumer.used", "to": ":sound.play" },
+        "party": { "from": ":consumer.used", "to": ":confetti.play" }
+      }
+    }
+  },
+  "links": {
+    "breathe-1": { "from": "vent-1/in:area.entered", "to": "air:resource.refill" },
+    "breathe-2": { "from": "vent-2/in:area.entered", "to": "air:resource.refill" },
+    "breathe-3": { "from": "vent-3/in:area.entered", "to": "air:resource.refill" },
+    "show-found": { "from": "score:resource.amount", "to": "sub/found/words:text.number" },
+    "air-runs": { "from": "sub/seat:seat.occupied", "to": "air:visibility.visible" },
+    "show-air": { "from": "air:resource.amount", "to": "sub/air/words:text.number" },
+    "show-hull": { "from": "hull:resource.amount", "to": "sub/hull/words:text.number" },
+    "bump": { "from": "sub:vehicle.bumped", "to": "bump:consumer.use" },
+    "dent": { "from": "bump:consumer.used", "to": "hull:consumer.use" },
+    "bump-sound": { "from": "hull:consumer.used", "to": "sub:clang.play" },
+    "start": { "from": "sub/seat:seat.entered", "to": "first:consumer.use" },
+    "clock-runs": { "from": "first:consumer.used", "to": "clock:visibility.show" },
+    "show-time": { "from": "clock:resource.amount", "to": "sub/result/words:text.number" },
+    "air-out-back": { "from": "air:resource.emptied", "to": "sub:reset.play" },
+    "air-out-air": { "from": "air:resource.emptied", "to": "air:resource.refill" },
+    "air-out-hull": { "from": "air:resource.emptied", "to": "hull:resource.refill" },
+    "air-out-sign": { "from": "air:resource.emptied", "to": "tow:resource.empty" },
+    "air-out-shown": { "from": "air:resource.emptied", "to": "sub/rescued:visibility.show" },
+    "hull-out-back": { "from": "hull:resource.emptied", "to": "sub:reset.play" },
+    "hull-out-air": { "from": "hull:resource.emptied", "to": "air:resource.refill" },
+    "hull-out-hull": { "from": "hull:resource.emptied", "to": "hull:resource.refill" },
+    "hull-out-sign": { "from": "hull:resource.emptied", "to": "tow:resource.empty" },
+    "hull-out-shown": { "from": "hull:resource.emptied", "to": "sub/rescued:visibility.show" },
+    "tow-over": { "from": "tow:resource.filled", "to": "sub/rescued:visibility.hide" },
+    "count-1": { "from": "chest-1:consumer.used", "to": "score:converter.start" },
+    "loot-1": { "from": "chest-1:consumer.used", "to": "sub/loot-1:visibility.show" },
+    "way-1-off": { "from": "chest-1:consumer.used", "to": "way-1:visibility.hide" },
+    "way-2-on": { "from": "chest-1:consumer.used", "to": "way-2:visibility.show" },
+    "ding-1": { "from": "chest-1:consumer.used", "to": "sub:sound.play" },
+    "turn-2": { "from": "chest-1:consumer.used", "to": "chest-2:resource.refill" },
+    "beam-2": { "from": "chest-1:consumer.used", "to": "chest-2/beacon:visibility.show" },
+    "count-2": { "from": "chest-2:consumer.used", "to": "score:converter.start" },
+    "loot-2": { "from": "chest-2:consumer.used", "to": "sub/loot-2:visibility.show" },
+    "way-2-off": { "from": "chest-2:consumer.used", "to": "way-2:visibility.hide" },
+    "way-3-on": { "from": "chest-2:consumer.used", "to": "way-3:visibility.show" },
+    "ding-2": { "from": "chest-2:consumer.used", "to": "sub:sound.play" },
+    "turn-3": { "from": "chest-2:consumer.used", "to": "chest-3:resource.refill" },
+    "beam-3": { "from": "chest-2:consumer.used", "to": "chest-3/beacon:visibility.show" },
+    "count-3": { "from": "chest-3:consumer.used", "to": "score:converter.start" },
+    "loot-3": { "from": "chest-3:consumer.used", "to": "sub/loot-3:visibility.show" },
+    "way-3-off": { "from": "chest-3:consumer.used", "to": "way-3:visibility.hide" },
+    "way-4-on": { "from": "chest-3:consumer.used", "to": "way-4:visibility.show" },
+    "ding-3": { "from": "chest-3:consumer.used", "to": "sub:sound.play" },
+    "turn-4": { "from": "chest-3:consumer.used", "to": "chest-4:resource.refill" },
+    "beam-4": { "from": "chest-3:consumer.used", "to": "chest-4/beacon:visibility.show" },
+    "count-4": { "from": "chest-4:consumer.used", "to": "score:converter.start" },
+    "loot-4": { "from": "chest-4:consumer.used", "to": "sub/loot-4:visibility.show" },
+    "way-4-off": { "from": "chest-4:consumer.used", "to": "way-4:visibility.hide" },
+    "way-5-on": { "from": "chest-4:consumer.used", "to": "way-5:visibility.show" },
+    "ding-4": { "from": "chest-4:consumer.used", "to": "sub:sound.play" },
+    "turn-5": { "from": "chest-4:consumer.used", "to": "chest-5:resource.refill" },
+    "beam-5": { "from": "chest-4:consumer.used", "to": "chest-5/beacon:visibility.show" },
+    "count-5": { "from": "chest-5:consumer.used", "to": "score:converter.start" },
+    "loot-5": { "from": "chest-5:consumer.used", "to": "sub/loot-5:visibility.show" },
+    "way-5-off": { "from": "chest-5:consumer.used", "to": "way-5:visibility.hide" },
+    "way-6-on": { "from": "chest-5:consumer.used", "to": "way-6:visibility.show" },
+    "ding-5": { "from": "chest-5:consumer.used", "to": "sub:sound.play" },
+    "turn-home": { "from": "chest-5:consumer.used", "to": "home:resource.refill" },
+    "home-sign-on": { "from": "chest-5:consumer.used", "to": "sub/home-sign:visibility.show" },
+    "done-clock": { "from": "home:consumer.used", "to": "clock:visibility.hide" },
+    "done-sign": { "from": "home:consumer.used", "to": "sub/home-sign:visibility.hide" },
+    "done-result": { "from": "home:consumer.used", "to": "sub/result:visibility.show" },
+    "done-again": { "from": "home:consumer.used", "to": "sub/again:visibility.show" },
+    "done-way": { "from": "home:consumer.used", "to": "way-6:visibility.hide" },
+    "done-air": { "from": "home:consumer.used", "to": "air:resource.refill" },
+    "again-score": { "from": "sub/again/button:pressable.pressed", "to": "score:resource.empty" },
+    "again-air": { "from": "sub/again/button:pressable.pressed", "to": "air:resource.refill" },
+    "again-hull": { "from": "sub/again/button:pressable.pressed", "to": "hull:resource.refill" },
+    "again-time": { "from": "sub/again/button:pressable.pressed", "to": "clock:resource.empty" },
+    "again-clock": { "from": "sub/again/button:pressable.pressed", "to": "clock:visibility.show" },
+    "again-result": { "from": "sub/again/button:pressable.pressed", "to": "sub/result:visibility.hide" },
+    "again-sub": { "from": "sub/again/button:pressable.pressed", "to": "sub:reset.play" },
+    "again-turn": { "from": "sub/again/button:pressable.pressed", "to": "chest-1:resource.refill" },
+    "again-beam": { "from": "sub/again/button:pressable.pressed", "to": "chest-1/beacon:visibility.show" },
+    "again-way": { "from": "sub/again/button:pressable.pressed", "to": "way-1:visibility.show" },
+    "again-button": { "from": "sub/again/button:pressable.pressed", "to": "sub/again:visibility.hide" },
+    "again-chest-1": { "from": "sub/again/button:pressable.pressed", "to": "chest-1/chest:visibility.show" },
+    "again-loot-1": { "from": "sub/again/button:pressable.pressed", "to": "sub/loot-1:visibility.hide" },
+    "again-chest-2": { "from": "sub/again/button:pressable.pressed", "to": "chest-2/chest:visibility.show" },
+    "again-loot-2": { "from": "sub/again/button:pressable.pressed", "to": "sub/loot-2:visibility.hide" },
+    "again-chest-3": { "from": "sub/again/button:pressable.pressed", "to": "chest-3/chest:visibility.show" },
+    "again-loot-3": { "from": "sub/again/button:pressable.pressed", "to": "sub/loot-3:visibility.hide" },
+    "again-chest-4": { "from": "sub/again/button:pressable.pressed", "to": "chest-4/chest:visibility.show" },
+    "again-loot-4": { "from": "sub/again/button:pressable.pressed", "to": "sub/loot-4:visibility.hide" },
+    "again-chest-5": { "from": "sub/again/button:pressable.pressed", "to": "chest-5/chest:visibility.show" },
+    "again-loot-5": { "from": "sub/again/button:pressable.pressed", "to": "sub/loot-5:visibility.hide" }
+  }
+}

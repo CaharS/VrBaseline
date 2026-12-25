@@ -100,6 +100,15 @@
       }
     },
     {
+      "file": "submarine",
+      "manifest": {
+        "id": "builtin-submarine",
+        "name": "Submarine",
+        "author": "VrBaseline",
+        "description": "Dive with two sticks, follow the green lamps and bring five gold chests home before the air runs out."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

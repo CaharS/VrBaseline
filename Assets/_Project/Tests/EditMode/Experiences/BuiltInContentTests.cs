@@ -355,6 +355,31 @@ namespace VrBaseline.Tests.Experiences
             Assert.Greater(data.environment.ambientColor.maxColorComponent, 0.25f);
         }
 
+        [Test]
+        public void EveryChestLeadsToTheNextAndHome()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("submarine")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            int chests = data.objects.Keys.Count(id => id.StartsWith("chest-"));
+            Assert.AreEqual(5, chests);
+            Assert.AreEqual(chests, (int)data.objects["score"].SelectToken("behaviours.resource.settings.max"));
+            for (int i = 1; i <= chests; i++)
+            {
+                string next = i < chests ? $"chest-{i + 1}" : "home";
+                Assert.IsTrue(Linked($"chest-{i}:consumer.used", "score:converter.start"), i + " does not count");
+                Assert.IsTrue(Linked($"chest-{i}:consumer.used", next + ":resource.refill"), i + " leads nowhere");
+                Assert.IsTrue(Linked($"chest-{i}:consumer.used", $"way-{i + 1}:visibility.show"), i + " has no lamps after it");
+            }
+
+            // Whoever runs out of air is towed home with full tanks instead of losing the dive.
+            foreach (string lost in new[] { "air", "hull" })
+            {
+                Assert.IsTrue(Linked(lost + ":resource.emptied", "sub:reset.play"), lost);
+                Assert.IsTrue(Linked(lost + ":resource.emptied", lost + ":resource.refill"), lost);
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
