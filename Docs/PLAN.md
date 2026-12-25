@@ -615,6 +615,12 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 - **Karar:** yalnızca var olan şablonlar, davranışlar ve bağlantılar kullanıldı. Yeni davranış yazılmadı, `platform.json` değişmedi. Deneyime özel varyantlar kendi dosyasının `templates` bölümünde.
 - **Sıra değişikliği:** atış poligonu ve kaçış odası Faz 4'ü beklemedi. Faz 4'te ikisinin mantığı kural kartlarıyla yeniden kurulur; kural sisteminin yeterli olup olmadığı böyle sınanır.
 - Skor, süre, aşama ve kilidin bağlantılarla nasıl kurulduğu `EXPERIENCES.md` bölüm 4'te.
+- **Shooting Range:** hedefler 8 / 14 / 20 m'de, 10 / 25 / 50 puan; tur 60 sn; madalyalar 200 / 400 / 700.
+- **Escape Room:** fenerin ve lambaların ışığı yalnızca PC kalite seviyesinde görünür. Quest ayarında oda loş kalır, ipucu yine okunur.
+- **Rock Tower:** kolay rotada yaklaşık 2,45 m'de bir set var. Set aralığı düşüşün sert iniş sınırının (8 m/s) altında kalması için seçildi.
+- **Fairground:** üç stant ortak bilete yazar, bir oyuncunun turu 2 dk.
+- **Juice Bar:** 12 sipariş sırayla döner (1–3 şişe), vardiya 3 dk.
+- **Açık:** beşinin de gözlük testi yapılmadı. Mesafe, zorluk ve yorgunluk sayıları ilk tahmindir.
 
 ## 8. Görseller ve içerik
 

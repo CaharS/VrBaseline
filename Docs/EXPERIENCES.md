@@ -181,7 +181,7 @@
 2. **Escape Room.** Mekanizmaların çoğunu tek hikâyede kullanır. Oyuncu bir kilidi değiştirerek kendi odasını yapabilir.
 3. **Rock Tower.** Tırmanma, yorgunluk, ayaklar ve düşüş platformun en özenli kısımları; oyunu yoktu.
 4. **Fairground.** Fırlatma VR'ın en temel hareketi, yay ise en sevilen aleti. Kısa turlar gözlüğü elden ele vermeye uygundur.
-5. **Juice Bar.** Elle iş yapma türünün tek temsilcisi olur ve dönüştürücüleri gösterir. Oturarak da oynanır.
+5. **Juice Bar.** Elle hazırlayıp servis etme türünün tek temsilcisi ve dönüştürücülerin vitrini.
 6. **Sky Courier.** Uçan platformun ilk görevi. Araç grubu zaten kalabalık olduğu için ilk 5'in dışında kaldı.
 7. **Goalkeeper.** Head Ball'un kardeşi. En ucuz ekleme.
 8. **Skydive Rings.** Başka yerde olmayan bir his, ama herkes rahat etmez.
@@ -202,9 +202,12 @@ Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. Beş deneyim
 | **Süre tutma** | Aynısı `flowPerSecond: 1` ile; bitince `visibility.hide` durdurur, tabeladaki sayı kalır | `rock-tower`: `clock` |
 | **Aşama** | Biten nesne kendini gizler, sıradakini gösterir | `little-drone` kapıları, `juice-bar` siparişleri |
 | **"Skor en az N ise"** | Skorla birlikte artan gizli ikinci kaynak ve `consumer` (`perUse: N`): `used` "yetti", `failed` bir alt basamağa sorar | `shooting-range`: `medals` |
-| **Kilit** | Sabit bir kapı ve gizli gerçek kapı; anahtar yuvaya girince yer değiştirirler. Sürgülü kapıda `mover.speed` | `escape-room` |
+| **Kilit** | Anahtar yuvasının `socket.filled` çıkışı kapağın `mover.speed` girişine; eller `mover`'ı açamaz. `filled` → `socket.locked` anahtarı içeride tutar. Elle açılan kapı isteniyorsa sabit kapı gizlenip gerçek `door` gösterilir | `escape-room`: `key-lock` |
 | **Vurulunca yatan hedef** | Vuruş hedefin kaynağını boşaltır, kaynak yavaşça dolar, `resource.fraction` → `mechanism.target` | `shooting-range` |
 | **Taşıyan tutamak** | `climbable.held` → `mover.speed`; bırakınca geri gider (`scale: 2`, `offset: -1`) | `rock-tower`: zipline |
-| **Yeniden dizme** | Her nesnede `reset`; düğme hepsine `reset.play` | `fairground`: tenekeler |
+| **Yeniden dizme** | Her yerde bir `spawner` (`maxAlive: 1`, hız 0): `spawn` eskisini alıp yenisini koyar. Tek bir eşyayı geri getirmek için `reset.play` | `fairground`: tenekeler, yay |
+| **Bitmeyen raf** | Yuvada `socket` ve `refill`; eşya alınınca yenisi gelir | `fairground` topları, `juice-bar` meyveleri |
+| **Kısa bekleme, açılışta bir kez** | 0'dan dolan `resource`: `empty` beklemeyi başlatır, `filled` işi yapar. Deneyim açılınca da bir kez dolar | `fairground`: `cans-stack` |
+| **Süre bitince puan sayılmasın** | Puan önce `consumer` olan bir nesneden geçer; süre bitince onun kaynağı boşaltılır | `fairground`: `turns` |
 
 **Bağlantıların yapamadıkları (Faz 4):** rastgele seçim, bakışla tetikleme, alandan çıkışı ve içeridekileri sayma, oyuncuyu nesnelerden ayıran alan, kontrol noktası, çarpma hızı, patlama. Kovalayan ya da karar veren karakter kural sisteminin de dışında, yeni kod ister.
