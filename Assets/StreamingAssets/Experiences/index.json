@@ -118,6 +118,15 @@
       }
     },
     {
+      "file": "fruit-dojo",
+      "manifest": {
+        "id": "builtin-fruit-dojo",
+        "name": "Fruit Dojo",
+        "author": "VrBaseline",
+        "description": "Cut the fruit that jumps out of the pond with your swords, and leave the bombs alone."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

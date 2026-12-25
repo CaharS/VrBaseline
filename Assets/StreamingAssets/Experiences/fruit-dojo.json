@@ -1,0 +1,1144 @@
+{
+  "format": 1,
+  "name": "Fruit Dojo",
+  "settings": { "player": { "teleport": false, "turn": "Snap", "moveSpeed": 1.2 } },
+  "spawn": { "position": [0, 0, -0.1], "facing": 0, "resetHeight": -5 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#F6C49A",
+    "ambientColor": "#A89AA6",
+    "sunColor": "#FFD9A8",
+    "sunIntensity": 1.05,
+    "sunRotation": [28, 205, 0],
+    "fog": true,
+    "fogStart": 14,
+    "fogEnd": 75
+  },
+  "templates": {
+    "sword": {
+      "template": "grabbable",
+      "name": "Sword",
+      "description": "Cuts whatever fruit it goes through.",
+      "shape": "None",
+      "tags": ["blade"],
+      "physics": { "mass": 0.7 },
+      "behaviours": { "grabbable": { "settings": { "fixedGrip": true, "gripPosition": [0, 0, 0], "gripRotation": [20, 0, 0], "throwable": false } }, "reset": {} },
+      "children": {
+        "handle": { "shape": "Cylinder", "position": [0, 0, -0.01], "rotation": [90, 0, 0], "size": [0.034, 0.26, 0.034], "color": "#2E2A2C" },
+        "wrap-1": { "shape": "Cylinder", "position": [0, 0, 0.05], "rotation": [90, 0, 0], "size": [0.037, 0.02, 0.037], "color": "#C8372D", "solid": false },
+        "wrap-2": { "shape": "Cylinder", "position": [0, 0, -0.03], "rotation": [90, 0, 0], "size": [0.037, 0.02, 0.037], "color": "#C8372D", "solid": false },
+        "guard": { "shape": "Cylinder", "position": [0, 0, 0.125], "rotation": [90, 0, 0], "size": [0.09, 0.012, 0.09], "color": "#F2C14E", "solid": false },
+        "blade": { "shape": "Cube", "position": [0, 0, 0.39], "size": [0.008, 0.036, 0.52], "color": "#D9E1E8" },
+        "tip": { "shape": "Cube", "position": [0, 0.016, 0.77], "rotation": [-7, 0, 0], "size": [0.007, 0.033, 0.26], "color": "#D9E1E8" }
+      }
+    },
+    "half-apple": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["cut"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.019], "size": [0.05, 0.05, 0.05], "color": "#D2362C" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.019], "size": [0.16, 0.16, 0.099], "color": "#D2362C", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.021], "rotation": [90, 0, 0], "size": [0.144, 0.012, 0.144], "color": "#FBF0CF", "solid": false }
+      }
+    },
+    "other-apple": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.019], "size": [0.05, 0.05, 0.05], "color": "#D2362C" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.019], "size": [0.16, 0.16, 0.099], "color": "#D2362C", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.021], "rotation": [90, 0, 0], "size": [0.144, 0.012, 0.144], "color": "#FBF0CF", "solid": false }
+      }
+    },
+    "apple": {
+      "template": "physical",
+      "name": "Apple",
+      "shape": "Sphere",
+      "size": [0.16, 0.16, 0.16],
+      "color": "#D2362C",
+      "tags": ["fruit"],
+      "physics": { "mass": 0.2 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.216, 0.216, 0.216], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [0, 0, -0.016],
+          "rotation": [0, 180, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-apple", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": { "template": "spawner", "position": [0, 0, 0.016], "behaviours": { "spawner": { "settings": { "template": "other-apple", "speed": 1.3, "maxAlive": 1 } } } },
+        "stem": { "shape": "Cylinder", "position": [0, 0.083, 0], "size": [0.014, 0.04, 0.014], "color": "#6E4526", "solid": false },
+        "leaf": { "shape": "Cube", "position": [0.03, 0.096, 0], "rotation": [0, 0, 20], "size": [0.06, 0.006, 0.03], "color": "#4F8A4C", "solid": false }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "half-orange": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["cut"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.022], "size": [0.05, 0.05, 0.05], "color": "#F28A24" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.022], "size": [0.18, 0.18, 0.112], "color": "#F28A24", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.023], "rotation": [90, 0, 0], "size": [0.162, 0.012, 0.162], "color": "#FFC24A", "solid": false }
+      }
+    },
+    "other-orange": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.022], "size": [0.05, 0.05, 0.05], "color": "#F28A24" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.022], "size": [0.18, 0.18, 0.112], "color": "#F28A24", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.023], "rotation": [90, 0, 0], "size": [0.162, 0.012, 0.162], "color": "#FFC24A", "solid": false }
+      }
+    },
+    "orange": {
+      "template": "physical",
+      "name": "Orange",
+      "shape": "Sphere",
+      "size": [0.18, 0.18, 0.18],
+      "color": "#F28A24",
+      "tags": ["fruit"],
+      "physics": { "mass": 0.2 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.243, 0.243, 0.243], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [0, 0, -0.018],
+          "rotation": [0, 180, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-orange", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": { "template": "spawner", "position": [0, 0, 0.018], "behaviours": { "spawner": { "settings": { "template": "other-orange", "speed": 1.3, "maxAlive": 1 } } } }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "half-lime": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["cut"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.016], "size": [0.05, 0.05, 0.05], "color": "#6CB33F" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.016], "size": [0.13, 0.13, 0.081], "color": "#6CB33F", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.017], "rotation": [90, 0, 0], "size": [0.117, 0.012, 0.117], "color": "#DDF08E", "solid": false }
+      }
+    },
+    "other-lime": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.016], "size": [0.05, 0.05, 0.05], "color": "#6CB33F" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.016], "size": [0.13, 0.13, 0.081], "color": "#6CB33F", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.017], "rotation": [90, 0, 0], "size": [0.117, 0.012, 0.117], "color": "#DDF08E", "solid": false }
+      }
+    },
+    "lime": {
+      "template": "physical",
+      "name": "Lime",
+      "shape": "Sphere",
+      "size": [0.13, 0.13, 0.13],
+      "color": "#6CB33F",
+      "tags": ["fruit"],
+      "physics": { "mass": 0.2 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.176, 0.176, 0.176], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [0, 0, -0.013],
+          "rotation": [0, 180, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-lime", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": { "template": "spawner", "position": [0, 0, 0.013], "behaviours": { "spawner": { "settings": { "template": "other-lime", "speed": 1.3, "maxAlive": 1 } } } }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "half-plum": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["cut"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.017], "size": [0.05, 0.05, 0.05], "color": "#7A3FA0" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.017], "size": [0.14, 0.14, 0.087], "color": "#7A3FA0", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.018], "rotation": [90, 0, 0], "size": [0.126, 0.012, 0.126], "color": "#F4B94E", "solid": false }
+      }
+    },
+    "other-plum": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.017], "size": [0.05, 0.05, 0.05], "color": "#7A3FA0" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.017], "size": [0.14, 0.14, 0.087], "color": "#7A3FA0", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.018], "rotation": [90, 0, 0], "size": [0.126, 0.012, 0.126], "color": "#F4B94E", "solid": false }
+      }
+    },
+    "plum": {
+      "template": "physical",
+      "name": "Plum",
+      "shape": "Sphere",
+      "size": [0.14, 0.14, 0.14],
+      "color": "#7A3FA0",
+      "tags": ["fruit"],
+      "physics": { "mass": 0.2 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.189, 0.189, 0.189], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [0, 0, -0.014],
+          "rotation": [0, 180, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-plum", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": { "template": "spawner", "position": [0, 0, 0.014], "behaviours": { "spawner": { "settings": { "template": "other-plum", "speed": 1.3, "maxAlive": 1 } } } },
+        "stem": { "shape": "Cylinder", "position": [0, 0.073, 0], "size": [0.014, 0.035, 0.014], "color": "#6E4526", "solid": false },
+        "leaf": { "shape": "Cube", "position": [0.03, 0.084, 0], "rotation": [0, 0, 20], "size": [0.06, 0.006, 0.03], "color": "#4F8A4C", "solid": false }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "half-melon": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["cut-big"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.05, 0.05, 0.05], "color": "#3F9A4F" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.28, 0.28, 0.174], "color": "#3F9A4F", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.036], "rotation": [90, 0, 0], "size": [0.252, 0.012, 0.252], "color": "#F0505A", "solid": false },
+        "seed-1": { "shape": "Cube", "position": [0.067, 0, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-2": { "shape": "Cube", "position": [0.021, 0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-3": { "shape": "Cube", "position": [-0.054, 0.039, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-4": { "shape": "Cube", "position": [-0.054, -0.04, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-5": { "shape": "Cube", "position": [0.021, -0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false }
+      }
+    },
+    "other-melon": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.05, 0.05, 0.05], "color": "#3F9A4F" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.28, 0.28, 0.174], "color": "#3F9A4F", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.036], "rotation": [90, 0, 0], "size": [0.252, 0.012, 0.252], "color": "#F0505A", "solid": false },
+        "seed-1": { "shape": "Cube", "position": [0.067, 0, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-2": { "shape": "Cube", "position": [0.021, 0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-3": { "shape": "Cube", "position": [-0.054, 0.039, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-4": { "shape": "Cube", "position": [-0.054, -0.04, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-5": { "shape": "Cube", "position": [0.021, -0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false }
+      }
+    },
+    "melon": {
+      "template": "physical",
+      "name": "Melon",
+      "shape": "Sphere",
+      "size": [0.28, 0.28, 0.28],
+      "color": "#3F9A4F",
+      "tags": ["fruit"],
+      "physics": { "mass": 0.2 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.378, 0.378, 0.378], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [0, 0, -0.028],
+          "rotation": [0, 180, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-melon", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": { "template": "spawner", "position": [0, 0, 0.028], "behaviours": { "spawner": { "settings": { "template": "other-melon", "speed": 1.3, "maxAlive": 1 } } } },
+        "stripe-1": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 0, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false },
+        "stripe-2": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 60, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false },
+        "stripe-3": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 120, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "bang": {
+      "template": "physical",
+      "name": "Bang",
+      "shape": "None",
+      "tags": ["bang"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0], "size": [0.1, 0.1, 0.1], "color": "#FF8A2A" },
+        "glow": { "shape": "Sphere", "position": [0, 0, 0], "size": [0.42, 0.42, 0.42], "color": "#FFB04A88", "solid": false }
+      }
+    },
+    "bomb": {
+      "template": "physical",
+      "name": "Bomb",
+      "shape": "Sphere",
+      "size": [0.19, 0.19, 0.19],
+      "color": "#1B1D22",
+      "tags": ["bomb"],
+      "physics": { "mass": 0.3 },
+      "behaviours": { "visibility": {} },
+      "children": {
+        "cap": { "shape": "Cylinder", "position": [0, 0.1, 0], "size": [0.06, 0.03, 0.06], "color": "#8B8A90", "solid": false },
+        "fuse": { "shape": "Cylinder", "position": [0, 0.14, 0], "size": [0.014, 0.08, 0.014], "color": "#F6EBD3", "solid": false },
+        "spark": { "shape": "Sphere", "position": [0, 0.19, 0], "size": [0.05, 0.05, 0.05], "color": "#FF5A2A", "solid": false },
+        "band": { "shape": "Cylinder", "position": [0, 0, 0], "size": [0.193, 0.035, 0.193], "color": "#C8372D", "solid": false },
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.2, 0.2, 0.2], "tags": ["blade"], "cooldown": 0.3 } } } },
+        "bang": { "template": "spawner", "behaviours": { "spawner": { "settings": { "template": "bang", "speed": 0.5, "maxAlive": 1 } } } }
+      },
+      "links": { "one": { "from": "in:area.entered", "to": "bang:spawner.spawn" }, "whole": { "from": "in:area.entered", "to": ":visibility.hide" } }
+    },
+    "half-start": {
+      "template": "physical",
+      "name": "Half a fruit",
+      "shape": "None",
+      "tags": ["rest"],
+      "physics": { "mass": 0.1 },
+      "children": {
+        "core": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.05, 0.05, 0.05], "color": "#3F9A4F" },
+        "skin": { "shape": "Sphere", "position": [0, 0, 0.034], "size": [0.28, 0.28, 0.174], "color": "#3F9A4F", "solid": false },
+        "flesh": { "shape": "Cylinder", "position": [0, 0, -0.036], "rotation": [90, 0, 0], "size": [0.252, 0.012, 0.252], "color": "#F0505A", "solid": false },
+        "seed-1": { "shape": "Cube", "position": [0.067, 0, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-2": { "shape": "Cube", "position": [0.021, 0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-3": { "shape": "Cube", "position": [-0.054, 0.039, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-4": { "shape": "Cube", "position": [-0.054, -0.04, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false },
+        "seed-5": { "shape": "Cube", "position": [0.021, -0.064, -0.044], "size": [0.012, 0.02, 0.004], "color": "#241A18", "solid": false }
+      }
+    }
+  },
+  "objects": {
+    "sword-1": { "template": "sword", "position": [-0.98, 0.945, -0.12] },
+    "stand-1": { "template": "static", "position": [-0.98, 0.42, 0.1], "size": [0.16, 0.84, 0.5], "color": "#6E4526" },
+    "stand-1-fork-1": { "template": "static", "position": [-0.98, 0.88, -0.09], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
+    "stand-1-fork-2": { "template": "static", "position": [-0.98, 0.88, 0.32], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
+    "sword-2": { "template": "sword", "position": [0.98, 0.945, -0.12] },
+    "stand-2": { "template": "static", "position": [0.98, 0.42, 0.1], "size": [0.16, 0.84, 0.5], "color": "#6E4526" },
+    "stand-2-fork-1": { "template": "static", "position": [0.98, 0.88, -0.09], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
+    "stand-2-fork-2": { "template": "static", "position": [0.98, 0.88, 0.32], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
+    "thrower-1": {
+      "name": "Throws apples",
+      "position": [-0.517, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "apple",
+            "poolSize": 3,
+            "targetOffset": [-0.45, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-2": {
+      "name": "Throws oranges",
+      "position": [0.575, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "orange",
+            "poolSize": 3,
+            "targetOffset": [0.5, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2.4,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-3": {
+      "name": "Throws limes",
+      "position": [0, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "lime",
+            "poolSize": 3,
+            "targetOffset": [0, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2.2,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-4": {
+      "name": "Throws melons",
+      "position": [0.23, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "melon",
+            "poolSize": 3,
+            "targetOffset": [0.2, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 5.5,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-5": {
+      "name": "Throws plums",
+      "position": [-0.862, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "plum",
+            "poolSize": 3,
+            "targetOffset": [-0.75, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2.7,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-6": {
+      "name": "Throws bombs",
+      "position": [-0.172, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "bomb",
+            "poolSize": 3,
+            "targetOffset": [-0.15, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 6.5,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-7": {
+      "name": "Throws apples",
+      "position": [0.862, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "apple",
+            "poolSize": 3,
+            "targetOffset": [0.75, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2.3,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-8": {
+      "name": "Throws oranges",
+      "position": [-0.69, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "orange",
+            "poolSize": 3,
+            "targetOffset": [-0.6, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 2,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "thrower-9": {
+      "name": "Throws bombs",
+      "position": [0.517, -1.85, 1.15],
+      "behaviours": {
+        "launcher": {
+          "settings": {
+            "projectile": "bomb",
+            "poolSize": 3,
+            "targetOffset": [0.45, -0.32, 0.92],
+            "landingRadius": 0.22,
+            "heightSpread": 0.2,
+            "minFlightTime": 0.74,
+            "maxFlightTime": 0.9,
+            "maxSpin": 5,
+            "autoFire": false,
+            "interval": 7,
+            "despawnHeight": -3.1,
+            "showTrajectory": false
+          }
+        }
+      }
+    },
+    "plank-1": { "template": "static", "position": [-1.2, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#B47C48" },
+    "plank-2": { "template": "static", "position": [-0.9, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#A8713F" },
+    "plank-3": { "template": "static", "position": [-0.6, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#B47C48" },
+    "plank-4": { "template": "static", "position": [-0.3, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#A8713F" },
+    "plank-5": { "template": "static", "position": [0, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#B47C48" },
+    "plank-6": { "template": "static", "position": [0.3, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#A8713F" },
+    "plank-7": { "template": "static", "position": [0.6, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#B47C48" },
+    "plank-8": { "template": "static", "position": [0.9, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#A8713F" },
+    "plank-9": { "template": "static", "position": [1.2, -0.04, -0.175], "size": [0.29, 0.08, 1.55], "color": "#B47C48" },
+    "deck-under": { "template": "static", "position": [0, -0.14, -0.175], "size": [2.7, 0.12, 1.55], "color": "#6E4526" },
+    "deck-leg-1": { "template": "static", "position": [-1.25, -1.1, -0.85], "size": [0.16, 1.9, 0.16], "color": "#6E4526" },
+    "deck-leg-2": { "template": "static", "position": [1.25, -1.1, -0.85], "size": [0.16, 1.9, 0.16], "color": "#6E4526" },
+    "deck-leg-3": { "template": "static", "position": [-1.25, -1.1, 0.5], "size": [0.16, 1.9, 0.16], "color": "#6E4526" },
+    "deck-leg-4": { "template": "static", "position": [1.25, -1.1, 0.5], "size": [0.16, 1.9, 0.16], "color": "#6E4526" },
+    "rail-front": { "template": "static", "position": [0, 0.42, 0.56], "size": [2.7, 0.05, 0.05], "color": "#C8372D" },
+    "rail-front-low": { "template": "static", "position": [0, 0.2, 0.56], "size": [2.7, 0.04, 0.04], "color": "#C8372D" },
+    "rail-left": { "template": "static", "position": [-1.31, 0.42, -0.175], "size": [0.05, 0.05, 1.55], "color": "#C8372D" },
+    "rail-right": { "template": "static", "position": [1.31, 0.42, -0.175], "size": [0.05, 0.05, 1.55], "color": "#C8372D" },
+    "rail-post-1": { "template": "static", "position": [-1.31, 0.26, 0.56], "size": [0.07, 0.52, 0.07], "color": "#C8372D" },
+    "rail-post-2": { "template": "static", "position": [1.31, 0.26, 0.56], "size": [0.07, 0.52, 0.07], "color": "#C8372D" },
+    "rail-post-3": { "template": "static", "position": [-1.31, 0.26, -0.95], "size": [0.07, 0.52, 0.07], "color": "#C8372D" },
+    "rail-post-4": { "template": "static", "position": [1.31, 0.26, -0.95], "size": [0.07, 0.52, 0.07], "color": "#C8372D" },
+    "house-floor": { "template": "static", "position": [0, -0.1, -3.4], "size": [8, 0.2, 4.9], "color": "#C9B27C" },
+    "house-back": { "template": "static", "position": [0, 1.5, -5.7], "size": [8, 3, 0.1], "color": "#F6EBD3" },
+    "house-roof": { "template": "static", "position": [0, 3.35, -3.4], "size": [9.4, 0.22, 6.2], "color": "#4A3A3E" },
+    "house-roof-2": { "template": "static", "position": [0, 3.62, -3.4], "size": [7.2, 0.36, 4], "color": "#574449" },
+    "house-post-1": { "template": "static", "position": [-3.6, 1.6, -1.15], "size": [0.16, 3.3, 0.16], "color": "#6E4526" },
+    "house-post-2": { "template": "static", "position": [-1.8, 1.6, -1.15], "size": [0.16, 3.3, 0.16], "color": "#6E4526" },
+    "house-post-3": { "template": "static", "position": [1.8, 1.6, -1.15], "size": [0.16, 3.3, 0.16], "color": "#6E4526" },
+    "house-post-4": { "template": "static", "position": [3.6, 1.6, -1.15], "size": [0.16, 3.3, 0.16], "color": "#6E4526" },
+    "screen-1": { "template": "static", "position": [-2.7, 1.45, -5.62], "size": [1.7, 2.3, 0.04], "color": "#FFF8E8", "solid": false },
+    "screen-line-1": { "template": "static", "position": [-2.7, 1.45, -5.59], "size": [0.05, 2.3, 0.02], "color": "#6E4526", "solid": false },
+    "screen-2": { "template": "static", "position": [0, 1.45, -5.62], "size": [1.7, 2.3, 0.04], "color": "#FFF8E8", "solid": false },
+    "screen-line-2": { "template": "static", "position": [0, 1.45, -5.59], "size": [0.05, 2.3, 0.02], "color": "#6E4526", "solid": false },
+    "screen-3": { "template": "static", "position": [2.7, 1.45, -5.62], "size": [1.7, 2.3, 0.04], "color": "#FFF8E8", "solid": false },
+    "screen-line-3": { "template": "static", "position": [2.7, 1.45, -5.59], "size": [0.05, 2.3, 0.02], "color": "#6E4526", "solid": false },
+    "house-rail-1": { "template": "static", "position": [-2.7, 0.45, -1.1], "size": [1.75, 0.06, 0.06], "color": "#C8372D" },
+    "house-rail-2": { "template": "static", "position": [2.7, 0.45, -1.1], "size": [1.75, 0.06, 0.06], "color": "#C8372D" },
+    "deck-gate": { "template": "static", "position": [0, 0.45, -0.97], "size": [2.7, 0.06, 0.06], "color": "#C8372D" },
+    "pond": { "template": "static", "position": [0, -1.66, 8], "size": [60, 0.1, 60], "color": "#4C8E9A", "solid": false },
+    "lily-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-3.2, -1.59, 2.6],
+      "size": [0.9, 0.03, 0.9],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "lily-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [2.7, -1.59, 3.4],
+      "size": [1.1, 0.03, 1.1],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "lily-3": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-1.9, -1.59, 5],
+      "size": [0.8, 0.03, 0.8],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "lily-4": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [3.9, -1.59, 6.6],
+      "size": [1, 0.03, 1],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "lily-5": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-4.6, -1.59, 6.2],
+      "size": [1.2, 0.03, 1.2],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "lily-6": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [1.1, -1.59, 7.6],
+      "size": [0.8, 0.03, 0.8],
+      "color": "#5C9A55",
+      "solid": false,
+      "children": { "flower": { "shape": "Sphere", "position": [0.1, 0.07, 0], "size": [0.26, 0.16, 0.26], "color": "#F7B7CF", "solid": false } }
+    },
+    "gate": {
+      "template": "static",
+      "shape": "None",
+      "name": "Gate",
+      "position": [0, -1.6, 6.4],
+      "children": {
+        "left": { "shape": "Cylinder", "position": [-2.576, 2.688, 0], "size": [0.381, 5.376, 0.381], "color": "#C8372D" },
+        "right": { "shape": "Cylinder", "position": [2.576, 2.688, 0], "size": [0.381, 5.376, 0.381], "color": "#C8372D" },
+        "low": { "shape": "Cube", "position": [0, 4.144, 0], "size": [5.6, 0.291, 0.269], "color": "#C8372D" },
+        "top": { "shape": "Cube", "position": [0, 5.32, 0], "size": [7.392, 0.381, 0.47], "color": "#C8372D" },
+        "cap": { "shape": "Cube", "position": [0, 5.578, 0], "size": [7.84, 0.179, 0.582], "color": "#2E2A2C" },
+        "mid": { "shape": "Cube", "position": [0, 4.76, 0], "size": [0.336, 0.896, 0.179], "color": "#C8372D" },
+        "foot-1": { "shape": "Cylinder", "position": [-2.576, 0.168, 0], "size": [0.672, 0.336, 0.672], "color": "#2E2A2C" },
+        "foot-2": { "shape": "Cylinder", "position": [2.576, 0.168, 0], "size": [0.672, 0.336, 0.672], "color": "#2E2A2C" }
+      }
+    },
+    "gate-far": {
+      "template": "static",
+      "shape": "None",
+      "name": "Gate",
+      "position": [-9, -0.8, 21],
+      "children": {
+        "left": { "shape": "Cylinder", "position": [-3.22, 3.36, 0], "size": [0.476, 6.72, 0.476], "color": "#C8372D" },
+        "right": { "shape": "Cylinder", "position": [3.22, 3.36, 0], "size": [0.476, 6.72, 0.476], "color": "#C8372D" },
+        "low": { "shape": "Cube", "position": [0, 5.18, 0], "size": [7, 0.364, 0.336], "color": "#C8372D" },
+        "top": { "shape": "Cube", "position": [0, 6.65, 0], "size": [9.24, 0.476, 0.588], "color": "#C8372D" },
+        "cap": { "shape": "Cube", "position": [0, 6.972, 0], "size": [9.8, 0.224, 0.728], "color": "#2E2A2C" },
+        "mid": { "shape": "Cube", "position": [0, 5.95, 0], "size": [0.42, 1.12, 0.224], "color": "#C8372D" },
+        "foot-1": { "shape": "Cylinder", "position": [-3.22, 0.21, 0], "size": [0.84, 0.42, 0.84], "color": "#2E2A2C" },
+        "foot-2": { "shape": "Cylinder", "position": [3.22, 0.21, 0], "size": [0.84, 0.42, 0.84], "color": "#2E2A2C" }
+      }
+    },
+    "shore": { "template": "static", "position": [0, -1.3, 27], "size": [70, 1, 14], "color": "#8FA36A" },
+    "shore-left": { "template": "static", "position": [-17, -1.3, 6], "size": [12, 1, 40], "color": "#8FA36A" },
+    "shore-right": { "template": "static", "position": [17, -1.3, 6], "size": [12, 1, 40], "color": "#8FA36A" },
+    "hill-1": { "template": "static", "shape": "Cube", "position": [-26, -4, 58], "rotation": [45, 0, 0], "size": [34, 20, 20], "color": "#A78296", "solid": false },
+    "hill-2": { "template": "static", "shape": "Cube", "position": [6, -4, 66], "rotation": [45, 0, 0], "size": [46, 30, 30], "color": "#9C7C97", "solid": false },
+    "hill-3": { "template": "static", "shape": "Cube", "position": [36, -4, 56], "rotation": [45, 0, 0], "size": [36, 18, 18], "color": "#B08A98", "solid": false },
+    "tree-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-12.5, 0.3, 9],
+      "size": [0.35, 2.2, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.54, 0], "size": [2.42, 2.2, 2.42], "color": "#F2A9C4", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 2.64, 0.05], "size": [1.672, 1.76, 1.672], "color": "#F2A9C4", "solid": false }
+      }
+    },
+    "tree-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [12.4, 0.45, 13],
+      "size": [0.35, 2.5, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.75, 0], "size": [2.75, 2.5, 2.75], "color": "#EE93B5", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3, 0.05], "size": [1.9, 2, 1.9], "color": "#EE93B5", "solid": false }
+      }
+    },
+    "tree-3": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-13.5, 0.55, 17],
+      "size": [0.35, 2.7, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.89, 0], "size": [2.97, 2.7, 2.97], "color": "#F2A9C4", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.24, 0.05], "size": [2.052, 2.16, 2.052], "color": "#F2A9C4", "solid": false }
+      }
+    },
+    "tree-4": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [6.5, 0.5, 22],
+      "size": [0.35, 2.6, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.82, 0], "size": [2.86, 2.6, 2.86], "color": "#EE93B5", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.12, 0.05], "size": [1.976, 2.08, 1.976], "color": "#EE93B5", "solid": false }
+      }
+    },
+    "tree-5": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [12.6, 0.25, 4],
+      "size": [0.35, 2.1, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.47, 0], "size": [2.31, 2.1, 2.31], "color": "#F2A9C4", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 2.52, 0.05], "size": [1.596, 1.68, 1.596], "color": "#F2A9C4", "solid": false }
+      }
+    },
+    "tree-6": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-2.5, 0.6, 25],
+      "size": [0.35, 2.8, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.96, 0], "size": [3.08, 2.8, 3.08], "color": "#EE93B5", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.36, 0.05], "size": [2.128, 2.24, 2.128], "color": "#EE93B5", "solid": false }
+      }
+    },
+    "lantern-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-2, 0.05, 0.95],
+      "size": [0.07, 3.3, 0.07],
+      "color": "#6E4526",
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "lamp": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 1.78, 0],
+          "size": [0.3, 0.36, 0.3],
+          "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+        },
+        "hat": { "shape": "Cube", "position": [0, 2, 0], "size": [0.44, 0.06, 0.44], "color": "#2E2A2C", "solid": false },
+        "base": { "shape": "Cube", "position": [0, 1.57, 0], "size": [0.36, 0.05, 0.36], "color": "#2E2A2C", "solid": false }
+      },
+      "links": { "lit": { "from": ":resource.amount", "to": "lamp:light.intensity" } }
+    },
+    "lantern-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [2, 0.05, 0.95],
+      "size": [0.07, 3.3, 0.07],
+      "color": "#6E4526",
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "lamp": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 1.78, 0],
+          "size": [0.3, 0.36, 0.3],
+          "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+        },
+        "hat": { "shape": "Cube", "position": [0, 2, 0], "size": [0.44, 0.06, 0.44], "color": "#2E2A2C", "solid": false },
+        "base": { "shape": "Cube", "position": [0, 1.57, 0], "size": [0.36, 0.05, 0.36], "color": "#2E2A2C", "solid": false }
+      },
+      "links": { "lit": { "from": ":resource.amount", "to": "lamp:light.intensity" } }
+    },
+    "lantern-3": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-3.7, 0.05, 4.2],
+      "size": [0.07, 3.3, 0.07],
+      "color": "#6E4526",
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "lamp": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 1.78, 0],
+          "size": [0.3, 0.36, 0.3],
+          "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+        },
+        "hat": { "shape": "Cube", "position": [0, 2, 0], "size": [0.44, 0.06, 0.44], "color": "#2E2A2C", "solid": false },
+        "base": { "shape": "Cube", "position": [0, 1.57, 0], "size": [0.36, 0.05, 0.36], "color": "#2E2A2C", "solid": false }
+      },
+      "links": { "lit": { "from": ":resource.amount", "to": "lamp:light.intensity" } }
+    },
+    "lantern-4": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [3.7, 0.05, 4.2],
+      "size": [0.07, 3.3, 0.07],
+      "color": "#6E4526",
+      "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } },
+      "children": {
+        "lamp": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 1.78, 0],
+          "size": [0.3, 0.36, 0.3],
+          "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+        },
+        "hat": { "shape": "Cube", "position": [0, 2, 0], "size": [0.44, 0.06, 0.44], "color": "#2E2A2C", "solid": false },
+        "base": { "shape": "Cube", "position": [0, 1.57, 0], "size": [0.36, 0.05, 0.36], "color": "#2E2A2C", "solid": false }
+      },
+      "links": { "lit": { "from": ":resource.amount", "to": "lamp:light.intensity" } }
+    },
+    "start": {
+      "name": "First melon",
+      "position": [0, 1.22, 1],
+      "behaviours": { "visibility": {} },
+      "children": {
+        "melon": { "shape": "Sphere", "position": [0, 0, 0], "size": [0.28, 0.28, 0.28], "color": "#3F9A4F", "solid": false },
+        "stripe-1": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 0, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false },
+        "stripe-2": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 60, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false },
+        "stripe-3": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 120, 90], "size": [0.284, 0.02, 0.284], "color": "#1F5B34", "solid": false },
+        "post": { "shape": "Cylinder", "position": [0, -1.5, 0], "size": [0.05, 2.7, 0.05], "color": "#8FA04E", "solid": false },
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.36, 0.36, 0.36], "tags": ["blade"], "cooldown": 1 } } } },
+        "left": {
+          "template": "spawner",
+          "position": [-0.03, 0, 0],
+          "rotation": [0, -90, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-start", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "right": {
+          "template": "spawner",
+          "position": [0.03, 0, 0],
+          "rotation": [0, 90, 0],
+          "behaviours": { "spawner": { "settings": { "template": "half-start", "speed": 1.3, "maxAlive": 1 } } }
+        },
+        "sign": {
+          "template": "sign",
+          "position": [0, 0.34, 0],
+          "rotation": [0, 180, 0],
+          "size": [0.62, 0.17, 0.02],
+          "solid": false,
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "CUT ME TO START", "size": 0.062, "width": 0.54, "color": "#F2C14E", "bold": true } } }
+            }
+          }
+        }
+      },
+      "links": {
+        "one": { "from": "in:area.entered", "to": "left:spawner.spawn" },
+        "two": { "from": "in:area.entered", "to": "right:spawner.spawn" },
+        "whole": { "from": "in:area.entered", "to": ":visibility.hide" }
+      }
+    },
+    "score-sign": {
+      "template": "sign",
+      "position": [1.35, 2.05, 6.15],
+      "rotation": [0, 180, 0],
+      "size": [1.9, 0.78, 0.02],
+      "solid": false,
+      "color": "#2E2A2C",
+      "children": {
+        "title": { "position": [0, 0.24, 0.012], "behaviours": { "text": { "settings": { "text": "POINTS", "size": 0.17, "width": 1.82, "bold": true } } } },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "#", "size": 0.42, "width": 1.82, "color": "#F2C14E", "bold": true } } } }
+      }
+    },
+    "time-sign": {
+      "template": "sign",
+      "position": [-1.35, 2.05, 6.15],
+      "rotation": [0, 180, 0],
+      "size": [1.9, 0.78, 0.02],
+      "solid": false,
+      "color": "#2E2A2C",
+      "children": {
+        "title": { "position": [0, 0.24, 0.012], "behaviours": { "text": { "settings": { "text": "SECONDS", "size": 0.17, "width": 1.82, "bold": true } } } },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "#", "size": 0.42, "width": 1.82, "color": "#F6EBD3", "bold": true } } } }
+      }
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [-1.75, 1.55, 1.9],
+      "rotation": [0, 215, 0],
+      "size": [1.5, 1.05, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.38, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Fruit Dojo", "size": 0.16, "width": 1.42, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Take a sword, or both.\n\nCut the fruit that jumps out of the pond. A melon is worth three points.\n\nLeave the black bombs alone: each one costs five.",
+                "size": 0.07,
+                "width": 1.42
+              }
+            }
+          }
+        }
+      }
+    },
+    "result-gold": {
+      "template": "sign",
+      "position": [1.75, 1.55, 1.9],
+      "rotation": [0, 145, 0],
+      "size": [1.5, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.2, 0.012], "behaviours": { "text": { "settings": { "text": "Gold medal", "size": 0.17, "width": 1.42, "color": "#F2C14E", "bold": true } } } },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "Gold! Not a pip left.", "size": 0.075, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-silver": {
+      "template": "sign",
+      "position": [1.75, 1.55, 1.9],
+      "rotation": [0, 145, 0],
+      "size": [1.5, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "title": {
+          "position": [0, 0.2, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Silver medal", "size": 0.17, "width": 1.42, "color": "#D5DCE4", "bold": true } } }
+        },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "Silver. Sharp eyes!", "size": 0.075, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-bronze": {
+      "template": "sign",
+      "position": [1.75, 1.55, 1.9],
+      "rotation": [0, 145, 0],
+      "size": [1.5, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "title": {
+          "position": [0, 0.2, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Bronze medal", "size": 0.17, "width": 1.42, "color": "#D98E4A", "bold": true } } }
+        },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "Bronze. Use both swords!", "size": 0.075, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-none": {
+      "template": "sign",
+      "position": [1.75, 1.55, 1.9],
+      "rotation": [0, 145, 0],
+      "size": [1.5, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.2, 0.012], "behaviours": { "text": { "settings": { "text": "Time is up", "size": 0.17, "width": 1.42, "color": "#F6EBD3", "bold": true } } } },
+        "words": { "position": [0, -0.12, 0.012], "behaviours": { "text": { "settings": { "text": "The fruit won this time. Once more?", "size": 0.075, "width": 1.42 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "goals": {
+      "template": "sign",
+      "position": [1.75, 1.55, 1.9],
+      "rotation": [0, 145, 0],
+      "size": [1.5, 0.8, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.22, 0.012], "behaviours": { "text": { "settings": { "text": "Medals", "size": 0.13, "width": 1.42, "color": "#F2C14E", "bold": true } } } },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Gold: 111 points\nSilver: 77 points\nBronze: 43 points", "size": 0.085, "width": 1.42 } } }
+        }
+      },
+      "behaviours": { "visibility": {} }
+    },
+    "elapsed": {
+      "name": "Elapsed",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } },
+        "resource": { "settings": { "kind": "second", "amount": 0, "max": 60, "display": "None", "flowPerSecond": 1 } }
+      }
+    },
+    "score": {
+      "name": "Score",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "resource": { "settings": { "kind": "point", "amount": 0, "max": 999, "display": "None" } },
+        "converter": { "settings": { "duration": 0, "outputKind": "point", "outputAmount": 1 } },
+        "three": { "type": "converter", "settings": { "duration": 0, "outputKind": "point", "outputAmount": 3 } },
+        "consumer": { "settings": { "kind": "point", "perUse": 5 } }
+      }
+    },
+    "slice": {
+      "name": "Slice",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "sound": { "settings": { "frequency": 2100, "duration": 0.13, "volume": 0.9, "noise": 0.75 } },
+        "confetti": { "settings": { "moveToTrigger": true, "count": 26, "speed": 2.4, "size": 1.2 } }
+      }
+    },
+    "squash": { "name": "Squash", "position": [0, 1.3, 1.4], "behaviours": { "sound": { "settings": { "frequency": 260, "duration": 0.2, "volume": 1, "noise": 0.5 } } } },
+    "explosion": {
+      "name": "Explosion",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "sound": { "settings": { "frequency": 60, "duration": 1, "volume": 1, "noise": 0.7 } },
+        "confetti": { "settings": { "moveToTrigger": true, "count": 120, "speed": 6, "size": 2.2 } }
+      }
+    },
+    "gong": {
+      "name": "Gong",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "sound": { "settings": { "frequency": 210, "duration": 1.8, "volume": 1 } },
+        "ending": { "type": "sound", "settings": { "frequency": 330, "duration": 1.8, "volume": 1 } }
+      }
+    },
+    "sees-cut": {
+      "template": "area",
+      "name": "Sees cut",
+      "position": [0, 1.4, 0.6],
+      "behaviours": { "area": { "settings": { "size": [7, 5.6, 6], "tags": ["cut"], "cooldown": 0 } } }
+    },
+    "sees-big-cut": {
+      "template": "area",
+      "name": "Sees big cut",
+      "position": [0, 1.4, 0.6],
+      "behaviours": { "area": { "settings": { "size": [7, 5.6, 6], "tags": ["cut-big"], "cooldown": 0 } } }
+    },
+    "sees-bang": {
+      "template": "area",
+      "name": "Sees bang",
+      "position": [0, 1.4, 0.6],
+      "behaviours": { "area": { "settings": { "size": [7, 5.6, 6], "tags": ["bang"], "cooldown": 0 } } }
+    },
+    "in-pond": {
+      "template": "area",
+      "name": "In pond",
+      "position": [0, -2.2, 8],
+      "behaviours": { "area": { "settings": { "size": [60, 1.4, 60], "tags": ["blade"], "cooldown": 0 } } }
+    },
+    "sink": {
+      "template": "area",
+      "name": "Under water",
+      "position": [0, -3, 4],
+      "behaviours": {
+        "area": { "settings": { "size": [40, 1.6, 40], "tags": ["cut", "cut-big", "rest", "bang"], "cooldown": 0 } },
+        "converter": { "settings": { "input": "Object", "duration": 0, "output": "" } }
+      }
+    },
+    "pause": {
+      "name": "Pause",
+      "position": [0, 1.3, 1.4],
+      "behaviours": { "resource": { "settings": { "kind": "time", "amount": 1, "max": 1, "display": "None", "flowPerSecond": 0.6 } } }
+    },
+    "medals": {
+      "name": "Medals",
+      "position": [0, 1.3, 1.4],
+      "behaviours": {
+        "resource": { "settings": { "kind": "medal", "amount": 0, "max": 999, "display": "None" } },
+        "one": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 1 } },
+        "three": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 3 } },
+        "bang": { "type": "consumer", "settings": { "kind": "medal", "perUse": 5 } },
+        "gold": { "type": "consumer", "settings": { "kind": "medal", "perUse": 111 } },
+        "silver": { "type": "consumer", "settings": { "kind": "medal", "perUse": 77 } },
+        "bronze": { "type": "consumer", "settings": { "kind": "medal", "perUse": 43 } }
+      }
+    },
+    "party": { "name": "Party", "position": [0, 1.4, 1.6], "behaviours": { "confetti": { "settings": { "count": 140, "speed": 5, "size": 1.6 } } } }
+  },
+  "links": {
+    "joins-1": { "from": "elapsed:resource.amount", "to": "thrower-1:launcher.autoFire", "offset": 0 },
+    "joins-2": { "from": "elapsed:resource.amount", "to": "thrower-2:launcher.autoFire", "offset": -1 },
+    "joins-3": { "from": "elapsed:resource.amount", "to": "thrower-3:launcher.autoFire", "offset": -5.5 },
+    "joins-4": { "from": "elapsed:resource.amount", "to": "thrower-4:launcher.autoFire", "offset": -8.5 },
+    "joins-5": { "from": "elapsed:resource.amount", "to": "thrower-5:launcher.autoFire", "offset": -13.5 },
+    "joins-6": { "from": "elapsed:resource.amount", "to": "thrower-6:launcher.autoFire", "offset": -16.5 },
+    "joins-7": { "from": "elapsed:resource.amount", "to": "thrower-7:launcher.autoFire", "offset": -29.5 },
+    "joins-8": { "from": "elapsed:resource.amount", "to": "thrower-8:launcher.autoFire", "offset": -36.5 },
+    "joins-9": { "from": "elapsed:resource.amount", "to": "thrower-9:launcher.autoFire", "offset": -40.5 },
+    "cut-counts": { "from": "sees-cut:area.entered", "to": "score:converter.start" },
+    "big-cut-counts": { "from": "sees-big-cut:area.entered", "to": "score:three.start" },
+    "sees-cut-sound": { "from": "sees-cut:area.entered", "to": "slice:sound.play" },
+    "sees-cut-juice": { "from": "sees-cut:area.entered", "to": "slice:confetti.play" },
+    "sees-big-cut-sound": { "from": "sees-big-cut:area.entered", "to": "slice:sound.play" },
+    "sees-big-cut-juice": { "from": "sees-big-cut:area.entered", "to": "slice:confetti.play" },
+    "big-cut-squash": { "from": "sees-big-cut:area.entered", "to": "squash:sound.play" },
+    "bang-costs": { "from": "sees-bang:area.entered", "to": "score:consumer.use" },
+    "bang-costs-all": { "from": "score:consumer.failed", "to": "score:resource.empty" },
+    "bang-sound": { "from": "sees-bang:area.entered", "to": "explosion:sound.play" },
+    "bang-smoke": { "from": "sees-bang:area.entered", "to": "explosion:confetti.play" },
+    "show-points": { "from": "score:resource.amount", "to": "score-sign/words:text.number" },
+    "show-time": { "from": "elapsed:resource.amount", "to": "time-sign/words:text.number", "scale": -1, "offset": 60 },
+    "sword-1-back": { "from": "in-pond:area.entered", "to": "sword-1:reset.play" },
+    "sword-2-back": { "from": "in-pond:area.entered", "to": "sword-2:reset.play" },
+    "sinks": { "from": "sink:area.entered", "to": "sink:converter.insert" },
+    "start-points": { "from": "start/in:area.entered", "to": "score:resource.empty" },
+    "start-time": { "from": "start/in:area.entered", "to": "elapsed:resource.empty" },
+    "start-clock": { "from": "start/in:area.entered", "to": "elapsed:visibility.show" },
+    "start-gong": { "from": "start/in:area.entered", "to": "gong:sound.play" },
+    "start-goals": { "from": "start/in:area.entered", "to": "goals:visibility.show" },
+    "start-gold": { "from": "start/in:area.entered", "to": "result-gold:visibility.hide" },
+    "start-silver": { "from": "start/in:area.entered", "to": "result-silver:visibility.hide" },
+    "start-bronze": { "from": "start/in:area.entered", "to": "result-bronze:visibility.hide" },
+    "start-none": { "from": "start/in:area.entered", "to": "result-none:visibility.hide" },
+    "end-time": { "from": "elapsed:resource.filled", "to": "elapsed:resource.empty" },
+    "end-clock": { "from": "elapsed:resource.filled", "to": "elapsed:visibility.hide" },
+    "end-gong": { "from": "elapsed:resource.filled", "to": "gong:ending.play" },
+    "end-pause": { "from": "elapsed:resource.filled", "to": "pause:resource.empty" },
+    "weigh": { "from": "pause:resource.filled", "to": "medals:gold.use" },
+    "weigh-goals": { "from": "pause:resource.filled", "to": "goals:visibility.hide" },
+    "weigh-start": { "from": "pause:resource.filled", "to": "start:visibility.show" },
+    "cut-medal": { "from": "sees-cut:area.entered", "to": "medals:one.start" },
+    "big-cut-medal": { "from": "sees-big-cut:area.entered", "to": "medals:three.start" },
+    "bang-medal": { "from": "sees-bang:area.entered", "to": "medals:bang.use" },
+    "bang-medal-all": { "from": "medals:bang.failed", "to": "medals:resource.empty" },
+    "start-medals": { "from": "start/in:area.entered", "to": "medals:resource.empty" },
+    "gold-won": { "from": "medals:gold.used", "to": "result-gold:visibility.show" },
+    "gold-party": { "from": "medals:gold.used", "to": "party:confetti.play" },
+    "gold-missed": { "from": "medals:gold.failed", "to": "medals:silver.use" },
+    "silver-won": { "from": "medals:silver.used", "to": "result-silver:visibility.show" },
+    "silver-party": { "from": "medals:silver.used", "to": "party:confetti.play" },
+    "silver-missed": { "from": "medals:silver.failed", "to": "medals:bronze.use" },
+    "bronze-won": { "from": "medals:bronze.used", "to": "result-bronze:visibility.show" },
+    "bronze-party": { "from": "medals:bronze.used", "to": "party:confetti.play" },
+    "bronze-missed": { "from": "medals:bronze.failed", "to": "result-none:visibility.show" }
+  }
+}

@@ -408,6 +408,34 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryFruitCountsOnceWhenItIsCut()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("fruit-dojo")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            string[] thrown = data.objects.Values.Select(thrower => (string)thrower.SelectToken("behaviours.launcher.settings.projectile"))
+                .Where(id => id != null).Distinct().ToArray();
+            CollectionAssert.Contains(thrown, "bomb");
+            string[] counted = { "cut", "cut-big" };
+            foreach (string fruit in thrown.Where(id => id != "bomb"))
+            {
+                JObject whole = data.templates[fruit];
+                Assert.IsTrue(whole["links"].Values<JProperty>().Any(link => (string)link.Value["to"] == ":visibility.hide"), fruit);
+                int points = whole.SelectTokens("children.*.behaviours.spawner.settings.template")
+                    .Count(half => data.templates[(string)half]["tags"].Values<string>().Any(counted.Contains));
+                Assert.AreEqual(1, points, fruit);
+            }
+
+            // The board and the medals have to agree.
+            Assert.IsTrue(Linked("sees-cut:area.entered", "score:converter.start"));
+            Assert.IsTrue(Linked("sees-cut:area.entered", "medals:one.start"));
+            Assert.IsTrue(Linked("sees-big-cut:area.entered", "score:three.start"));
+            Assert.IsTrue(Linked("sees-big-cut:area.entered", "medals:three.start"));
+            Assert.IsTrue(Linked("sees-bang:area.entered", "score:consumer.use"));
+            Assert.IsTrue(Linked("sees-bang:area.entered", "medals:bang.use"));
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
