@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -377,6 +378,33 @@ namespace VrBaseline.Tests.Experiences
             {
                 Assert.IsTrue(Linked(lost + ":resource.emptied", "sub:reset.play"), lost);
                 Assert.IsTrue(Linked(lost + ":resource.emptied", lost + ":resource.refill"), lost);
+            }
+        }
+
+        [Test]
+        public void EveryPartOfTheMachineStandsUpAgain()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("chain-reaction")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            const string setUp = "stage:resource.filled";
+            string[] parts = data.objects.Keys.Where(id => Regex.IsMatch(id, "^(domino|block|end|ball)-[0-9]+$")).ToArray();
+            Assert.Greater(parts.Length, 25);
+            foreach (string part in parts)
+                Assert.IsTrue(Linked(setUp, part + ":reset.play"), part);
+
+            // Five marks give a part that falls, the sixth a rail that stays.
+            int marks = data.objects.Keys.Count(id => id.StartsWith("mark-"));
+            Assert.AreEqual(6, marks);
+            for (int i = 1; i <= marks; i++)
+            {
+                string part = i < marks ? $"gap-{i}" : "rail-3";
+                Assert.IsTrue(Linked($"mark-{i}:converter.done", part + ":visibility.show"), part);
+                if (i == marks)
+                    continue;
+                // Only what was put there: a hidden part does not know yet where it stands.
+                Assert.IsTrue(Linked(setUp, $"placed-{i}:consumer.use"), part);
+                Assert.IsTrue(Linked($"placed-{i}:consumer.used", part + ":reset.play"), part);
             }
         }
 

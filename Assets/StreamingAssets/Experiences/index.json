@@ -109,6 +109,15 @@
       }
     },
     {
+      "file": "chain-reaction",
+      "manifest": {
+        "id": "builtin-chain-reaction",
+        "name": "Chain Reaction",
+        "author": "VrBaseline",
+        "description": "Dominoes, growing blocks and a ball run with parts missing. Fill the gaps, press GO and see if it reaches the bell."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
