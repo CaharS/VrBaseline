@@ -343,11 +343,11 @@
     }
   },
   "objects": {
-    "sword-1": { "template": "sword", "position": [-0.98, 0.945, -0.12] },
+    "sword-1": { "template": "sword", "tags": ["blade", "sword-1"], "position": [-0.98, 0.945, -0.12] },
     "stand-1": { "template": "static", "position": [-0.98, 0.42, 0.1], "size": [0.16, 0.84, 0.5], "color": "#6E4526" },
     "stand-1-fork-1": { "template": "static", "position": [-0.98, 0.88, -0.09], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
     "stand-1-fork-2": { "template": "static", "position": [-0.98, 0.88, 0.32], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
-    "sword-2": { "template": "sword", "position": [0.98, 0.945, -0.12] },
+    "sword-2": { "template": "sword", "tags": ["blade", "sword-2"], "position": [0.98, 0.945, -0.12] },
     "stand-2": { "template": "static", "position": [0.98, 0.42, 0.1], "size": [0.16, 0.84, 0.5], "color": "#6E4526" },
     "stand-2-fork-1": { "template": "static", "position": [0.98, 0.88, -0.09], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
     "stand-2-fork-2": { "template": "static", "position": [0.98, 0.88, 0.32], "size": [0.14, 0.09, 0.03], "color": "#A8713F" },
@@ -1049,11 +1049,17 @@
       "position": [0, 1.4, 0.6],
       "behaviours": { "area": { "settings": { "size": [7, 5.6, 6], "tags": ["bang"], "cooldown": 0 } } }
     },
-    "in-pond": {
+    "pond-1": {
       "template": "area",
-      "name": "In pond",
+      "name": "Pond 1",
       "position": [0, -2.2, 8],
-      "behaviours": { "area": { "settings": { "size": [60, 1.4, 60], "tags": ["blade"], "cooldown": 0 } } }
+      "behaviours": { "area": { "settings": { "size": [60, 1.4, 60], "tags": ["sword-1"], "cooldown": 0 } } }
+    },
+    "pond-2": {
+      "template": "area",
+      "name": "Pond 2",
+      "position": [0, -2.2, 8],
+      "behaviours": { "area": { "settings": { "size": [60, 1.4, 60], "tags": ["sword-2"], "cooldown": 0 } } }
     },
     "sink": {
       "template": "area",
@@ -1107,8 +1113,8 @@
     "bang-smoke": { "from": "sees-bang:area.entered", "to": "explosion:confetti.play" },
     "show-points": { "from": "score:resource.amount", "to": "score-sign/words:text.number" },
     "show-time": { "from": "elapsed:resource.amount", "to": "time-sign/words:text.number", "scale": -1, "offset": 60 },
-    "sword-1-back": { "from": "in-pond:area.entered", "to": "sword-1:reset.play" },
-    "sword-2-back": { "from": "in-pond:area.entered", "to": "sword-2:reset.play" },
+    "sword-1-back": { "from": "pond-1:area.entered", "to": "sword-1:reset.play" },
+    "sword-2-back": { "from": "pond-2:area.entered", "to": "sword-2:reset.play" },
     "sinks": { "from": "sink:area.entered", "to": "sink:converter.insert" },
     "start-points": { "from": "start/in:area.entered", "to": "score:resource.empty" },
     "start-time": { "from": "start/in:area.entered", "to": "elapsed:resource.empty" },
