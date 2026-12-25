@@ -335,6 +335,26 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryWatchPointLeadsToTheNext()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("night-shift")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            int last = data.objects.Keys.Count(id => id.StartsWith("point-")) - 1;
+            Assert.AreEqual(6, last);
+            for (int i = 0; i < last; i++)
+            {
+                Assert.IsTrue(Linked($"point-{i}:consumer.used", $"point-{i + 1}:resource.refill"), i.ToString());
+                Assert.IsTrue(Linked($"point-{i}:consumer.used", $"point-{i + 1}/beacon:visibility.show"), i.ToString());
+            }
+            Assert.IsTrue(Linked($"point-{last}:consumer.used", "gate:open.refill"));
+            Assert.IsTrue(Linked($"point-{last}:consumer.used", "finish:resource.refill"));
+
+            // Lamps give no light on the headset's own quality level, so the dark must never be complete.
+            Assert.Greater(data.environment.ambientColor.maxColorComponent, 0.25f);
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

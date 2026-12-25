@@ -1,0 +1,925 @@
+{
+  "format": 1,
+  "name": "Night Shift",
+  "settings": { "player": { "turn": "Snap", "hipSockets": true, "moveSpeed": 2 } },
+  "spawn": { "position": [0, 0, -2.6], "facing": 180, "resetHeight": -10 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#0A0D13",
+    "ambientColor": "#3B4350",
+    "sunColor": "#9DB4DA",
+    "sunIntensity": 0.16,
+    "sunRotation": [62, 30, 0],
+    "fog": true,
+    "fogStart": 3,
+    "fogEnd": 18
+  },
+  "templates": {
+    "old-battery": { "template": "battery", "name": "Old battery", "behaviours": { "resource": { "settings": { "amount": 45 } } } },
+    "night-light": {
+      "template": "flashlight",
+      "name": "Night flashlight",
+      "description": "The trigger switches it. Its battery is half empty: pull it out at the back to change it.",
+      "behaviours": { "reset": {}, "grabbable": { "settings": { "fixedGrip": true } } },
+      "children": {
+        "body": { "color": "#F2C14E" },
+        "lens": { "behaviours": { "light": { "settings": { "brightness": 20, "range": 18, "spotAngle": 60 } } } },
+        "slot": { "behaviours": { "socket": { "settings": { "startWith": "old-battery" } } } }
+      }
+    },
+    "watch-point": {
+      "name": "Watch point",
+      "description": "Press it when it is lit.",
+      "behaviours": {
+        "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "turn" } },
+        "sound": { "settings": { "frequency": 990, "duration": 0.4, "volume": 0.8 } }
+      },
+      "children": {
+        "post": { "shape": "Cube", "position": [0, 0.45, 0], "size": [0.26, 0.9, 0.26], "color": "#8D97A1" },
+        "pole": { "shape": "Cylinder", "position": [0, 1.2, 0.09], "size": [0.05, 2.4, 0.05], "color": "#8D97A1", "solid": false },
+        "button": {
+          "template": "button",
+          "position": [0, 0.93, 0],
+          "behaviours": { "pressable": { "settings": { "size": [0.14, 0.025, 0.14], "tags": ["player"] } } },
+          "children": { "base": { "size": [0.2, 0.03, 0.2] }, "cap": { "size": [0.14, 0.025, 0.14], "position": [0, 0.013, 0], "color": "#2F9A5A" } }
+        },
+        "plate": {
+          "template": "sign",
+          "position": [0, 1.72, 0.05],
+          "rotation": [0, 180, 0],
+          "size": [0.62, 0.3, 0.02],
+          "solid": false,
+          "color": "#2E333A",
+          "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Point", "size": 0.15, "width": 0.6, "bold": true } } } } }
+        },
+        "beacon": {
+          "position": [0, 2.42, 0.09],
+          "behaviours": {
+            "visibility": { "settings": { "visibleAtStart": false } },
+            "resource": { "settings": { "kind": "time", "amount": 0, "max": 1, "flowPerSecond": 0.6, "display": "None" } },
+            "sound": { "settings": { "frequency": 1480, "duration": 0.09, "volume": 0.55 } }
+          },
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "size": [0.2, 0.2, 0.2],
+              "behaviours": { "light": { "settings": { "color": "#4BE08A", "brightness": 2, "range": 5, "spotAngle": 0 } } }
+            }
+          },
+          "links": {
+            "again": { "from": ":resource.filled", "to": ":resource.empty" },
+            "beep": { "from": ":resource.filled", "to": ":sound.play" },
+            "glow": { "from": ":resource.amount", "to": "lamp:light.intensity", "scale": 0.7, "offset": 0.3 }
+          }
+        }
+      },
+      "links": {
+        "press": { "from": "button:pressable.pressed", "to": ":consumer.use" },
+        "ding": { "from": ":consumer.used", "to": ":sound.play" },
+        "done": { "from": ":consumer.used", "to": "beacon:visibility.hide" }
+      }
+    },
+    "figure": {
+      "name": "Somebody",
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.1, 0.42, 0], "size": [0.15, 0.84, 0.17], "color": "#1D2026", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.1, 0.42, 0], "size": [0.15, 0.84, 0.17], "color": "#1D2026", "solid": false },
+        "coat": { "shape": "Cube", "position": [0, 1.12, 0], "size": [0.46, 0.72, 0.26], "color": "#3A3032", "solid": false },
+        "arm-1": { "shape": "Cube", "position": [-0.29, 1.06, 0], "size": [0.12, 0.72, 0.15], "color": "#342B2D", "solid": false },
+        "arm-2": { "shape": "Cube", "position": [0.29, 1.06, 0], "size": [0.12, 0.72, 0.15], "color": "#342B2D", "solid": false },
+        "head": { "shape": "Sphere", "position": [0, 1.64, 0], "size": [0.23, 0.29, 0.24], "color": "#D9D0BE", "solid": false },
+        "eye-1": { "shape": "Sphere", "position": [-0.05, 1.67, 0.105], "size": [0.035, 0.035, 0.035], "color": "#0A0A0A", "solid": false },
+        "eye-2": { "shape": "Sphere", "position": [0.05, 1.67, 0.105], "size": [0.035, 0.035, 0.035], "color": "#0A0A0A", "solid": false }
+      }
+    }
+  },
+  "objects": {
+    "floor-1": { "template": "static", "position": [-10, -0.05, 2], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-2": { "template": "static", "position": [-10, -0.05, 6], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-3": { "template": "static", "position": [-10, -0.05, 10], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-4": { "template": "static", "position": [-10, -0.05, 14], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-5": { "template": "static", "position": [-10, -0.05, 18], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-6": { "template": "static", "position": [-6, -0.05, 2], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-7": { "template": "static", "position": [-6, -0.05, 6], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-8": { "template": "static", "position": [-6, -0.05, 10], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-9": { "template": "static", "position": [-6, -0.05, 14], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-10": { "template": "static", "position": [-6, -0.05, 18], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-11": { "template": "static", "position": [-2, -0.05, 2], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-12": { "template": "static", "position": [-2, -0.05, 6], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-13": { "template": "static", "position": [-2, -0.05, 10], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-14": { "template": "static", "position": [-2, -0.05, 14], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-15": { "template": "static", "position": [-2, -0.05, 18], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-16": { "template": "static", "position": [2, -0.05, 2], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-17": { "template": "static", "position": [2, -0.05, 6], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-18": { "template": "static", "position": [2, -0.05, 10], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-19": { "template": "static", "position": [2, -0.05, 14], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-20": { "template": "static", "position": [2, -0.05, 18], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-21": { "template": "static", "position": [6, -0.05, 2], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-22": { "template": "static", "position": [6, -0.05, 6], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-23": { "template": "static", "position": [6, -0.05, 10], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-24": { "template": "static", "position": [6, -0.05, 14], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-25": { "template": "static", "position": [6, -0.05, 18], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-26": { "template": "static", "position": [10, -0.05, 2], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-27": { "template": "static", "position": [10, -0.05, 6], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-28": { "template": "static", "position": [10, -0.05, 10], "size": [4, 0.1, 4], "color": "#858C94" },
+    "floor-29": { "template": "static", "position": [10, -0.05, 14], "size": [4, 0.1, 4], "color": "#7A8189" },
+    "floor-30": { "template": "static", "position": [10, -0.05, 18], "size": [4, 0.1, 4], "color": "#858C94" },
+    "west-1": { "template": "static", "position": [-12.1, 2.3, 2], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "west-2": { "template": "static", "position": [-12.1, 2.3, 6], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "west-3": { "template": "static", "position": [-12.1, 2.3, 10], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "west-4": { "template": "static", "position": [-12.1, 2.3, 14], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "west-5": { "template": "static", "position": [-12.1, 2.3, 18], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "east-1": { "template": "static", "position": [12.1, 2.3, 2], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "east-2": { "template": "static", "position": [12.1, 2.3, 6], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "east-3": { "template": "static", "position": [12.1, 2.3, 10], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "east-4": { "template": "static", "position": [12.1, 2.3, 14], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "east-5": { "template": "static", "position": [12.1, 2.3, 18], "size": [0.2, 4.6, 4], "color": "#93A0AD" },
+    "north-1-1": { "template": "static", "position": [-10.217, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-1-2": { "template": "static", "position": [-6.65, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-1-3": { "template": "static", "position": [-3.083, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-2-1": { "template": "static", "position": [3.083, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-2-2": { "template": "static", "position": [6.65, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-2-3": { "template": "static", "position": [10.217, 2.3, 20.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.567], "color": "#93A0AD" },
+    "north-top": { "template": "static", "position": [0, 3.7, 20.1], "size": [2.6, 1.8, 0.2], "color": "#93A0AD" },
+    "south-1-1": { "template": "static", "position": [-10.117, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-1-2": { "template": "static", "position": [-6.35, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-1-3": { "template": "static", "position": [-2.583, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-2-1": { "template": "static", "position": [2.583, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-2-2": { "template": "static", "position": [6.35, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-2-3": { "template": "static", "position": [10.117, 2.3, -0.1], "rotation": [0, 90, 0], "size": [0.2, 4.6, 3.767], "color": "#93A0AD" },
+    "south-top": { "template": "static", "position": [0, 3.4, -0.1], "size": [1.4, 2.4, 0.2], "color": "#93A0AD" },
+    "roof": { "template": "static", "position": [0, 4.65, 10], "size": [24.4, 0.1, 20.4], "color": "#4E555E" },
+    "beam-1": { "template": "static", "position": [0, 4.45, 2], "size": [24, 0.24, 0.16], "color": "#5E6771", "solid": false },
+    "beam-2": { "template": "static", "position": [0, 4.45, 6], "size": [24, 0.24, 0.16], "color": "#5E6771", "solid": false },
+    "beam-3": { "template": "static", "position": [0, 4.45, 10], "size": [24, 0.24, 0.16], "color": "#5E6771", "solid": false },
+    "beam-4": { "template": "static", "position": [0, 4.45, 14], "size": [24, 0.24, 0.16], "color": "#5E6771", "solid": false },
+    "beam-5": { "template": "static", "position": [0, 4.45, 18], "size": [24, 0.24, 0.16], "color": "#5E6771", "solid": false },
+    "line-1": { "template": "static", "position": [-10, 0.004, 10], "size": [0.08, 0.004, 17], "color": "#D6B33C", "solid": false },
+    "line-2": { "template": "static", "position": [-5, 0.004, 10], "size": [0.08, 0.004, 17], "color": "#D6B33C", "solid": false },
+    "line-3": { "template": "static", "position": [0, 0.004, 10], "size": [0.08, 0.004, 17], "color": "#D6B33C", "solid": false },
+    "line-4": { "template": "static", "position": [5, 0.004, 10], "size": [0.08, 0.004, 17], "color": "#D6B33C", "solid": false },
+    "line-5": { "template": "static", "position": [10, 0.004, 10], "size": [0.08, 0.004, 17], "color": "#D6B33C", "solid": false },
+    "cross-1": { "template": "static", "position": [0, 0.005, 1.9], "size": [20, 0.004, 0.08], "color": "#D6B33C", "solid": false },
+    "cross-2": { "template": "static", "position": [0, 0.005, 10], "size": [20, 0.004, 0.08], "color": "#D6B33C", "solid": false },
+    "cross-3": { "template": "static", "position": [0, 0.005, 18.2], "size": [20, 0.004, 0.08], "color": "#D6B33C", "solid": false },
+    "rack-1": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [-7.5, 0, 6],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.032, 0.548, -1.958], "size": [0.758, 0.626, 0.624], "color": "#A67C5C", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.004, 0.63, -1.271], "size": [0.874, 0.79, 0.631], "color": "#A67C5C", "solid": false },
+        "box-3": { "shape": "Cube", "position": [0.05, 0.567, -0.477], "size": [0.801, 0.664, 0.836], "color": "#C79A66", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.002, 0.441, 0.48], "size": [0.904, 0.413, 0.959], "color": "#B08552", "solid": false },
+        "box-5": { "shape": "Cube", "position": [0.029, 0.502, 1.36], "size": [0.914, 0.535, 0.681], "color": "#B08552", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-6": { "shape": "Cube", "position": [-0.039, 1.588, -1.979], "size": [0.897, 0.406, 0.582], "color": "#A67C5C", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.002, 1.805, 0.54], "size": [0.943, 0.84, 0.991], "color": "#B08552", "solid": false },
+        "box-8": { "shape": "Cube", "position": [0.002, 1.808, 1.503], "size": [0.81, 0.845, 0.814], "color": "#C79A66", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-9": { "shape": "Cube", "position": [0.004, 2.945, -0.661], "size": [0.831, 0.819, 1.038], "color": "#D8AC74", "solid": false },
+        "box-10": { "shape": "Cube", "position": [0.009, 2.83, 1.23], "size": [0.845, 0.589, 0.505], "color": "#A67C5C", "solid": false }
+      }
+    },
+    "rack-2": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [-7.5, 0, 14],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.042, 0.647, -0.804], "size": [0.74, 0.824, 0.756], "color": "#8CA2B5", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.05, 0.652, 0.108], "size": [0.836, 0.834, 0.947], "color": "#8CA2B5", "solid": false },
+        "box-3": { "shape": "Cube", "position": [-0.027, 0.451, 0.889], "size": [0.769, 0.431, 0.496], "color": "#8CA2B5", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-4": { "shape": "Cube", "position": [0.017, 1.798, -1.779], "size": [0.92, 0.826, 0.982], "color": "#A67C5C", "solid": false },
+        "box-5": { "shape": "Cube", "position": [0.02, 1.674, -0.946], "size": [0.77, 0.579, 0.562], "color": "#D8AC74", "solid": false },
+        "box-6": { "shape": "Cube", "position": [-0.05, 1.681, 0.472], "size": [0.864, 0.592, 0.851], "color": "#A67C5C", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.028, 1.605, 2.227], "size": [0.75, 0.439, 0.909], "color": "#A67C5C", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-8": { "shape": "Cube", "position": [0.045, 2.919, -0.025], "size": [0.903, 0.769, 0.959], "color": "#B08552", "solid": false },
+        "box-9": { "shape": "Cube", "position": [0.042, 2.921, 0.904], "size": [0.798, 0.772, 0.78], "color": "#B08552", "solid": false },
+        "box-10": { "shape": "Cube", "position": [0.022, 2.884, 1.62], "size": [0.926, 0.699, 0.532], "color": "#D8AC74", "solid": false }
+      }
+    },
+    "rack-3": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [-2.5, 0, 6],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.021, 0.635, -1.855], "size": [0.934, 0.801, 0.829], "color": "#A67C5C", "solid": false },
+        "box-2": { "shape": "Cube", "position": [0.043, 0.537, -1.036], "size": [0.928, 0.605, 0.688], "color": "#D8AC74", "solid": false },
+        "box-3": { "shape": "Cube", "position": [-0.027, 0.516, 0.62], "size": [0.735, 0.562, 0.583], "color": "#A67C5C", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.01, 0.627, 1.427], "size": [0.935, 0.783, 0.911], "color": "#D8AC74", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-5": { "shape": "Cube", "position": [-0.009, 1.605, -1.948], "size": [0.81, 0.441, 0.643], "color": "#B08552", "solid": false },
+        "box-6": { "shape": "Cube", "position": [0.015, 1.62, -1.141], "size": [0.82, 0.47, 0.851], "color": "#D8AC74", "solid": false },
+        "box-7": { "shape": "Cube", "position": [0.043, 1.754, 0.487], "size": [0.893, 0.739, 0.534], "color": "#8CA2B5", "solid": false },
+        "box-8": { "shape": "Cube", "position": [-0.008, 1.643, 1.21], "size": [0.905, 0.516, 0.792], "color": "#B08552", "solid": false },
+        "box-9": { "shape": "Cube", "position": [0.016, 1.705, 1.965], "size": [0.819, 0.641, 0.6], "color": "#A67C5C", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-10": { "shape": "Cube", "position": [0.01, 2.814, -1.893], "size": [0.724, 0.558, 0.754], "color": "#8CA2B5", "solid": false },
+        "box-11": { "shape": "Cube", "position": [0.042, 2.82, -1.193], "size": [0.8, 0.57, 0.526], "color": "#8CA2B5", "solid": false },
+        "box-12": { "shape": "Cube", "position": [0.027, 2.944, -0.46], "size": [0.916, 0.817, 0.819], "color": "#8CA2B5", "solid": false },
+        "box-13": { "shape": "Cube", "position": [0.045, 2.765, 1.226], "size": [0.78, 0.46, 0.799], "color": "#8CA2B5", "solid": false },
+        "box-14": { "shape": "Cube", "position": [0.04, 2.949, 2.176], "size": [0.72, 0.827, 0.981], "color": "#A67C5C", "solid": false }
+      }
+    },
+    "rack-4": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [-2.5, 0, 14],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [-0.002, 0.466, -1.774], "size": [0.94, 0.462, 0.993], "color": "#8CA2B5", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.03, 0.655, -0.061], "size": [0.824, 0.84, 0.972], "color": "#A67C5C", "solid": false },
+        "box-3": { "shape": "Cube", "position": [-0.021, 0.455, 0.854], "size": [0.804, 0.441, 0.739], "color": "#A67C5C", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.022, 0.66, 1.568], "size": [0.809, 0.85, 0.568], "color": "#C79A66", "solid": false },
+        "box-5": { "shape": "Cube", "position": [-0.027, 0.438, 2.261], "size": [0.705, 0.406, 0.697], "color": "#B08552", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-6": { "shape": "Cube", "position": [-0.029, 1.797, -1.921], "size": [0.795, 0.825, 0.698], "color": "#B08552", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.048, 1.639, -0.996], "size": [0.821, 0.508, 1.031], "color": "#B08552", "solid": false },
+        "box-8": { "shape": "Cube", "position": [-0.011, 1.802, 0.048], "size": [0.935, 0.835, 0.937], "color": "#A67C5C", "solid": false },
+        "box-9": { "shape": "Cube", "position": [0.027, 1.651, 1.613], "size": [0.72, 0.533, 0.954], "color": "#C79A66", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-10": { "shape": "Cube", "position": [0.041, 2.836, -1.845], "size": [0.932, 0.601, 0.851], "color": "#8CA2B5", "solid": false },
+        "box-11": { "shape": "Cube", "position": [0.027, 2.848, -0.952], "size": [0.926, 0.626, 0.815], "color": "#C79A66", "solid": false },
+        "box-12": { "shape": "Cube", "position": [-0.008, 2.871, 0.017], "size": [0.733, 0.672, 1.002], "color": "#D8AC74", "solid": false },
+        "box-13": { "shape": "Cube", "position": [-0.004, 2.767, 1.764], "size": [0.934, 0.463, 0.923], "color": "#D8AC74", "solid": false }
+      }
+    },
+    "rack-5": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [2.5, 0, 6],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.024, 0.649, -2], "size": [0.91, 0.828, 0.54], "color": "#B08552", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.011, 0.584, -0.444], "size": [0.801, 0.698, 1.021], "color": "#8CA2B5", "solid": false },
+        "box-3": { "shape": "Cube", "position": [-0.024, 0.609, 0.644], "size": [0.939, 0.748, 1.034], "color": "#A67C5C", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-4": { "shape": "Cube", "position": [0.025, 1.637, -2.011], "size": [0.749, 0.504, 0.519], "color": "#B08552", "solid": false },
+        "box-5": { "shape": "Cube", "position": [-0.014, 1.795, -0.641], "size": [0.751, 0.82, 0.549], "color": "#8CA2B5", "solid": false },
+        "box-6": { "shape": "Cube", "position": [-0.034, 1.622, -0.013], "size": [0.752, 0.474, 0.586], "color": "#B08552", "solid": false },
+        "box-7": { "shape": "Cube", "position": [0.016, 1.752, 1.751], "size": [0.72, 0.734, 0.812], "color": "#C79A66", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-8": { "shape": "Cube", "position": [-0.023, 2.892, -1.801], "size": [0.721, 0.714, 0.939], "color": "#8CA2B5", "solid": false },
+        "box-9": { "shape": "Cube", "position": [-0.024, 2.847, -0.809], "size": [0.789, 0.624, 0.925], "color": "#D8AC74", "solid": false },
+        "box-10": { "shape": "Cube", "position": [-0.033, 2.861, 0.02], "size": [0.769, 0.652, 0.614], "color": "#B08552", "solid": false },
+        "box-11": { "shape": "Cube", "position": [-0.008, 2.899, 0.852], "size": [0.876, 0.727, 0.929], "color": "#A67C5C", "solid": false },
+        "box-12": { "shape": "Cube", "position": [0.017, 2.736, 1.869], "size": [0.822, 0.402, 0.986], "color": "#8CA2B5", "solid": false }
+      }
+    },
+    "rack-6": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [2.5, 0, 14],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.002, 0.561, -1.759], "size": [0.892, 0.652, 1.021], "color": "#8CA2B5", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.016, 0.456, -0.749], "size": [0.764, 0.443, 0.879], "color": "#A67C5C", "solid": false },
+        "box-3": { "shape": "Cube", "position": [0.043, 0.606, 0.052], "size": [0.839, 0.742, 0.604], "color": "#8CA2B5", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.025, 0.644, 0.846], "size": [0.723, 0.818, 0.864], "color": "#B08552", "solid": false },
+        "box-5": { "shape": "Cube", "position": [-0.037, 0.535, 1.737], "size": [0.868, 0.6, 0.797], "color": "#C79A66", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-6": { "shape": "Cube", "position": [-0.032, 1.703, -1.81], "size": [0.837, 0.636, 0.919], "color": "#D8AC74", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.05, 1.737, -1.045], "size": [0.842, 0.704, 0.493], "color": "#C79A66", "solid": false },
+        "box-8": { "shape": "Cube", "position": [0.018, 1.607, -0.348], "size": [0.819, 0.444, 0.779], "color": "#D8AC74", "solid": false },
+        "box-9": { "shape": "Cube", "position": [-0.046, 1.69, 0.4], "size": [0.925, 0.609, 0.597], "color": "#B08552", "solid": false },
+        "box-10": { "shape": "Cube", "position": [-0.031, 1.742, 1.097], "size": [0.735, 0.714, 0.679], "color": "#D8AC74", "solid": false },
+        "box-11": { "shape": "Cube", "position": [0.033, 1.79, 1.869], "size": [0.916, 0.81, 0.744], "color": "#B08552", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-12": { "shape": "Cube", "position": [-0.01, 2.924, -0.816], "size": [0.879, 0.777, 0.96], "color": "#A67C5C", "solid": false },
+        "box-13": { "shape": "Cube", "position": [-0.028, 2.903, 0.102], "size": [0.864, 0.735, 0.756], "color": "#8CA2B5", "solid": false },
+        "box-14": { "shape": "Cube", "position": [0.029, 2.772, 0.821], "size": [0.736, 0.474, 0.563], "color": "#C79A66", "solid": false },
+        "box-15": { "shape": "Cube", "position": [-0.039, 2.888, 1.419], "size": [0.734, 0.707, 0.513], "color": "#D8AC74", "solid": false }
+      }
+    },
+    "rack-7": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [7.5, 0, 6],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.001, 0.568, -2.013], "size": [0.944, 0.665, 0.513], "color": "#D8AC74", "solid": false },
+        "box-2": { "shape": "Cube", "position": [0.041, 0.63, -0.256], "size": [0.793, 0.79, 0.698], "color": "#8CA2B5", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-3": { "shape": "Cube", "position": [0.006, 1.712, -1.856], "size": [0.739, 0.654, 0.829], "color": "#A67C5C", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.007, 1.7, -0.879], "size": [0.844, 0.63, 1.004], "color": "#A67C5C", "solid": false },
+        "box-5": { "shape": "Cube", "position": [0.014, 1.634, 0.707], "size": [0.811, 0.498, 0.707], "color": "#8CA2B5", "solid": false },
+        "box-6": { "shape": "Cube", "position": [-0.045, 1.662, 1.38], "size": [0.817, 0.554, 0.518], "color": "#A67C5C", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.013, 1.585, 1.95], "size": [0.861, 0.4, 0.503], "color": "#D8AC74", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-8": { "shape": "Cube", "position": [0.017, 2.887, -2.02], "size": [0.809, 0.704, 0.5], "color": "#B08552", "solid": false },
+        "box-9": { "shape": "Cube", "position": [0.006, 2.894, -1.464], "size": [0.709, 0.718, 0.491], "color": "#C79A66", "solid": false },
+        "box-10": { "shape": "Cube", "position": [0.017, 2.745, -0.647], "size": [0.911, 0.419, 1.024], "color": "#B08552", "solid": false },
+        "box-11": { "shape": "Cube", "position": [-0.032, 2.925, 0.354], "size": [0.727, 0.78, 0.859], "color": "#8CA2B5", "solid": false },
+        "box-12": { "shape": "Cube", "position": [-0.033, 2.775, 1.236], "size": [0.839, 0.481, 0.786], "color": "#B08552", "solid": false }
+      }
+    },
+    "rack-8": {
+      "template": "static",
+      "shape": "None",
+      "name": "Rack",
+      "position": [7.5, 0, 14],
+      "children": {
+        "leg-1": { "shape": "Cube", "position": [-0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-2": { "shape": "Cube", "position": [0.5, 1.6, -2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-3": { "shape": "Cube", "position": [-0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "leg-4": { "shape": "Cube", "position": [0.5, 1.6, 2.45], "size": [0.08, 3.2, 0.08], "color": "#D86F34", "solid": false },
+        "shelf-1": { "shape": "Cube", "position": [0, 0.2, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-1": { "shape": "Cube", "position": [0.045, 0.481, -1.865], "size": [0.71, 0.493, 0.809], "color": "#8CA2B5", "solid": false },
+        "box-2": { "shape": "Cube", "position": [-0.022, 0.536, -0.311], "size": [0.845, 0.603, 0.633], "color": "#C79A66", "solid": false },
+        "box-3": { "shape": "Cube", "position": [0.005, 0.541, 0.445], "size": [0.794, 0.611, 0.759], "color": "#D8AC74", "solid": false },
+        "box-4": { "shape": "Cube", "position": [-0.033, 0.476, 1.797], "size": [0.851, 0.483, 0.656], "color": "#B08552", "solid": false },
+        "shelf-2": { "shape": "Cube", "position": [0, 1.35, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-5": { "shape": "Cube", "position": [-0.005, 1.791, -1.816], "size": [0.733, 0.811, 0.909], "color": "#B08552", "solid": false },
+        "box-6": { "shape": "Cube", "position": [-0.04, 1.772, -1.048], "size": [0.825, 0.773, 0.507], "color": "#A67C5C", "solid": false },
+        "box-7": { "shape": "Cube", "position": [-0.004, 1.614, 0.369], "size": [0.75, 0.458, 0.811], "color": "#B08552", "solid": false },
+        "box-8": { "shape": "Cube", "position": [0.038, 1.724, 1.205], "size": [0.823, 0.679, 0.74], "color": "#D8AC74", "solid": false },
+        "box-9": { "shape": "Cube", "position": [-0.001, 1.686, 1.968], "size": [0.894, 0.601, 0.666], "color": "#C79A66", "solid": false },
+        "shelf-3": { "shape": "Cube", "position": [0, 2.5, 0], "size": [1.06, 0.07, 5], "color": "#8D97A1" },
+        "box-10": { "shape": "Cube", "position": [-0.044, 2.852, -1.99], "size": [0.752, 0.633, 0.561], "color": "#C79A66", "solid": false },
+        "box-11": { "shape": "Cube", "position": [0.043, 2.746, -1.37], "size": [0.913, 0.422, 0.558], "color": "#8CA2B5", "solid": false },
+        "box-12": { "shape": "Cube", "position": [0.001, 2.957, -0.559], "size": [0.907, 0.843, 0.945], "color": "#D8AC74", "solid": false },
+        "box-13": { "shape": "Cube", "position": [-0.03, 2.956, 0.49], "size": [0.751, 0.841, 1.032], "color": "#D8AC74", "solid": false }
+      }
+    },
+    "office-floor": { "template": "static", "position": [0, -0.05, -2.6], "size": [6.4, 0.1, 5.2], "color": "#9A8A78" },
+    "office-west-1": { "template": "static", "position": [-3.1, 1.4, -2.7], "size": [0.2, 2.8, 5], "color": "#A89880" },
+    "office-east-1": { "template": "static", "position": [3.1, 1.4, -2.7], "size": [0.2, 2.8, 5], "color": "#A89880" },
+    "office-south-1": { "template": "static", "position": [-1.6, 1.4, -5.2], "rotation": [0, 90, 0], "size": [0.2, 2.8, 3.2], "color": "#A89880" },
+    "office-south-2": { "template": "static", "position": [1.6, 1.4, -5.2], "rotation": [0, 90, 0], "size": [0.2, 2.8, 3.2], "color": "#A89880" },
+    "office-north-1": { "template": "static", "position": [-1.95, 1.4, -0.23], "size": [2.5, 2.8, 0.06], "color": "#A89880" },
+    "office-north-2": { "template": "static", "position": [1.95, 1.4, -0.23], "size": [2.5, 2.8, 0.06], "color": "#A89880" },
+    "office-north-3": { "template": "static", "position": [0, 2.5, -0.23], "size": [1.4, 0.6, 0.06], "color": "#A89880" },
+    "office-roof": { "template": "static", "position": [0, 2.85, -2.7], "size": [6.4, 0.1, 5.2], "color": "#7D7268" },
+    "desk": { "template": "static", "position": [0, 0.76, -4.7], "size": [2.4, 0.05, 0.75], "color": "#A87C50" },
+    "desk-side-1": { "template": "static", "position": [-1, 0.37, -4.7], "size": [0.36, 0.74, 0.7], "color": "#6E5134" },
+    "desk-side-2": { "template": "static", "position": [1, 0.37, -4.7], "size": [0.36, 0.74, 0.7], "color": "#6E5134" },
+    "office-lamp": {
+      "template": "lamp",
+      "position": [0, 2.68, -2.8],
+      "size": [0.7, 0.08, 0.2],
+      "shape": "Cube",
+      "behaviours": { "light": { "settings": { "color": "#FFD9A0", "brightness": 3.5, "range": 7, "spotAngle": 0 } } }
+    },
+    "fuse": {
+      "name": "Power of the office",
+      "position": [0, 2.75, -2.8],
+      "behaviours": { "resource": { "settings": { "kind": "power", "amount": 1, "max": 1, "display": "None" } } }
+    },
+    "flashlight": { "template": "night-light", "position": [-0.45, 0.83, -4.62], "rotation": [0, 75, 0] },
+    "charger": {
+      "template": "charging-station",
+      "position": [0.75, 0.815, -4.7],
+      "rotation": [0, 180, 0],
+      "children": { "slot": { "behaviours": { "socket": { "settings": { "startWith": "battery" } } } } }
+    },
+    "charger-sign": {
+      "template": "sign",
+      "position": [0.75, 1.18, -5.06],
+      "rotation": [0, 0, 0],
+      "size": [0.62, 0.22, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Full spare battery.\nPut the old one here to charge.", "size": 0.042, "width": 0.54 } } }
+        }
+      }
+    },
+    "point-0": {
+      "template": "watch-point",
+      "name": "Start of the shift",
+      "position": [1.75, 0, -4.3],
+      "rotation": [0, 180, 0],
+      "children": {
+        "plate": {
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Start shift", "size": 0.1, "width": 0.6, "color": "#4BE08A", "bold": true } } }
+            }
+          }
+        },
+        "beacon": { "position": [0, 2.3, 0.09], "behaviours": { "visibility": { "settings": { "visibleAtStart": true } }, "sound": { "settings": { "volume": 0.2 } } } }
+      },
+      "behaviours": { "resource": { "settings": { "amount": 1 } } }
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [-1.55, 1.72, -5.06],
+      "rotation": [0, 0, 0],
+      "size": [1.9, 1.35, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.5, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Night Shift", "size": 0.18, "width": 1.82, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "You are the guard tonight. Six watch points, one round.\n\nTake the flashlight (trigger = on) and the spare battery. Then press START SHIFT.\n\nFollow the beeping green light to the next point and press its button. After the sixth, the gate opens.",
+                "size": 0.073,
+                "width": 1.82
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "template": "sign",
+      "position": [-3, 1.6, -2.6],
+      "rotation": [0, 90, 0],
+      "size": [1.7, 1.75, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0.62, 0.78, 0.012], "behaviours": { "text": { "settings": { "text": "PLAN", "size": 0.07, "width": 0.4, "color": "#F2C14E", "bold": true } } } },
+        "hall": { "shape": "Cube", "position": [0, 0.05, 0.006], "size": [1.488, 1.24, 0.004], "color": "#3D4650", "solid": false },
+        "office": { "shape": "Cube", "position": [0, -0.731, 0.006], "size": [0.384, 0.31, 0.004], "color": "#6E5134", "solid": false },
+        "here": { "position": [0, -0.731, 0.012], "behaviours": { "text": { "settings": { "text": "you", "size": 0.05, "width": 0.4 } } } },
+        "gate": { "position": [0, 0.713, 0.012], "behaviours": { "text": { "settings": { "text": "GATE", "size": 0.055, "width": 0.4, "color": "#4BE08A", "bold": true } } } },
+        "rack-1": { "shape": "Cube", "position": [0.465, -0.198, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-2": { "shape": "Cube", "position": [0.465, 0.298, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-3": { "shape": "Cube", "position": [0.155, -0.198, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-4": { "shape": "Cube", "position": [0.155, 0.298, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-5": { "shape": "Cube", "position": [-0.155, -0.198, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-6": { "shape": "Cube", "position": [-0.155, 0.298, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-7": { "shape": "Cube", "position": [-0.465, -0.198, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "rack-8": { "shape": "Cube", "position": [-0.465, 0.298, 0.009], "size": [0.062, 0.31, 0.004], "color": "#D86F34", "solid": false },
+        "point-1": { "position": [0.657, -0.156, 0.014], "behaviours": { "text": { "settings": { "text": "1", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } },
+        "point-2": { "position": [0.288, 0.604, 0.014], "behaviours": { "text": { "settings": { "text": "2", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } },
+        "point-3": { "position": [-0.657, 0.315, 0.014], "behaviours": { "text": { "settings": { "text": "3", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } },
+        "point-4": { "position": [0, 0.05, 0.014], "behaviours": { "text": { "settings": { "text": "4", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } },
+        "point-5": { "position": [-0.657, -0.351, 0.014], "behaviours": { "text": { "settings": { "text": "5", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } },
+        "point-6": { "position": [0.657, 0.462, 0.014], "behaviours": { "text": { "settings": { "text": "6", "size": 0.085, "width": 0.3, "color": "#4BE08A", "bold": true } } } }
+      },
+      "name": "Plan of the building"
+    },
+    "clock-sign": {
+      "template": "sign",
+      "position": [3, 1.95, -2.6],
+      "rotation": [0, -90, 0],
+      "size": [0.9, 0.42, 0.02],
+      "solid": false,
+      "color": "#111317",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "0#:00", "size": 0.26, "width": 0.82, "color": "#C8372D", "bold": true } } } }
+      }
+    },
+    "chair-seat": { "template": "static", "position": [1.9, 0.45, -2.2], "size": [0.5, 0.08, 0.5], "color": "#2E333A" },
+    "chair-back": { "template": "static", "position": [2.13, 0.78, -2.2], "size": [0.06, 0.6, 0.48], "color": "#2E333A" },
+    "chair-leg": { "template": "static", "position": [1.9, 0.2, -2.2], "size": [0.08, 0.42, 0.08], "color": "#8D97A1" },
+    "point-1": {
+      "template": "watch-point",
+      "position": [-11.4, 0, 6.5],
+      "rotation": [0, -90, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 1" } } } } } } }
+    },
+    "point-2": {
+      "template": "watch-point",
+      "position": [-5, 0, 19.4],
+      "rotation": [0, 0, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 2" } } } } } } }
+    },
+    "point-3": {
+      "template": "watch-point",
+      "position": [11.4, 0, 14.5],
+      "rotation": [0, 90, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 3" } } } } } } }
+    },
+    "point-4": {
+      "template": "watch-point",
+      "position": [0, 0, 10],
+      "rotation": [0, 0, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 4" } } } } } } }
+    },
+    "point-5": {
+      "template": "watch-point",
+      "position": [11.4, 0, 3.2],
+      "rotation": [0, 90, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 5" } } } } } } }
+    },
+    "point-6": {
+      "template": "watch-point",
+      "position": [-11.4, 0, 17],
+      "rotation": [0, -90, 0],
+      "children": { "plate": { "children": { "words": { "behaviours": { "text": { "settings": { "text": "Point 6" } } } } } } }
+    },
+    "lamp-1": {
+      "template": "lamp",
+      "position": [-10, 4.1, 6],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "lamp-2": {
+      "template": "lamp",
+      "position": [0, 4.1, 2],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "lamp-3": {
+      "template": "lamp",
+      "position": [10, 4.1, 6],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "lamp-4": {
+      "template": "lamp",
+      "position": [-5, 4.1, 14.5],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "lamp-5": {
+      "template": "lamp",
+      "position": [5, 4.1, 14.5],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "lamp-6": {
+      "template": "lamp",
+      "position": [0, 4.1, 18.4],
+      "size": [0.5, 0.12, 0.5],
+      "behaviours": { "light": { "settings": { "color": "#F0A050", "brightness": 2.4, "range": 7.5, "spotAngle": 0 } } },
+      "children": { "wire": { "shape": "Cylinder", "position": [0, 0.25, 0], "size": [0.02, 0.4, 0.02], "color": "#2E333A", "solid": false } }
+    },
+    "hum": {
+      "name": "Hum of the transformer",
+      "position": [-11.5, 1, 1.2],
+      "behaviours": { "motor": { "settings": { "frequency": 50, "volume": 0.12, "runningAtStart": true } } },
+      "children": {
+        "box": { "shape": "Cube", "position": [0, 0, 0], "size": [0.7, 2, 0.9], "color": "#4C5A50" },
+        "mark": { "shape": "Cube", "position": [0.36, 0.3, 0], "size": [0.01, 0.3, 0.3], "color": "#F2C14E", "solid": false }
+      }
+    },
+    "table": { "template": "static", "position": [3.2, 0.76, 19.5], "size": [1.2, 0.05, 0.6], "color": "#A87C50" },
+    "table-leg": { "template": "static", "position": [3.2, 0.37, 19.5], "size": [0.9, 0.74, 0.4], "color": "#6E5134" },
+    "charger-2": { "template": "charging-station", "position": [3.2, 0.815, 19.5], "children": { "slot": { "behaviours": { "socket": { "settings": { "startWith": "battery" } } } } } },
+    "charger-2-sign": {
+      "template": "sign",
+      "position": [3.2, 1.25, 19.95],
+      "rotation": [0, 180, 0],
+      "size": [0.6, 0.2, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Batteries", "size": 0.09, "width": 0.52, "color": "#F2C14E", "bold": true } } } }
+      }
+    },
+    "hours": {
+      "name": "Hours",
+      "position": [0, 1, -2],
+      "behaviours": {
+        "resource": { "settings": { "kind": "hour", "amount": 0, "max": 9, "display": "None" } },
+        "converter": { "settings": { "duration": 0, "outputKind": "hour", "outputAmount": 1 } }
+      }
+    },
+    "clock": {
+      "name": "Time of the round",
+      "position": [0, 1, -2],
+      "behaviours": {
+        "visibility": { "settings": { "visibleAtStart": false } },
+        "resource": { "settings": { "kind": "second", "amount": 0, "max": 36000, "flowPerSecond": 1, "display": "None" } }
+      }
+    },
+    "falling-box": {
+      "template": "physical",
+      "name": "Loose box",
+      "position": [-8.55, 3, 13.2],
+      "rotation": [0, 12, 0],
+      "size": [0.55, 0.45, 0.6],
+      "color": "#E0B070",
+      "physics": { "mass": 3 },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "near-box": {
+      "template": "area",
+      "name": "Near box",
+      "position": [-10, 1.2, 9.3],
+      "behaviours": {
+        "area": { "settings": { "size": [4, 2.4, 1.5], "cooldown": 1 } },
+        "resource": { "settings": { "kind": "scare", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "scare" } }
+      },
+      "links": { "once": { "from": ":area.entered", "to": ":consumer.use" } }
+    },
+    "box-crash": {
+      "name": "Box crash",
+      "position": [-8.6, 0.4, 13.2],
+      "behaviours": {
+        "sound": { "settings": { "frequency": 85, "duration": 0.6, "volume": 1, "noise": 0.8 } },
+        "wait": { "type": "resource", "settings": { "kind": "time", "amount": 0, "max": 1, "display": "None", "flowPerSecond": 1.35 } },
+        "turn": { "type": "resource", "settings": { "kind": "scare", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "scare" } }
+      }
+    },
+    "figure-1": { "template": "figure", "position": [10.2, 0, 7.6], "rotation": [0, 0, 0] },
+    "near-figure-1": {
+      "template": "area",
+      "name": "Near figure 1",
+      "position": [10, 1.2, 9],
+      "behaviours": {
+        "area": { "settings": { "size": [4, 2.4, 6], "cooldown": 1 } },
+        "resource": { "settings": { "kind": "scare", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "scare" } }
+      },
+      "links": { "once": { "from": ":area.entered", "to": ":consumer.use" } }
+    },
+    "whisper": { "name": "Whisper", "position": [10.2, 1.6, 7.6], "behaviours": { "sound": { "settings": { "frequency": 520, "duration": 0.9, "volume": 0.7, "noise": 0.95 } } } },
+    "power": {
+      "name": "Power",
+      "position": [-11.5, 2, 1.2],
+      "behaviours": {
+        "resource": { "settings": { "kind": "power", "amount": 1, "max": 1, "display": "None" } },
+        "sound": { "settings": { "frequency": 48, "duration": 1.6, "volume": 1, "noise": 0.35 } }
+      }
+    },
+    "forklift": {
+      "name": "Forklift",
+      "position": [-9.6, 0, 1.75],
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [1, 0, 0], "min": 0, "max": 12.4, "speed": 1.7, "easeTime": 1.2 } },
+        "motor": { "settings": { "frequency": 62, "volume": 0.5 } },
+        "trip": { "type": "resource", "settings": { "kind": "trip", "amount": 0, "max": 1, "display": "None" } }
+      },
+      "children": {
+        "body": { "shape": "Cube", "position": [0, 0.55, 0], "size": [1.5, 0.7, 1], "color": "#C79A2B" },
+        "back": { "shape": "Cube", "position": [-0.75, 0.75, 0], "size": [0.3, 0.8, 0.96], "color": "#2E333A" },
+        "roof": { "shape": "Cube", "position": [-0.1, 2.05, 0], "size": [1.1, 0.06, 0.95], "color": "#2E333A", "solid": false },
+        "bar-1": { "shape": "Cube", "position": [-0.6, 1.45, -0.44], "size": [0.06, 1.2, 0.06], "color": "#2E333A", "solid": false },
+        "bar-2": { "shape": "Cube", "position": [0.4, 1.45, -0.44], "size": [0.06, 1.2, 0.06], "color": "#2E333A", "solid": false },
+        "bar-3": { "shape": "Cube", "position": [-0.6, 1.45, 0.44], "size": [0.06, 1.2, 0.06], "color": "#2E333A", "solid": false },
+        "bar-4": { "shape": "Cube", "position": [0.4, 1.45, 0.44], "size": [0.06, 1.2, 0.06], "color": "#2E333A", "solid": false },
+        "mast": { "shape": "Cube", "position": [0.82, 1.1, 0], "size": [0.1, 2.1, 0.7], "color": "#8D97A1" },
+        "fork-1": { "shape": "Cube", "position": [1.35, 0.16, -0.22], "size": [1, 0.05, 0.12], "color": "#8D97A1" },
+        "fork-2": { "shape": "Cube", "position": [1.35, 0.16, 0.22], "size": [1, 0.05, 0.12], "color": "#8D97A1" },
+        "wheel-1": { "shape": "Cylinder", "position": [-0.5, 0.24, -0.5], "rotation": [90, 0, 0], "size": [0.48, 0.18, 0.48], "color": "#15171A", "solid": false },
+        "wheel-2": { "shape": "Cylinder", "position": [0.5, 0.24, -0.5], "rotation": [90, 0, 0], "size": [0.48, 0.18, 0.48], "color": "#15171A", "solid": false },
+        "wheel-3": { "shape": "Cylinder", "position": [-0.5, 0.24, 0.5], "rotation": [90, 0, 0], "size": [0.48, 0.18, 0.48], "color": "#15171A", "solid": false },
+        "wheel-4": { "shape": "Cylinder", "position": [0.5, 0.24, 0.5], "rotation": [90, 0, 0], "size": [0.48, 0.18, 0.48], "color": "#15171A", "solid": false },
+        "eye-1": {
+          "template": "lamp",
+          "position": [0.8, 0.75, -0.4],
+          "size": [0.1, 0.14, 0.14],
+          "behaviours": { "light": { "settings": { "color": "#FFF2C8", "brightness": 0 } } }
+        },
+        "eye-2": {
+          "template": "lamp",
+          "position": [0.8, 0.75, 0.4],
+          "size": [0.1, 0.14, 0.14],
+          "behaviours": { "light": { "settings": { "color": "#FFF2C8", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "drive": { "from": ":trip.amount", "to": ":mover.speed" },
+        "engine": { "from": ":mover.moving", "to": ":motor.speed" },
+        "on": { "from": ":trip.amount", "to": ":motor.running" },
+        "eye-1": { "from": ":trip.amount", "to": "eye-1:light.intensity" },
+        "eye-2": { "from": ":trip.amount", "to": "eye-2:light.intensity" },
+        "there": { "from": ":mover.reachedMax", "to": ":trip.empty" }
+      }
+    },
+    "knocks": {
+      "name": "Knocks",
+      "position": [-11.8, 1.4, 12],
+      "behaviours": {
+        "resource": { "settings": { "kind": "knock", "amount": 0, "max": 5, "display": "None" } },
+        "consumer": { "settings": { "kind": "knock" } },
+        "beat": { "type": "resource", "settings": { "kind": "time", "amount": 0, "max": 1, "display": "None", "flowPerSecond": 1.7 } },
+        "sound": { "settings": { "frequency": 95, "duration": 0.16, "volume": 1, "noise": 0.5 } }
+      }
+    },
+    "figure-2": { "template": "figure", "position": [-10.1, 0, 13.4], "rotation": [0, 180, 0] },
+    "near-figure-2": {
+      "template": "area",
+      "name": "Near figure 2",
+      "position": [-10, 1.2, 8.9],
+      "behaviours": {
+        "area": { "settings": { "size": [4, 2.4, 3], "cooldown": 1 } },
+        "resource": { "settings": { "kind": "scare", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "scare" } }
+      },
+      "links": { "once": { "from": ":area.entered", "to": ":consumer.use" } }
+    },
+    "near-figure-2b": {
+      "template": "area",
+      "name": "Near figure 2b",
+      "position": [-7, 1.2, 18.2],
+      "behaviours": {
+        "area": { "settings": { "size": [4, 2.4, 3], "cooldown": 1 } },
+        "resource": { "settings": { "kind": "scare", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "scare" } }
+      },
+      "links": { "once": { "from": ":area.entered", "to": ":consumer.use" } }
+    },
+    "bang": { "name": "Bang", "position": [-10.1, 1.5, 13.4], "behaviours": { "sound": { "settings": { "frequency": 70, "duration": 1.1, "volume": 1, "noise": 0.9 } } } },
+    "gate": {
+      "name": "Gate",
+      "position": [0, 0, 20.1],
+      "behaviours": {
+        "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "min": 0, "max": 2.7, "speed": 0.9, "easeTime": 0.4 } },
+        "motor": { "settings": { "frequency": 80, "volume": 0.5 } },
+        "open": { "type": "resource", "settings": { "kind": "open", "amount": 0, "max": 1, "display": "None" } }
+      },
+      "children": {
+        "panel": { "shape": "Cube", "position": [0, 1.4, 0], "size": [2.6, 2.8, 0.1], "color": "#7A8087" },
+        "rib-0": { "shape": "Cube", "position": [0, 0.35, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false },
+        "rib-1": { "shape": "Cube", "position": [0, 0.77, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false },
+        "rib-2": { "shape": "Cube", "position": [0, 1.19, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false },
+        "rib-3": { "shape": "Cube", "position": [0, 1.61, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false },
+        "rib-4": { "shape": "Cube", "position": [0, 2.03, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false },
+        "rib-5": { "shape": "Cube", "position": [0, 2.45, -0.06], "size": [2.6, 0.05, 0.03], "color": "#596068", "solid": false }
+      },
+      "links": { "lift": { "from": ":open.amount", "to": ":mover.speed" }, "sound": { "from": ":mover.moving", "to": ":motor.running" } }
+    },
+    "gate-sign": {
+      "template": "sign",
+      "position": [0, 3.15, 19.98],
+      "rotation": [0, 180, 0],
+      "size": [1.1, 0.36, 0.02],
+      "solid": false,
+      "color": "#2F6B48",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "GATE", "size": 0.24, "width": 1.02, "color": "#0E1512", "bold": true } } } }
+      }
+    },
+    "gate-lamp": {
+      "template": "lamp",
+      "position": [0, 3.5, 19.9],
+      "size": [0.24, 0.24, 0.24],
+      "behaviours": { "light": { "settings": { "color": "#4BE08A", "brightness": 4, "range": 8, "spotAngle": 0 } } }
+    },
+    "yard": { "template": "static", "position": [0, -0.05, 24.2], "size": [14, 0.1, 8], "color": "#4E5A4C" },
+    "fence-1": { "template": "static", "position": [-7, 0.9, 24.2], "size": [0.12, 1.8, 8], "color": "#6B5A44" },
+    "fence-2": { "template": "static", "position": [7, 0.9, 24.2], "size": [0.12, 1.8, 8], "color": "#6B5A44" },
+    "fence-3": { "template": "static", "position": [0, 0.9, 28.2], "size": [14, 1.8, 0.12], "color": "#6B5A44" },
+    "yard-lamp": {
+      "template": "lamp",
+      "position": [2.6, 3.4, 25.4],
+      "size": [0.4, 0.3, 0.4],
+      "behaviours": { "light": { "settings": { "color": "#FFE3B0", "brightness": 14, "range": 14, "spotAngle": 0 } } }
+    },
+    "yard-lamp-post": { "template": "static", "position": [2.6, 1.65, 25.4], "size": [0.1, 3.3, 0.1], "color": "#8D97A1" },
+    "result": {
+      "template": "sign",
+      "position": [-0.9, 1.7, 26.4],
+      "rotation": [0, 180, 0],
+      "size": [2.3, 1.5, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.5, 0.012], "behaviours": { "text": { "settings": { "text": "06:00", "size": 0.32, "width": 2.22, "color": "#C8372D", "bold": true } } } },
+        "words": {
+          "position": [0, 0.06, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Done in # seconds", "size": 0.17, "width": 2.22, "color": "#F2C14E", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.42, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Your shift is over.\nThat was only Bob. He starts at six.", "size": 0.12, "width": 2.22 } } }
+        }
+      }
+    },
+    "result-leg-1": { "template": "static", "position": [-1.9, 0.5, 26.45], "size": [0.07, 1, 0.07], "color": "#8D97A1" },
+    "result-leg-2": { "template": "static", "position": [0.1, 0.5, 26.45], "size": [0.07, 1, 0.07], "color": "#8D97A1" },
+    "bob": {
+      "template": "figure",
+      "name": "Bob",
+      "position": [1.35, 0, 25.9],
+      "rotation": [0, 190, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } },
+      "children": {
+        "hat": { "shape": "Cylinder", "position": [0, 1.86, 0], "size": [0.24, 0.14, 0.24], "color": "#F2C14E", "solid": false },
+        "cup": { "shape": "Cylinder", "position": [0.29, 0.95, 0.16], "size": [0.09, 0.11, 0.09], "color": "#FFFFFF", "solid": false },
+        "arm-2": { "position": [0.29, 1.1, 0.05] },
+        "smile": { "shape": "Cube", "position": [0, 1.56, 0.112], "size": [0.09, 0.015, 0.02], "color": "#C8372D", "solid": false }
+      }
+    },
+    "finish": {
+      "template": "area",
+      "name": "End of the shift",
+      "position": [0, 1.2, 22.4],
+      "behaviours": {
+        "area": { "settings": { "size": [6, 2.4, 2.4], "cooldown": 1 } },
+        "resource": { "settings": { "kind": "end", "amount": 0, "max": 1, "display": "None" } },
+        "consumer": { "settings": { "kind": "end" } },
+        "sound": { "settings": { "frequency": 1046, "duration": 1.2, "volume": 0.8 } },
+        "confetti": { "settings": { "count": 180, "speed": 6, "size": 3 } }
+      },
+      "links": {
+        "once": { "from": ":area.entered", "to": ":consumer.use" },
+        "tune": { "from": ":consumer.used", "to": ":sound.play" },
+        "party": { "from": ":consumer.used", "to": ":confetti.play" }
+      }
+    }
+  },
+  "links": {
+    "office-lit": { "from": "fuse:resource.amount", "to": "office-lamp:light.intensity" },
+    "turn-1": { "from": "point-0:consumer.used", "to": "point-1:resource.refill" },
+    "light-1": { "from": "point-0:consumer.used", "to": "point-1/beacon:visibility.show" },
+    "turn-2": { "from": "point-1:consumer.used", "to": "point-2:resource.refill" },
+    "light-2": { "from": "point-1:consumer.used", "to": "point-2/beacon:visibility.show" },
+    "turn-3": { "from": "point-2:consumer.used", "to": "point-3:resource.refill" },
+    "light-3": { "from": "point-2:consumer.used", "to": "point-3/beacon:visibility.show" },
+    "turn-4": { "from": "point-3:consumer.used", "to": "point-4:resource.refill" },
+    "light-4": { "from": "point-3:consumer.used", "to": "point-4/beacon:visibility.show" },
+    "turn-5": { "from": "point-4:consumer.used", "to": "point-5:resource.refill" },
+    "light-5": { "from": "point-4:consumer.used", "to": "point-5/beacon:visibility.show" },
+    "turn-6": { "from": "point-5:consumer.used", "to": "point-6:resource.refill" },
+    "light-6": { "from": "point-5:consumer.used", "to": "point-6/beacon:visibility.show" },
+    "hour-1": { "from": "point-1:consumer.used", "to": "hours:converter.start" },
+    "hour-2": { "from": "point-2:consumer.used", "to": "hours:converter.start" },
+    "hour-3": { "from": "point-3:consumer.used", "to": "hours:converter.start" },
+    "hour-4": { "from": "point-4:consumer.used", "to": "hours:converter.start" },
+    "hour-5": { "from": "point-5:consumer.used", "to": "hours:converter.start" },
+    "hour-6": { "from": "point-6:consumer.used", "to": "hours:converter.start" },
+    "show-hour": { "from": "hours:resource.amount", "to": "clock-sign/words:text.number" },
+    "clock-runs": { "from": "point-0:consumer.used", "to": "clock:visibility.show" },
+    "arm-box": { "from": "point-1:consumer.used", "to": "near-box:resource.refill" },
+    "box-falls": { "from": "near-box:consumer.used", "to": "falling-box:visibility.show" },
+    "box-air": { "from": "near-box:consumer.used", "to": "box-crash:wait.empty" },
+    "box-turn": { "from": "near-box:consumer.used", "to": "box-crash:turn.refill" },
+    "box-lands": { "from": "box-crash:wait.filled", "to": "box-crash:consumer.use" },
+    "box-sound": { "from": "box-crash:consumer.used", "to": "box-crash:sound.play" },
+    "figure-1-comes": { "from": "point-2:consumer.used", "to": "figure-1:visibility.show" },
+    "arm-figure-1": { "from": "point-2:consumer.used", "to": "near-figure-1:resource.refill" },
+    "figure-1-near": { "from": "near-figure-1:consumer.used", "to": "figure-1:visibility.hide" },
+    "figure-1-whisper": { "from": "near-figure-1:consumer.used", "to": "whisper:sound.play" },
+    "figure-1-gone": { "from": "point-3:consumer.used", "to": "figure-1:visibility.hide" },
+    "power-fails": { "from": "point-3:consumer.used", "to": "power:resource.empty" },
+    "power-sound": { "from": "point-3:consumer.used", "to": "power:sound.play" },
+    "power-1": { "from": "power:resource.amount", "to": "lamp-1:light.intensity" },
+    "power-2": { "from": "power:resource.amount", "to": "lamp-2:light.intensity" },
+    "power-3": { "from": "power:resource.amount", "to": "lamp-3:light.intensity" },
+    "power-4": { "from": "power:resource.amount", "to": "lamp-4:light.intensity" },
+    "power-5": { "from": "power:resource.amount", "to": "lamp-5:light.intensity" },
+    "power-6": { "from": "power:resource.amount", "to": "lamp-6:light.intensity" },
+    "power-hum": { "from": "power:resource.amount", "to": "hum:motor.running" },
+    "power-back": { "from": "point-6:consumer.used", "to": "power:resource.refill" },
+    "forklift-drives": { "from": "point-4:consumer.used", "to": "forklift:trip.refill" },
+    "knock-again": { "from": "knocks:beat.filled", "to": "knocks:beat.empty" },
+    "knock-knock": { "from": "knocks:beat.filled", "to": "knocks:consumer.use" },
+    "knock-sound": { "from": "knocks:consumer.used", "to": "knocks:sound.play" },
+    "knock-start": { "from": "point-5:consumer.used", "to": "knocks:resource.refill" },
+    "figure-2-comes": { "from": "point-5:consumer.used", "to": "figure-2:visibility.show" },
+    "arm-near-figure-2": { "from": "point-5:consumer.used", "to": "near-figure-2:resource.refill" },
+    "near-figure-2-gone": { "from": "near-figure-2:consumer.used", "to": "figure-2:visibility.hide" },
+    "near-figure-2-bang": { "from": "near-figure-2:consumer.used", "to": "bang:sound.play" },
+    "arm-near-figure-2b": { "from": "point-5:consumer.used", "to": "near-figure-2b:resource.refill" },
+    "near-figure-2b-gone": { "from": "near-figure-2b:consumer.used", "to": "figure-2:visibility.hide" },
+    "near-figure-2b-bang": { "from": "near-figure-2b:consumer.used", "to": "bang:sound.play" },
+    "figure-2-once": { "from": "near-figure-2:consumer.used", "to": "near-figure-2b:resource.empty" },
+    "figure-2-once-b": { "from": "near-figure-2b:consumer.used", "to": "near-figure-2:resource.empty" },
+    "gate-opens": { "from": "point-6:consumer.used", "to": "gate:open.refill" },
+    "gate-lit": { "from": "gate:open.amount", "to": "gate-lamp:light.intensity" },
+    "yard-lit": { "from": "fuse:resource.amount", "to": "yard-lamp:light.intensity" },
+    "finish-ready": { "from": "point-6:consumer.used", "to": "finish:resource.refill" },
+    "clock-stops": { "from": "finish:consumer.used", "to": "clock:visibility.hide" },
+    "show-time": { "from": "clock:resource.amount", "to": "result/words:text.number" }
+  }
+}
