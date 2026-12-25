@@ -82,6 +82,15 @@
       }
     },
     {
+      "file": "castle-archery",
+      "manifest": {
+        "id": "builtin-castle-archery",
+        "name": "Castle Archery",
+        "author": "VrBaseline",
+        "description": "Stand on the wall and break the shields of the siege machines before they reach the moat."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

@@ -305,6 +305,36 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryShieldAndArrivalCountsAtTheCastle()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("castle-archery")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+            float arrowStep = Templates()["bow"].SelectToken("children.string.children.nock.behaviours.spawner.settings.speed").Value<float>() / 72f;
+
+            string[] machines = data.objects.Keys.Where(id => data.objects[id].SelectToken("children.march") != null).ToArray();
+            Assert.AreEqual(9, machines.Length);
+            foreach (string id in machines)
+            {
+                ObjectData machine = resolver.Resolve(data.objects[id]);
+                KeyValuePair<string, ObjectData>[] shields = machine.children["body"].children.Where(part => part.Key.StartsWith("shield-")).ToArray();
+                Assert.AreEqual(machine.behaviours["armour"].settings["max"].Value<int>(), shields.Length, id);
+                foreach (KeyValuePair<string, ObjectData> shield in shields)
+                {
+                    Assert.IsTrue(Linked($"{id}/body/{shield.Key}/plate/in:area.entered", $"{id}:consumer.use"), id + shield.Key);
+                    Assert.Greater(shield.Value.children["plate"].children["in"].behaviours["area"].settings["size"][1].Value<float>(), 2f * arrowStep, id);
+                }
+                Assert.IsTrue(Linked($"{id}:mover.reachedMax", "hearts:consumer.use"), id);
+                Assert.IsTrue(Linked("hearts:resource.emptied", $"{id}/march:resource.empty"), id);
+            }
+            foreach (string wave in new[] { "wave-1", "wave-2", "wave-3" })
+            {
+                int size = data.objects[wave].SelectToken("behaviours.resource.settings.max").Value<int>();
+                Assert.AreEqual(2 * size, data.links.Values.Count(link => link.to == wave + ":consumer.use"), wave);
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
