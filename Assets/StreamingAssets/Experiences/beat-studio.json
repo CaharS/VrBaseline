@@ -1,0 +1,1774 @@
+{
+  "format": 1,
+  "name": "Beat Studio",
+  "settings": { "player": { "teleport": false, "turn": "Snap", "moveSpeed": 1.2 } },
+  "spawn": { "position": [0, 0, -0.15], "facing": 0, "resetHeight": -6 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#4B3A6E",
+    "ambientColor": "#A79BC4",
+    "sunColor": "#FFB9A0",
+    "sunIntensity": 0.7,
+    "sunRotation": [30, 150, 0],
+    "fog": true,
+    "fogStart": 25,
+    "fogEnd": 120
+  },
+  "templates": {
+    "mallet": {
+      "template": "grabbable",
+      "name": "Mallet",
+      "description": "Hits bars and drums with its round end.",
+      "shape": "None",
+      "physics": { "mass": 0.15 },
+      "behaviours": { "grabbable": { "settings": { "fixedGrip": true, "gripPosition": [0, 0, 0], "gripRotation": [15, 0, 0] } }, "reset": {} },
+      "children": {
+        "grip": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [90, 0, 0], "size": [0.026, 0.16, 0.026], "color": "#25232E" },
+        "shaft": { "shape": "Cylinder", "position": [0, 0, 0.17], "rotation": [90, 0, 0], "size": [0.013, 0.24, 0.013], "color": "#9A6B45", "solid": false },
+        "head": { "shape": "Sphere", "position": [0, 0, 0.3], "size": [0.042, 0.042, 0.042], "color": "#EDE9F5" }
+      }
+    },
+    "step": {
+      "template": "pressable",
+      "name": "Step",
+      "description": "Push it: it comes out and is played on every round. Push it again to take it back.",
+      "behaviours": { "pressable": { "settings": { "mode": "Toggle", "size": [0.085, 0.02, 0.085], "tags": ["player", "stick"] } } },
+      "children": {
+        "base": { "enabled": false },
+        "cap": { "enabled": false },
+        "puck": {
+          "tags": ["step"],
+          "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "max": 0.05, "speed": 0.6, "easeTime": 0 } } },
+          "children": {
+            "face": { "shape": "Cylinder", "position": [0, -0.026, 0], "size": [0.074, 0.02, 0.074], "color": "#EDE9F5", "solid": false },
+            "pin": { "shape": "Cube", "position": [0, -0.125, 0], "size": [0.012, 0.02, 0.03], "color": "#EDE9F5" }
+          }
+        }
+      },
+      "links": { "out": { "from": ":pressable.value", "to": "puck:mover.speed", "scale": 2, "offset": -1 } }
+    }
+  },
+  "objects": {
+    "mallet-1": { "template": "mallet", "tags": ["stick", "mallet-1"], "position": [-0.1, 0.935, 0.23], "rotation": [0, -90, 0] },
+    "floor-1": {
+      "template": "area",
+      "name": "Under mallet 1",
+      "position": [0, -0.35, 0],
+      "behaviours": { "area": { "settings": { "size": [30, 0.86, 30], "tags": ["mallet-1"], "cooldown": 0.5 } } }
+    },
+    "mallet-2": { "template": "mallet", "tags": ["stick", "mallet-2"], "position": [0.1, 0.935, 0.23], "rotation": [0, 90, 0] },
+    "floor-2": {
+      "template": "area",
+      "name": "Under mallet 2",
+      "position": [0, -0.35, 0],
+      "behaviours": { "area": { "settings": { "size": [30, 0.86, 30], "tags": ["mallet-2"], "cooldown": 0.5 } } }
+    },
+    "bar-c": {
+      "template": "lamp",
+      "name": "Bar C",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [-0.315, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.36],
+      "behaviours": {
+        "light": { "settings": { "color": "#FF5D5D", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 523.25, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": { "template": "area", "position": [0, 0.024, 0], "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.36], "tags": ["stick"], "cooldown": 0.07 } } } },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.23],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.145],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "C", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-d": {
+      "template": "lamp",
+      "name": "Bar D",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [-0.225, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.342],
+      "behaviours": {
+        "light": { "settings": { "color": "#FF8F3F", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 587.33, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.342], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.221],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.136],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "D", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-e": {
+      "template": "lamp",
+      "name": "Bar E",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [-0.135, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.324],
+      "behaviours": {
+        "light": { "settings": { "color": "#FFC857", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 659.25, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.324], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.212],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.127],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "E", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-f": {
+      "template": "lamp",
+      "name": "Bar F",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [-0.045, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.306],
+      "behaviours": {
+        "light": { "settings": { "color": "#9BD84F", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 698.46, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.306], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.203],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.118],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "F", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-g": {
+      "template": "lamp",
+      "name": "Bar G",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [0.045, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.288],
+      "behaviours": {
+        "light": { "settings": { "color": "#45C98A", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 783.99, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.288], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.194],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.109],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "G", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-a": {
+      "template": "lamp",
+      "name": "Bar A",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [0.135, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.27],
+      "behaviours": {
+        "light": { "settings": { "color": "#3FB8E8", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 880, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": { "template": "area", "position": [0, 0.024, 0], "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.27], "tags": ["stick"], "cooldown": 0.07 } } } },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.185],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.1],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "A", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-b": {
+      "template": "lamp",
+      "name": "Bar B",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [0.225, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.252],
+      "behaviours": {
+        "light": { "settings": { "color": "#6F86FF", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 987.77, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.252], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.176],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.091],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "B", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "bar-high-c": {
+      "template": "lamp",
+      "name": "Bar high C",
+      "description": "Hit it with a mallet.",
+      "shape": "Cube",
+      "solid": true,
+      "position": [0.315, 0.975, 0.54],
+      "size": [0.074, 0.022, 0.234],
+      "behaviours": {
+        "light": { "settings": { "color": "#B779FF", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 1046.5, "duration": 1.1, "volume": 0.9 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.024, 0],
+          "behaviours": { "area": { "settings": { "size": [0.074, 0.026, 0.234], "tags": ["stick"], "cooldown": 0.07 } } }
+        },
+        "guide": {
+          "template": "lamp",
+          "position": [0, 0.02, 0.167],
+          "size": [0.045, 0.045, 0.045],
+          "behaviours": { "light": { "settings": { "color": "#FFFFFF", "brightness": 0 } } }
+        },
+        "letter": {
+          "position": [0, 0.013, -0.082],
+          "rotation": [-90, 180, 0],
+          "behaviours": { "text": { "settings": { "text": "C", "size": 0.034, "width": 0.08, "color": "#25232E", "bold": true } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "table-front": { "template": "static", "position": [0, 0.92, 0.23], "size": [0.86, 0.03, 0.14], "color": "#25232E" },
+    "table-rail-1": { "template": "static", "position": [0, 0.945, 0.45], "rotation": [0, 3, 0], "size": [0.78, 0.035, 0.03], "color": "#9A6B45" },
+    "table-rail-2": { "template": "static", "position": [0, 0.945, 0.63], "rotation": [0, -3, 0], "size": [0.78, 0.035, 0.03], "color": "#9A6B45" },
+    "table-top": { "template": "static", "position": [0, 0.9, 0.52], "size": [0.92, 0.03, 0.62], "color": "#9A6B45" },
+    "table-leg-1": { "template": "static", "position": [-0.4, 0.45, 0.27], "size": [0.05, 0.9, 0.05], "color": "#25232E" },
+    "table-leg-2": { "template": "static", "position": [0.4, 0.45, 0.27], "size": [0.05, 0.9, 0.05], "color": "#25232E" },
+    "table-leg-3": { "template": "static", "position": [-0.4, 0.45, 0.77], "size": [0.05, 0.9, 0.05], "color": "#25232E" },
+    "table-leg-4": { "template": "static", "position": [0.4, 0.45, 0.77], "size": [0.05, 0.9, 0.05], "color": "#25232E" },
+    "drum-kick": {
+      "template": "static",
+      "name": "Kick",
+      "shape": "Cylinder",
+      "position": [-0.52, 0.62, 0.18],
+      "rotation": [-8, -57.6, 0],
+      "size": [0.3, 0.16, 0.3],
+      "color": "#F3EDE0",
+      "behaviours": {
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 62, "duration": 0.45, "volume": 1, "noise": 0.03 } }
+      },
+      "children": {
+        "in": { "template": "area", "position": [0, 0.094, 0], "behaviours": { "area": { "settings": { "size": [0.24, 0.036, 0.24], "tags": ["stick"], "cooldown": 0.09 } } } },
+        "stand": { "shape": "Cylinder", "position": [0, -0.39, 0], "size": [0.035, 0.46, 0.035], "color": "#8A8796", "solid": false },
+        "rim": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 0.06, 0],
+          "size": [0.314, 0.03, 0.314],
+          "behaviours": { "light": { "settings": { "color": "#FF5D5D", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": "rim:light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "drum-snare": {
+      "template": "static",
+      "name": "Snare",
+      "shape": "Cylinder",
+      "position": [-0.72, 0.74, -0.12],
+      "rotation": [-8, -87.614, 0],
+      "size": [0.26, 0.16, 0.26],
+      "color": "#F3EDE0",
+      "behaviours": {
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 190, "duration": 0.2, "volume": 0.9, "noise": 0.7 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.094, 0],
+          "behaviours": { "area": { "settings": { "size": [0.208, 0.036, 0.208], "tags": ["stick"], "cooldown": 0.09 } } }
+        },
+        "stand": { "shape": "Cylinder", "position": [0, -0.45, 0], "size": [0.035, 0.58, 0.035], "color": "#8A8796", "solid": false },
+        "rim": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 0.06, 0],
+          "size": [0.274, 0.03, 0.274],
+          "behaviours": { "light": { "settings": { "color": "#FFB03A", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": "rim:light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "drum-tom": {
+      "template": "static",
+      "name": "Tom",
+      "shape": "Cylinder",
+      "position": [-0.88, 0.82, 0.26],
+      "rotation": [-8, -65.019, 0],
+      "size": [0.24, 0.16, 0.24],
+      "color": "#F3EDE0",
+      "behaviours": {
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 125, "duration": 0.35, "volume": 1, "noise": 0.05 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.094, 0],
+          "behaviours": { "area": { "settings": { "size": [0.192, 0.036, 0.192], "tags": ["stick"], "cooldown": 0.09 } } }
+        },
+        "stand": { "shape": "Cylinder", "position": [0, -0.49, 0], "size": [0.035, 0.66, 0.035], "color": "#8A8796", "solid": false },
+        "rim": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 0.06, 0],
+          "size": [0.254, 0.03, 0.254],
+          "behaviours": { "light": { "settings": { "color": "#45C98A", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": "rim:light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "drum-hat": {
+      "template": "static",
+      "name": "Hat",
+      "shape": "Cylinder",
+      "position": [-0.62, 0.98, 0.52],
+      "rotation": [-14, -42.78, 0],
+      "size": [0.24, 0.01, 0.24],
+      "color": "#4FD6E8",
+      "behaviours": {
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 4000, "duration": 0.08, "volume": 0.7, "noise": 0.96 } }
+      },
+      "children": {
+        "in": {
+          "template": "area",
+          "position": [0, 0.022, 0],
+          "behaviours": { "area": { "settings": { "size": [0.192, 0.036, 0.192], "tags": ["stick"], "cooldown": 0.09 } } }
+        },
+        "stand": { "shape": "Cylinder", "position": [0, -0.497, 0], "size": [0.035, 0.966, 0.035], "color": "#8A8796", "solid": false },
+        "plate": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 0, 0],
+          "size": [0.24, 0.014, 0.24],
+          "behaviours": { "light": { "settings": { "color": "#4FD6E8", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": "plate:light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "drum-cymbal": {
+      "template": "static",
+      "name": "Cymbal",
+      "shape": "Cylinder",
+      "position": [-1.02, 1.05, -0.06],
+      "rotation": [-14, -84.958, 0],
+      "size": [0.3, 0.01, 0.3],
+      "color": "#FFC857",
+      "behaviours": {
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } },
+        "sound": { "settings": { "frequency": 3100, "duration": 1.4, "volume": 0.7, "noise": 0.88 } }
+      },
+      "children": {
+        "in": { "template": "area", "position": [0, 0.022, 0], "behaviours": { "area": { "settings": { "size": [0.24, 0.036, 0.24], "tags": ["stick"], "cooldown": 0.09 } } } },
+        "stand": { "shape": "Cylinder", "position": [0, -0.532, 0], "size": [0.035, 1.036, 0.035], "color": "#8A8796", "solid": false },
+        "plate": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "position": [0, 0, 0],
+          "size": [0.3, 0.014, 0.3],
+          "behaviours": { "light": { "settings": { "color": "#FFC857", "brightness": 0 } } }
+        }
+      },
+      "links": {
+        "ring": { "from": "in:area.entered", "to": ":sound.play" },
+        "flash": { "from": "in:area.entered", "to": ":resource.refill" },
+        "shine": { "from": ":resource.amount", "to": "plate:light.intensity", "scale": 0.55, "offset": 0.45 }
+      }
+    },
+    "wheel": {
+      "name": "Loop wheel",
+      "position": [0.9, 1.32, 0.2],
+      "rotation": [-72, 68, 0],
+      "children": {
+        "look": {
+          "name": "Disc",
+          "behaviours": { "resource": { "settings": { "kind": "disc", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "disc": { "template": "static", "shape": "Cylinder", "position": [0, -0.03, 0], "size": [1.34, 0.04, 1.34], "color": "#25232E" },
+            "edge": { "template": "static", "shape": "Cylinder", "position": [0, -0.034, 0], "size": [1.4, 0.03, 1.4], "color": "#8A8796", "solid": false },
+            "dim-hat-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, 0.56], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.008, 0.508], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-2": { "template": "static", "shape": "Cylinder", "position": [0.396, -0.009, 0.396], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-2": { "template": "static", "shape": "Cylinder", "position": [0.359, -0.008, 0.359], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-3": { "template": "static", "shape": "Cylinder", "position": [0.56, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-3": { "template": "static", "shape": "Cylinder", "position": [0.508, -0.008, 0], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-4": { "template": "static", "shape": "Cylinder", "position": [0.396, -0.009, -0.396], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-4": { "template": "static", "shape": "Cylinder", "position": [0.359, -0.008, -0.359], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, -0.56], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.008, -0.508], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-6": { "template": "static", "shape": "Cylinder", "position": [-0.396, -0.009, -0.396], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-6": { "template": "static", "shape": "Cylinder", "position": [-0.359, -0.008, -0.359], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-7": { "template": "static", "shape": "Cylinder", "position": [-0.56, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-7": { "template": "static", "shape": "Cylinder", "position": [-0.508, -0.008, 0], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-hat-8": { "template": "static", "shape": "Cylinder", "position": [-0.396, -0.009, 0.396], "size": [0.08, 0.005, 0.08], "color": "#2B5C68", "solid": false },
+            "hint-hat-8": { "template": "static", "shape": "Cylinder", "position": [-0.359, -0.008, 0.359], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-snare-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, 0.455], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-snare-2": { "template": "static", "shape": "Cylinder", "position": [0.322, -0.009, 0.322], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-snare-3": { "template": "static", "shape": "Cylinder", "position": [0.455, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "hint-snare-3": { "template": "static", "shape": "Cylinder", "position": [0.403, -0.008, 0], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-snare-4": { "template": "static", "shape": "Cylinder", "position": [0.322, -0.009, -0.322], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-snare-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, -0.455], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-snare-6": { "template": "static", "shape": "Cylinder", "position": [-0.322, -0.009, -0.322], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-snare-7": { "template": "static", "shape": "Cylinder", "position": [-0.455, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "hint-snare-7": { "template": "static", "shape": "Cylinder", "position": [-0.403, -0.008, 0], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-snare-8": { "template": "static", "shape": "Cylinder", "position": [-0.322, -0.009, 0.322], "size": [0.08, 0.005, 0.08], "color": "#6B5030", "solid": false },
+            "dim-bass-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, 0.35], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "hint-bass-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.008, 0.298], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-bass-2": { "template": "static", "shape": "Cylinder", "position": [0.247, -0.009, 0.247], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "dim-bass-3": { "template": "static", "shape": "Cylinder", "position": [0.35, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "dim-bass-4": { "template": "static", "shape": "Cylinder", "position": [0.247, -0.009, -0.247], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "hint-bass-4": { "template": "static", "shape": "Cylinder", "position": [0.211, -0.008, -0.211], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-bass-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, -0.35], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "dim-bass-6": { "template": "static", "shape": "Cylinder", "position": [-0.247, -0.009, -0.247], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "hint-bass-6": { "template": "static", "shape": "Cylinder", "position": [-0.211, -0.008, -0.211], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-bass-7": { "template": "static", "shape": "Cylinder", "position": [-0.35, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "dim-bass-8": { "template": "static", "shape": "Cylinder", "position": [-0.247, -0.009, 0.247], "size": [0.08, 0.005, 0.08], "color": "#523A6E", "solid": false },
+            "dim-kick-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, 0.245], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "hint-kick-1": { "template": "static", "shape": "Cylinder", "position": [0, -0.008, 0.193], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-kick-2": { "template": "static", "shape": "Cylinder", "position": [0.173, -0.009, 0.173], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "dim-kick-3": { "template": "static", "shape": "Cylinder", "position": [0.245, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "dim-kick-4": { "template": "static", "shape": "Cylinder", "position": [0.173, -0.009, -0.173], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "dim-kick-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.009, -0.245], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "hint-kick-5": { "template": "static", "shape": "Cylinder", "position": [0, -0.008, -0.193], "size": [0.012, 0.006, 0.012], "color": "#EDE9F5", "solid": false },
+            "dim-kick-6": { "template": "static", "shape": "Cylinder", "position": [-0.173, -0.009, -0.173], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "dim-kick-7": { "template": "static", "shape": "Cylinder", "position": [-0.245, -0.009, 0], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "dim-kick-8": { "template": "static", "shape": "Cylinder", "position": [-0.173, -0.009, 0.173], "size": [0.08, 0.005, 0.08], "color": "#6B333C", "solid": false },
+            "line-1": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [0.161, -0.009, 0.388],
+              "rotation": [0, 22.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-2": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [0.388, -0.009, 0.161],
+              "rotation": [0, 67.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-3": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [0.388, -0.009, -0.161],
+              "rotation": [0, 112.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-4": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [0.161, -0.009, -0.388],
+              "rotation": [0, 157.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-5": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [-0.161, -0.009, -0.388],
+              "rotation": [0, 202.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-6": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [-0.388, -0.009, -0.161],
+              "rotation": [0, 247.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-7": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [-0.388, -0.009, 0.161],
+              "rotation": [0, 292.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            },
+            "line-8": {
+              "template": "static",
+              "shape": "Cube",
+              "position": [-0.161, -0.009, 0.388],
+              "rotation": [0, 337.5, 0],
+              "size": [0.004, 0.004, 0.48],
+              "color": "#8A8796",
+              "solid": false
+            }
+          }
+        },
+        "hat-1": {
+          "template": "step",
+          "position": [0, 0, 0.56],
+          "rotation": [0, 0, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-2": {
+          "template": "step",
+          "position": [0.396, 0, 0.396],
+          "rotation": [0, 45, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-3": {
+          "template": "step",
+          "position": [0.56, 0, 0],
+          "rotation": [0, 90, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-4": {
+          "template": "step",
+          "position": [0.396, 0, -0.396],
+          "rotation": [0, 135, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-5": {
+          "template": "step",
+          "position": [0, 0, -0.56],
+          "rotation": [0, 180, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-6": {
+          "template": "step",
+          "position": [-0.396, 0, -0.396],
+          "rotation": [0, 225, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-7": {
+          "template": "step",
+          "position": [-0.56, 0, 0],
+          "rotation": [0, 270, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "hat-8": {
+          "template": "step",
+          "position": [-0.396, 0, 0.396],
+          "rotation": [0, 315, 0],
+          "children": { "puck": { "children": { "face": { "color": "#4FD6E8" }, "pin": { "color": "#4FD6E8" } } } }
+        },
+        "snare-1": {
+          "template": "step",
+          "position": [0, 0, 0.455],
+          "rotation": [0, 0, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-2": {
+          "template": "step",
+          "position": [0.322, 0, 0.322],
+          "rotation": [0, 45, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-3": {
+          "template": "step",
+          "position": [0.455, 0, 0],
+          "rotation": [0, 90, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-4": {
+          "template": "step",
+          "position": [0.322, 0, -0.322],
+          "rotation": [0, 135, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-5": {
+          "template": "step",
+          "position": [0, 0, -0.455],
+          "rotation": [0, 180, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-6": {
+          "template": "step",
+          "position": [-0.322, 0, -0.322],
+          "rotation": [0, 225, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-7": {
+          "template": "step",
+          "position": [-0.455, 0, 0],
+          "rotation": [0, 270, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "snare-8": {
+          "template": "step",
+          "position": [-0.322, 0, 0.322],
+          "rotation": [0, 315, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FFB03A" }, "pin": { "color": "#FFB03A" } } } }
+        },
+        "bass-1": {
+          "template": "step",
+          "position": [0, 0, 0.35],
+          "rotation": [0, 0, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-2": {
+          "template": "step",
+          "position": [0.247, 0, 0.247],
+          "rotation": [0, 45, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-3": {
+          "template": "step",
+          "position": [0.35, 0, 0],
+          "rotation": [0, 90, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-4": {
+          "template": "step",
+          "position": [0.247, 0, -0.247],
+          "rotation": [0, 135, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-5": {
+          "template": "step",
+          "position": [0, 0, -0.35],
+          "rotation": [0, 180, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-6": {
+          "template": "step",
+          "position": [-0.247, 0, -0.247],
+          "rotation": [0, 225, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-7": {
+          "template": "step",
+          "position": [-0.35, 0, 0],
+          "rotation": [0, 270, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "bass-8": {
+          "template": "step",
+          "position": [-0.247, 0, 0.247],
+          "rotation": [0, 315, 0],
+          "children": { "puck": { "children": { "face": { "color": "#B779FF" }, "pin": { "color": "#B779FF" } } } }
+        },
+        "kick-1": {
+          "template": "step",
+          "position": [0, 0, 0.245],
+          "rotation": [0, 0, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-2": {
+          "template": "step",
+          "position": [0.173, 0, 0.173],
+          "rotation": [0, 45, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-3": {
+          "template": "step",
+          "position": [0.245, 0, 0],
+          "rotation": [0, 90, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-4": {
+          "template": "step",
+          "position": [0.173, 0, -0.173],
+          "rotation": [0, 135, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-5": {
+          "template": "step",
+          "position": [0, 0, -0.245],
+          "rotation": [0, 180, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-6": {
+          "template": "step",
+          "position": [-0.173, 0, -0.173],
+          "rotation": [0, 225, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-7": {
+          "template": "step",
+          "position": [-0.245, 0, 0],
+          "rotation": [0, 270, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "kick-8": {
+          "template": "step",
+          "position": [-0.173, 0, 0.173],
+          "rotation": [0, 315, 0],
+          "children": { "puck": { "children": { "face": { "color": "#FF5D5D" }, "pin": { "color": "#FF5D5D" } } } }
+        },
+        "arm": {
+          "name": "Arm",
+          "behaviours": { "mover": { "settings": { "motion": "Rotate", "axis": [0, 1, 0], "endless": true, "speed": 240, "easeTime": 0.3 } } },
+          "children": {
+            "bar": { "shape": "Cube", "position": [0, 0.06, 0.32], "size": [0.012, 0.01, 0.62], "color": "#EDE9F5", "solid": false },
+            "hub": { "shape": "Cylinder", "position": [0, 0.03, 0], "size": [0.09, 0.07, 0.09], "color": "#8A8796", "solid": false },
+            "hat": {
+              "template": "area",
+              "position": [0, -0.075, 0.56],
+              "behaviours": {
+                "area": { "settings": { "size": [0.008, 0.014, 0.05], "tags": ["step"], "cooldown": 0.05 } },
+                "sound": { "settings": { "frequency": 4000, "duration": 0.07, "volume": 0.55, "noise": 0.96 } }
+              },
+              "links": { "play": { "from": ":area.entered", "to": ":sound.play" } }
+            },
+            "snare": {
+              "template": "area",
+              "position": [0, -0.075, 0.455],
+              "behaviours": {
+                "area": { "settings": { "size": [0.008, 0.014, 0.05], "tags": ["step"], "cooldown": 0.05 } },
+                "sound": { "settings": { "frequency": 190, "duration": 0.18, "volume": 0.8, "noise": 0.7 } }
+              },
+              "links": { "play": { "from": ":area.entered", "to": ":sound.play" } }
+            },
+            "bass": {
+              "template": "area",
+              "position": [0, -0.075, 0.35],
+              "behaviours": {
+                "area": { "settings": { "size": [0.008, 0.014, 0.05], "tags": ["step"], "cooldown": 0.05 } },
+                "sound": { "settings": { "frequency": 130.8, "duration": 0.42, "volume": 1 } }
+              },
+              "links": { "play": { "from": ":area.entered", "to": ":sound.play" } }
+            },
+            "kick": {
+              "template": "area",
+              "position": [0, -0.075, 0.245],
+              "behaviours": {
+                "area": { "settings": { "size": [0.008, 0.014, 0.05], "tags": ["step"], "cooldown": 0.05 } },
+                "sound": { "settings": { "frequency": 58, "duration": 0.4, "volume": 1, "noise": 0.03 } }
+              },
+              "links": { "play": { "from": ":area.entered", "to": ":sound.play" } }
+            }
+          }
+        }
+      }
+    },
+    "wheel-post": { "template": "static", "position": [1.04, 0.45, 0.26], "size": [0.12, 0.9, 0.12], "color": "#25232E" },
+    "wheel-foot": { "template": "static", "position": [1.04, 0.03, 0.26], "size": [0.5, 0.06, 0.5], "color": "#25232E" },
+    "desk": { "template": "static", "position": [0.622, 0.66, 0.088], "rotation": [0, 68, 0], "size": [0.62, 0.04, 0.2], "color": "#25232E" },
+    "desk-post": { "template": "static", "position": [0.659, 0.32, 0.103], "size": [0.08, 0.64, 0.08], "color": "#25232E" },
+    "play": {
+      "template": "button",
+      "name": "Play",
+      "position": [0.547, 0.695, 0.273],
+      "rotation": [0, 68, 0],
+      "behaviours": { "pressable": { "settings": { "mode": "Toggle", "size": [0.12, 0.025, 0.12], "tags": ["player", "stick"] } } },
+      "children": { "base": { "size": [0.16, 0.03, 0.16] }, "cap": { "size": [0.12, 0.025, 0.12], "position": [0, 0.013, 0], "color": "#45C98A" } }
+    },
+    "play-sign": {
+      "template": "sign",
+      "position": [0.587, 0.705, 0.095],
+      "rotation": [-55, 248, 0],
+      "size": [0.2, 0.07, 0.02],
+      "solid": false,
+      "color": "#2F7A57",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "PLAY", "size": 0.036, "width": 0.12, "bold": true } } } } }
+    },
+    "tempo": {
+      "template": "lever",
+      "name": "Tempo",
+      "description": "Push it forward for a faster beat.",
+      "position": [0.706, 0.68, -0.094],
+      "rotation": [0, 68, 0],
+      "children": { "stick": { "size": [0.022, 0.13, 0.022], "position": [0, 0.065, 0] }, "knob": { "size": [0.05, 0.05, 0.05], "position": [0, 0.14, 0], "color": "#FFC857" } }
+    },
+    "tempo-sign": {
+      "template": "sign",
+      "position": [0.618, 0.69, -0.13],
+      "rotation": [-55, 248, 0],
+      "size": [0.24, 0.06, 0.02],
+      "solid": false,
+      "color": "#25232E",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "TEMPO", "size": 0.032, "width": 0.16, "bold": true } } } } }
+    },
+    "light-kick": {
+      "template": "lamp",
+      "name": "Kick light",
+      "shape": "Cube",
+      "position": [-1.5, 1.75, 3.35],
+      "size": [0.5, 1.9, 0.08],
+      "behaviours": {
+        "light": { "settings": { "color": "#FF5D5D", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } }
+      },
+      "links": { "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.75, "offset": 0.2 } }
+    },
+    "light-bass": {
+      "template": "lamp",
+      "name": "Bass light",
+      "shape": "Cube",
+      "position": [-0.5, 1.75, 3.35],
+      "size": [0.5, 1.9, 0.08],
+      "behaviours": {
+        "light": { "settings": { "color": "#B779FF", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } }
+      },
+      "links": { "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.75, "offset": 0.2 } }
+    },
+    "light-snare": {
+      "template": "lamp",
+      "name": "Snare light",
+      "shape": "Cube",
+      "position": [0.5, 1.75, 3.35],
+      "size": [0.5, 1.9, 0.08],
+      "behaviours": {
+        "light": { "settings": { "color": "#FFB03A", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } }
+      },
+      "links": { "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.75, "offset": 0.2 } }
+    },
+    "light-hat": {
+      "template": "lamp",
+      "name": "Hat light",
+      "shape": "Cube",
+      "position": [1.5, 1.75, 3.35],
+      "size": [0.5, 1.9, 0.08],
+      "behaviours": {
+        "light": { "settings": { "color": "#4FD6E8", "brightness": 0 } },
+        "resource": { "settings": { "kind": "glow", "amount": 0, "max": 1, "display": "None", "flowPerSecond": -3.5 } }
+      },
+      "links": { "shine": { "from": ":resource.amount", "to": ":light.intensity", "scale": 0.75, "offset": 0.2 } }
+    },
+    "songs": {
+      "name": "Songs",
+      "position": [0, 2, -2],
+      "behaviours": { "consumer": { "settings": { "kind": "song", "perUse": 1 } }, "resource": { "settings": { "kind": "song", "amount": 1, "max": 1, "display": "None" } } }
+    },
+    "twinkle-1": {
+      "name": "Twinkle 1",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-2": {
+      "name": "Twinkle 2",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-3": {
+      "name": "Twinkle 3",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-4": {
+      "name": "Twinkle 4",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-5": {
+      "name": "Twinkle 5",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-6": {
+      "name": "Twinkle 6",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-7": {
+      "name": "Twinkle 7",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-8": {
+      "name": "Twinkle 8",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-9": {
+      "name": "Twinkle 9",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-10": {
+      "name": "Twinkle 10",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-11": {
+      "name": "Twinkle 11",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-12": {
+      "name": "Twinkle 12",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-13": {
+      "name": "Twinkle 13",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "twinkle-14": {
+      "name": "Twinkle 14",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-1": {
+      "name": "Joy 1",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-2": {
+      "name": "Joy 2",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-3": {
+      "name": "Joy 3",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-4": {
+      "name": "Joy 4",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-5": {
+      "name": "Joy 5",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-6": {
+      "name": "Joy 6",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-7": {
+      "name": "Joy 7",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-8": {
+      "name": "Joy 8",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-9": {
+      "name": "Joy 9",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-10": {
+      "name": "Joy 10",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-11": {
+      "name": "Joy 11",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-12": {
+      "name": "Joy 12",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-13": {
+      "name": "Joy 13",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-14": {
+      "name": "Joy 14",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "joy-15": {
+      "name": "Joy 15",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "turn", "perUse": 1 } } }
+    },
+    "song-twinkle": {
+      "template": "button",
+      "name": "Twinkle, Twinkle",
+      "position": [-0.43, 0.93, 0.785],
+      "behaviours": { "pressable": { "settings": { "size": [0.075, 0.02, 0.075], "tags": ["player", "stick"] } } },
+      "children": { "base": { "size": [0.1, 0.024, 0.1] }, "cap": { "size": [0.075, 0.02, 0.075], "color": "#3F7FD0" } }
+    },
+    "song-twinkle-sign": {
+      "template": "sign",
+      "position": [-0.2, 1, 0.845],
+      "rotation": [-35, 180, 0],
+      "size": [0.34, 0.075, 0.02],
+      "solid": false,
+      "color": "#3F7FD0",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Twinkle, Twinkle", "size": 0.03, "width": 0.26, "bold": true } } } } }
+    },
+    "song-joy": {
+      "template": "button",
+      "name": "Ode to Joy",
+      "position": [0.11, 0.93, 0.785],
+      "behaviours": { "pressable": { "settings": { "size": [0.075, 0.02, 0.075], "tags": ["player", "stick"] } } },
+      "children": { "base": { "size": [0.1, 0.024, 0.1] }, "cap": { "size": [0.075, 0.02, 0.075], "color": "#B0569A" } }
+    },
+    "song-joy-sign": {
+      "template": "sign",
+      "position": [0.34, 1, 0.845],
+      "rotation": [-35, 180, 0],
+      "size": [0.34, 0.075, 0.02],
+      "solid": false,
+      "color": "#B0569A",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Ode to Joy", "size": 0.03, "width": 0.26, "bold": true } } } } }
+    },
+    "party": {
+      "name": "Party",
+      "position": [0, 1.3, 2.2],
+      "behaviours": { "confetti": { "settings": { "count": 150, "speed": 5, "size": 1.7 } }, "sound": { "settings": { "frequency": 1046.5, "duration": 1.2, "volume": 0.8 } } }
+    },
+    "bravo": {
+      "template": "sign",
+      "position": [0, 3.05, 3.3],
+      "rotation": [0, 180, 0],
+      "size": [2.4, 0.5, 0.02],
+      "solid": false,
+      "color": "#25232E",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Bravo!", "size": 0.34, "width": 2.32, "color": "#FFC857", "bold": true } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "roof": { "template": "static", "position": [0, -0.1, 0.6], "size": [8, 0.2, 7.4], "color": "#6A5A6E" },
+    "carpet": { "template": "static", "position": [0, 0.005, 0.15], "size": [3.4, 0.01, 2.6], "color": "#7A3F66", "solid": false },
+    "carpet-edge": { "template": "static", "position": [0, 0.003, 0.15], "size": [3.6, 0.008, 2.8], "color": "#FFC857", "solid": false },
+    "wall-front": { "template": "static", "position": [0, 0.5, 4.2], "size": [8, 1, 0.2], "color": "#5A4C63" },
+    "wall-back": { "template": "static", "position": [0, 0.5, -3], "size": [8, 1, 0.2], "color": "#5A4C63" },
+    "wall-left": { "template": "static", "position": [-3.9, 0.5, 0.6], "size": [0.2, 1, 7.4], "color": "#5A4C63" },
+    "wall-right": { "template": "static", "position": [3.9, 0.5, 0.6], "size": [0.2, 1, 7.4], "color": "#5A4C63" },
+    "stage-back": { "template": "static", "position": [0, 1.75, 3.45], "size": [4.6, 2.3, 0.08], "color": "#25232E" },
+    "stage-foot": { "template": "static", "position": [0, 0.3, 3.45], "size": [4.6, 0.6, 0.4], "color": "#25232E" },
+    "speaker-left": {
+      "template": "static",
+      "name": "Speaker",
+      "position": [-2.75, 0.85, 3.1],
+      "rotation": [0, -18, 0],
+      "size": [0.8, 1.7, 0.6],
+      "color": "#25232E",
+      "children": {
+        "low": { "shape": "Cylinder", "position": [0, -0.35, -0.31], "rotation": [90, 0, 0], "size": [0.58, 0.03, 0.58], "color": "#8A8796", "solid": false },
+        "low-dot": { "shape": "Cylinder", "position": [0, -0.35, -0.33], "rotation": [90, 0, 0], "size": [0.2, 0.03, 0.2], "color": "#25232E", "solid": false },
+        "high": { "shape": "Cylinder", "position": [0, 0.4, -0.31], "rotation": [90, 0, 0], "size": [0.32, 0.03, 0.32], "color": "#8A8796", "solid": false },
+        "high-dot": { "shape": "Cylinder", "position": [0, 0.4, -0.33], "rotation": [90, 0, 0], "size": [0.1, 0.03, 0.1], "color": "#25232E", "solid": false }
+      }
+    },
+    "pole-left-back": { "template": "static", "position": [-3.6, 1.5, -2.6], "size": [0.07, 3, 0.07], "color": "#25232E", "shape": "Cylinder", "solid": false },
+    "pole-left-front": { "template": "static", "position": [-3.6, 1.5, 3.9], "size": [0.07, 3, 0.07], "color": "#25232E", "shape": "Cylinder", "solid": false },
+    "speaker-right": {
+      "template": "static",
+      "name": "Speaker",
+      "position": [2.75, 0.85, 3.1],
+      "rotation": [0, 18, 0],
+      "size": [0.8, 1.7, 0.6],
+      "color": "#25232E",
+      "children": {
+        "low": { "shape": "Cylinder", "position": [0, -0.35, -0.31], "rotation": [90, 0, 0], "size": [0.58, 0.03, 0.58], "color": "#8A8796", "solid": false },
+        "low-dot": { "shape": "Cylinder", "position": [0, -0.35, -0.33], "rotation": [90, 0, 0], "size": [0.2, 0.03, 0.2], "color": "#25232E", "solid": false },
+        "high": { "shape": "Cylinder", "position": [0, 0.4, -0.31], "rotation": [90, 0, 0], "size": [0.32, 0.03, 0.32], "color": "#8A8796", "solid": false },
+        "high-dot": { "shape": "Cylinder", "position": [0, 0.4, -0.33], "rotation": [90, 0, 0], "size": [0.1, 0.03, 0.1], "color": "#25232E", "solid": false }
+      }
+    },
+    "pole-right-back": { "template": "static", "position": [3.6, 1.5, -2.6], "size": [0.07, 3, 0.07], "color": "#25232E", "shape": "Cylinder", "solid": false },
+    "pole-right-front": { "template": "static", "position": [3.6, 1.5, 3.9], "size": [0.07, 3, 0.07], "color": "#25232E", "shape": "Cylinder", "solid": false },
+    "string-lights": {
+      "template": "static",
+      "shape": "None",
+      "name": "String lights",
+      "position": [0, 0, 0],
+      "children": {
+        "bulb-left-1": { "shape": "Sphere", "position": [-3.6, 2.95, -2.6], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-2": { "shape": "Sphere", "position": [-3.6, 2.74, -1.788], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-3": { "shape": "Sphere", "position": [-3.6, 2.561, -0.975], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-4": { "shape": "Sphere", "position": [-3.6, 2.442, -0.163], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-5": { "shape": "Sphere", "position": [-3.6, 2.4, 0.65], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-6": { "shape": "Sphere", "position": [-3.6, 2.442, 1.462], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-7": { "shape": "Sphere", "position": [-3.6, 2.561, 2.275], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-8": { "shape": "Sphere", "position": [-3.6, 2.74, 3.087], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-left-9": { "shape": "Sphere", "position": [-3.6, 2.95, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-1": { "shape": "Sphere", "position": [3.6, 2.95, -2.6], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-2": { "shape": "Sphere", "position": [3.6, 2.74, -1.788], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-3": { "shape": "Sphere", "position": [3.6, 2.561, -0.975], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-4": { "shape": "Sphere", "position": [3.6, 2.442, -0.163], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-5": { "shape": "Sphere", "position": [3.6, 2.4, 0.65], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-6": { "shape": "Sphere", "position": [3.6, 2.442, 1.462], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-7": { "shape": "Sphere", "position": [3.6, 2.561, 2.275], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-8": { "shape": "Sphere", "position": [3.6, 2.74, 3.087], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-right-9": { "shape": "Sphere", "position": [3.6, 2.95, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-1": { "shape": "Sphere", "position": [-2.88, 2.795, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-2": { "shape": "Sphere", "position": [-2.16, 2.656, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-3": { "shape": "Sphere", "position": [-1.44, 2.545, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-4": { "shape": "Sphere", "position": [-0.72, 2.474, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-5": { "shape": "Sphere", "position": [0, 2.45, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-6": { "shape": "Sphere", "position": [0.72, 2.474, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-7": { "shape": "Sphere", "position": [1.44, 2.545, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-8": { "shape": "Sphere", "position": [2.16, 2.656, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false },
+        "bulb-back-9": { "shape": "Sphere", "position": [2.88, 2.795, 3.9], "size": [0.09, 0.09, 0.09], "color": "#FFE2A0", "solid": false }
+      }
+    },
+    "house-1": {
+      "template": "static",
+      "name": "House",
+      "position": [-2.209, -1.407, 37.731],
+      "rotation": [0, -3.351, 0],
+      "size": [7.54, 16.187, 7.54],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [2.262, 0.893, -3.79], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-0.754, 6.893, -3.79], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.754, 0.893, -3.79], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-2.262, 5.393, -3.79], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-0.754, 6.893, -3.79], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false }
+      }
+    },
+    "house-2": {
+      "template": "static",
+      "name": "House",
+      "position": [11.363, 2.176, 30.059],
+      "rotation": [0, 20.707, 0],
+      "size": [6.767, 23.351, 6.767],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [2.03, 10.476, -3.404], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [0.677, 10.476, -3.404], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-2.03, 10.476, -3.404], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.03, 8.976, -3.404], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [0.677, 5.976, -3.404], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-6": { "shape": "Cube", "position": [-0.677, 8.976, -3.404], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-7": { "shape": "Cube", "position": [-2.03, 5.976, -3.404], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-8": { "shape": "Cube", "position": [-2.03, 8.976, -3.404], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-3": {
+      "template": "static",
+      "name": "House",
+      "position": [27.303, 0.721, 31.756],
+      "rotation": [0, 40.688, 0],
+      "size": [8.019, 20.442, 8.019],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-2.406, 9.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [2.406, 3.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.802, 6.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.406, 6.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-5": { "shape": "Cube", "position": [2.406, 3.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-6": { "shape": "Cube", "position": [0.802, 4.521, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-7": { "shape": "Cube", "position": [0.802, 9.021, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-8": { "shape": "Cube", "position": [-0.802, 4.521, -4.03], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-4": {
+      "template": "static",
+      "name": "House",
+      "position": [27.447, -0.714, 23.276],
+      "rotation": [0, 49.701, 0],
+      "size": [7.089, 17.573, 7.089],
+      "color": "#3B3157",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-2.127, 6.086, -3.564], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-0.709, 4.586, -3.564], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.709, 1.586, -3.564], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-0.709, 7.586, -3.564], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-2.127, 6.086, -3.564], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-6": { "shape": "Cube", "position": [0.709, 6.086, -3.564], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-5": {
+      "template": "static",
+      "name": "House",
+      "position": [40.299, -1.947, 11.739],
+      "rotation": [0, 73.759, 0],
+      "size": [8.833, 15.105, 8.833],
+      "color": "#3B3157",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-2.65, 3.353, -4.437], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [2.65, 4.853, -4.437], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.883, 0.353, -4.437], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.65, 1.853, -4.437], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [2.65, 6.353, -4.437], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false }
+      }
+    },
+    "house-6": {
+      "template": "static",
+      "name": "House",
+      "position": [37.098, -3.136, -2.29],
+      "rotation": [0, 93.533, 0],
+      "size": [5.139, 12.729, 5.139],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-1.542, 2.164, -2.59], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-0.514, 3.664, -2.59], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [1.542, 5.164, -2.59], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-0.514, -0.836, -2.59], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [1.542, 5.164, -2.59], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-6": { "shape": "Cube", "position": [0.514, 3.664, -2.59], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-7": { "shape": "Cube", "position": [1.542, 0.664, -2.59], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-7": {
+      "template": "static",
+      "name": "House",
+      "position": [33.33, 0.762, -9.607],
+      "rotation": [0, 106.08, 0],
+      "size": [6.104, 20.524, 6.104],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [1.831, 7.562, -3.072], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-1.831, 6.062, -3.072], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.61, 7.562, -3.072], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-4": { "shape": "Cube", "position": [1.831, 6.062, -3.072], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-8": {
+      "template": "static",
+      "name": "House",
+      "position": [31.487, -3.935, -25.061],
+      "rotation": [0, 128.516, 0],
+      "size": [5.554, 11.13, 5.554],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-1.666, 2.865, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [1.666, 2.865, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-1.666, 1.365, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [0.555, -1.635, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-5": { "shape": "Cube", "position": [1.666, -0.135, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-6": { "shape": "Cube", "position": [-0.555, 2.865, -2.797], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-7": { "shape": "Cube", "position": [1.666, 2.865, -2.797], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-9": {
+      "template": "static",
+      "name": "House",
+      "position": [14.473, 1.554, -20.291],
+      "rotation": [0, 144.5, 0],
+      "size": [7.844, 22.108, 7.844],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-2.353, 5.354, -3.942], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-2.353, 5.354, -3.942], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.784, 8.354, -3.942], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [0.784, 9.854, -3.942], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-10": {
+      "template": "static",
+      "name": "House",
+      "position": [14.08, 1.132, -35.858],
+      "rotation": [0, 158.562, 0],
+      "size": [8.962, 21.264, 8.962],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [2.689, 3.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-2.689, 3.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.896, 3.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [0.896, 3.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-0.896, 9.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-6": { "shape": "Cube", "position": [0.896, 7.932, -4.501], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-7": { "shape": "Cube", "position": [-2.689, 6.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-8": { "shape": "Cube", "position": [2.689, 9.432, -4.501], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-11": {
+      "template": "static",
+      "name": "House",
+      "position": [2.997, -1.64, -40.175],
+      "rotation": [0, 175.733, 0],
+      "size": [8.04, 15.721, 8.04],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-2.412, 2.16, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [2.412, 2.16, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.804, 6.66, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.412, 6.66, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [0.804, 0.66, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-6": { "shape": "Cube", "position": [2.412, 2.16, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-7": { "shape": "Cube", "position": [2.412, 2.16, -4.04], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-8": { "shape": "Cube", "position": [2.412, 5.16, -4.04], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-12": {
+      "template": "static",
+      "name": "House",
+      "position": [-8.044, 0.379, -32.617],
+      "rotation": [0, 193.854, 0],
+      "size": [6.968, 19.758, 6.968],
+      "color": "#3B3157",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [2.09, 2.679, -3.504], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [0.697, 7.179, -3.504], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-3": { "shape": "Cube", "position": [2.09, 4.179, -3.504], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.09, 2.679, -3.504], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-2.09, 7.179, -3.504], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false }
+      }
+    },
+    "house-13": {
+      "template": "static",
+      "name": "House",
+      "position": [-17.85, -0.851, -26.347],
+      "rotation": [0, 214.117, 0],
+      "size": [5.582, 17.299, 5.582],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [0.558, 1.449, -2.811], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [1.675, 7.449, -2.811], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [1.675, 5.949, -2.811], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-4": { "shape": "Cube", "position": [0.558, 4.449, -2.811], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-14": {
+      "template": "static",
+      "name": "House",
+      "position": [-24.17, -2.584, -16.416],
+      "rotation": [0, 235.816, 0],
+      "size": [8.805, 13.832, 8.805],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-0.88, -0.284, -4.422], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-0.88, -0.284, -4.422], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.88, 1.216, -4.422], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.641, 1.216, -4.422], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-5": { "shape": "Cube", "position": [2.641, 1.216, -4.422], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-6": { "shape": "Cube", "position": [0.88, 4.216, -4.422], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-15": {
+      "template": "static",
+      "name": "House",
+      "position": [-24.873, -3.386, -7.501],
+      "rotation": [0, 253.217, 0],
+      "size": [8.901, 12.228, 8.901],
+      "color": "#443861",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [0.89, 4.914, -4.47], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-2.67, 0.414, -4.47], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [2.67, 0.414, -4.47], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-2.67, -1.086, -4.47], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-2.67, 1.914, -4.47], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-6": { "shape": "Cube", "position": [2.67, 1.914, -4.47], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-16": {
+      "template": "static",
+      "name": "House",
+      "position": [-35.356, -1.759, -2.062],
+      "rotation": [0, 266.662, 0],
+      "size": [8.648, 15.482, 8.648],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [0.865, 5.041, -4.344], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [2.594, 0.541, -4.344], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.865, 0.541, -4.344], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-4": { "shape": "Cube", "position": [2.594, 6.541, -4.344], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-17": {
+      "template": "static",
+      "name": "House",
+      "position": [-31.781, 2.418, 7.765],
+      "rotation": [0, 283.73, 0],
+      "size": [8.331, 23.837, 8.331],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-0.833, 10.718, -4.185], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [2.499, 6.218, -4.185], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.833, 9.218, -4.185], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-0.833, 7.718, -4.185], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-5": { "shape": "Cube", "position": [0.833, 10.718, -4.185], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-18": {
+      "template": "static",
+      "name": "House",
+      "position": [-29.135, -3.577, 17.978],
+      "rotation": [0, 301.676, 0],
+      "size": [7.712, 11.847, 7.712],
+      "color": "#3B3157",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [0.771, 4.723, -3.876], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-2.314, -1.277, -3.876], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.771, 0.223, -3.876], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-2.314, 4.723, -3.876], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [0.771, -1.277, -3.876], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-6": { "shape": "Cube", "position": [2.314, 3.223, -3.876], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false }
+      }
+    },
+    "house-19": {
+      "template": "static",
+      "name": "House",
+      "position": [-19.148, 1.205, 28.688],
+      "rotation": [0, 326.278, 0],
+      "size": [5.313, 21.409, 5.313],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [-1.594, 6.505, -2.677], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-2": { "shape": "Cube", "position": [-0.531, 9.505, -2.677], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-3": { "shape": "Cube", "position": [0.531, 5.005, -2.677], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-0.531, 5.005, -2.677], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false },
+        "window-5": { "shape": "Cube", "position": [0.531, 9.505, -2.677], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "house-20": {
+      "template": "static",
+      "name": "House",
+      "position": [-11.043, 1.814, 40.579],
+      "rotation": [0, 344.777, 0],
+      "size": [7.133, 22.627, 7.133],
+      "color": "#352C4E",
+      "solid": false,
+      "children": {
+        "window-1": { "shape": "Cube", "position": [2.14, 8.614, -3.587], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-2": { "shape": "Cube", "position": [0.713, 10.114, -3.587], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-3": { "shape": "Cube", "position": [-0.713, 4.114, -3.587], "size": [0.7, 0.9, 0.05], "color": "#FFC46B", "solid": false },
+        "window-4": { "shape": "Cube", "position": [-2.14, 5.614, -3.587], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-5": { "shape": "Cube", "position": [-0.713, 8.614, -3.587], "size": [0.7, 0.9, 0.05], "color": "#F7E6B0", "solid": false },
+        "window-6": { "shape": "Cube", "position": [2.14, 8.614, -3.587], "size": [0.7, 0.9, 0.05], "color": "#FFD98A", "solid": false }
+      }
+    },
+    "moon": { "template": "static", "shape": "Sphere", "name": "Moon", "position": [-26, 34, 62], "size": [9, 9, 9], "color": "#FBEFD8", "solid": false },
+    "welcome": {
+      "template": "sign",
+      "position": [-1.75, 1.6, 1.55],
+      "rotation": [0, 134, 0],
+      "size": [1.35, 1, 0.02],
+      "solid": false,
+      "color": "#25232E",
+      "children": {
+        "words": {
+          "position": [0, 0.36, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Beat Studio", "size": 0.15, "width": 1.27, "color": "#FFC857", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": { "text": "Take the two mallets and hit the bars and the drums.\n\nPush a song button: the white light shows the next note.", "size": 0.075, "width": 1.27 }
+            }
+          }
+        }
+      }
+    },
+    "wheel-help": {
+      "template": "sign",
+      "position": [1.42, 2.42, 0.52],
+      "rotation": [12, 246, 0],
+      "size": [1.35, 0.86, 0.02],
+      "solid": false,
+      "color": "#25232E",
+      "children": {
+        "words": {
+          "position": [0, 0.31, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Loop wheel", "size": 0.15, "width": 1.27, "color": "#4FD6E8", "bold": true } } }
+        },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": { "text": "Push steps out, then push PLAY. The arm plays them round and round.\n\nThe small white dots show a first beat.", "size": 0.075, "width": 1.27 }
+            }
+          }
+        }
+      }
+    },
+    "welcome-post": { "template": "static", "position": [-1.75, 0.56, 1.58], "size": [0.05, 1.12, 0.05], "color": "#8A8796", "solid": false }
+  },
+  "links": {
+    "mallet-1-back": { "from": "floor-1:area.entered", "to": "mallet-1:reset.play" },
+    "mallet-2-back": { "from": "floor-2:area.entered", "to": "mallet-2:reset.play" },
+    "play": { "from": "play:pressable.value", "to": "wheel/arm:mover.power" },
+    "tempo": { "from": "tempo:mechanism.value", "to": "wheel/arm:mover.speed", "scale": 0.3, "offset": 0.7 },
+    "kick-lights": { "from": "wheel/arm/kick:area.entered", "to": "light-kick:resource.refill" },
+    "drum-kick-lights": { "from": "drum-kick/in:area.entered", "to": "light-kick:resource.refill" },
+    "bass-lights": { "from": "wheel/arm/bass:area.entered", "to": "light-bass:resource.refill" },
+    "snare-lights": { "from": "wheel/arm/snare:area.entered", "to": "light-snare:resource.refill" },
+    "drum-snare-lights": { "from": "drum-snare/in:area.entered", "to": "light-snare:resource.refill" },
+    "hat-lights": { "from": "wheel/arm/hat:area.entered", "to": "light-hat:resource.refill" },
+    "drum-hat-lights": { "from": "drum-hat/in:area.entered", "to": "light-hat:resource.refill" },
+    "songs-again": { "from": "songs:consumer.used", "to": "songs:resource.refill" },
+    "twinkle-1-guide": { "from": "twinkle-1:resource.amount", "to": "bar-c/guide:light.intensity" },
+    "twinkle-1-off": { "from": "songs:consumer.used", "to": "twinkle-1:resource.empty" },
+    "twinkle-1-next": { "from": "twinkle-1:consumer.used", "to": "twinkle-2:resource.refill" },
+    "twinkle-2-guide": { "from": "twinkle-2:resource.amount", "to": "bar-c/guide:light.intensity" },
+    "twinkle-2-off": { "from": "songs:consumer.used", "to": "twinkle-2:resource.empty" },
+    "twinkle-2-next": { "from": "twinkle-2:consumer.used", "to": "twinkle-3:resource.refill" },
+    "twinkle-3-guide": { "from": "twinkle-3:resource.amount", "to": "bar-g/guide:light.intensity" },
+    "twinkle-3-off": { "from": "songs:consumer.used", "to": "twinkle-3:resource.empty" },
+    "twinkle-3-next": { "from": "twinkle-3:consumer.used", "to": "twinkle-4:resource.refill" },
+    "twinkle-4-guide": { "from": "twinkle-4:resource.amount", "to": "bar-g/guide:light.intensity" },
+    "twinkle-4-off": { "from": "songs:consumer.used", "to": "twinkle-4:resource.empty" },
+    "twinkle-4-next": { "from": "twinkle-4:consumer.used", "to": "twinkle-5:resource.refill" },
+    "twinkle-5-guide": { "from": "twinkle-5:resource.amount", "to": "bar-a/guide:light.intensity" },
+    "twinkle-5-off": { "from": "songs:consumer.used", "to": "twinkle-5:resource.empty" },
+    "twinkle-5-next": { "from": "twinkle-5:consumer.used", "to": "twinkle-6:resource.refill" },
+    "twinkle-6-guide": { "from": "twinkle-6:resource.amount", "to": "bar-a/guide:light.intensity" },
+    "twinkle-6-off": { "from": "songs:consumer.used", "to": "twinkle-6:resource.empty" },
+    "twinkle-6-next": { "from": "twinkle-6:consumer.used", "to": "twinkle-7:resource.refill" },
+    "twinkle-7-guide": { "from": "twinkle-7:resource.amount", "to": "bar-g/guide:light.intensity" },
+    "twinkle-7-off": { "from": "songs:consumer.used", "to": "twinkle-7:resource.empty" },
+    "twinkle-7-next": { "from": "twinkle-7:consumer.used", "to": "twinkle-8:resource.refill" },
+    "twinkle-8-guide": { "from": "twinkle-8:resource.amount", "to": "bar-f/guide:light.intensity" },
+    "twinkle-8-off": { "from": "songs:consumer.used", "to": "twinkle-8:resource.empty" },
+    "twinkle-8-next": { "from": "twinkle-8:consumer.used", "to": "twinkle-9:resource.refill" },
+    "twinkle-9-guide": { "from": "twinkle-9:resource.amount", "to": "bar-f/guide:light.intensity" },
+    "twinkle-9-off": { "from": "songs:consumer.used", "to": "twinkle-9:resource.empty" },
+    "twinkle-9-next": { "from": "twinkle-9:consumer.used", "to": "twinkle-10:resource.refill" },
+    "twinkle-10-guide": { "from": "twinkle-10:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "twinkle-10-off": { "from": "songs:consumer.used", "to": "twinkle-10:resource.empty" },
+    "twinkle-10-next": { "from": "twinkle-10:consumer.used", "to": "twinkle-11:resource.refill" },
+    "twinkle-11-guide": { "from": "twinkle-11:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "twinkle-11-off": { "from": "songs:consumer.used", "to": "twinkle-11:resource.empty" },
+    "twinkle-11-next": { "from": "twinkle-11:consumer.used", "to": "twinkle-12:resource.refill" },
+    "twinkle-12-guide": { "from": "twinkle-12:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "twinkle-12-off": { "from": "songs:consumer.used", "to": "twinkle-12:resource.empty" },
+    "twinkle-12-next": { "from": "twinkle-12:consumer.used", "to": "twinkle-13:resource.refill" },
+    "twinkle-13-guide": { "from": "twinkle-13:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "twinkle-13-off": { "from": "songs:consumer.used", "to": "twinkle-13:resource.empty" },
+    "twinkle-13-next": { "from": "twinkle-13:consumer.used", "to": "twinkle-14:resource.refill" },
+    "twinkle-14-guide": { "from": "twinkle-14:resource.amount", "to": "bar-c/guide:light.intensity" },
+    "twinkle-14-off": { "from": "songs:consumer.used", "to": "twinkle-14:resource.empty" },
+    "twinkle-14-next": { "from": "twinkle-14:consumer.used", "to": "bravo:visibility.show" },
+    "twinkle-party": { "from": "twinkle-14:consumer.used", "to": "party:confetti.play" },
+    "twinkle-cheer": { "from": "twinkle-14:consumer.used", "to": "party:sound.play" },
+    "joy-1-guide": { "from": "joy-1:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "joy-1-off": { "from": "songs:consumer.used", "to": "joy-1:resource.empty" },
+    "joy-1-next": { "from": "joy-1:consumer.used", "to": "joy-2:resource.refill" },
+    "joy-2-guide": { "from": "joy-2:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "joy-2-off": { "from": "songs:consumer.used", "to": "joy-2:resource.empty" },
+    "joy-2-next": { "from": "joy-2:consumer.used", "to": "joy-3:resource.refill" },
+    "joy-3-guide": { "from": "joy-3:resource.amount", "to": "bar-f/guide:light.intensity" },
+    "joy-3-off": { "from": "songs:consumer.used", "to": "joy-3:resource.empty" },
+    "joy-3-next": { "from": "joy-3:consumer.used", "to": "joy-4:resource.refill" },
+    "joy-4-guide": { "from": "joy-4:resource.amount", "to": "bar-g/guide:light.intensity" },
+    "joy-4-off": { "from": "songs:consumer.used", "to": "joy-4:resource.empty" },
+    "joy-4-next": { "from": "joy-4:consumer.used", "to": "joy-5:resource.refill" },
+    "joy-5-guide": { "from": "joy-5:resource.amount", "to": "bar-g/guide:light.intensity" },
+    "joy-5-off": { "from": "songs:consumer.used", "to": "joy-5:resource.empty" },
+    "joy-5-next": { "from": "joy-5:consumer.used", "to": "joy-6:resource.refill" },
+    "joy-6-guide": { "from": "joy-6:resource.amount", "to": "bar-f/guide:light.intensity" },
+    "joy-6-off": { "from": "songs:consumer.used", "to": "joy-6:resource.empty" },
+    "joy-6-next": { "from": "joy-6:consumer.used", "to": "joy-7:resource.refill" },
+    "joy-7-guide": { "from": "joy-7:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "joy-7-off": { "from": "songs:consumer.used", "to": "joy-7:resource.empty" },
+    "joy-7-next": { "from": "joy-7:consumer.used", "to": "joy-8:resource.refill" },
+    "joy-8-guide": { "from": "joy-8:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "joy-8-off": { "from": "songs:consumer.used", "to": "joy-8:resource.empty" },
+    "joy-8-next": { "from": "joy-8:consumer.used", "to": "joy-9:resource.refill" },
+    "joy-9-guide": { "from": "joy-9:resource.amount", "to": "bar-c/guide:light.intensity" },
+    "joy-9-off": { "from": "songs:consumer.used", "to": "joy-9:resource.empty" },
+    "joy-9-next": { "from": "joy-9:consumer.used", "to": "joy-10:resource.refill" },
+    "joy-10-guide": { "from": "joy-10:resource.amount", "to": "bar-c/guide:light.intensity" },
+    "joy-10-off": { "from": "songs:consumer.used", "to": "joy-10:resource.empty" },
+    "joy-10-next": { "from": "joy-10:consumer.used", "to": "joy-11:resource.refill" },
+    "joy-11-guide": { "from": "joy-11:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "joy-11-off": { "from": "songs:consumer.used", "to": "joy-11:resource.empty" },
+    "joy-11-next": { "from": "joy-11:consumer.used", "to": "joy-12:resource.refill" },
+    "joy-12-guide": { "from": "joy-12:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "joy-12-off": { "from": "songs:consumer.used", "to": "joy-12:resource.empty" },
+    "joy-12-next": { "from": "joy-12:consumer.used", "to": "joy-13:resource.refill" },
+    "joy-13-guide": { "from": "joy-13:resource.amount", "to": "bar-e/guide:light.intensity" },
+    "joy-13-off": { "from": "songs:consumer.used", "to": "joy-13:resource.empty" },
+    "joy-13-next": { "from": "joy-13:consumer.used", "to": "joy-14:resource.refill" },
+    "joy-14-guide": { "from": "joy-14:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "joy-14-off": { "from": "songs:consumer.used", "to": "joy-14:resource.empty" },
+    "joy-14-next": { "from": "joy-14:consumer.used", "to": "joy-15:resource.refill" },
+    "joy-15-guide": { "from": "joy-15:resource.amount", "to": "bar-d/guide:light.intensity" },
+    "joy-15-off": { "from": "songs:consumer.used", "to": "joy-15:resource.empty" },
+    "joy-15-next": { "from": "joy-15:consumer.used", "to": "bravo:visibility.show" },
+    "joy-party": { "from": "joy-15:consumer.used", "to": "party:confetti.play" },
+    "joy-cheer": { "from": "joy-15:consumer.used", "to": "party:sound.play" },
+    "joy-10-hit": { "from": "bar-c/in:area.entered", "to": "joy-10:consumer.use" },
+    "joy-9-hit": { "from": "bar-c/in:area.entered", "to": "joy-9:consumer.use" },
+    "twinkle-14-hit": { "from": "bar-c/in:area.entered", "to": "twinkle-14:consumer.use" },
+    "twinkle-2-hit": { "from": "bar-c/in:area.entered", "to": "twinkle-2:consumer.use" },
+    "twinkle-1-hit": { "from": "bar-c/in:area.entered", "to": "twinkle-1:consumer.use" },
+    "joy-5-hit": { "from": "bar-g/in:area.entered", "to": "joy-5:consumer.use" },
+    "joy-4-hit": { "from": "bar-g/in:area.entered", "to": "joy-4:consumer.use" },
+    "twinkle-7-hit": { "from": "bar-g/in:area.entered", "to": "twinkle-7:consumer.use" },
+    "twinkle-4-hit": { "from": "bar-g/in:area.entered", "to": "twinkle-4:consumer.use" },
+    "twinkle-3-hit": { "from": "bar-g/in:area.entered", "to": "twinkle-3:consumer.use" },
+    "twinkle-6-hit": { "from": "bar-a/in:area.entered", "to": "twinkle-6:consumer.use" },
+    "twinkle-5-hit": { "from": "bar-a/in:area.entered", "to": "twinkle-5:consumer.use" },
+    "joy-6-hit": { "from": "bar-f/in:area.entered", "to": "joy-6:consumer.use" },
+    "joy-3-hit": { "from": "bar-f/in:area.entered", "to": "joy-3:consumer.use" },
+    "twinkle-9-hit": { "from": "bar-f/in:area.entered", "to": "twinkle-9:consumer.use" },
+    "twinkle-8-hit": { "from": "bar-f/in:area.entered", "to": "twinkle-8:consumer.use" },
+    "joy-13-hit": { "from": "bar-e/in:area.entered", "to": "joy-13:consumer.use" },
+    "joy-12-hit": { "from": "bar-e/in:area.entered", "to": "joy-12:consumer.use" },
+    "joy-7-hit": { "from": "bar-e/in:area.entered", "to": "joy-7:consumer.use" },
+    "joy-2-hit": { "from": "bar-e/in:area.entered", "to": "joy-2:consumer.use" },
+    "joy-1-hit": { "from": "bar-e/in:area.entered", "to": "joy-1:consumer.use" },
+    "twinkle-11-hit": { "from": "bar-e/in:area.entered", "to": "twinkle-11:consumer.use" },
+    "twinkle-10-hit": { "from": "bar-e/in:area.entered", "to": "twinkle-10:consumer.use" },
+    "joy-15-hit": { "from": "bar-d/in:area.entered", "to": "joy-15:consumer.use" },
+    "joy-14-hit": { "from": "bar-d/in:area.entered", "to": "joy-14:consumer.use" },
+    "joy-11-hit": { "from": "bar-d/in:area.entered", "to": "joy-11:consumer.use" },
+    "joy-8-hit": { "from": "bar-d/in:area.entered", "to": "joy-8:consumer.use" },
+    "twinkle-13-hit": { "from": "bar-d/in:area.entered", "to": "twinkle-13:consumer.use" },
+    "twinkle-12-hit": { "from": "bar-d/in:area.entered", "to": "twinkle-12:consumer.use" },
+    "twinkle-clears": { "from": "song-twinkle:pressable.pressed", "to": "songs:consumer.use" },
+    "twinkle-hides-bravo": { "from": "song-twinkle:pressable.pressed", "to": "bravo:visibility.hide" },
+    "twinkle-starts": { "from": "song-twinkle:pressable.pressed", "to": "twinkle-1:resource.refill" },
+    "joy-clears": { "from": "song-joy:pressable.pressed", "to": "songs:consumer.use" },
+    "joy-hides-bravo": { "from": "song-joy:pressable.pressed", "to": "bravo:visibility.hide" },
+    "joy-starts": { "from": "song-joy:pressable.pressed", "to": "joy-1:resource.refill" }
+  }
+}

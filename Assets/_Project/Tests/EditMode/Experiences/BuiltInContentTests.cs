@@ -469,6 +469,27 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsTrue(Linked(turntable + ":mover.reachedMin", "ready:resource.refill"));
         }
 
+        [TestCase("twinkle", "c c g g a a g f f e e d d c")]
+        [TestCase("joy", "e e f g g f e d c c d e e d d")]
+        public void EveryNoteOfTheSongAsksForTheNext(string song, string melody)
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("beat-studio")));
+            List<(string from, string to)> links = data.links.Values.Select(link => (link.from, link.to)).ToList();
+
+            string[] notes = melody.Split(' ');
+            for (int i = 1; i <= notes.Length; i++)
+            {
+                string bar = "bar-" + notes[i - 1], next = i < notes.Length ? $"{song}-{i + 1}:resource.refill" : "bravo:visibility.show";
+                CollectionAssert.Contains(links, ($"{song}-{i}:resource.amount", bar + "/guide:light.intensity"));
+                CollectionAssert.Contains(links, ($"{song}-{i}:consumer.used", next));
+                int asked = links.IndexOf((bar + "/in:area.entered", $"{song}-{i}:consumer.use"));
+                Assert.GreaterOrEqual(asked, 0);
+                // One hit must not play the same note twice, so the later one is asked first.
+                if (i < notes.Length && notes[i] == notes[i - 1])
+                    Assert.Greater(asked, links.IndexOf((bar + "/in:area.entered", $"{song}-{i + 1}:consumer.use")));
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
