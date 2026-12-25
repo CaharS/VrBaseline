@@ -280,6 +280,31 @@ namespace VrBaseline.Tests.Experiences
             }
         }
 
+        [Test]
+        public void EveryRingIsDeepEnoughForTheFall()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("skydive-rings")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            Assert.IsTrue(data.settings.player.physicalHead);
+            Assert.IsFalse(data.settings.player.restartAfterFall);
+
+            foreach (string course in new[] { "blue", "red" })
+            {
+                string[] rings = data.objects.Keys.Where(id => id.StartsWith(course + "-")).ToArray();
+                Assert.AreEqual(10, rings.Length, course);
+                foreach (string id in rings)
+                {
+                    ObjectData ring = resolver.Resolve(data.objects[id]);
+                    float perStep = Mathf.Sqrt(2f * 10f * -ring.position.y) / 72f;
+                    Assert.Greater(ring.children["in"].behaviours["area"].settings["size"][1].Value<float>(), 2f * perStep, id);
+                    // A solid ring would be the ground the fall ends on.
+                    foreach (KeyValuePair<string, ObjectData> part in ring.children.Where(part => part.Key != "in"))
+                        Assert.IsFalse(part.Value.solid, id);
+                    Assert.AreEqual(1, data.links.Values.Count(link => link.from == $"{id}/in:area.entered" && link.to == "rings:converter.start"), id);
+                }
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

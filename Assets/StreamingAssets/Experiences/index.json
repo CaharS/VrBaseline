@@ -73,6 +73,15 @@
       }
     },
     {
+      "file": "skydive-rings",
+      "manifest": {
+        "id": "builtin-skydive-rings",
+        "name": "Skydive Rings",
+        "author": "VrBaseline",
+        "description": "Step off an airship and steer with your arms through ten rings on the way down. Fast, not for a weak stomach."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
