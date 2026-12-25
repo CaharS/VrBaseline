@@ -1820,7 +1820,7 @@
     "welcome": {
       "template": "sign",
       "position": [-2.35, 1.95, 3.45],
-      "rotation": [0, 196, 0],
+      "rotation": [0, 162, 0],
       "size": [2.3, 1.45, 0.02],
       "solid": false,
       "children": {
@@ -1843,7 +1843,7 @@
     "result-gold": {
       "template": "sign",
       "position": [-2.35, 1.95, 3.45],
-      "rotation": [0, 196, 0],
+      "rotation": [0, 162, 0],
       "size": [2.3, 1.45, 0.02],
       "solid": false,
       "children": {
@@ -1859,7 +1859,7 @@
     "result-silver": {
       "template": "sign",
       "position": [-2.35, 1.95, 3.45],
-      "rotation": [0, 196, 0],
+      "rotation": [0, 162, 0],
       "size": [2.3, 1.45, 0.02],
       "solid": false,
       "children": {
@@ -1878,7 +1878,7 @@
     "result-bronze": {
       "template": "sign",
       "position": [-2.35, 1.95, 3.45],
-      "rotation": [0, 196, 0],
+      "rotation": [0, 162, 0],
       "size": [2.3, 1.45, 0.02],
       "solid": false,
       "children": {
@@ -1897,7 +1897,7 @@
     "result-none": {
       "template": "sign",
       "position": [-2.35, 1.95, 3.45],
-      "rotation": [0, 196, 0],
+      "rotation": [0, 162, 0],
       "size": [2.3, 1.45, 0.02],
       "solid": false,
       "children": {

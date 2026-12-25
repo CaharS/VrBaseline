@@ -897,7 +897,7 @@
     "welcome": {
       "template": "sign",
       "position": [-1.75, 1.55, 1.9],
-      "rotation": [0, 215, 0],
+      "rotation": [0, 142, 0],
       "size": [1.5, 1.05, 0.02],
       "solid": false,
       "children": {
@@ -922,7 +922,7 @@
     "result-gold": {
       "template": "sign",
       "position": [1.75, 1.55, 1.9],
-      "rotation": [0, 145, 0],
+      "rotation": [0, 218, 0],
       "size": [1.5, 0.8, 0.02],
       "solid": false,
       "children": {
@@ -934,7 +934,7 @@
     "result-silver": {
       "template": "sign",
       "position": [1.75, 1.55, 1.9],
-      "rotation": [0, 145, 0],
+      "rotation": [0, 218, 0],
       "size": [1.5, 0.8, 0.02],
       "solid": false,
       "children": {
@@ -949,7 +949,7 @@
     "result-bronze": {
       "template": "sign",
       "position": [1.75, 1.55, 1.9],
-      "rotation": [0, 145, 0],
+      "rotation": [0, 218, 0],
       "size": [1.5, 0.8, 0.02],
       "solid": false,
       "children": {
@@ -964,7 +964,7 @@
     "result-none": {
       "template": "sign",
       "position": [1.75, 1.55, 1.9],
-      "rotation": [0, 145, 0],
+      "rotation": [0, 218, 0],
       "size": [1.5, 0.8, 0.02],
       "solid": false,
       "children": {
@@ -976,7 +976,7 @@
     "goals": {
       "template": "sign",
       "position": [1.75, 1.55, 1.9],
-      "rotation": [0, 145, 0],
+      "rotation": [0, 218, 0],
       "size": [1.5, 0.8, 0.02],
       "solid": false,
       "children": {
