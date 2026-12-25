@@ -182,6 +182,29 @@ namespace VrBaseline.Tests.Experiences
                 Assert.Less(ledges[i] - ledges[i - 1], 2.6f);
         }
 
+        [Test]
+        public void EveryHitAtTheFairPays()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("fairground")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+            bool Pays(string from) => data.links.Values.Any(link => link.from == from && link.to.StartsWith("turns:") && link.to.EndsWith(".use")
+                && Linked(link.to.Replace(".use", ".used"), link.to.Replace("turns:", "tickets:add-").Replace(".use", ".start")));
+
+            string[] popUps = data.objects.Keys.Where(id => id.StartsWith("balloons-pop-")).ToArray();
+            string[] onWheel = resolver.Resolve(data.objects["balloons-wheel"]).children.Keys.Where(id => id.StartsWith("balloon-")).ToArray();
+            string[] hoops = data.objects.Keys.Where(id => data.objects[id]["template"]?.Value<string>() == "hoop").ToArray();
+            Assert.IsTrue(popUps.Length > 0 && onWheel.Length > 0 && hoops.Length > 0);
+            foreach (string source in popUps.Select(id => id + "/skin").Concat(onWheel.Select(id => $"balloons-wheel/{id}/skin")).Concat(hoops.Select(id => id + "/in")))
+                Assert.IsTrue(Pays(source + ":area.entered"), source);
+            Assert.IsTrue(Pays("cans-floor:converter.done"));
+
+            string[] cans = data.objects.Keys.Where(id => id.StartsWith("cans-spot-")).ToArray();
+            Assert.AreEqual(data.objects["cans-left"].SelectToken("behaviours.resource.settings.amount").Value<int>(), cans.Length);
+            foreach (string can in cans)
+                Assert.IsTrue(Linked("cans-stack:resource.filled", can + ":spawner.spawn"), can);
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)

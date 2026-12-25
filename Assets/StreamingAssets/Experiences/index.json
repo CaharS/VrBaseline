@@ -37,6 +37,15 @@
       }
     },
     {
+      "file": "fairground",
+      "manifest": {
+        "id": "builtin-fairground",
+        "name": "Fairground",
+        "author": "VrBaseline",
+        "description": "Cans, hoops and a bow for the balloons. Two minutes each, and then it is the next one's turn."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",
