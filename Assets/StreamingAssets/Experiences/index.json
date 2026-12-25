@@ -28,6 +28,15 @@
       }
     },
     {
+      "file": "rock-tower",
+      "manifest": {
+        "id": "builtin-rock-tower",
+        "name": "Rock Tower",
+        "author": "VrBaseline",
+        "description": "Three ways up a twenty metre rock: easy, medium and hard. Ring the bell and ride the zipline down."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

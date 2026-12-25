@@ -166,6 +166,22 @@ namespace VrBaseline.Tests.Experiences
             Linked("finish:pressable.pressed", "result:visibility.show");
         }
 
+        // Teleporting would skip the climb, and a ledge has to catch a fall before it is a hard one.
+        [Test]
+        public void TheRockTowerHasToBeClimbed()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("rock-tower")));
+            PlayerSettings player = data.settings.player;
+            float Height(string id) => data.objects[id]["position"][1].Value<float>();
+            float[] ledges = data.objects.Keys.Where(id => id.StartsWith("ledge-")).Select(Height).OrderBy(height => height).ToArray();
+
+            Assert.IsTrue(player.climb && player.climbFatigue && player.restartAfterFall);
+            Assert.IsFalse(player.teleport || player.fly);
+            Assert.Greater(ledges.Length, 5);
+            for (int i = 1; i < ledges.Length; i++)
+                Assert.Less(ledges[i] - ledges[i - 1], 2.6f);
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
