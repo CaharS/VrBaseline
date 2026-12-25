@@ -1,0 +1,2211 @@
+{
+  "format": 1,
+  "name": "Mine Cart",
+  "settings": { "player": { "teleport": false, "turn": "Snap", "moveSpeed": 1.4 } },
+  "spawn": { "position": [-2.3, 0.42, -1.3], "facing": 18, "resetHeight": -22 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#1D1829",
+    "ambientColor": "#85799C",
+    "sunColor": "#FFD9B0",
+    "sunIntensity": 0.75,
+    "sunRotation": [52, 20, 0],
+    "fog": true,
+    "fogStart": 9,
+    "fogEnd": 42
+  },
+  "templates": {
+    "tracer": { "template": "bullet", "name": "Tracer", "size": [0.05, 0.05, 0.05], "color": "#FFC43D" },
+    "cart-blaster": {
+      "template": "blaster",
+      "name": "Mine blaster",
+      "description": "Needs no magazine: it loads itself, five shots a second.",
+      "behaviours": { "resource": { "settings": { "kind": "ammo", "amount": 8, "max": 8, "display": "None", "flowPerSecond": 5 } } },
+      "children": {
+        "muzzle": { "behaviours": { "spawner": { "settings": { "template": "tracer", "speed": 45, "maxAlive": 8 } } } },
+        "slot": { "enabled": false },
+        "body": { "color": "#D03A2B" },
+        "coil": { "shape": "Cylinder", "position": [0, 0.025, 0.2], "rotation": [90, 0, 0], "size": [0.05, 0.06, 0.05], "color": "#FFC43D", "solid": false }
+      }
+    },
+    "crystal": {
+      "name": "Crystal",
+      "tags": ["target"],
+      "behaviours": { "visibility": {} },
+      "children": {
+        "look": {
+          "behaviours": { "resource": { "settings": { "kind": "piece", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "main": { "shape": "Cube", "position": [0, 0.05, 0], "rotation": [0, 45, 8], "size": [0.24, 0.62, 0.24], "color": "#59D6E6" },
+            "side-1": { "shape": "Cube", "position": [0.16, -0.08, 0.05], "rotation": [10, 20, -28], "size": [0.15, 0.4, 0.15], "color": "#59D6E6", "solid": false },
+            "side-2": { "shape": "Cube", "position": [-0.15, -0.1, -0.05], "rotation": [-12, 60, 30], "size": [0.14, 0.36, 0.14], "color": "#59D6E6", "solid": false }
+          }
+        },
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.55, 0.75, 0.55], "tags": ["bullet"], "cooldown": 0.1 } } } }
+      },
+      "links": { "gone": { "from": "in:area.entered", "to": ":visibility.hide" } }
+    },
+    "nugget": {
+      "name": "Gold nugget",
+      "tags": ["target"],
+      "behaviours": { "visibility": {} },
+      "children": {
+        "look": {
+          "behaviours": { "resource": { "settings": { "kind": "piece", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "main": { "shape": "Sphere", "position": [0, 0, 0], "size": [0.3, 0.3, 0.3], "color": "#FFC43D" },
+            "side": { "shape": "Cube", "position": [0.1, 0.05, 0], "rotation": [30, 40, 10], "size": [0.18, 0.18, 0.18], "color": "#FFC43D", "solid": false }
+          }
+        },
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.45, 0.45, 0.45], "tags": ["bullet"], "cooldown": 0.1 } } } }
+      },
+      "links": { "gone": { "from": "in:area.entered", "to": ":visibility.hide" } }
+    },
+    "barrel": {
+      "name": "Barrel of powder",
+      "tags": ["target"],
+      "behaviours": { "visibility": {} },
+      "children": {
+        "look": {
+          "behaviours": { "resource": { "settings": { "kind": "piece", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "main": { "shape": "Cylinder", "position": [0, 0, 0], "size": [0.46, 0.62, 0.46], "color": "#D03A2B" },
+            "band-1": { "shape": "Cylinder", "position": [0, 0.18, 0], "size": [0.48, 0.05, 0.48], "color": "#2B2A33", "solid": false },
+            "band-2": { "shape": "Cylinder", "position": [0, -0.18, 0], "size": [0.48, 0.05, 0.48], "color": "#2B2A33", "solid": false },
+            "fuse": { "shape": "Cylinder", "position": [0, 0.36, 0], "size": [0.03, 0.14, 0.03], "color": "#F6EBD3", "solid": false }
+          }
+        },
+        "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.65, 0.8, 0.65], "tags": ["bullet"], "cooldown": 0.1 } } } }
+      },
+      "links": { "gone": { "from": "in:area.entered", "to": ":visibility.hide" } }
+    },
+    "bat": {
+      "name": "Bat",
+      "description": "Flies up and down, or to and fro.",
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "max": 1.6, "speed": 1.4, "easeTime": 0.6, "returns": true, "wait": 0, "atStart": 1 } } },
+      "children": {
+        "body": {
+          "name": "Bat",
+          "tags": ["target"],
+          "behaviours": { "visibility": {} },
+          "children": {
+            "look": {
+              "behaviours": { "resource": { "settings": { "kind": "piece", "amount": 1, "max": 1, "display": "None" } } },
+              "children": {
+                "main": { "shape": "Sphere", "position": [0, 0, 0], "size": [0.24, 0.24, 0.24], "color": "#1A1622" },
+                "wing-1": { "shape": "Cube", "position": [0.24, 0.05, 0], "rotation": [0, 0, 22], "size": [0.36, 0.02, 0.2], "color": "#3A2C4C", "solid": false },
+                "wing-2": { "shape": "Cube", "position": [-0.24, 0.05, 0], "rotation": [0, 0, -22], "size": [0.36, 0.02, 0.2], "color": "#3A2C4C", "solid": false },
+                "eye-1": { "shape": "Sphere", "position": [-0.05, 0.04, -0.1], "size": [0.05, 0.05, 0.05], "color": "#FF4B3A", "solid": false },
+                "eye-2": { "shape": "Sphere", "position": [0.05, 0.04, -0.1], "size": [0.05, 0.05, 0.05], "color": "#FF4B3A", "solid": false },
+                "eye-3": { "shape": "Sphere", "position": [-0.05, 0.04, 0.1], "size": [0.05, 0.05, 0.05], "color": "#FF4B3A", "solid": false },
+                "eye-4": { "shape": "Sphere", "position": [0.05, 0.04, 0.1], "size": [0.05, 0.05, 0.05], "color": "#FF4B3A", "solid": false }
+              }
+            },
+            "in": { "template": "area", "behaviours": { "area": { "settings": { "size": [0.7, 0.4, 0.5], "tags": ["bullet"], "cooldown": 0.1 } } } }
+          },
+          "links": { "gone": { "from": "in:area.entered", "to": ":visibility.hide" } }
+        }
+      }
+    }
+  },
+  "objects": {
+    "way": {
+      "name": "Way 1",
+      "position": [0, 0, 0],
+      "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 4.7, "speed": 3.2 } } },
+      "children": {
+        "next": {
+          "name": "Way 2",
+          "position": [0, 0, 0],
+          "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 9, "speed": 3.2 } } },
+          "children": {
+            "next": {
+              "name": "Way 3",
+              "position": [6, 0, 0],
+              "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [0, 1, 0], "max": 90, "speed": 30.558 } } },
+              "children": {
+                "next": {
+                  "name": "Way 4",
+                  "position": [-6, 0, 0],
+                  "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 16, "speed": 3.2 } } },
+                  "children": {
+                    "next": {
+                      "name": "Way 5",
+                      "position": [-6, 0, 0],
+                      "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [0, -1, 0], "max": 90, "speed": 30.558 } } },
+                      "children": {
+                        "next": {
+                          "name": "Way 6",
+                          "position": [6, 0, 0],
+                          "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 8, "speed": 3.2 } } },
+                          "children": {
+                            "next": {
+                              "name": "Way 7",
+                              "position": [0, -14, 0],
+                              "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [1, 0, 0], "max": 12, "speed": 13.096 } } },
+                              "children": {
+                                "next": {
+                                  "name": "Way 8",
+                                  "position": [0, 14, 0],
+                                  "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 14, "speed": 3.2 } } },
+                                  "children": {
+                                    "next": {
+                                      "name": "Way 9",
+                                      "position": [0, 14, 0],
+                                      "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [-1, 0, 0], "max": 12, "speed": 13.096 } } },
+                                      "children": {
+                                        "next": {
+                                          "name": "Way 10",
+                                          "position": [-6, -14, 0],
+                                          "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [0, -1, 0], "max": 90, "speed": 30.558 } } },
+                                          "children": {
+                                            "next": {
+                                              "name": "Way 11",
+                                              "position": [6, 0, 0],
+                                              "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 12, "speed": 3.2 } } },
+                                              "children": {
+                                                "next": {
+                                                  "name": "Way 12",
+                                                  "position": [6, 0, 0],
+                                                  "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Rotate", "axis": [0, 1, 0], "max": 90, "speed": 30.558 } } },
+                                                  "children": {
+                                                    "next": {
+                                                      "name": "Way 13",
+                                                      "position": [-6, 0, 0],
+                                                      "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 8, "speed": 3.2 } } },
+                                                      "children": {
+                                                        "next": {
+                                                          "name": "Way 14",
+                                                          "position": [0, 0, 0],
+                                                          "behaviours": { "mover": { "settings": { "easeTime": 0, "motion": "Slide", "axis": [0, 0, 1], "max": 4.7, "speed": 3.2 } } },
+                                                          "children": {
+                                                            "turntable": {
+                                                              "name": "Turntable",
+                                                              "children": {
+                                                                "floor": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0, 0.38, -0.05],
+                                                                  "size": [1.24, 0.08, 1.7],
+                                                                  "color": "#6B4527"
+                                                                },
+                                                                "front": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0, 0.7, 0.79],
+                                                                  "size": [1.24, 0.56, 0.06],
+                                                                  "color": "#9A6B3E"
+                                                                },
+                                                                "back": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0, 0.7, -0.89],
+                                                                  "size": [1.24, 0.56, 0.06],
+                                                                  "color": "#9A6B3E"
+                                                                },
+                                                                "right": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0.6, 0.7, -0.05],
+                                                                  "size": [0.06, 0.56, 1.7],
+                                                                  "color": "#9A6B3E"
+                                                                },
+                                                                "left": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [-0.6, 0.7, 0.45],
+                                                                  "size": [0.06, 0.56, 0.7],
+                                                                  "color": "#9A6B3E"
+                                                                },
+                                                                "left-back": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [-0.6, 0.7, -0.75],
+                                                                  "size": [0.06, 0.56, 0.3],
+                                                                  "color": "#9A6B3E"
+                                                                },
+                                                                "corner-1": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [-0.6, 0.69, 0.79],
+                                                                  "size": [0.09, 0.62, 0.09],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "corner-2": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0.6, 0.69, 0.79],
+                                                                  "size": [0.09, 0.62, 0.09],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "corner-3": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [-0.6, 0.69, -0.89],
+                                                                  "size": [0.09, 0.62, 0.09],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "corner-4": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0.6, 0.69, -0.89],
+                                                                  "size": [0.09, 0.62, 0.09],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "rim": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0, 1, 0.79],
+                                                                  "size": [1.3, 0.05, 0.1],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "rim-right": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0.6, 1, -0.05],
+                                                                  "size": [0.1, 0.05, 1.7],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "frame": {
+                                                                  "template": "static",
+                                                                  "shape": "Cube",
+                                                                  "position": [0, 0.29, -0.05],
+                                                                  "size": [0.7, 0.1, 1.5],
+                                                                  "color": "#2B2A33",
+                                                                  "solid": false
+                                                                },
+                                                                "wheel-1": {
+                                                                  "template": "static",
+                                                                  "shape": "Cylinder",
+                                                                  "position": [-0.4, 0.17, 0.5],
+                                                                  "rotation": [0, 0, 90],
+                                                                  "size": [0.34, 0.07, 0.34],
+                                                                  "color": "#AEB6C2",
+                                                                  "solid": false
+                                                                },
+                                                                "wheel-2": {
+                                                                  "template": "static",
+                                                                  "shape": "Cylinder",
+                                                                  "position": [0.4, 0.17, 0.5],
+                                                                  "rotation": [0, 0, 90],
+                                                                  "size": [0.34, 0.07, 0.34],
+                                                                  "color": "#AEB6C2",
+                                                                  "solid": false
+                                                                },
+                                                                "wheel-3": {
+                                                                  "template": "static",
+                                                                  "shape": "Cylinder",
+                                                                  "position": [-0.4, 0.17, -0.6],
+                                                                  "rotation": [0, 0, 90],
+                                                                  "size": [0.34, 0.07, 0.34],
+                                                                  "color": "#AEB6C2",
+                                                                  "solid": false
+                                                                },
+                                                                "wheel-4": {
+                                                                  "template": "static",
+                                                                  "shape": "Cylinder",
+                                                                  "position": [0.4, 0.17, -0.6],
+                                                                  "rotation": [0, 0, 90],
+                                                                  "size": [0.34, 0.07, 0.34],
+                                                                  "color": "#AEB6C2",
+                                                                  "solid": false
+                                                                },
+                                                                "seat": {
+                                                                  "template": "seat",
+                                                                  "position": [0, 0.42, -0.3],
+                                                                  "behaviours": {
+                                                                    "seat": {
+                                                                      "settings": {
+                                                                        "enterRadius": 1.8,
+                                                                        "eyeHeight": 1.2,
+                                                                        "slideLimit": [0.45, 0.25, 0.4],
+                                                                        "exitOffset": [0, 0, 0.35]
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "children": {
+                                                                    "cushion": { "color": "#D03A2B", "size": [0.6, 0.1, 0.42] },
+                                                                    "back": { "color": "#D03A2B", "size": [0.6, 0.5, 0.06] }
+                                                                  }
+                                                                },
+                                                                "holster-left": {
+                                                                  "template": "holster",
+                                                                  "name": "Holster",
+                                                                  "description": "A new blaster comes when one is taken.",
+                                                                  "position": [-0.38, 1.08, 0.5],
+                                                                  "behaviours": {
+                                                                    "socket": { "settings": { "startWith": "cart-blaster", "radius": 0.12 } },
+                                                                    "refill": { "settings": { "template": "cart-blaster", "delay": 1.5, "maxAlive": 3 } }
+                                                                  },
+                                                                  "children": {
+                                                                    "plate": { "enabled": false },
+                                                                    "stand": {
+                                                                      "shape": "Cube",
+                                                                      "position": [0, -0.13, 0.12],
+                                                                      "size": [0.05, 0.2, 0.05],
+                                                                      "color": "#2B2A33",
+                                                                      "solid": false
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "holster-right": {
+                                                                  "template": "holster",
+                                                                  "name": "Holster",
+                                                                  "description": "A new blaster comes when one is taken.",
+                                                                  "position": [0.38, 1.08, 0.5],
+                                                                  "behaviours": {
+                                                                    "socket": { "settings": { "startWith": "cart-blaster", "radius": 0.12 } },
+                                                                    "refill": { "settings": { "template": "cart-blaster", "delay": 1.5, "maxAlive": 3 } }
+                                                                  },
+                                                                  "children": {
+                                                                    "plate": { "enabled": false },
+                                                                    "stand": {
+                                                                      "shape": "Cube",
+                                                                      "position": [0, -0.13, 0.12],
+                                                                      "size": [0.05, 0.2, 0.05],
+                                                                      "color": "#2B2A33",
+                                                                      "solid": false
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "go": {
+                                                                  "template": "button",
+                                                                  "position": [0, 1.05, 0.62],
+                                                                  "rotation": [-25, 0, 0],
+                                                                  "behaviours": { "pressable": { "settings": { "size": [0.12, 0.025, 0.12], "tags": ["player"] } } },
+                                                                  "children": {
+                                                                    "base": { "size": [0.17, 0.03, 0.17] },
+                                                                    "cap": { "size": [0.12, 0.025, 0.12], "position": [0, 0.013, 0], "color": "#3FA65A" }
+                                                                  }
+                                                                },
+                                                                "points": {
+                                                                  "template": "sign",
+                                                                  "position": [0, 1.22, 0.8],
+                                                                  "rotation": [-12, 180, 0],
+                                                                  "size": [0.5, 0.2, 0.02],
+                                                                  "solid": false,
+                                                                  "color": "#2B2A33",
+                                                                  "children": {
+                                                                    "words": {
+                                                                      "position": [0, 0, 0.012],
+                                                                      "behaviours": {
+                                                                        "text": { "settings": { "text": "#", "size": 0.13, "width": 0.42, "color": "#FFC43D", "bold": true } }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "go-sign": {
+                                                                  "template": "sign",
+                                                                  "position": [0, 0.92, 0.75],
+                                                                  "rotation": [0, 180, 0],
+                                                                  "size": [0.3, 0.09, 0.02],
+                                                                  "solid": false,
+                                                                  "color": "#3FA65A",
+                                                                  "children": {
+                                                                    "words": {
+                                                                      "position": [0, 0, 0.012],
+                                                                      "behaviours": { "text": { "settings": { "text": "GO", "size": 0.06, "width": 0.22, "bold": true } } }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "lantern": {
+                                                                  "template": "lamp",
+                                                                  "shape": "Sphere",
+                                                                  "position": [0, 0.77, 0.87],
+                                                                  "size": [0.2, 0.2, 0.08],
+                                                                  "behaviours": { "light": { "settings": { "color": "#FFD98A", "brightness": 4, "range": 14, "spotAngle": 80 } } }
+                                                                },
+                                                                "wheels": {
+                                                                  "behaviours": {
+                                                                    "sound": { "settings": { "frequency": 90, "duration": 0.5, "volume": 0.8, "noise": 0.8 } },
+                                                                    "bell": { "type": "sound", "settings": { "frequency": 1250, "duration": 0.9, "volume": 0.8 } },
+                                                                    "crystal": { "type": "sound", "settings": { "frequency": 1700, "duration": 0.22, "volume": 0.6 } },
+                                                                    "nugget": { "type": "sound", "settings": { "frequency": 2300, "duration": 0.35, "volume": 0.7 } },
+                                                                    "bat": { "type": "sound", "settings": { "frequency": 700, "duration": 0.18, "volume": 0.7, "noise": 0.4 } },
+                                                                    "blast": { "type": "sound", "settings": { "frequency": 60, "duration": 0.9, "volume": 1, "noise": 0.7 } }
+                                                                  },
+                                                                  "position": [0, 0.82, 0.6]
+                                                                },
+                                                                "motor-hum": { "position": [0, 0.3, 0], "behaviours": { "motor": {} } }
+                                                              },
+                                                              "behaviours": {
+                                                                "mover": { "settings": { "motion": "Rotate", "axis": [0, 1, 0], "max": 180, "speed": 36, "easeTime": 1.2 } }
+                                                              },
+                                                              "position": [0, 0, 0]
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "station": {
+      "name": "Station",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } },
+      "children": {
+        "rock": {
+          "name": "Rock and wood",
+          "behaviours": { "resource": { "settings": { "kind": "rock", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "rail-1": { "template": "static", "position": [-0.4, -0.04, 2.35], "rotation": [0, 0, 0], "size": [0.07, 0.09, 4.72], "color": "#AEB6C2", "solid": false },
+            "rail-2": { "template": "static", "position": [0.4, -0.04, 2.35], "rotation": [0, 0, 0], "size": [0.07, 0.09, 4.72], "color": "#AEB6C2", "solid": false },
+            "rail-3": { "template": "static", "position": [-0.4, -0.04, 9.2], "rotation": [0, 0, 0], "size": [0.07, 0.09, 9.02], "color": "#AEB6C2", "solid": false },
+            "rail-4": { "template": "static", "position": [0.4, -0.04, 9.2], "rotation": [0, 0, 0], "size": [0.07, 0.09, 9.02], "color": "#AEB6C2", "solid": false },
+            "rail-5": { "template": "static", "position": [-0.351, -0.04, 14.256], "rotation": [0, 5, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-6": { "template": "static", "position": [0.443, -0.04, 14.186], "rotation": [0, 5, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-7": { "template": "static", "position": [-0.158, -0.04, 15.35], "rotation": [0, 15, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-8": { "template": "static", "position": [0.611, -0.04, 15.144], "rotation": [0, 15, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-9": { "template": "static", "position": [0.222, -0.04, 16.394], "rotation": [0, 25, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-10": { "template": "static", "position": [0.944, -0.04, 16.058], "rotation": [0, 25, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-11": { "template": "static", "position": [0.777, -0.04, 17.357], "rotation": [0, 35, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-12": { "template": "static", "position": [1.43, -0.04, 16.9], "rotation": [0, 35, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-13": { "template": "static", "position": [1.492, -0.04, 18.208], "rotation": [0, 45, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-14": { "template": "static", "position": [2.055, -0.04, 17.645], "rotation": [0, 45, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-15": { "template": "static", "position": [2.343, -0.04, 18.923], "rotation": [0, 55, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-16": { "template": "static", "position": [2.8, -0.04, 18.27], "rotation": [0, 55, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-17": { "template": "static", "position": [3.306, -0.04, 19.478], "rotation": [0, 65, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-18": { "template": "static", "position": [3.642, -0.04, 18.756], "rotation": [0, 65, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-19": { "template": "static", "position": [4.35, -0.04, 19.858], "rotation": [0, 75, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-20": { "template": "static", "position": [4.556, -0.04, 19.089], "rotation": [0, 75, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-21": { "template": "static", "position": [5.444, -0.04, 20.051], "rotation": [0, 85, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-22": { "template": "static", "position": [5.514, -0.04, 19.257], "rotation": [0, 85, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "sleeper-1": { "template": "static", "position": [0, -0.13, 0], "rotation": [0, 0.492, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-2": { "template": "static", "position": [0, -0.13, 1.1], "rotation": [0, 0.967, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-3": { "template": "static", "position": [0, -0.13, 2.2], "rotation": [0, 1.181, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-4": { "template": "static", "position": [0, -0.13, 3.3], "rotation": [0, 1.77, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-5": { "template": "static", "position": [0, -0.13, 4.4], "rotation": [0, 0.96, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-6": { "template": "static", "position": [0, -0.13, 5.5], "rotation": [0, 1.689, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-7": { "template": "static", "position": [0, -0.13, 6.6], "rotation": [0, -1.884, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-8": { "template": "static", "position": [0, -0.13, 7.7], "rotation": [0, -0.138, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-9": { "template": "static", "position": [0, -0.13, 8.8], "rotation": [0, 1.773, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-10": { "template": "static", "position": [0, -0.13, 9.9], "rotation": [0, 0.596, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-11": { "template": "static", "position": [0, -0.13, 11], "rotation": [0, 1.604, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-12": { "template": "static", "position": [0, -0.13, 12.1], "rotation": [0, -1.547, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-13": { "template": "static", "position": [0, -0.13, 13.2], "rotation": [0, -0.124, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-14": { "template": "static", "position": [0.03, -0.13, 14.299], "rotation": [0, 4.716, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-15": { "template": "static", "position": [0.239, -0.13, 15.377], "rotation": [0, 16.409, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-16": { "template": "static", "position": [0.642, -0.13, 16.399], "rotation": [0, 27.034, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-17": { "template": "static", "position": [1.223, -0.13, 17.331], "rotation": [0, 35.295, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-18": { "template": "static", "position": [1.966, -0.13, 18.141], "rotation": [0, 46.613, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-19": { "template": "static", "position": [2.843, -0.13, 18.802], "rotation": [0, 57.369, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-20": { "template": "static", "position": [3.826, -0.13, 19.292], "rotation": [0, 70.42, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-21": { "template": "static", "position": [4.882, -0.13, 19.595], "rotation": [0, 80.322, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-22": { "template": "static", "position": [5.975, -0.13, 19.7], "rotation": [0, 88.402, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "turntable-1": { "template": "static", "position": [0, -0.11, 0], "size": [2.7, 0.08, 2.7], "color": "#2B2A33", "shape": "Cylinder", "solid": false },
+            "buffer-start": { "template": "static", "position": [0, 0.4, -1.75], "size": [1.3, 0.24, 0.3], "color": "#D03A2B" },
+            "platform": { "template": "static", "position": [-2.35, 0.17, 0.2], "size": [3.2, 0.5, 6.4], "color": "#9A6B3E" },
+            "platform-edge": { "template": "static", "position": [-0.79, 0.4, 0.2], "size": [0.08, 0.05, 6.4], "color": "#FFC43D", "solid": false },
+            "station-floor": { "template": "static", "position": [0, -0.45, 0.6], "size": [11, 0.5, 9.2], "color": "#4B4054" },
+            "station-back": { "template": "static", "position": [0, 2.4, -4], "size": [11, 6.4, 1], "color": "#5C4E62" },
+            "station-left": { "template": "static", "position": [-4.6, 2.4, 0.6], "size": [1.2, 6.4, 9.4], "color": "#5C4E62" },
+            "station-right": { "template": "static", "position": [2.6, 2.4, 0.6], "size": [1.2, 6.4, 9.4], "color": "#6E5D70" },
+            "station-front": { "template": "static", "position": [-3.6, 2.4, 4.9], "size": [2.6, 6.4, 1], "color": "#5C4E62" },
+            "station-roof": { "template": "static", "position": [-1, 5.2, 0.6], "size": [9, 1, 9.4], "color": "#4B4054" },
+            "rock-1": { "template": "static", "position": [2.1, 0, 0.131], "rotation": [56.736, 70.921, 4.798], "size": [0.905, 0.68, 0.871], "color": "#5C4E62", "solid": false },
+            "rock-2": {
+              "template": "static",
+              "position": [-4.1, 0, 1.738],
+              "rotation": [76.703, 87.841, 20.409],
+              "size": [0.751, 0.606, 0.647],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-3": {
+              "template": "static",
+              "position": [2.1, 3.6, 1.953],
+              "rotation": [10.13, 73.985, 23.929],
+              "size": [0.884, 0.817, 0.857],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-4": {
+              "template": "static",
+              "position": [-4.1, 3.6, 0.718],
+              "rotation": [70.382, 78.065, 16.26],
+              "size": [1.118, 0.85, 0.972],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-5": {
+              "template": "static",
+              "position": [2.1, 3.2, 3.144],
+              "rotation": [50.338, 60.148, 37.585],
+              "size": [0.981, 0.97, 1.004],
+              "color": "#4B4054",
+              "solid": false
+            },
+            "rock-6": {
+              "template": "static",
+              "position": [-4.1, 3.2, 1.059],
+              "rotation": [52.259, 1.042, 24.615],
+              "size": [1.078, 1.174, 0.929],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-7": { "template": "static", "position": [2.96, 1.35, 6.033], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#6E5D70" },
+            "rock-8": { "template": "static", "position": [2.75, 0.4, 5.581], "rotation": [21.91, 27.647, 20], "size": [1.39, 1.288, 1.379], "color": "#6E5D70", "solid": false },
+            "rock-9": { "template": "static", "position": [-3.18, 1.35, 6.033], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#4B4054" },
+            "rock-10": { "template": "static", "position": [-2.75, 0.1, 5.733], "rotation": [41.451, 42.347, 20], "size": [1.422, 1.313, 1.486], "color": "#6E5D70", "solid": false },
+            "rock-11": { "template": "static", "position": [0, 3.658, 6.033], "rotation": [0, 0, 0], "size": [7, 0.9, 3.867], "color": "#4B4054" },
+            "rock-12": { "template": "static", "position": [0, -0.42, 6.033], "rotation": [0, 0, 0], "size": [7, 0.5, 3.767], "color": "#4B4054" },
+            "rock-13": { "template": "static", "position": [3.148, 1.35, 9.1], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#4B4054" },
+            "rock-14": { "template": "static", "position": [2.75, 0.1, 8.666], "rotation": [24.213, 44.257, 20], "size": [1.332, 1.338, 1.003], "color": "#6E5D70", "solid": false },
+            "rock-15": { "template": "static", "position": [-3.157, 1.35, 9.1], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#4B4054" },
+            "rock-16": { "template": "static", "position": [-2.75, 0.1, 9.541], "rotation": [17.523, 54.877, 20], "size": [1.017, 1.252, 1.274], "color": "#5C4E62", "solid": false },
+            "rock-17": { "template": "static", "position": [0, 3.821, 9.1], "rotation": [0, 0, 0], "size": [7, 0.9, 3.867], "color": "#4B4054" },
+            "rock-18": { "template": "static", "position": [0, -0.42, 9.1], "rotation": [0, 0, 0], "size": [7, 0.5, 3.767], "color": "#4B4054" },
+            "rock-19": { "template": "static", "position": [2.893, 1.35, 12.167], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#4B4054" },
+            "rock-20": { "template": "static", "position": [2.75, 0.1, 13.126], "rotation": [38.613, 43.866, 20], "size": [0.932, 0.98, 1.09], "color": "#5C4E62", "solid": false },
+            "rock-21": { "template": "static", "position": [-3.013, 1.35, 12.167], "rotation": [0, 0, 0], "size": [1, 3.9, 3.967], "color": "#4B4054" },
+            "rock-22": { "template": "static", "position": [-2.75, 2.7, 11.927], "rotation": [0.053, 32.43, 20], "size": [0.943, 1.023, 1.331], "color": "#6E5D70", "solid": false },
+            "rock-23": { "template": "static", "position": [0, 3.697, 12.167], "rotation": [0, 0, 0], "size": [7, 0.9, 3.867], "color": "#4B4054" },
+            "rock-24": { "template": "static", "position": [0, -0.42, 12.167], "rotation": [0, 0, 0], "size": [7, 0.5, 3.767], "color": "#4B4054" },
+            "rock-25": { "template": "static", "position": [3.15, 1.35, 14.329], "rotation": [0, 12.454, 0], "size": [1, 3.9, 2.189], "color": "#5C4E62" },
+            "rock-26": {
+              "template": "static",
+              "position": [2.877, 2.7, 14.599],
+              "rotation": [23.623, 41.012, 20],
+              "size": [1.124, 0.922, 1.268],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-27": { "template": "static", "position": [-2.757, 1.35, 15.634], "rotation": [0, 12.454, 0], "size": [1, 3.9, 4.861], "color": "#4B4054" },
+            "rock-28": {
+              "template": "static",
+              "position": [-2.157, 0.1, 16.865],
+              "rotation": [37.398, 12.542, 20],
+              "size": [1.151, 1.388, 1.285],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-29": { "template": "static", "position": [0.279, 3.734, 14.963], "rotation": [0, 12.454, 0], "size": [7, 0.9, 3.388], "color": "#4B4054" },
+            "rock-30": { "template": "static", "position": [0.279, -0.42, 14.963], "rotation": [0, 12.454, 0], "size": [7, 0.5, 3.288], "color": "#4B4054" },
+            "rock-31": { "template": "static", "position": [3.697, 1.35, 15.458], "rotation": [0, 37.361, 0], "size": [1, 3.9, 2.18], "color": "#5C4E62" },
+            "rock-32": { "template": "static", "position": [3.755, 2.7, 16.05], "rotation": [8.633, 45.265, 20], "size": [0.954, 1.393, 1.297], "color": "#6E5D70", "solid": false },
+            "rock-33": { "template": "static", "position": [-1.045, 1.35, 19.078], "rotation": [0, 37.361, 0], "size": [1, 3.9, 4.815], "color": "#5C4E62" },
+            "rock-34": {
+              "template": "static",
+              "position": [-1.252, 2.7, 18.596],
+              "rotation": [38.366, 56.664, 20],
+              "size": [1.126, 1.159, 1.036],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-35": { "template": "static", "position": [1.343, 3.734, 17.255], "rotation": [0, 37.361, 0], "size": [7, 0.9, 3.388], "color": "#4B4054" },
+            "rock-36": { "template": "static", "position": [1.343, -0.42, 17.255], "rotation": [0, 37.361, 0], "size": [7, 0.5, 3.288], "color": "#4B4054" },
+            "rock-37": { "template": "static", "position": [4.707, 1.35, 16.16], "rotation": [0, 62.268, 0], "size": [1, 3.9, 2.128], "color": "#5C4E62" },
+            "rock-38": { "template": "static", "position": [4.58, 0.4, 16.623], "rotation": [25.532, 78.742, 20], "size": [1.345, 1.08, 1.051], "color": "#5C4E62", "solid": false },
+            "rock-39": { "template": "static", "position": [1.893, 1.35, 21.511], "rotation": [0, 62.268, 0], "size": [1, 3.9, 4.798], "color": "#4B4054" },
+            "rock-40": { "template": "static", "position": [1.038, 0.1, 20.907], "rotation": [3.198, 10.915, 20], "size": [0.973, 1.273, 1.166], "color": "#6E5D70", "solid": false },
+            "rock-41": { "template": "static", "position": [3.274, 3.737, 18.886], "rotation": [0, 62.268, 0], "size": [7, 0.9, 3.388], "color": "#4B4054" },
+            "rock-42": { "template": "static", "position": [3.274, -0.42, 18.886], "rotation": [0, 62.268, 0], "size": [7, 0.5, 3.288], "color": "#4B4054" },
+            "frame-1-left": { "template": "static", "position": [-2.15, 1.3, 5], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-1-right": { "template": "static", "position": [2.15, 1.3, 5], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-1-top": { "template": "static", "position": [0, 2.88, 5], "rotation": [0, 0, -0.059], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-2-left": { "template": "static", "position": [-2.15, 1.3, 8], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-2-right": { "template": "static", "position": [2.15, 1.3, 8], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-2-top": { "template": "static", "position": [0, 2.88, 8], "rotation": [0, 0, 0.181], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-3-left": { "template": "static", "position": [-2.15, 1.3, 11], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-3-right": { "template": "static", "position": [2.15, 1.3, 11], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-3-top": { "template": "static", "position": [0, 2.88, 11], "rotation": [0, 0, -0.77], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-4-left": { "template": "static", "position": [-2.15, 1.3, 13.7], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-4-right": { "template": "static", "position": [2.15, 1.3, 13.7], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-4-top": { "template": "static", "position": [0, 2.88, 13.7], "rotation": [0, 0, -0.077], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-5-left": { "template": "static", "position": [-0.055, 1.3, 19.155], "rotation": [0, 42.017, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-5-right": { "template": "static", "position": [3.14, 1.3, 16.277], "rotation": [0, 42.017, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-5-top": { "template": "static", "position": [1.542, 2.88, 17.716], "rotation": [0, 42.017, -1.39], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-6-left": { "template": "static", "position": [4.116, 1.3, 21.629], "rotation": [0, 76.631, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-6-right": { "template": "static", "position": [5.11, 1.3, 17.446], "rotation": [0, 76.631, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-6-top": { "template": "static", "position": [4.613, 2.88, 19.537], "rotation": [0, 76.631, -0.03], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false }
+          }
+        },
+        "lantern-1": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [-2.6, 3, 1.2],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-2": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [1.5, 2.6, 0],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-3": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [1.5, 2.7, 5],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-4": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [-1.5, 2.7, 11],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-5": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [2.657, 2.7, 16.712],
+          "rotation": [0, 42.017, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "crystal-1": { "template": "crystal", "position": [1.9, 1.3, 6.7], "rotation": [0, 0, 0] },
+        "crystal-2": { "template": "crystal", "position": [-1.9, 0.8, 9.7], "rotation": [0, 0, 0] },
+        "crystal-3": { "template": "crystal", "position": [1.9, 2, 12.2], "rotation": [0, 0, 0] },
+        "crystal-4": { "template": "crystal", "position": [-0.845, 1.4, 17.44], "rotation": [0, 28.648, 0] },
+        "crystal-5": { "template": "crystal", "position": [4.186, 1, 17.265], "rotation": [0, 63.025, 0] },
+        "nugget-1": { "template": "nugget", "position": [0, 2.62, 10.7], "rotation": [0, 0, 0] }
+      }
+    },
+    "bridge": {
+      "name": "Bridge",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } },
+      "children": {
+        "rock": {
+          "name": "Rock and wood",
+          "behaviours": { "resource": { "settings": { "kind": "rock", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "rail-23": { "template": "static", "position": [14, -0.04, 20.1], "rotation": [0, 90, 0], "size": [0.07, 0.09, 16.02], "color": "#AEB6C2", "solid": false },
+            "rail-24": { "template": "static", "position": [14, -0.04, 19.3], "rotation": [0, 90, 0], "size": [0.07, 0.09, 16.02], "color": "#AEB6C2", "solid": false },
+            "rail-25": { "template": "static", "position": [22.486, -0.04, 20.143], "rotation": [0, 85, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-26": { "template": "static", "position": [22.556, -0.04, 19.349], "rotation": [0, 85, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-27": { "template": "static", "position": [23.444, -0.04, 20.311], "rotation": [0, 75, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-28": { "template": "static", "position": [23.65, -0.04, 19.542], "rotation": [0, 75, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-29": { "template": "static", "position": [24.358, -0.04, 20.644], "rotation": [0, 65, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-30": { "template": "static", "position": [24.694, -0.04, 19.922], "rotation": [0, 65, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-31": { "template": "static", "position": [25.2, -0.04, 21.13], "rotation": [0, 55, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-32": { "template": "static", "position": [25.657, -0.04, 20.477], "rotation": [0, 55, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-33": { "template": "static", "position": [25.945, -0.04, 21.755], "rotation": [0, 45, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-34": { "template": "static", "position": [26.508, -0.04, 21.192], "rotation": [0, 45, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-35": { "template": "static", "position": [26.57, -0.04, 22.5], "rotation": [0, 35, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-36": { "template": "static", "position": [27.223, -0.04, 22.043], "rotation": [0, 35, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-37": { "template": "static", "position": [27.056, -0.04, 23.342], "rotation": [0, 25, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-38": { "template": "static", "position": [27.778, -0.04, 23.006], "rotation": [0, 25, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-39": { "template": "static", "position": [27.389, -0.04, 24.256], "rotation": [0, 15, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-40": { "template": "static", "position": [28.158, -0.04, 24.05], "rotation": [0, 15, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-41": { "template": "static", "position": [27.557, -0.04, 25.214], "rotation": [0, 5, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-42": { "template": "static", "position": [28.351, -0.04, 25.144], "rotation": [0, 5, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-43": { "template": "static", "position": [27.6, -0.04, 29.7], "rotation": [0, 0, 0], "size": [0.07, 0.09, 8.02], "color": "#AEB6C2", "solid": false },
+            "rail-44": { "template": "static", "position": [28.4, -0.04, 29.7], "rotation": [0, 0, 0], "size": [0.07, 0.09, 8.02], "color": "#AEB6C2", "solid": false },
+            "sleeper-23": { "template": "static", "position": [7.075, -0.13, 19.7], "rotation": [0, 91.189, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-24": { "template": "static", "position": [8.175, -0.13, 19.7], "rotation": [0, 88.555, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-25": { "template": "static", "position": [9.275, -0.13, 19.7], "rotation": [0, 90.47, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-26": { "template": "static", "position": [10.375, -0.13, 19.7], "rotation": [0, 88.507, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-27": { "template": "static", "position": [11.475, -0.13, 19.7], "rotation": [0, 88.007, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-28": { "template": "static", "position": [12.575, -0.13, 19.7], "rotation": [0, 91.486, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-29": { "template": "static", "position": [13.675, -0.13, 19.7], "rotation": [0, 88.838, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-30": { "template": "static", "position": [14.775, -0.13, 19.7], "rotation": [0, 88.862, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-31": { "template": "static", "position": [15.875, -0.13, 19.7], "rotation": [0, 91.93, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-32": { "template": "static", "position": [16.975, -0.13, 19.7], "rotation": [0, 91.49, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-33": { "template": "static", "position": [18.075, -0.13, 19.7], "rotation": [0, 89.157, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-34": { "template": "static", "position": [19.175, -0.13, 19.7], "rotation": [0, 91.846, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-35": { "template": "static", "position": [20.275, -0.13, 19.7], "rotation": [0, 90.157, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-36": { "template": "static", "position": [21.375, -0.13, 19.7], "rotation": [0, 90.711, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-37": { "template": "static", "position": [22.475, -0.13, 19.719], "rotation": [0, 84.281, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-38": { "template": "static", "position": [23.557, -0.13, 19.906], "rotation": [0, 76.722, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-39": { "template": "static", "position": [24.587, -0.13, 20.287], "rotation": [0, 65.216, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-40": { "template": "static", "position": [25.531, -0.13, 20.849], "rotation": [0, 55.816, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-41": { "template": "static", "position": [26.356, -0.13, 21.574], "rotation": [0, 45.02, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-42": { "template": "static", "position": [27.035, -0.13, 22.437], "rotation": [0, 32.136, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-43": { "template": "static", "position": [27.546, -0.13, 23.41], "rotation": [0, 21.881, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-44": { "template": "static", "position": [27.87, -0.13, 24.459], "rotation": [0, 10.596, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-45": { "template": "static", "position": [27.998, -0.13, 25.55], "rotation": [0, 0.011, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-46": { "template": "static", "position": [28, -0.13, 26.65], "rotation": [0, -1.739, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-47": { "template": "static", "position": [28, -0.13, 27.75], "rotation": [0, -0.795, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-48": { "template": "static", "position": [28, -0.13, 28.85], "rotation": [0, 0.412, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-49": { "template": "static", "position": [28, -0.13, 29.95], "rotation": [0, -1.986, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-50": { "template": "static", "position": [28, -0.13, 31.05], "rotation": [0, 0.712, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-51": { "template": "static", "position": [28, -0.13, 32.15], "rotation": [0, -0.648, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-52": { "template": "static", "position": [28, -0.13, 33.25], "rotation": [0, -0.76, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "chasm": { "template": "static", "position": [14, -13, 19.7], "size": [40, 1, 40], "color": "#4B4054", "solid": false },
+            "trestle-1-1": { "template": "static", "position": [7.5, -6.6, 20.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-1-2": { "template": "static", "position": [7.5, -6.6, 19.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-1-beam": { "template": "static", "position": [7.5, -0.32, 19.7], "size": [0.24, 0.24, 1.7], "color": "#9A6B3E", "solid": false },
+            "trestle-1-brace": { "template": "static", "position": [7.5, -2.4, 19.7], "size": [0.12, 0.12, 1.5], "color": "#9A6B3E", "solid": false },
+            "trestle-2-1": { "template": "static", "position": [11.8, -6.6, 20.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-2-2": { "template": "static", "position": [11.8, -6.6, 19.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-2-beam": { "template": "static", "position": [11.8, -0.32, 19.7], "size": [0.24, 0.24, 1.7], "color": "#9A6B3E", "solid": false },
+            "trestle-2-brace": { "template": "static", "position": [11.8, -2.4, 19.7], "size": [0.12, 0.12, 1.5], "color": "#9A6B3E", "solid": false },
+            "trestle-3-1": { "template": "static", "position": [16.1, -6.6, 20.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-3-2": { "template": "static", "position": [16.1, -6.6, 19.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-3-beam": { "template": "static", "position": [16.1, -0.32, 19.7], "size": [0.24, 0.24, 1.7], "color": "#9A6B3E", "solid": false },
+            "trestle-3-brace": { "template": "static", "position": [16.1, -2.4, 19.7], "size": [0.12, 0.12, 1.5], "color": "#9A6B3E", "solid": false },
+            "trestle-4-1": { "template": "static", "position": [20.4, -6.6, 20.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-4-2": { "template": "static", "position": [20.4, -6.6, 19.2], "size": [0.2, 12.8, 0.2], "color": "#6B4527", "solid": false },
+            "trestle-4-beam": { "template": "static", "position": [20.4, -0.32, 19.7], "size": [0.24, 0.24, 1.7], "color": "#9A6B3E", "solid": false },
+            "trestle-4-brace": { "template": "static", "position": [20.4, -2.4, 19.7], "size": [0.12, 0.12, 1.5], "color": "#9A6B3E", "solid": false },
+            "rock-43": { "template": "static", "position": [9, -6.4, 14.7], "rotation": [0, 64.931, 0], "size": [1.6, 14, 1.6], "color": "#5C4E62" },
+            "rock-44": { "template": "static", "position": [12.5, -6.8, 24.2], "rotation": [0, 26.387, 0], "size": [1.3, 14, 1.3], "color": "#6E5D70" },
+            "rock-45": { "template": "static", "position": [15.5, -5.6, 13.2], "rotation": [0, 46.64, 0], "size": [2, 14, 2], "color": "#6E5D70" },
+            "rock-46": { "template": "static", "position": [18, -5.8, 25.7], "rotation": [0, 1.456, 0], "size": [1.8, 14, 1.8], "color": "#5C4E62" },
+            "rock-47": { "template": "static", "position": [20.5, -7.2, 15.5], "rotation": [0, 27.062, 0], "size": [1.4, 14, 1.4], "color": "#5C4E62" },
+            "rock-48": { "template": "static", "position": [10, -4, 28.7], "rotation": [0, 55.221, 0], "size": [3, 14, 3], "color": "#6E5D70" },
+            "rock-49": { "template": "static", "position": [16, -3.6, 8.7], "rotation": [0, 41.79, 0], "size": [3.2, 14, 3.2], "color": "#5C4E62" },
+            "rock-50": { "template": "static", "position": [20, -3, 30.7], "rotation": [0, 61.359, 0], "size": [3.6, 14, 3.6], "color": "#6E5D70" },
+            "waterfall-1": { "template": "static", "position": [12, 6, 34], "size": [3, 38, 0.3], "color": "#4B8BA8", "solid": false },
+            "waterfall-2": { "template": "static", "position": [20, 6, 8.2], "size": [2.2, 38, 0.3], "color": "#4B8BA8", "solid": false },
+            "cliff-1": { "template": "static", "position": [8, -2, 35.5], "rotation": [0, 5.002, 0], "size": [7, 24, 2.4], "color": "#4B4054", "solid": false },
+            "cliff-2": { "template": "static", "position": [16.5, -2, 35.5], "rotation": [0, -5.88, 0], "size": [7, 24, 2.4], "color": "#4B4054", "solid": false },
+            "cliff-3": { "template": "static", "position": [15, -2, 6.6], "rotation": [0, -7.955, 0], "size": [9, 24, 2.4], "color": "#4B4054", "solid": false },
+            "cliff-4": { "template": "static", "position": [25, -2, 6.6], "rotation": [0, 0.852, 0], "size": [9, 24, 2.4], "color": "#4B4054", "solid": false },
+            "rock-51": { "template": "static", "position": [24.671, 1.35, 16.546], "rotation": [0, 73.737, 0], "size": [1, 3.9, 4.446], "color": "#5C4E62" },
+            "rock-52": {
+              "template": "static",
+              "position": [25.754, 2.7, 17.137],
+              "rotation": [68.695, 67.296, 20],
+              "size": [1.015, 1.158, 1.385],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-53": { "template": "static", "position": [22.652, 1.35, 23.465], "rotation": [0, 73.737, 0], "size": [1, 3.9, 1.766], "color": "#6E5D70" },
+            "rock-54": { "template": "static", "position": [23.035, 0.1, 23.26], "rotation": [66.902, 55.57, 20], "size": [1.439, 1.179, 1.355], "color": "#6E5D70", "solid": false },
+            "rock-55": { "template": "static", "position": [23.652, -0.42, 20.037], "rotation": [0, 73.737, 0], "size": [8.2, 0.5, 2.894], "color": "#4B4054" },
+            "rock-56": { "template": "static", "position": [27.735, 1.35, 18.181], "rotation": [0, 52.669, 0], "size": [1, 3.9, 4.417], "color": "#4B4054" },
+            "rock-57": {
+              "template": "static",
+              "position": [28.031, 0.4, 18.555],
+              "rotation": [77.834, 43.036, 20],
+              "size": [1.446, 0.986, 1.187],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-58": { "template": "static", "position": [23.421, 1.35, 23.836], "rotation": [0, 52.669, 0], "size": [1, 3.9, 1.772], "color": "#6E5D70" },
+            "rock-59": { "template": "static", "position": [23.817, 0.1, 23.771], "rotation": [53.088, 2.044, 20], "size": [1.34, 1.06, 0.951], "color": "#5C4E62", "solid": false },
+            "rock-60": { "template": "static", "position": [25.577, -0.42, 21.01], "rotation": [0, 52.669, 0], "size": [8.2, 0.5, 2.894], "color": "#4B4054" },
+            "rock-61": { "template": "static", "position": [30.132, 1.35, 20.697], "rotation": [0, 31.601, 0], "size": [1, 3.9, 4.451], "color": "#5C4E62" },
+            "rock-62": {
+              "template": "static",
+              "position": [30.664, 2.7, 22.185],
+              "rotation": [56.995, 10.77, 20],
+              "size": [1.192, 0.974, 0.973],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-63": { "template": "static", "position": [24.032, 1.35, 24.45], "rotation": [0, 31.601, 0], "size": [1, 3.9, 1.787], "color": "#4B4054" },
+            "rock-64": { "template": "static", "position": [24.08, 2.7, 24.058], "rotation": [3.485, 8.657, 20], "size": [1.011, 1.381, 0.94], "color": "#5C4E62", "solid": false },
+            "rock-65": { "template": "static", "position": [27.024, -0.42, 22.609], "rotation": [0, 31.601, 0], "size": [8.2, 0.5, 2.894], "color": "#4B4054" },
+            "rock-66": { "template": "static", "position": [31.28, 1.35, 23.974], "rotation": [0, 10.534, 0], "size": [1, 3.9, 4.411], "color": "#5C4E62" },
+            "rock-67": { "template": "static", "position": [31.042, 2.7, 23.321], "rotation": [0.798, 7.315, 20], "size": [1.245, 1.345, 1.427], "color": "#5C4E62", "solid": false },
+            "rock-68": { "template": "static", "position": [24.224, 1.35, 25.286], "rotation": [0, 10.534, 0], "size": [1, 3.9, 1.741], "color": "#4B4054" },
+            "rock-69": {
+              "template": "static",
+              "position": [24.604, 2.7, 25.206],
+              "rotation": [45.492, 54.236, 20],
+              "size": [1.125, 0.933, 1.318],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-70": { "template": "static", "position": [27.799, -0.42, 24.622], "rotation": [0, 10.534, 0], "size": [8.2, 0.5, 2.894], "color": "#4B4054" },
+            "rock-71": { "template": "static", "position": [32.073, 1.5, 27.033], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#6E5D70" },
+            "rock-72": { "template": "static", "position": [31.85, 0.1, 27.133], "rotation": [41.36, 10.702, 20], "size": [1.058, 1.231, 1.053], "color": "#6E5D70", "solid": false },
+            "rock-73": { "template": "static", "position": [23.945, 1.5, 27.033], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#4B4054" },
+            "rock-74": { "template": "static", "position": [24.15, 0.4, 26.94], "rotation": [45.858, 2.876, 20], "size": [1.008, 1.328, 1.293], "color": "#5C4E62", "solid": false },
+            "rock-75": { "template": "static", "position": [28, -0.42, 27.033], "rotation": [0, 0, 0], "size": [9.2, 0.5, 3.367], "color": "#4B4054" },
+            "rock-76": { "template": "static", "position": [32.256, 1.5, 29.7], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#6E5D70" },
+            "rock-77": { "template": "static", "position": [31.85, 0.1, 29.888], "rotation": [63.717, 2.357, 20], "size": [1.134, 1.178, 1.478], "color": "#5C4E62", "solid": false },
+            "rock-78": { "template": "static", "position": [23.788, 1.5, 29.7], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#5C4E62" },
+            "rock-79": { "template": "static", "position": [24.15, 0.4, 30.396], "rotation": [65.648, 11.181, 20], "size": [1.309, 1.034, 0.97], "color": "#6E5D70", "solid": false },
+            "rock-80": { "template": "static", "position": [28, -0.42, 29.7], "rotation": [0, 0, 0], "size": [9.2, 0.5, 3.367], "color": "#4B4054" },
+            "rock-81": { "template": "static", "position": [32.18, 1.5, 32.367], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#4B4054" },
+            "rock-82": { "template": "static", "position": [31.85, 0.4, 33.038], "rotation": [30.251, 57.818, 20], "size": [1.1, 1.268, 1.109], "color": "#6E5D70", "solid": false },
+            "rock-83": { "template": "static", "position": [23.905, 1.5, 32.367], "rotation": [0, 0, 0], "size": [1, 4.2, 3.567], "color": "#4B4054" },
+            "rock-84": {
+              "template": "static",
+              "position": [24.15, 0.4, 32.976],
+              "rotation": [59.213, 31.641, 20],
+              "size": [1.477, 1.117, 0.922],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-85": { "template": "static", "position": [28, -0.42, 32.367], "rotation": [0, 0, 0], "size": [9.2, 0.5, 3.367], "color": "#4B4054" },
+            "cluster-1": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [23.486, 0, 22.979],
+              "rotation": [0, 61.352, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [-0.089, 0.45, -0.302], "rotation": [-23.02, 45, 6.787], "size": [0.306, 1.71, 0.306], "color": "#4A6FD0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [0.311, 0.342, -0.049],
+                  "rotation": [-3.765, 65, -23.703],
+                  "size": [0.306, 1.395, 0.306],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-2": { "shape": "Cube", "position": [0.009, 0.234, 0.315], "rotation": [23.99, 85, -0.679], "size": [0.306, 1.08, 0.306], "color": "#4A6FD0", "solid": false },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [-0.313, 0.126, -0.032],
+                  "rotation": [-2.417, 105, 23.878],
+                  "size": [0.306, 0.765, 0.306],
+                  "color": "#4A6FD0",
+                  "solid": false
+                }
+              }
+            },
+            "cluster-2": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [30.183, -0.1, 22.2],
+              "rotation": [0, 23.155, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [-0.208, 0.55, 0.324], "rotation": [20.184, 45, 12.985], "size": [0.374, 2.09, 0.374], "color": "#7A4FC0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [-0.294, 0.418, -0.248],
+                  "rotation": [-15.478, 65, 18.342],
+                  "size": [0.374, 1.705, 0.374],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [0.284, 0.286, -0.26],
+                  "rotation": [-16.195, 85, -17.712],
+                  "size": [0.374, 1.32, 0.374],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.221, 0.154, 0.315],
+                  "rotation": [19.651, 105, -13.778],
+                  "size": [0.374, 0.935, 0.374],
+                  "color": "#7A4FC0",
+                  "solid": false
+                }
+              }
+            },
+            "cluster-3": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [24.7, 0, 27.2],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": {
+                  "shape": "Cube",
+                  "position": [0.444, 0.65, -0.097],
+                  "rotation": [-5.142, 45, -23.443],
+                  "size": [0.442, 2.47, 0.442],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-1": { "shape": "Cube", "position": [0.039, 0.494, 0.453], "rotation": [23.91, 65, -2.079], "size": [0.442, 2.015, 0.442], "color": "#7A4FC0", "solid": false },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [-0.455, 0.338, -0.019],
+                  "rotation": [-1.019, 85, 23.978],
+                  "size": [0.442, 1.56, 0.442],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.078, 0.182, -0.448],
+                  "rotation": [-23.647, 105, -4.1],
+                  "size": [0.442, 1.105, 0.442],
+                  "color": "#7A4FC0",
+                  "solid": false
+                }
+              }
+            },
+            "cluster-4": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [31.3, 0, 30.2],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [-0.459, 0.7, 0.171], "rotation": [8.399, 45, 22.482], "size": [0.476, 2.66, 0.476], "color": "#4A6FD0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [-0.111, 0.532, -0.477],
+                  "rotation": [-23.377, 65, 5.432],
+                  "size": [0.476, 2.17, 0.476],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [0.488, 0.364, -0.048],
+                  "rotation": [-2.375, 85, -23.882],
+                  "size": [0.476, 1.68, 0.476],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-3": { "shape": "Cube", "position": [-0.015, 0.196, 0.49], "rotation": [23.989, 105, 0.722], "size": [0.476, 1.19, 0.476], "color": "#4A6FD0", "solid": false }
+              }
+            },
+            "cluster-5": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [24.8, 0, 32.7],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [0.189, 0.5, -0.294], "rotation": [-20.184, 45, -12.985], "size": [0.34, 1.9, 0.34], "color": "#A04FA8", "solid": false },
+                "shard-1": { "shape": "Cube", "position": [0.267, 0.38, 0.226], "rotation": [15.478, 65, -18.342], "size": [0.34, 1.55, 0.34], "color": "#A04FA8", "solid": false },
+                "shard-2": { "shape": "Cube", "position": [-0.258, 0.26, 0.236], "rotation": [16.195, 85, 17.712], "size": [0.34, 1.2, 0.34], "color": "#A04FA8", "solid": false },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [-0.201, 0.14, -0.287],
+                  "rotation": [-19.651, 105, 13.778],
+                  "size": [0.34, 0.85, 0.34],
+                  "color": "#A04FA8",
+                  "solid": false
+                }
+              }
+            }
+          }
+        },
+        "crystal-6": { "template": "crystal", "position": [9, 1.05, 14.7], "rotation": [0, 90, 0] },
+        "crystal-7": { "template": "crystal", "position": [12.5, 0.6, 24.2], "rotation": [0, 90, 0] },
+        "crystal-8": { "template": "crystal", "position": [15.5, 1.85, 13.2], "rotation": [0, 90, 0] },
+        "crystal-9": { "template": "crystal", "position": [18, 1.6, 25.7], "rotation": [0, 90, 0] },
+        "crystal-10": { "template": "crystal", "position": [20.5, 0.25, 15.5], "rotation": [0, 90, 0] },
+        "crystal-11": { "template": "crystal", "position": [25.4, 1, 18.019], "rotation": [0, 66.127, 0] },
+        "crystal-12": { "template": "crystal", "position": [24.936, 1.8, 23.449], "rotation": [0, 37.479, 0] },
+        "crystal-13": { "template": "crystal", "position": [30.7, 0.6, 26.5], "rotation": [0, 0, 0] },
+        "crystal-14": { "template": "crystal", "position": [25.2, 1.5, 28.7], "rotation": [0, 0, 0] },
+        "crystal-15": { "template": "crystal", "position": [30.8, 1.9, 32.1], "rotation": [0, 0, 0] },
+        "nugget-2": { "template": "nugget", "position": [14, 3, 24.3], "rotation": [0, 90, 0] },
+        "nugget-3": { "template": "nugget", "position": [25.1, 2.7, 30.7], "rotation": [0, 0, 0] },
+        "bat-1": { "template": "bat", "position": [11, 1.2, 16.9], "rotation": [0, 90, 0] },
+        "bat-2": { "template": "bat", "position": [17, 1, 22.7], "rotation": [0, 90, 0], "behaviours": { "mover": { "settings": { "axis": [1, 0, 0], "max": 2.4, "speed": 2 } } } },
+        "bat-3": {
+          "template": "bat",
+          "position": [28.6, 2.4, 27.2],
+          "rotation": [0, 0, 0],
+          "behaviours": { "mover": { "settings": { "axis": [1, 0, 0], "max": 2.4, "speed": 2 } } }
+        }
+      }
+    },
+    "slope": {
+      "name": "Slope",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "rock": {
+          "name": "Rock and wood",
+          "behaviours": { "resource": { "settings": { "kind": "rock", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "rail-45": { "template": "static", "position": [27.6, -0.057, 34.187], "rotation": [2, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-46": { "template": "static", "position": [28.4, -0.057, 34.187], "rotation": [2, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-47": { "template": "static", "position": [27.6, -0.125, 35.158], "rotation": [6, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-48": { "template": "static", "position": [28.4, -0.125, 35.158], "rotation": [6, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-49": { "template": "static", "position": [27.6, -0.26, 36.123], "rotation": [10, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-50": { "template": "static", "position": [28.4, -0.26, 36.123], "rotation": [10, 0, 0], "size": [0.07, 0.09, 0.994], "color": "#AEB6C2", "solid": false },
+            "rail-51": { "template": "static", "position": [27.6, -1.8, 43.449], "rotation": [12, 0, 0], "size": [0.07, 0.09, 14.02], "color": "#AEB6C2", "solid": false },
+            "rail-52": { "template": "static", "position": [28.4, -1.8, 43.449], "rotation": [12, 0, 0], "size": [0.07, 0.09, 14.02], "color": "#AEB6C2", "solid": false },
+            "rail-53": { "template": "static", "position": [27.6, -3.341, 50.779], "rotation": [10, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "rail-54": { "template": "static", "position": [28.4, -3.341, 50.779], "rotation": [10, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "rail-55": { "template": "static", "position": [27.6, -3.477, 51.749], "rotation": [6, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "rail-56": { "template": "static", "position": [28.4, -3.477, 51.749], "rotation": [6, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "rail-57": { "template": "static", "position": [27.6, -3.546, 52.726], "rotation": [2, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "rail-58": { "template": "static", "position": [28.4, -3.546, 52.726], "rotation": [2, 0, 0], "size": [0.07, 0.09, 1], "color": "#AEB6C2", "solid": false },
+            "sleeper-53": { "template": "static", "position": [28, -0.145, 34.344], "rotation": [2.662, 1.274, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-54": { "template": "static", "position": [28, -0.238, 35.43], "rotation": [7.164, -0.077, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-55": { "template": "static", "position": [28, -0.416, 36.505], "rotation": [11.666, -0.737, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-56": { "template": "static", "position": [28, -0.645, 37.58], "rotation": [12, -0.075, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-57": { "template": "static", "position": [28, -0.874, 38.656], "rotation": [12, 0.819, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-58": { "template": "static", "position": [28, -1.102, 39.732], "rotation": [12, -1.772, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-59": { "template": "static", "position": [28, -1.331, 40.808], "rotation": [12, 1.9, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-60": { "template": "static", "position": [28, -1.56, 41.884], "rotation": [12, -1.909, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-61": { "template": "static", "position": [28, -1.788, 42.96], "rotation": [12, 0.999, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-62": { "template": "static", "position": [28, -2.017, 44.036], "rotation": [12, 1.38, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-63": { "template": "static", "position": [28, -2.246, 45.112], "rotation": [12, -1.928, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-64": { "template": "static", "position": [28, -2.474, 46.187], "rotation": [12, 1.151, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-65": { "template": "static", "position": [28, -2.703, 47.263], "rotation": [12, -0.535, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-66": { "template": "static", "position": [28, -2.932, 48.339], "rotation": [12, 0.314, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-67": { "template": "static", "position": [28, -3.161, 49.415], "rotation": [12, -1.964, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-68": { "template": "static", "position": [28, -3.388, 50.494], "rotation": [11.107, -1.813, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-69": { "template": "static", "position": [28, -3.559, 51.59], "rotation": [6.605, -1.276, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-70": { "template": "static", "position": [28, -3.643, 52.697], "rotation": [2.103, 1.821, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "rock-86": { "template": "static", "position": [30.911, 1.045, 35.953], "rotation": [8.17, 0, 0], "size": [1, 3.8, 4.348], "color": "#5C4E62" },
+            "rock-87": {
+              "template": "static",
+              "position": [30.75, 0.021, 35.194],
+              "rotation": [0.035, 37.615, 20],
+              "size": [0.924, 1.434, 1.189],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-88": { "template": "static", "position": [24.835, 1.045, 35.953], "rotation": [8.17, 0, 0], "size": [1, 3.8, 4.348], "color": "#6E5D70" },
+            "rock-89": { "template": "static", "position": [25.25, 0.08, 36.718], "rotation": [5.695, 69.525, 20], "size": [1.179, 0.96, 0.993], "color": "#5C4E62", "solid": false },
+            "rock-90": { "template": "static", "position": [28, 3.521, 36.258], "rotation": [8.041, 0, 0], "size": [7, 0.9, 4.682], "color": "#4B4054" },
+            "rock-91": { "template": "static", "position": [28, -0.655, 35.743], "rotation": [8.278, 0, 0], "size": [7, 0.5, 3.849], "color": "#4B4054" },
+            "rock-92": { "template": "static", "position": [31.03, 0.465, 39.237], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-93": {
+              "template": "static",
+              "position": [30.75, -0.313, 38.569],
+              "rotation": [38.563, 2.568, 20],
+              "size": [1.391, 1.35, 1.303],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-94": { "template": "static", "position": [24.824, 0.465, 39.237], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#4B4054" },
+            "rock-95": {
+              "template": "static",
+              "position": [25.25, -0.632, 38.628],
+              "rotation": [9.433, 53.485, 20],
+              "size": [1.313, 1.304, 1.183],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-96": { "template": "static", "position": [28, 2.716, 39.716], "rotation": [12, 0, 0], "size": [7, 0.9, 4.027], "color": "#4B4054" },
+            "rock-97": { "template": "static", "position": [28, -1.218, 38.88], "rotation": [12, 0, 0], "size": [7, 0.5, 3.927], "color": "#4B4054" },
+            "rock-98": { "template": "static", "position": [31.096, -0.206, 42.394], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-99": {
+              "template": "static",
+              "position": [30.75, -1.585, 43.11],
+              "rotation": [49.407, 72.934, 20],
+              "size": [1.021, 0.915, 1.038],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-100": { "template": "static", "position": [24.894, -0.206, 42.394], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-101": {
+              "template": "static",
+              "position": [25.25, -1.008, 41.839],
+              "rotation": [13.068, 19.243, 20],
+              "size": [1.117, 0.94, 1.496],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-102": { "template": "static", "position": [28, 2.176, 42.901], "rotation": [12, 0, 0], "size": [7, 0.9, 4.027], "color": "#4B4054" },
+            "rock-103": { "template": "static", "position": [28, -1.889, 42.037], "rotation": [12, 0, 0], "size": [7, 0.5, 3.927], "color": "#4B4054" },
+            "rock-104": { "template": "static", "position": [31.181, -0.877, 45.551], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-105": {
+              "template": "static",
+              "position": [30.75, 0.447, 46.055],
+              "rotation": [13.581, 2.662, 20],
+              "size": [1.485, 0.904, 0.937],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-106": { "template": "static", "position": [24.853, -0.877, 45.551], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-107": {
+              "template": "static",
+              "position": [25.25, -2.078, 45.429],
+              "rotation": [74.859, 4.301, 20],
+              "size": [1.33, 1.042, 1.382],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-108": { "template": "static", "position": [28, 1.358, 46.026], "rotation": [12, 0, 0], "size": [7, 0.9, 4.027], "color": "#4B4054" },
+            "rock-109": { "template": "static", "position": [28, -2.56, 45.193], "rotation": [12, 0, 0], "size": [7, 0.5, 3.927], "color": "#4B4054" },
+            "rock-110": { "template": "static", "position": [30.896, -1.548, 48.708], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#4B4054" },
+            "rock-111": {
+              "template": "static",
+              "position": [30.75, -2.839, 49.009],
+              "rotation": [70.007, 76.011, 20],
+              "size": [1.053, 1.144, 1.084],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-112": { "template": "static", "position": [25.058, -1.548, 48.708], "rotation": [12, 0, 0], "size": [1, 3.8, 4.127], "color": "#6E5D70" },
+            "rock-113": {
+              "template": "static",
+              "position": [25.25, -2.432, 48.538],
+              "rotation": [6.946, 78.813, 20],
+              "size": [1.013, 1.04, 1.456],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-114": { "template": "static", "position": [28, 0.659, 49.177], "rotation": [12, 0, 0], "size": [7, 0.9, 4.027], "color": "#4B4054" },
+            "rock-115": { "template": "static", "position": [28, -3.231, 48.35], "rotation": [12, 0, 0], "size": [7, 0.5, 3.927], "color": "#4B4054" },
+            "rock-116": { "template": "static", "position": [30.904, -2.053, 51.751], "rotation": [6.6, 0, 0], "size": [1, 3.8, 3.849], "color": "#6E5D70" },
+            "rock-117": {
+              "template": "static",
+              "position": [30.75, -3.254, 51.055],
+              "rotation": [41.785, 10.619, 20],
+              "size": [1.165, 1.115, 1.154],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-118": { "template": "static", "position": [25.116, -2.053, 51.751], "rotation": [6.6, 0, 0], "size": [1, 3.8, 3.849], "color": "#4B4054" },
+            "rock-119": {
+              "template": "static",
+              "position": [25.25, -3.368, 51.99],
+              "rotation": [65.555, 25.03, 20],
+              "size": [1.233, 0.983, 1.19],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-120": { "template": "static", "position": [28, 0.168, 51.984], "rotation": [6.713, 0, 0], "size": [7, 0.9, 3.279], "color": "#4B4054" },
+            "rock-121": { "template": "static", "position": [28, -3.754, 51.572], "rotation": [6.534, 0, 0], "size": [7, 0.5, 4.008], "color": "#4B4054" },
+            "frame-7-left": { "template": "static", "position": [25.85, 1.286, 34.356], "rotation": [2.456, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-7-right": { "template": "static", "position": [30.15, 1.286, 34.356], "rotation": [2.456, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-7-top": { "template": "static", "position": [28, 2.865, 34.423], "rotation": [2.456, 0, -1.254], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-8-left": { "template": "static", "position": [25.85, 0.536, 38.904], "rotation": [12, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-8-right": { "template": "static", "position": [30.15, 0.536, 38.904], "rotation": [12, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-8-top": { "template": "static", "position": [28, 2.081, 39.232], "rotation": [12, 0, -0.765], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-9-left": { "template": "static", "position": [25.85, -0.504, 43.794], "rotation": [12, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-9-right": { "template": "static", "position": [30.15, -0.504, 43.794], "rotation": [12, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-9-top": { "template": "static", "position": [28, 1.042, 44.123], "rotation": [12, 0, -1.247], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-10-left": { "template": "static", "position": [25.85, -1.543, 48.685], "rotation": [12, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-10-right": { "template": "static", "position": [30.15, -1.543, 48.685], "rotation": [12, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-10-top": { "template": "static", "position": [28, 0.002, 49.014], "rotation": [12, 0, -0.214], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-11-left": { "template": "static", "position": [25.85, -2.22, 52.943], "rotation": [1.228, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-11-right": { "template": "static", "position": [30.15, -2.22, 52.943], "rotation": [1.228, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-11-top": { "template": "static", "position": [28, -0.64, 52.977], "rotation": [1.228, 0, 0.231], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false }
+          }
+        },
+        "lantern-6": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [29.5, 1.905, 39.195],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-7": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [26.5, -0.174, 48.976],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "crystal-16": { "template": "crystal", "position": [26.1, 0.646, 37.905], "rotation": [0, 0, 0] },
+        "crystal-17": { "template": "crystal", "position": [29.9, 0.401, 41.942], "rotation": [0, 0, 0] },
+        "crystal-18": { "template": "crystal", "position": [26.1, -0.443, 46.874], "rotation": [0, 0, 0] },
+        "crystal-19": { "template": "crystal", "position": [29.9, -2.436, 51.014], "rotation": [0, 0, 0] },
+        "nugget-4": { "template": "nugget", "position": [28, 0.56, 45.043], "rotation": [0, 0, 0] }
+      }
+    },
+    "lake": {
+      "name": "Lake",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "rock": {
+          "name": "Rock and wood",
+          "behaviours": { "resource": { "settings": { "kind": "rock", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "rail-59": { "template": "static", "position": [27.557, -3.563, 53.702], "rotation": [0, -5, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-60": { "template": "static", "position": [28.351, -3.563, 53.771], "rotation": [0, -5, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-61": { "template": "static", "position": [27.389, -3.563, 54.659], "rotation": [0, -15, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-62": { "template": "static", "position": [28.158, -3.563, 54.866], "rotation": [0, -15, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-63": { "template": "static", "position": [27.056, -3.563, 55.573], "rotation": [0, -25, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-64": { "template": "static", "position": [27.778, -3.563, 55.91], "rotation": [0, -25, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-65": { "template": "static", "position": [26.57, -3.563, 56.415], "rotation": [0, -35, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-66": { "template": "static", "position": [27.223, -3.563, 56.873], "rotation": [0, -35, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-67": { "template": "static", "position": [25.945, -3.563, 57.16], "rotation": [0, -45, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-68": { "template": "static", "position": [26.508, -3.563, 57.724], "rotation": [0, -45, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-69": { "template": "static", "position": [25.2, -3.563, 57.785], "rotation": [0, -55, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-70": { "template": "static", "position": [25.657, -3.563, 58.438], "rotation": [0, -55, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-71": { "template": "static", "position": [24.358, -3.563, 58.272], "rotation": [0, -65, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-72": { "template": "static", "position": [24.694, -3.563, 58.994], "rotation": [0, -65, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-73": { "template": "static", "position": [23.444, -3.563, 58.604], "rotation": [0, -75, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-74": { "template": "static", "position": [23.65, -3.563, 59.374], "rotation": [0, -75, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-75": { "template": "static", "position": [22.486, -3.563, 58.773], "rotation": [0, -85, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-76": { "template": "static", "position": [22.556, -3.563, 59.567], "rotation": [0, -85, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-77": { "template": "static", "position": [16, -3.563, 58.816], "rotation": [0, -90, 0], "size": [0.07, 0.09, 12.02], "color": "#AEB6C2", "solid": false },
+            "rail-78": { "template": "static", "position": [16, -3.563, 59.616], "rotation": [0, -90, 0], "size": [0.07, 0.09, 12.02], "color": "#AEB6C2", "solid": false },
+            "rail-79": { "template": "static", "position": [9.444, -3.563, 58.864], "rotation": [0, -85, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-80": { "template": "static", "position": [9.514, -3.563, 59.658], "rotation": [0, -85, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-81": { "template": "static", "position": [8.35, -3.563, 59.057], "rotation": [0, -75, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-82": { "template": "static", "position": [8.556, -3.563, 59.827], "rotation": [0, -75, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-83": { "template": "static", "position": [7.306, -3.563, 59.437], "rotation": [0, -65, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-84": { "template": "static", "position": [7.642, -3.563, 60.16], "rotation": [0, -65, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-85": { "template": "static", "position": [6.343, -3.563, 59.993], "rotation": [0, -55, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-86": { "template": "static", "position": [6.8, -3.563, 60.646], "rotation": [0, -55, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-87": { "template": "static", "position": [5.492, -3.563, 60.707], "rotation": [0, -45, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-88": { "template": "static", "position": [6.055, -3.563, 61.271], "rotation": [0, -45, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-89": { "template": "static", "position": [4.777, -3.563, 61.559], "rotation": [0, -35, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-90": { "template": "static", "position": [5.43, -3.563, 62.016], "rotation": [0, -35, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-91": { "template": "static", "position": [4.222, -3.563, 62.521], "rotation": [0, -25, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-92": { "template": "static", "position": [4.944, -3.563, 62.858], "rotation": [0, -25, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-93": { "template": "static", "position": [3.842, -3.563, 63.565], "rotation": [0, -15, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-94": { "template": "static", "position": [4.611, -3.563, 63.772], "rotation": [0, -15, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "rail-95": { "template": "static", "position": [3.649, -3.563, 64.66], "rotation": [0, -5, 0], "size": [0.07, 0.09, 1.136], "color": "#AEB6C2", "solid": false },
+            "rail-96": { "template": "static", "position": [4.443, -3.563, 64.729], "rotation": [0, -5, 0], "size": [0.07, 0.09, 0.996], "color": "#AEB6C2", "solid": false },
+            "sleeper-71": { "template": "static", "position": [27.971, -3.653, 53.801], "rotation": [0, -6.811, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-72": { "template": "static", "position": [27.765, -3.653, 54.88], "rotation": [0, -15.078, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-73": { "template": "static", "position": [27.365, -3.653, 55.903], "rotation": [0, -24.887, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-74": { "template": "static", "position": [26.785, -3.653, 56.836], "rotation": [0, -35.342, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-75": { "template": "static", "position": [26.045, -3.653, 57.647], "rotation": [0, -48.237, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-76": { "template": "static", "position": [25.169, -3.653, 58.31], "rotation": [0, -58.699, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-77": { "template": "static", "position": [24.187, -3.653, 58.803], "rotation": [0, -68.524, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-78": { "template": "static", "position": [23.132, -3.653, 59.108], "rotation": [0, -78.024, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-79": { "template": "static", "position": [22.039, -3.653, 59.215], "rotation": [0, -91.199, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-80": { "template": "static", "position": [20.939, -3.653, 59.216], "rotation": [0, -89.006, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-81": { "template": "static", "position": [19.839, -3.653, 59.216], "rotation": [0, -88.811, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-82": { "template": "static", "position": [18.739, -3.653, 59.216], "rotation": [0, -88.561, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-83": { "template": "static", "position": [17.639, -3.653, 59.216], "rotation": [0, -91.853, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-84": { "template": "static", "position": [16.539, -3.653, 59.216], "rotation": [0, -88.217, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-85": { "template": "static", "position": [15.439, -3.653, 59.216], "rotation": [0, -91.635, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-86": { "template": "static", "position": [14.339, -3.653, 59.216], "rotation": [0, -90.637, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-87": { "template": "static", "position": [13.239, -3.653, 59.216], "rotation": [0, -89.557, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-88": { "template": "static", "position": [12.139, -3.653, 59.216], "rotation": [0, -88.328, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-89": { "template": "static", "position": [11.039, -3.653, 59.216], "rotation": [0, -90.64, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-90": { "template": "static", "position": [9.939, -3.653, 59.216], "rotation": [0, -87.717, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-91": { "template": "static", "position": [8.846, -3.653, 59.328], "rotation": [0, -78.729, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-92": { "template": "static", "position": [7.792, -3.653, 59.637], "rotation": [0, -69.156, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-93": { "template": "static", "position": [6.812, -3.653, 60.133], "rotation": [0, -58.634, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-94": { "template": "static", "position": [5.939, -3.653, 60.799], "rotation": [0, -48.687, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-95": { "template": "static", "position": [5.201, -3.653, 61.614], "rotation": [0, -38.58, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-96": { "template": "static", "position": [4.625, -3.653, 62.549], "rotation": [0, -27.793, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-97": { "template": "static", "position": [4.229, -3.653, 63.573], "rotation": [0, -15.128, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-98": { "template": "static", "position": [4.026, -3.653, 64.653], "rotation": [0, -3.393, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "rock-122": { "template": "static", "position": [27.987, -5.003, 53.615], "rotation": [0, 24.825, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-123": { "template": "static", "position": [27.636, -5.003, 55.273], "rotation": [0, 63.054, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-124": { "template": "static", "position": [26.836, -5.003, 56.767], "rotation": [0, 63.324, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-125": { "template": "static", "position": [25.651, -5.003, 57.977], "rotation": [0, 79.439, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-126": { "template": "static", "position": [24.174, -5.003, 58.808], "rotation": [0, 6.469, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-127": { "template": "static", "position": [22.524, -5.003, 59.193], "rotation": [0, 34.188, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-128": { "template": "static", "position": [20.825, -5.003, 59.216], "rotation": [0, 80.648, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-129": { "template": "static", "position": [19.125, -5.003, 59.216], "rotation": [0, 51.726, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-130": { "template": "static", "position": [17.425, -5.003, 59.216], "rotation": [0, 12.912, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-131": { "template": "static", "position": [15.725, -5.003, 59.216], "rotation": [0, 65.522, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-132": { "template": "static", "position": [14.025, -5.003, 59.216], "rotation": [0, 24.093, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-133": { "template": "static", "position": [12.325, -5.003, 59.216], "rotation": [0, 50.574, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-134": { "template": "static", "position": [10.625, -5.003, 59.216], "rotation": [0, 5.934, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-135": { "template": "static", "position": [8.931, -5.003, 59.312], "rotation": [0, 12.36, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-136": { "template": "static", "position": [7.323, -5.003, 59.846], "rotation": [0, 60.831, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-137": { "template": "static", "position": [5.928, -5.003, 60.809], "rotation": [0, 3.063, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-138": { "template": "static", "position": [4.859, -5.003, 62.123], "rotation": [0, 2.473, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-139": { "template": "static", "position": [4.199, -5.003, 63.683], "rotation": [0, 87.258, 0], "size": [2.3, 2.6, 2.3], "color": "#5C4E62" },
+            "rock-140": { "template": "static", "position": [4, -5.003, 65.366], "rotation": [0, 39.236, 0], "size": [2.3, 2.6, 2.3], "color": "#6E5D70" },
+            "rock-141": { "template": "static", "position": [30.173, -5.323, 59.647], "rotation": [0, 85.43, 0], "size": [1.8, 4.4, 1.8], "color": "#6E5D70" },
+            "rock-142": { "template": "static", "position": [23.21, -5.473, 54.548], "rotation": [0, 20.799, 0], "size": [1.5, 4.1, 1.5], "color": "#5C4E62" },
+            "rock-143": { "template": "static", "position": [20.425, -5.223, 64.016], "rotation": [0, 11.279, 0], "size": [1.7, 4.6, 1.7], "color": "#6E5D70" },
+            "rock-144": { "template": "static", "position": [16.425, -5.173, 54.016], "rotation": [0, 29.733, 0], "size": [2, 4.7, 2], "color": "#5C4E62" },
+            "rock-145": { "template": "static", "position": [13.425, -5.373, 63.216], "rotation": [0, 14.697, 0], "size": [1.5, 4.3, 1.5], "color": "#5C4E62" },
+            "rock-146": { "template": "static", "position": [9.004, -5.323, 54.863], "rotation": [0, 65.415, 0], "size": [1.6, 4.4, 1.6], "color": "#5C4E62" },
+            "rock-147": { "template": "static", "position": [9.214, -5.073, 64.057], "rotation": [0, 24.134, 0], "size": [1.9, 4.9, 1.9], "color": "#5C4E62" },
+            "rock-148": { "template": "static", "position": [1.107, -5.423, 60.643], "rotation": [0, 56.751, 0], "size": [1.5, 4.2, 1.5], "color": "#5C4E62" },
+            "rock-149": { "template": "static", "position": [21.646, -3.523, 48.228], "rotation": [0, 40.159, 0], "size": [4, 8, 4], "color": "#5C4E62" },
+            "rock-150": { "template": "static", "position": [11.425, -3.023, 71.216], "rotation": [0, 71.53, 0], "size": [4.4, 9, 4.4], "color": "#6E5D70" },
+            "rock-151": { "template": "static", "position": [-5.222, -3.023, 53.845], "rotation": [0, 30.014, 0], "size": [5, 9, 5], "color": "#5C4E62" },
+            "rock-152": { "template": "static", "position": [26.953, 3.977, 54.931], "rotation": [1.155, 15.437, 4], "size": [0.7, 3.457, 0.7], "color": "#4B4054", "solid": false },
+            "rock-153": { "template": "static", "position": [21.8, 3.977, 52.963], "rotation": [-4.073, 42.598, 4], "size": [0.7, 4.336, 0.7], "color": "#4B4054", "solid": false },
+            "rock-154": { "template": "static", "position": [22.611, 3.977, 59.064], "rotation": [-4.477, 76.546, 4], "size": [0.7, 3.003, 0.7], "color": "#4B4054", "solid": false },
+            "rock-155": { "template": "static", "position": [19.225, 3.977, 61.813], "rotation": [-5.987, 81.807, 4], "size": [0.7, 3.415, 0.7], "color": "#4B4054", "solid": false },
+            "rock-156": { "template": "static", "position": [15.825, 3.977, 55.517], "rotation": [-1.749, 41.777, 4], "size": [0.7, 4.41, 0.7], "color": "#4B4054", "solid": false },
+            "rock-157": { "template": "static", "position": [12.425, 3.977, 55.034], "rotation": [-2.361, 46.424, 4], "size": [0.7, 4.643, 0.7], "color": "#4B4054", "solid": false },
+            "rock-158": { "template": "static", "position": [9.628, 3.977, 62.95], "rotation": [-1.6, 72.796, 4], "size": [0.7, 4.57, 0.7], "color": "#4B4054", "solid": false },
+            "rock-159": { "template": "static", "position": [8.933, 3.977, 64.022], "rotation": [4.901, 5.586, 4], "size": [0.7, 4.326, 0.7], "color": "#4B4054", "solid": false },
+            "rock-160": { "template": "static", "position": [4.15, 3.977, 63.565], "rotation": [-4.286, 21.45, 4], "size": [0.7, 3.698, 0.7], "color": "#4B4054", "solid": false }
+          }
+        },
+        "lava": {
+          "template": "lamp",
+          "name": "Lava",
+          "shape": "Cube",
+          "position": [14, -4.923, 59.216],
+          "size": [44, 0.2, 26],
+          "behaviours": { "light": { "settings": { "color": "#FF6A1E", "brightness": 0 } } }
+        },
+        "crystal-20": { "template": "crystal", "position": [23.21, -2.973, 54.548], "rotation": [0, -47.746, 0] },
+        "crystal-21": { "template": "crystal", "position": [16.425, -2.373, 54.016], "rotation": [0, -90, 0] },
+        "crystal-22": { "template": "crystal", "position": [13.425, -2.773, 63.216], "rotation": [0, -90, 0] },
+        "crystal-23": { "template": "crystal", "position": [1.107, -2.873, 60.643], "rotation": [0, -27.211, 0] },
+        "nugget-5": { "template": "nugget", "position": [19.925, -0.323, 62.616], "rotation": [0, -90, 0] },
+        "nugget-6": { "template": "nugget", "position": [3.645, -0.523, 58.563], "rotation": [0, -46.31, 0] },
+        "barrel-1": { "template": "barrel", "position": [30.173, -2.773, 59.647], "rotation": [0, -38.197, 0] },
+        "barrel-2": { "template": "barrel", "position": [20.425, -2.573, 64.016], "rotation": [0, -90, 0] },
+        "barrel-3": { "template": "barrel", "position": [9.004, -2.773, 54.863], "rotation": [0, -84.507, 0] },
+        "barrel-4": { "template": "barrel", "position": [9.214, -2.273, 64.057], "rotation": [0, -55.859, 0] },
+        "bat-4": { "template": "bat", "position": [22.753, -2.123, 56.326], "rotation": [0, -76.394, 0] },
+        "bat-5": {
+          "template": "bat",
+          "position": [12.425, -1.923, 56.616],
+          "rotation": [0, -90, 0],
+          "behaviours": { "mover": { "settings": { "axis": [1, 0, 0], "max": 2.4, "speed": 2 } } }
+        }
+      }
+    },
+    "treasure": {
+      "name": "Treasure",
+      "position": [0, 0, 0],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "rock": {
+          "name": "Rock and wood",
+          "behaviours": { "resource": { "settings": { "kind": "rock", "amount": 1, "max": 1, "display": "None" } } },
+          "children": {
+            "rail-97": { "template": "static", "position": [3.6, -3.563, 69.216], "rotation": [0, 0, 0], "size": [0.07, 0.09, 8.02], "color": "#AEB6C2", "solid": false },
+            "rail-98": { "template": "static", "position": [4.4, -3.563, 69.216], "rotation": [0, 0, 0], "size": [0.07, 0.09, 8.02], "color": "#AEB6C2", "solid": false },
+            "rail-99": { "template": "static", "position": [3.6, -3.563, 75.566], "rotation": [0, 0, 0], "size": [0.07, 0.09, 4.72], "color": "#AEB6C2", "solid": false },
+            "rail-100": { "template": "static", "position": [4.4, -3.563, 75.566], "rotation": [0, 0, 0], "size": [0.07, 0.09, 4.72], "color": "#AEB6C2", "solid": false },
+            "sleeper-99": { "template": "static", "position": [4, -3.653, 65.752], "rotation": [0, -1.354, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-100": { "template": "static", "position": [4, -3.653, 66.852], "rotation": [0, -1.806, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-101": { "template": "static", "position": [4, -3.653, 67.952], "rotation": [0, 1.947, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-102": { "template": "static", "position": [4, -3.653, 69.052], "rotation": [0, 0.134, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-103": { "template": "static", "position": [4, -3.653, 70.152], "rotation": [0, -0.376, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-104": { "template": "static", "position": [4, -3.653, 71.252], "rotation": [0, -1.051, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-105": { "template": "static", "position": [4, -3.653, 72.352], "rotation": [0, 0.376, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-106": { "template": "static", "position": [4, -3.653, 73.452], "rotation": [0, 1.305, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-107": { "template": "static", "position": [4, -3.653, 74.552], "rotation": [0, -0.177, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-108": { "template": "static", "position": [4, -3.653, 75.652], "rotation": [0, -0.313, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-109": { "template": "static", "position": [4, -3.653, 76.752], "rotation": [0, -1.777, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "sleeper-110": { "template": "static", "position": [4, -3.653, 77.852], "rotation": [0, 1.664, 0], "size": [1.25, 0.09, 0.22], "color": "#6B4527", "solid": false },
+            "turntable-2": { "template": "static", "position": [4, -3.633, 77.916], "size": [2.7, 0.08, 2.7], "color": "#2B2A33", "shape": "Cylinder", "solid": false },
+            "buffer-end": { "template": "static", "position": [4, -3.123, 79.666], "size": [1.3, 0.24, 0.3], "color": "#D03A2B" },
+            "rock-161": { "template": "static", "position": [7.102, -2.123, 67.316], "rotation": [0, 0, 0], "size": [1, 4, 3.5], "color": "#5C4E62" },
+            "rock-162": {
+              "template": "static",
+              "position": [6.85, -3.423, 66.655],
+              "rotation": [38.172, 37.612, 20],
+              "size": [1.352, 1.069, 1.453],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-163": { "template": "static", "position": [0.849, -2.123, 67.316], "rotation": [0, 0, 0], "size": [1, 4, 3.5], "color": "#5C4E62" },
+            "rock-164": {
+              "template": "static",
+              "position": [1.15, -3.123, 67.916],
+              "rotation": [65.061, 1.777, 20],
+              "size": [1.313, 0.962, 1.263],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-165": { "template": "static", "position": [4, 0.415, 67.316], "rotation": [0, 0, 0], "size": [7.2, 0.9, 3.4], "color": "#4B4054" },
+            "rock-166": { "template": "static", "position": [4, -3.943, 67.316], "rotation": [0, 0, 0], "size": [7.2, 0.5, 3.3], "color": "#4B4054" },
+            "rock-167": { "template": "static", "position": [7.175, -2.123, 69.916], "rotation": [0, 0, 0], "size": [1, 4, 3.5], "color": "#6E5D70" },
+            "rock-168": {
+              "template": "static",
+              "position": [6.85, -3.123, 69.681],
+              "rotation": [42.937, 63.895, 20],
+              "size": [1.227, 1.314, 1.17],
+              "color": "#5C4E62",
+              "solid": false
+            },
+            "rock-169": { "template": "static", "position": [0.904, -2.123, 69.916], "rotation": [0, 0, 0], "size": [1, 4, 3.5], "color": "#6E5D70" },
+            "rock-170": {
+              "template": "static",
+              "position": [1.15, -0.823, 68.956],
+              "rotation": [48.855, 69.034, 20],
+              "size": [1.024, 1.072, 0.916],
+              "color": "#6E5D70",
+              "solid": false
+            },
+            "rock-171": { "template": "static", "position": [4, 0.507, 69.916], "rotation": [0, 0, 0], "size": [7.2, 0.9, 3.4], "color": "#4B4054" },
+            "rock-172": { "template": "static", "position": [4, -3.943, 69.916], "rotation": [0, 0, 0], "size": [7.2, 0.5, 3.3], "color": "#4B4054" },
+            "frame-12-left": { "template": "static", "position": [1.85, -2.223, 66.216], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-12-right": { "template": "static", "position": [6.15, -2.223, 66.216], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-12-top": { "template": "static", "position": [4, -0.643, 66.216], "rotation": [0, 0, -0.261], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "frame-13-left": { "template": "static", "position": [1.85, -2.223, 71.016], "rotation": [0, 0, 3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-13-right": { "template": "static", "position": [6.15, -2.223, 71.016], "rotation": [0, 0, -3], "size": [0.22, 3, 0.22], "color": "#9A6B3E", "solid": false },
+            "frame-13-top": { "template": "static", "position": [4, -0.643, 71.016], "rotation": [0, 0, 1.406], "size": [4.8, 0.24, 0.26], "color": "#9A6B3E", "solid": false },
+            "treasure-floor": { "template": "static", "position": [4, -3.973, 78.416], "size": [13, 0.5, 12], "color": "#4B4054" },
+            "treasure-back": { "template": "static", "position": [4, -0.523, 84.516], "size": [13, 8, 1], "color": "#5C4E62" },
+            "treasure-left": { "template": "static", "position": [-2.4, -0.523, 78.416], "size": [1, 8, 12], "color": "#5C4E62" },
+            "treasure-right": { "template": "static", "position": [10.4, -0.523, 78.416], "size": [1, 8, 12], "color": "#5C4E62" },
+            "treasure-front-left": { "template": "static", "position": [-0.9, -0.523, 72.116], "size": [4.4, 8, 1], "color": "#6E5D70" },
+            "treasure-front-right": { "template": "static", "position": [8.9, -0.523, 72.116], "size": [4.4, 8, 1], "color": "#6E5D70" },
+            "treasure-front-top": { "template": "static", "position": [4, 2.077, 72.116], "size": [6, 3.4, 1], "color": "#6E5D70" },
+            "giant-1": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [-0.2, -3.723, 81.516],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [0.643, 1.1, 0.424], "rotation": [13.211, 45, -20.037], "size": [0.748, 4.18, 0.748], "color": "#4A6FD0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [-0.503, 0.836, 0.583],
+                  "rotation": [18.168, 65, 15.682],
+                  "size": [0.748, 3.41, 0.748],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [-0.513, 0.572, -0.574],
+                  "rotation": [-17.892, 85, 15.996],
+                  "size": [0.748, 2.64, 0.748],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.635, 0.308, -0.435],
+                  "rotation": [-13.557, 105, -19.804],
+                  "size": [0.748, 1.87, 0.748],
+                  "color": "#4A6FD0",
+                  "solid": false
+                }
+              }
+            },
+            "giant-2": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [8.4, -3.723, 81.116],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [0.731, 1.25, 0.482], "rotation": [13.211, 45, -20.037], "size": [0.85, 4.75, 0.85], "color": "#A04FA8", "solid": false },
+                "shard-1": { "shape": "Cube", "position": [-0.572, 0.95, 0.662], "rotation": [18.168, 65, 15.682], "size": [0.85, 3.875, 0.85], "color": "#A04FA8", "solid": false },
+                "shard-2": { "shape": "Cube", "position": [-0.583, 0.65, -0.652], "rotation": [-17.892, 85, 15.996], "size": [0.85, 3, 0.85], "color": "#A04FA8", "solid": false },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.722, 0.35, -0.494],
+                  "rotation": [-13.557, 105, -19.804],
+                  "size": [0.85, 2.125, 0.85],
+                  "color": "#A04FA8",
+                  "solid": false
+                }
+              }
+            },
+            "giant-3": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [-0.6, -3.723, 75.516],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [0.468, 0.8, 0.308], "rotation": [13.211, 45, -20.037], "size": [0.544, 3.04, 0.544], "color": "#7A4FC0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [-0.366, 0.608, 0.424],
+                  "rotation": [18.168, 65, 15.682],
+                  "size": [0.544, 2.48, 0.544],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [-0.373, 0.416, -0.417],
+                  "rotation": [-17.892, 85, 15.996],
+                  "size": [0.544, 1.92, 0.544],
+                  "color": "#7A4FC0",
+                  "solid": false
+                },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.462, 0.224, -0.316],
+                  "rotation": [-13.557, 105, -19.804],
+                  "size": [0.544, 1.36, 0.544],
+                  "color": "#7A4FC0",
+                  "solid": false
+                }
+              }
+            },
+            "giant-4": {
+              "template": "static",
+              "shape": "None",
+              "name": "Crystals",
+              "position": [8.7, -3.723, 75.716],
+              "rotation": [0, 0, 0],
+              "children": {
+                "shard-0": { "shape": "Cube", "position": [0.497, 0.85, 0.328], "rotation": [13.211, 45, -20.037], "size": [0.578, 3.23, 0.578], "color": "#4A6FD0", "solid": false },
+                "shard-1": {
+                  "shape": "Cube",
+                  "position": [-0.389, 0.646, 0.45],
+                  "rotation": [18.168, 65, 15.682],
+                  "size": [0.578, 2.635, 0.578],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-2": {
+                  "shape": "Cube",
+                  "position": [-0.397, 0.442, -0.444],
+                  "rotation": [-17.892, 85, 15.996],
+                  "size": [0.578, 2.04, 0.578],
+                  "color": "#4A6FD0",
+                  "solid": false
+                },
+                "shard-3": {
+                  "shape": "Cube",
+                  "position": [0.491, 0.238, -0.336],
+                  "rotation": [-13.557, 105, -19.804],
+                  "size": [0.578, 1.445, 0.578],
+                  "color": "#4A6FD0",
+                  "solid": false
+                }
+              }
+            },
+            "gold": {
+              "template": "static",
+              "shape": "None",
+              "name": "Treasure",
+              "position": [4, -3.673, 82.116],
+              "children": {
+                "nugget-0": { "shape": "Cube", "position": [1.804, 0.119, 0.11], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-1": { "shape": "Sphere", "position": [0.007, 0.988, 0.049], "size": [0.272, 0.272, 0.272], "color": "#FFC43D", "solid": false },
+                "nugget-2": { "shape": "Sphere", "position": [0.569, 0.732, -0.094], "size": [0.338, 0.338, 0.338], "color": "#FFC43D", "solid": false },
+                "nugget-3": { "shape": "Cube", "position": [0.57, 0.116, -1.151], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-4": { "shape": "Sphere", "position": [-0.864, 0.477, -0.449], "size": [0.371, 0.371, 0.371], "color": "#FFC43D", "solid": false },
+                "nugget-5": { "shape": "Sphere", "position": [0.198, 0.907, 0.086], "size": [0.335, 0.335, 0.335], "color": "#FFC43D", "solid": false },
+                "nugget-6": { "shape": "Cube", "position": [0.182, 0.612, -0.537], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-7": { "shape": "Sphere", "position": [1.283, 0.371, -0.171], "size": [0.344, 0.344, 0.344], "color": "#FFC43D", "solid": false },
+                "nugget-8": { "shape": "Sphere", "position": [0.003, 0.51, -0.687], "size": [0.302, 0.302, 0.302], "color": "#FFC43D", "solid": false },
+                "nugget-9": { "shape": "Cube", "position": [-0.277, 0.712, -0.375], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-10": { "shape": "Sphere", "position": [-0.738, 0.203, 0.98], "size": [0.472, 0.472, 0.472], "color": "#FFC43D", "solid": false },
+                "nugget-11": { "shape": "Sphere", "position": [-0.729, 0.066, -1.183], "size": [0.312, 0.312, 0.312], "color": "#FFC43D", "solid": false },
+                "nugget-12": { "shape": "Cube", "position": [0.464, 0.738, 0.225], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-13": { "shape": "Sphere", "position": [0.452, 0.248, -0.991], "size": [0.269, 0.269, 0.269], "color": "#FFC43D", "solid": false },
+                "nugget-14": { "shape": "Sphere", "position": [0.142, 0.95, -0.031], "size": [0.353, 0.353, 0.353], "color": "#FFC43D", "solid": false },
+                "nugget-15": { "shape": "Cube", "position": [0.505, 0.386, 0.783], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-16": { "shape": "Sphere", "position": [-1.107, 0.414, -0.345], "size": [0.41, 0.41, 0.41], "color": "#FFC43D", "solid": false },
+                "nugget-17": { "shape": "Sphere", "position": [-0.761, 0.628, -0.15], "size": [0.308, 0.308, 0.308], "color": "#FFC43D", "solid": false },
+                "nugget-18": { "shape": "Cube", "position": [-1.156, 0.444, 0.083], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-19": { "shape": "Sphere", "position": [0.03, 0.617, 0.543], "size": [0.271, 0.271, 0.271], "color": "#FFC43D", "solid": false },
+                "nugget-20": { "shape": "Sphere", "position": [0.494, 0.703, -0.276], "size": [0.355, 0.355, 0.355], "color": "#FFC43D", "solid": false },
+                "nugget-21": { "shape": "Cube", "position": [0.342, 0.737, 0.31], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-22": { "shape": "Sphere", "position": [-1.034, 0.476, -0.247], "size": [0.358, 0.358, 0.358], "color": "#FFC43D", "solid": false },
+                "nugget-23": { "shape": "Sphere", "position": [-0.092, 0.925, 0.118], "size": [0.447, 0.447, 0.447], "color": "#FFC43D", "solid": false },
+                "nugget-24": { "shape": "Cube", "position": [-0.072, 0.951, 0.087], "size": [0.4, 0.16, 0.22], "color": "#FFC43D", "solid": false },
+                "nugget-25": { "shape": "Sphere", "position": [0.256, 0.891, -0.053], "size": [0.38, 0.38, 0.38], "color": "#FFC43D", "solid": false }
+              }
+            }
+          }
+        },
+        "lantern-8": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [5.5, -0.823, 66.216],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "sign": {
+          "template": "sign",
+          "position": [4, -0.523, 83.816],
+          "rotation": [0, 180, 0],
+          "size": [3.4, 0.8, 0.02],
+          "solid": false,
+          "color": "#2B2A33",
+          "children": {
+            "words": {
+              "position": [0, 0.12, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Halfway!", "size": 0.3, "width": 3.32, "color": "#FFC43D", "bold": true } } }
+            },
+            "text": {
+              "position": [0, -0.22, 0.012],
+              "behaviours": { "text": { "settings": { "text": "Everything grows back for the way home.", "size": 0.13, "width": 3.32 } } }
+            }
+          }
+        },
+        "lantern-9": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [1.4, -0.323, 77.916],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "lantern-10": {
+          "template": "static",
+          "shape": "Cube",
+          "position": [6.6, -0.323, 77.916],
+          "rotation": [0, 0, 0],
+          "size": [0.2, 0.04, 0.2],
+          "color": "#2B2A33",
+          "solid": false,
+          "children": {
+            "lamp": {
+              "template": "lamp",
+              "shape": "Cylinder",
+              "position": [0, -0.13, 0],
+              "size": [0.14, 0.22, 0.14],
+              "behaviours": { "light": { "settings": { "color": "#FFC46B", "brightness": 0 } } }
+            }
+          }
+        },
+        "crystal-24": { "template": "crystal", "position": [6, -1.823, 68.216], "rotation": [0, 0, 0] },
+        "nugget-7": { "template": "nugget", "position": [2, -1.223, 69.716], "rotation": [0, 0, 0] }
+      }
+    },
+    "score": {
+      "name": "Score",
+      "position": [0, 2, -2],
+      "behaviours": {
+        "resource": { "settings": { "kind": "point", "amount": 0, "max": 9999, "display": "None" } },
+        "ten": { "type": "converter", "settings": { "duration": 0, "outputKind": "point", "outputAmount": 10 } },
+        "twenty-five": { "type": "converter", "settings": { "duration": 0, "outputKind": "point", "outputAmount": 25 } },
+        "twenty-five-bat": { "type": "converter", "settings": { "duration": 0, "outputKind": "point", "outputAmount": 25 } },
+        "fifty": { "type": "converter", "settings": { "duration": 0, "outputKind": "point", "outputAmount": 50 } }
+      }
+    },
+    "medals": {
+      "name": "Medals",
+      "position": [0, 2, -2],
+      "behaviours": {
+        "resource": { "settings": { "kind": "medal", "amount": 0, "max": 9999, "display": "None" } },
+        "ten": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 10 } },
+        "twenty-five": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 25 } },
+        "twenty-five-bat": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 25 } },
+        "fifty": { "type": "converter", "settings": { "duration": 0, "outputKind": "medal", "outputAmount": 50 } },
+        "gold": { "type": "consumer", "settings": { "kind": "medal", "perUse": 810 } },
+        "silver": { "type": "consumer", "settings": { "kind": "medal", "perUse": 550 } },
+        "bronze": { "type": "consumer", "settings": { "kind": "medal", "perUse": 270 } }
+      }
+    },
+    "lamps": { "name": "Lamps", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "glow", "amount": 1, "max": 1, "display": "None" } } } },
+    "shatter": { "name": "Shatter", "position": [0, 2, -2], "behaviours": { "confetti": { "settings": { "moveToTrigger": true, "count": 30, "speed": 3, "size": 1.4 } } } },
+    "blast": { "name": "Blast", "position": [0, 2, -2], "behaviours": { "confetti": { "settings": { "moveToTrigger": true, "count": 130, "speed": 7, "size": 3 } } } },
+    "party": { "name": "Party", "position": [-0.4, 1.6, 2.4], "behaviours": { "confetti": { "settings": { "count": 150, "speed": 5, "size": 1.6 } } } },
+    "grow": {
+      "name": "Grow",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "grow", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "grow", "perUse": 1 } } }
+    },
+    "go-out": { "name": "Go out", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "go", "amount": 0, "max": 1, "display": "None" } } } },
+    "throttle-out": {
+      "name": "Throttle out",
+      "position": [0, 2, -2],
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "max": 1, "speed": 0.333, "easeTime": 0 } } }
+    },
+    "go-home": { "name": "Go home", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "go", "amount": 0, "max": 1, "display": "None" } } } },
+    "throttle-home": {
+      "name": "Throttle home",
+      "position": [0, 2, -2],
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "max": 1, "speed": 0.333, "easeTime": 0 } } }
+    },
+    "turned": { "name": "Turned", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "turn", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-1": { "name": "Gate 1", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 1, "max": 1, "display": "None" } } } },
+    "gate-2": { "name": "Gate 2", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-3": { "name": "Gate 3", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-4": { "name": "Gate 4", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-5": { "name": "Gate 5", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-6": { "name": "Gate 6", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-7": { "name": "Gate 7", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-8": { "name": "Gate 8", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-9": { "name": "Gate 9", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-10": { "name": "Gate 10", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-11": { "name": "Gate 11", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-12": { "name": "Gate 12", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-13": { "name": "Gate 13", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "gate-14": { "name": "Gate 14", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "gate", "amount": 0, "max": 1, "display": "None" } } } },
+    "rolling": { "name": "Rolling", "position": [0, 2, -2], "behaviours": { "resource": { "settings": { "kind": "roll", "amount": 0, "max": 1, "display": "None" } } } },
+    "rider": {
+      "name": "Rider",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "rider", "amount": 0, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "rider", "perUse": 1 } } }
+    },
+    "ready": {
+      "name": "Ready",
+      "position": [0, 2, -2],
+      "behaviours": { "resource": { "settings": { "kind": "ready", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "ready", "perUse": 1 } } }
+    },
+    "welcome": {
+      "template": "sign",
+      "position": [-2.35, 1.95, 3.45],
+      "rotation": [0, 196, 0],
+      "size": [2.3, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.54, 0.012], "behaviours": { "text": { "settings": { "text": "Mine Cart", "size": 0.22, "width": 2.22, "color": "#FFC43D", "bold": true } } } },
+        "text": {
+          "position": [0, -0.1, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Sit down in the cart, press GO and take a blaster in each hand.\n\nCrystals 10, gold and bats 25, powder barrels 50.\nGold 810   Silver 550   Bronze 270",
+                "size": 0.095,
+                "width": 2.22
+              }
+            }
+          }
+        }
+      },
+      "behaviours": { "visibility": {} }
+    },
+    "result-gold": {
+      "template": "sign",
+      "position": [-2.35, 1.95, 3.45],
+      "rotation": [0, 196, 0],
+      "size": [2.3, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.4, 0.012], "behaviours": { "text": { "settings": { "text": "Gold medal", "size": 0.24, "width": 2.22, "color": "#FFC43D", "bold": true } } } },
+        "words": { "position": [0, 0.05, 0.012], "behaviours": { "text": { "settings": { "text": "# points", "size": 0.2, "width": 2.22, "bold": true } } } },
+        "text": {
+          "position": [0, -0.35, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Gold! The mine is empty.\nPress GO to ride again.", "size": 0.11, "width": 2.22 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-silver": {
+      "template": "sign",
+      "position": [-2.35, 1.95, 3.45],
+      "rotation": [0, 196, 0],
+      "size": [2.3, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "title": {
+          "position": [0, 0.4, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Silver medal", "size": 0.24, "width": 2.22, "color": "#D5DCE4", "bold": true } } }
+        },
+        "words": { "position": [0, 0.05, 0.012], "behaviours": { "text": { "settings": { "text": "# points", "size": 0.2, "width": 2.22, "bold": true } } } },
+        "text": {
+          "position": [0, -0.35, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Silver. Sharp shooting!\nPress GO to ride again.", "size": 0.11, "width": 2.22 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-bronze": {
+      "template": "sign",
+      "position": [-2.35, 1.95, 3.45],
+      "rotation": [0, 196, 0],
+      "size": [2.3, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "title": {
+          "position": [0, 0.4, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Bronze medal", "size": 0.24, "width": 2.22, "color": "#D98E4A", "bold": true } } }
+        },
+        "words": { "position": [0, 0.05, 0.012], "behaviours": { "text": { "settings": { "text": "# points", "size": 0.2, "width": 2.22, "bold": true } } } },
+        "text": {
+          "position": [0, -0.35, 0.012],
+          "behaviours": { "text": { "settings": { "text": "Bronze. A good first load.\nPress GO to ride again.", "size": 0.11, "width": 2.22 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "result-none": {
+      "template": "sign",
+      "position": [-2.35, 1.95, 3.45],
+      "rotation": [0, 196, 0],
+      "size": [2.3, 1.45, 0.02],
+      "solid": false,
+      "children": {
+        "title": { "position": [0, 0.4, 0.012], "behaviours": { "text": { "settings": { "text": "Home again", "size": 0.24, "width": 2.22, "color": "#F6EBD3", "bold": true } } } },
+        "words": { "position": [0, 0.05, 0.012], "behaviours": { "text": { "settings": { "text": "# points", "size": 0.2, "width": 2.22, "bold": true } } } },
+        "text": {
+          "position": [0, -0.35, 0.012],
+          "behaviours": { "text": { "settings": { "text": "The crystals got away this time.\nPress GO to ride again.", "size": 0.11, "width": 2.22 } } }
+        }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    }
+  },
+  "links": {
+    "lantern-1-lit": { "from": "lamps:resource.amount", "to": "station/lantern-1/lamp:light.intensity" },
+    "lantern-2-lit": { "from": "lamps:resource.amount", "to": "station/lantern-2/lamp:light.intensity" },
+    "lantern-3-lit": { "from": "lamps:resource.amount", "to": "station/lantern-3/lamp:light.intensity" },
+    "lantern-4-lit": { "from": "lamps:resource.amount", "to": "station/lantern-4/lamp:light.intensity" },
+    "lantern-5-lit": { "from": "lamps:resource.amount", "to": "station/lantern-5/lamp:light.intensity" },
+    "lantern-6-lit": { "from": "lamps:resource.amount", "to": "slope/lantern-6/lamp:light.intensity" },
+    "lantern-7-lit": { "from": "lamps:resource.amount", "to": "slope/lantern-7/lamp:light.intensity" },
+    "lava-lit": { "from": "lamps:resource.amount", "to": "lake/lava:light.intensity" },
+    "lantern-8-lit": { "from": "lamps:resource.amount", "to": "treasure/lantern-8/lamp:light.intensity" },
+    "lantern-9-lit": { "from": "lamps:resource.amount", "to": "treasure/lantern-9/lamp:light.intensity" },
+    "lantern-10-lit": { "from": "lamps:resource.amount", "to": "treasure/lantern-10/lamp:light.intensity" },
+    "crystal-1-points": { "from": "station/crystal-1/in:area.entered", "to": "score:ten.start" },
+    "crystal-1-shatters": { "from": "station/crystal-1/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-1-grows": { "from": "grow:consumer.used", "to": "station/crystal-1:visibility.show" },
+    "crystal-2-points": { "from": "station/crystal-2/in:area.entered", "to": "score:ten.start" },
+    "crystal-2-shatters": { "from": "station/crystal-2/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-2-grows": { "from": "grow:consumer.used", "to": "station/crystal-2:visibility.show" },
+    "crystal-3-points": { "from": "station/crystal-3/in:area.entered", "to": "score:ten.start" },
+    "crystal-3-shatters": { "from": "station/crystal-3/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-3-grows": { "from": "grow:consumer.used", "to": "station/crystal-3:visibility.show" },
+    "crystal-4-points": { "from": "station/crystal-4/in:area.entered", "to": "score:ten.start" },
+    "crystal-4-shatters": { "from": "station/crystal-4/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-4-grows": { "from": "grow:consumer.used", "to": "station/crystal-4:visibility.show" },
+    "crystal-5-points": { "from": "station/crystal-5/in:area.entered", "to": "score:ten.start" },
+    "crystal-5-shatters": { "from": "station/crystal-5/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-5-grows": { "from": "grow:consumer.used", "to": "station/crystal-5:visibility.show" },
+    "crystal-6-points": { "from": "bridge/crystal-6/in:area.entered", "to": "score:ten.start" },
+    "crystal-6-shatters": { "from": "bridge/crystal-6/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-6-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-6:visibility.show" },
+    "crystal-7-points": { "from": "bridge/crystal-7/in:area.entered", "to": "score:ten.start" },
+    "crystal-7-shatters": { "from": "bridge/crystal-7/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-7-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-7:visibility.show" },
+    "crystal-8-points": { "from": "bridge/crystal-8/in:area.entered", "to": "score:ten.start" },
+    "crystal-8-shatters": { "from": "bridge/crystal-8/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-8-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-8:visibility.show" },
+    "crystal-9-points": { "from": "bridge/crystal-9/in:area.entered", "to": "score:ten.start" },
+    "crystal-9-shatters": { "from": "bridge/crystal-9/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-9-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-9:visibility.show" },
+    "crystal-10-points": { "from": "bridge/crystal-10/in:area.entered", "to": "score:ten.start" },
+    "crystal-10-shatters": { "from": "bridge/crystal-10/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-10-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-10:visibility.show" },
+    "crystal-11-points": { "from": "bridge/crystal-11/in:area.entered", "to": "score:ten.start" },
+    "crystal-11-shatters": { "from": "bridge/crystal-11/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-11-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-11:visibility.show" },
+    "crystal-12-points": { "from": "bridge/crystal-12/in:area.entered", "to": "score:ten.start" },
+    "crystal-12-shatters": { "from": "bridge/crystal-12/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-12-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-12:visibility.show" },
+    "crystal-13-points": { "from": "bridge/crystal-13/in:area.entered", "to": "score:ten.start" },
+    "crystal-13-shatters": { "from": "bridge/crystal-13/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-13-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-13:visibility.show" },
+    "crystal-14-points": { "from": "bridge/crystal-14/in:area.entered", "to": "score:ten.start" },
+    "crystal-14-shatters": { "from": "bridge/crystal-14/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-14-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-14:visibility.show" },
+    "crystal-15-points": { "from": "bridge/crystal-15/in:area.entered", "to": "score:ten.start" },
+    "crystal-15-shatters": { "from": "bridge/crystal-15/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-15-grows": { "from": "grow:consumer.used", "to": "bridge/crystal-15:visibility.show" },
+    "crystal-16-points": { "from": "slope/crystal-16/in:area.entered", "to": "score:ten.start" },
+    "crystal-16-shatters": { "from": "slope/crystal-16/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-16-grows": { "from": "grow:consumer.used", "to": "slope/crystal-16:visibility.show" },
+    "crystal-17-points": { "from": "slope/crystal-17/in:area.entered", "to": "score:ten.start" },
+    "crystal-17-shatters": { "from": "slope/crystal-17/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-17-grows": { "from": "grow:consumer.used", "to": "slope/crystal-17:visibility.show" },
+    "crystal-18-points": { "from": "slope/crystal-18/in:area.entered", "to": "score:ten.start" },
+    "crystal-18-shatters": { "from": "slope/crystal-18/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-18-grows": { "from": "grow:consumer.used", "to": "slope/crystal-18:visibility.show" },
+    "crystal-19-points": { "from": "slope/crystal-19/in:area.entered", "to": "score:ten.start" },
+    "crystal-19-shatters": { "from": "slope/crystal-19/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-19-grows": { "from": "grow:consumer.used", "to": "slope/crystal-19:visibility.show" },
+    "crystal-20-points": { "from": "lake/crystal-20/in:area.entered", "to": "score:ten.start" },
+    "crystal-20-shatters": { "from": "lake/crystal-20/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-20-grows": { "from": "grow:consumer.used", "to": "lake/crystal-20:visibility.show" },
+    "crystal-21-points": { "from": "lake/crystal-21/in:area.entered", "to": "score:ten.start" },
+    "crystal-21-shatters": { "from": "lake/crystal-21/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-21-grows": { "from": "grow:consumer.used", "to": "lake/crystal-21:visibility.show" },
+    "crystal-22-points": { "from": "lake/crystal-22/in:area.entered", "to": "score:ten.start" },
+    "crystal-22-shatters": { "from": "lake/crystal-22/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-22-grows": { "from": "grow:consumer.used", "to": "lake/crystal-22:visibility.show" },
+    "crystal-23-points": { "from": "lake/crystal-23/in:area.entered", "to": "score:ten.start" },
+    "crystal-23-shatters": { "from": "lake/crystal-23/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-23-grows": { "from": "grow:consumer.used", "to": "lake/crystal-23:visibility.show" },
+    "crystal-24-points": { "from": "treasure/crystal-24/in:area.entered", "to": "score:ten.start" },
+    "crystal-24-shatters": { "from": "treasure/crystal-24/in:area.entered", "to": "shatter:confetti.play" },
+    "crystal-24-grows": { "from": "grow:consumer.used", "to": "treasure/crystal-24:visibility.show" },
+    "nugget-1-points": { "from": "station/nugget-1/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-1-shatters": { "from": "station/nugget-1/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-1-grows": { "from": "grow:consumer.used", "to": "station/nugget-1:visibility.show" },
+    "nugget-2-points": { "from": "bridge/nugget-2/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-2-shatters": { "from": "bridge/nugget-2/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-2-grows": { "from": "grow:consumer.used", "to": "bridge/nugget-2:visibility.show" },
+    "nugget-3-points": { "from": "bridge/nugget-3/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-3-shatters": { "from": "bridge/nugget-3/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-3-grows": { "from": "grow:consumer.used", "to": "bridge/nugget-3:visibility.show" },
+    "nugget-4-points": { "from": "slope/nugget-4/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-4-shatters": { "from": "slope/nugget-4/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-4-grows": { "from": "grow:consumer.used", "to": "slope/nugget-4:visibility.show" },
+    "nugget-5-points": { "from": "lake/nugget-5/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-5-shatters": { "from": "lake/nugget-5/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-5-grows": { "from": "grow:consumer.used", "to": "lake/nugget-5:visibility.show" },
+    "nugget-6-points": { "from": "lake/nugget-6/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-6-shatters": { "from": "lake/nugget-6/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-6-grows": { "from": "grow:consumer.used", "to": "lake/nugget-6:visibility.show" },
+    "nugget-7-points": { "from": "treasure/nugget-7/in:area.entered", "to": "score:twenty-five.start" },
+    "nugget-7-shatters": { "from": "treasure/nugget-7/in:area.entered", "to": "shatter:confetti.play" },
+    "nugget-7-grows": { "from": "grow:consumer.used", "to": "treasure/nugget-7:visibility.show" },
+    "barrel-1-points": { "from": "lake/barrel-1/in:area.entered", "to": "score:fifty.start" },
+    "barrel-1-shatters": { "from": "lake/barrel-1/in:area.entered", "to": "blast:confetti.play" },
+    "barrel-1-grows": { "from": "grow:consumer.used", "to": "lake/barrel-1:visibility.show" },
+    "barrel-2-points": { "from": "lake/barrel-2/in:area.entered", "to": "score:fifty.start" },
+    "barrel-2-shatters": { "from": "lake/barrel-2/in:area.entered", "to": "blast:confetti.play" },
+    "barrel-2-grows": { "from": "grow:consumer.used", "to": "lake/barrel-2:visibility.show" },
+    "barrel-3-points": { "from": "lake/barrel-3/in:area.entered", "to": "score:fifty.start" },
+    "barrel-3-shatters": { "from": "lake/barrel-3/in:area.entered", "to": "blast:confetti.play" },
+    "barrel-3-grows": { "from": "grow:consumer.used", "to": "lake/barrel-3:visibility.show" },
+    "barrel-4-points": { "from": "lake/barrel-4/in:area.entered", "to": "score:fifty.start" },
+    "barrel-4-shatters": { "from": "lake/barrel-4/in:area.entered", "to": "blast:confetti.play" },
+    "barrel-4-grows": { "from": "grow:consumer.used", "to": "lake/barrel-4:visibility.show" },
+    "bat-1-points": { "from": "bridge/bat-1/body/in:area.entered", "to": "score:twenty-five-bat.start" },
+    "bat-1-shatters": { "from": "bridge/bat-1/body/in:area.entered", "to": "shatter:confetti.play" },
+    "bat-1-grows": { "from": "grow:consumer.used", "to": "bridge/bat-1/body:visibility.show" },
+    "bat-2-points": { "from": "bridge/bat-2/body/in:area.entered", "to": "score:twenty-five-bat.start" },
+    "bat-2-shatters": { "from": "bridge/bat-2/body/in:area.entered", "to": "shatter:confetti.play" },
+    "bat-2-grows": { "from": "grow:consumer.used", "to": "bridge/bat-2/body:visibility.show" },
+    "bat-3-points": { "from": "bridge/bat-3/body/in:area.entered", "to": "score:twenty-five-bat.start" },
+    "bat-3-shatters": { "from": "bridge/bat-3/body/in:area.entered", "to": "shatter:confetti.play" },
+    "bat-3-grows": { "from": "grow:consumer.used", "to": "bridge/bat-3/body:visibility.show" },
+    "bat-4-points": { "from": "lake/bat-4/body/in:area.entered", "to": "score:twenty-five-bat.start" },
+    "bat-4-shatters": { "from": "lake/bat-4/body/in:area.entered", "to": "shatter:confetti.play" },
+    "bat-4-grows": { "from": "grow:consumer.used", "to": "lake/bat-4/body:visibility.show" },
+    "bat-5-points": { "from": "lake/bat-5/body/in:area.entered", "to": "score:twenty-five-bat.start" },
+    "bat-5-shatters": { "from": "lake/bat-5/body/in:area.entered", "to": "shatter:confetti.play" },
+    "bat-5-grows": { "from": "grow:consumer.used", "to": "lake/bat-5/body:visibility.show" },
+    "headlight": { "from": "lamps:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/lantern:light.intensity" },
+    "ten-medal": { "from": "score:ten.done", "to": "medals:ten.start" },
+    "ten-sound": { "from": "score:ten.done", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:crystal.play" },
+    "twenty-five-medal": { "from": "score:twenty-five.done", "to": "medals:twenty-five.start" },
+    "twenty-five-sound": { "from": "score:twenty-five.done", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:nugget.play" },
+    "twenty-five-bat-medal": { "from": "score:twenty-five-bat.done", "to": "medals:twenty-five-bat.start" },
+    "twenty-five-bat-sound": { "from": "score:twenty-five-bat.done", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:bat.play" },
+    "fifty-medal": { "from": "score:fifty.done", "to": "medals:fifty.start" },
+    "fifty-sound": { "from": "score:fifty.done", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:blast.play" },
+    "show-points": { "from": "score:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/points/words:text.number" },
+    "grow-again": { "from": "grow:consumer.used", "to": "grow:resource.refill" },
+    "throttle-out": { "from": "go-out:resource.amount", "to": "throttle-out:mover.speed", "scale": 2, "offset": -1 },
+    "throttle-home": { "from": "go-home:resource.amount", "to": "throttle-home:mover.speed", "scale": 2, "offset": -1 },
+    "slope-shown-4": { "from": "way/next/next/next:mover.reachedMax", "to": "slope:visibility.show" },
+    "lake-shown-4": { "from": "way/next/next/next:mover.reachedMax", "to": "lake:visibility.show" },
+    "treasure-shown-6": { "from": "way/next/next/next/next/next:mover.reachedMax", "to": "treasure:visibility.show" },
+    "station-hidden-6": { "from": "way/next/next/next/next/next:mover.reachedMax", "to": "station:visibility.hide" },
+    "bridge-hidden-9": { "from": "way/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "bridge:visibility.hide" },
+    "bridge-shown-10": { "from": "way/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "bridge:visibility.show" },
+    "station-shown-7": { "from": "way/next/next/next/next/next/next:mover.reachedMin", "to": "station:visibility.show" },
+    "treasure-hidden-7": { "from": "way/next/next/next/next/next/next:mover.reachedMin", "to": "treasure:visibility.hide" },
+    "lake-hidden-7": { "from": "way/next/next/next/next/next/next:mover.reachedMin", "to": "lake:visibility.hide" },
+    "slope-hidden-4": { "from": "way/next/next/next:mover.reachedMin", "to": "slope:visibility.hide" },
+    "turntable": { "from": "turned:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.speed", "scale": 2, "offset": -1 },
+    "way-1-power": { "from": "gate-1:resource.amount", "to": "way:mover.power" },
+    "way-1-out": { "from": "throttle-out:mover.value", "to": "way:mover.speed" },
+    "way-1-home": { "from": "throttle-home:mover.value", "to": "way:mover.speed", "scale": -1 },
+    "way-1-next": { "from": "way:mover.reachedMax", "to": "gate-2:resource.refill" },
+    "way-2-power": { "from": "gate-2:resource.amount", "to": "way/next:mover.power" },
+    "way-2-out": { "from": "throttle-out:mover.value", "to": "way/next:mover.speed" },
+    "way-2-home": { "from": "throttle-home:mover.value", "to": "way/next:mover.speed", "scale": -1 },
+    "way-2-next": { "from": "way/next:mover.reachedMax", "to": "gate-3:resource.refill" },
+    "way-2-back": { "from": "way/next:mover.reachedMin", "to": "gate-1:resource.refill" },
+    "way-3-power": { "from": "gate-3:resource.amount", "to": "way/next/next:mover.power" },
+    "way-3-out": { "from": "throttle-out:mover.value", "to": "way/next/next:mover.speed" },
+    "way-3-home": { "from": "throttle-home:mover.value", "to": "way/next/next:mover.speed", "scale": -1 },
+    "way-3-next": { "from": "way/next/next:mover.reachedMax", "to": "gate-4:resource.refill" },
+    "way-3-back": { "from": "way/next/next:mover.reachedMin", "to": "gate-2:resource.refill" },
+    "way-4-power": { "from": "gate-4:resource.amount", "to": "way/next/next/next:mover.power" },
+    "way-4-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next:mover.speed" },
+    "way-4-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next:mover.speed", "scale": -1 },
+    "way-4-next": { "from": "way/next/next/next:mover.reachedMax", "to": "gate-5:resource.refill" },
+    "way-4-back": { "from": "way/next/next/next:mover.reachedMin", "to": "gate-3:resource.refill" },
+    "way-5-power": { "from": "gate-5:resource.amount", "to": "way/next/next/next/next:mover.power" },
+    "way-5-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next:mover.speed" },
+    "way-5-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next:mover.speed", "scale": -1 },
+    "way-5-next": { "from": "way/next/next/next/next:mover.reachedMax", "to": "gate-6:resource.refill" },
+    "way-5-back": { "from": "way/next/next/next/next:mover.reachedMin", "to": "gate-4:resource.refill" },
+    "way-6-power": { "from": "gate-6:resource.amount", "to": "way/next/next/next/next/next:mover.power" },
+    "way-6-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next:mover.speed" },
+    "way-6-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-6-next": { "from": "way/next/next/next/next/next:mover.reachedMax", "to": "gate-7:resource.refill" },
+    "way-6-back": { "from": "way/next/next/next/next/next:mover.reachedMin", "to": "gate-5:resource.refill" },
+    "way-7-power": { "from": "gate-7:resource.amount", "to": "way/next/next/next/next/next/next:mover.power" },
+    "way-7-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next:mover.speed" },
+    "way-7-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-7-next": { "from": "way/next/next/next/next/next/next:mover.reachedMax", "to": "gate-8:resource.refill" },
+    "way-7-back": { "from": "way/next/next/next/next/next/next:mover.reachedMin", "to": "gate-6:resource.refill" },
+    "way-8-power": { "from": "gate-8:resource.amount", "to": "way/next/next/next/next/next/next/next:mover.power" },
+    "way-8-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next:mover.speed" },
+    "way-8-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-8-next": { "from": "way/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-9:resource.refill" },
+    "way-8-back": { "from": "way/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-7:resource.refill" },
+    "way-9-power": { "from": "gate-9:resource.amount", "to": "way/next/next/next/next/next/next/next/next:mover.power" },
+    "way-9-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-9-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-9-next": { "from": "way/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-10:resource.refill" },
+    "way-9-back": { "from": "way/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-8:resource.refill" },
+    "way-10-power": { "from": "gate-10:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next:mover.power" },
+    "way-10-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-10-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-10-next": { "from": "way/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-11:resource.refill" },
+    "way-10-back": { "from": "way/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-9:resource.refill" },
+    "way-11-power": { "from": "gate-11:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next:mover.power" },
+    "way-11-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-11-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-11-next": { "from": "way/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-12:resource.refill" },
+    "way-11-back": { "from": "way/next/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-10:resource.refill" },
+    "way-12-power": { "from": "gate-12:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next:mover.power" },
+    "way-12-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-12-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-12-next": { "from": "way/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-13:resource.refill" },
+    "way-12-back": { "from": "way/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-11:resource.refill" },
+    "way-13-power": { "from": "gate-13:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.power" },
+    "way-13-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-13-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-13-next": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-14:resource.refill" },
+    "way-13-back": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-12:resource.refill" },
+    "way-14-power": { "from": "gate-14:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.power" },
+    "way-14-out": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.speed" },
+    "way-14-home": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.speed", "scale": -1 },
+    "way-14-back": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMin", "to": "gate-13:resource.refill" },
+    "brake-out": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "go-out:resource.empty" },
+    "brake-home": { "from": "way/next:mover.reachedMin", "to": "go-home:resource.empty" },
+    "far-gate-1": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-1:resource.empty" },
+    "far-gate-2": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-2:resource.empty" },
+    "far-gate-3": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-3:resource.empty" },
+    "far-gate-4": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-4:resource.empty" },
+    "far-gate-5": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-5:resource.empty" },
+    "far-gate-6": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-6:resource.empty" },
+    "far-gate-7": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-7:resource.empty" },
+    "far-gate-8": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-8:resource.empty" },
+    "far-gate-9": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-9:resource.empty" },
+    "far-gate-10": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-10:resource.empty" },
+    "far-gate-11": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-11:resource.empty" },
+    "far-gate-12": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-12:resource.empty" },
+    "far-gate-13": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "gate-13:resource.empty" },
+    "home-gate-2": { "from": "way:mover.reachedMin", "to": "gate-2:resource.empty" },
+    "home-gate-3": { "from": "way:mover.reachedMin", "to": "gate-3:resource.empty" },
+    "home-gate-4": { "from": "way:mover.reachedMin", "to": "gate-4:resource.empty" },
+    "home-gate-5": { "from": "way:mover.reachedMin", "to": "gate-5:resource.empty" },
+    "home-gate-6": { "from": "way:mover.reachedMin", "to": "gate-6:resource.empty" },
+    "home-gate-7": { "from": "way:mover.reachedMin", "to": "gate-7:resource.empty" },
+    "home-gate-8": { "from": "way:mover.reachedMin", "to": "gate-8:resource.empty" },
+    "home-gate-9": { "from": "way:mover.reachedMin", "to": "gate-9:resource.empty" },
+    "home-gate-10": { "from": "way:mover.reachedMin", "to": "gate-10:resource.empty" },
+    "home-gate-11": { "from": "way:mover.reachedMin", "to": "gate-11:resource.empty" },
+    "home-gate-12": { "from": "way:mover.reachedMin", "to": "gate-12:resource.empty" },
+    "home-gate-13": { "from": "way:mover.reachedMin", "to": "gate-13:resource.empty" },
+    "home-gate-14": { "from": "way:mover.reachedMin", "to": "gate-14:resource.empty" },
+    "far-turn": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next:mover.reachedMax", "to": "turned:resource.refill" },
+    "home-turn": { "from": "way:mover.reachedMin", "to": "turned:resource.empty" },
+    "leave-for-home": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.reachedMax", "to": "go-home:resource.refill" },
+    "far-grow": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.reachedMax", "to": "grow:consumer.use" },
+    "far-bell": {
+      "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.reachedMax",
+      "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:bell.play"
+    },
+    "hum-1": { "from": "throttle-out:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/motor-hum:motor.speed" },
+    "hum-2": { "from": "throttle-home:mover.value", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/motor-hum:motor.speed" },
+    "hum": { "from": "rolling:resource.amount", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/motor-hum:motor.running" },
+    "hum-off": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.reachedMin", "to": "rolling:resource.empty" },
+    "rider-in": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/seat:seat.entered", "to": "rider:resource.refill" },
+    "rider-out": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/seat:seat.left", "to": "rider:resource.empty" },
+    "go-asks": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/go:pressable.pressed", "to": "rider:consumer.use" },
+    "rider-stays": { "from": "rider:consumer.used", "to": "rider:resource.refill" },
+    "go-ready": { "from": "rider:consumer.used", "to": "ready:consumer.use" },
+    "home-ready": { "from": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable:mover.reachedMin", "to": "ready:resource.refill" },
+    "start-points": { "from": "ready:consumer.used", "to": "score:resource.empty" },
+    "start-medals": { "from": "ready:consumer.used", "to": "medals:resource.empty" },
+    "start-grow": { "from": "ready:consumer.used", "to": "grow:consumer.use" },
+    "start-cart": { "from": "ready:consumer.used", "to": "go-out:resource.refill" },
+    "start-hum": { "from": "ready:consumer.used", "to": "rolling:resource.refill" },
+    "start-bell": { "from": "ready:consumer.used", "to": "way/next/next/next/next/next/next/next/next/next/next/next/next/next/turntable/wheels:bell.play" },
+    "start-board": { "from": "ready:consumer.used", "to": "welcome:visibility.show" },
+    "start-gold": { "from": "ready:consumer.used", "to": "result-gold:visibility.hide" },
+    "start-silver": { "from": "ready:consumer.used", "to": "result-silver:visibility.hide" },
+    "start-bronze": { "from": "ready:consumer.used", "to": "result-bronze:visibility.hide" },
+    "start-none": { "from": "ready:consumer.used", "to": "result-none:visibility.hide" },
+    "result-gold-points": { "from": "score:resource.amount", "to": "result-gold/words:text.number" },
+    "result-silver-points": { "from": "score:resource.amount", "to": "result-silver/words:text.number" },
+    "result-bronze-points": { "from": "score:resource.amount", "to": "result-bronze/words:text.number" },
+    "result-none-points": { "from": "score:resource.amount", "to": "result-none/words:text.number" },
+    "weigh": { "from": "way:mover.reachedMin", "to": "medals:gold.use" },
+    "weigh-board": { "from": "way:mover.reachedMin", "to": "welcome:visibility.hide" },
+    "gold-won": { "from": "medals:gold.used", "to": "result-gold:visibility.show" },
+    "gold-party": { "from": "medals:gold.used", "to": "party:confetti.play" },
+    "gold-missed": { "from": "medals:gold.failed", "to": "medals:silver.use" },
+    "silver-won": { "from": "medals:silver.used", "to": "result-silver:visibility.show" },
+    "silver-party": { "from": "medals:silver.used", "to": "party:confetti.play" },
+    "silver-missed": { "from": "medals:silver.failed", "to": "medals:bronze.use" },
+    "bronze-won": { "from": "medals:bronze.used", "to": "result-bronze:visibility.show" },
+    "bronze-party": { "from": "medals:bronze.used", "to": "party:confetti.play" },
+    "bronze-missed": { "from": "medals:bronze.failed", "to": "result-none:visibility.show" }
+  }
+}

@@ -127,6 +127,15 @@
       }
     },
     {
+      "file": "mine-cart",
+      "manifest": {
+        "id": "builtin-mine-cart",
+        "name": "Mine Cart",
+        "author": "VrBaseline",
+        "description": "Ride through an old mine and back, and shoot crystals, bats and powder barrels on the way."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

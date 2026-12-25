@@ -436,6 +436,39 @@ namespace VrBaseline.Tests.Experiences
             Assert.IsTrue(Linked("sees-bang:area.entered", "medals:bang.use"));
         }
 
+        [Test]
+        public void TheMineCartFindsItsWayThereAndBack()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("mine-cart")));
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            // Each piece of the way carries the next one, the last one the turntable with the cart.
+            var ways = new List<string>();
+            string path = "way";
+            for (JToken node = data.objects["way"]; node != null; node = node.SelectToken("children.next"))
+            {
+                ways.Add(path);
+                path += "/next";
+            }
+            Assert.Greater(ways.Count, 10);
+            string turntable = ways[ways.Count - 1] + "/turntable";
+
+            for (int i = 0; i < ways.Count; i++)
+            {
+                Assert.IsTrue(Linked($"gate-{i + 1}:resource.amount", ways[i] + ":mover.power"), ways[i]);
+                Assert.IsTrue(Linked("throttle-out:mover.value", ways[i] + ":mover.speed"), ways[i]);
+                Assert.IsTrue(Linked("throttle-home:mover.value", ways[i] + ":mover.speed"), ways[i]);
+                if (i < ways.Count - 1)
+                    Assert.IsTrue(Linked(ways[i] + ":mover.reachedMax", $"gate-{i + 2}:resource.refill"), ways[i]);
+                if (i > 0)
+                    Assert.IsTrue(Linked(ways[i] + ":mover.reachedMin", $"gate-{i}:resource.refill"), ways[i]);
+            }
+            Assert.IsTrue(Linked(ways[ways.Count - 1] + ":mover.reachedMax", "turned:resource.refill"));
+            Assert.IsTrue(Linked(turntable + ":mover.reachedMax", "go-home:resource.refill"));
+            Assert.IsTrue(Linked(ways[0] + ":mover.reachedMin", "turned:resource.empty"));
+            Assert.IsTrue(Linked(turntable + ":mover.reachedMin", "ready:resource.refill"));
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
