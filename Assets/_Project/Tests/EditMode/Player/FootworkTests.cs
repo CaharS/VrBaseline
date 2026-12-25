@@ -64,6 +64,24 @@ namespace VrBaseline.Tests.Player
         }
 
         [Test]
+        public void TheFeetStayRealTurnsOnALongRide()
+        {
+            var walker = new Walker();
+            walker.Wait(1f);
+            // Standing in a cart that keeps turning, for two minutes.
+            Quaternion turn = Quaternion.AngleAxis(30f * Frame, Vector3.up);
+            for (float t = 0f; t < 120f; t += Frame)
+            {
+                walker.Feet.Ride(new Pose(Vector3.zero, turn));
+                walker.Rig = new Pose(Vector3.zero, Quaternion.Normalize(turn * walker.Rig.rotation));
+                walker.Step();
+            }
+            Quaternion foot = walker.Feet.Ankle(-1f).rotation;
+            // Unity refuses to draw with one that is further off.
+            Assert.AreEqual(1f, Quaternion.Dot(foot, foot), 0.000002f);
+        }
+
+        [Test]
         public void SwayingAndNoddingDoesNotMoveTheFeet()
         {
             var walker = new Walker();

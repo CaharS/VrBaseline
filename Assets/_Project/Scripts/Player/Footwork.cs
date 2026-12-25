@@ -132,8 +132,9 @@ namespace VrBaseline.Player
                 foot.Position = step.position + step.rotation * foot.Position;
                 foot.From = step.position + step.rotation * foot.From;
                 foot.To = step.position + step.rotation * foot.To;
-                foot.Turn = step.rotation * foot.Turn;
-                foot.FromTurn = step.rotation * foot.FromTurn;
+                // On a long ride the rounding of every frame adds up.
+                foot.Turn = Quaternion.Normalize(step.rotation * foot.Turn);
+                foot.FromTurn = Quaternion.Normalize(step.rotation * foot.FromTurn);
             }
             _climbing.Ride(step);
         }
