@@ -1,0 +1,782 @@
+{
+  "format": 1,
+  "name": "Escape Room",
+  "settings": { "player": { "turn": "Snap" } },
+  "spawn": { "position": [0.4, 0, -0.7], "facing": 0, "resetHeight": -20 },
+  "environment": {
+    "sky": "Color",
+    "skyColor": "#7F93B5",
+    "ambientColor": "#697284",
+    "sunColor": "#FFE3BC",
+    "sunIntensity": 0.4,
+    "sunRotation": [40, 215, 0],
+    "fog": true,
+    "fogStart": 15,
+    "fogEnd": 70
+  },
+  "templates": {
+    "empty-battery": { "template": "battery", "name": "Empty battery", "behaviours": { "resource": { "settings": { "amount": 0 } } } },
+    "old-flashlight": {
+      "template": "flashlight",
+      "name": "Old flashlight",
+      "description": "Its battery is empty. Pull it out at the back and charge it.",
+      "behaviours": { "consumer": { "settings": { "perSecond": 0.4 } } },
+      "children": { "body": { "color": "#C8372D" }, "slot": { "behaviours": { "socket": { "settings": { "startWith": "empty-battery" } } } } }
+    },
+    "old-key": {
+      "template": "grabbable",
+      "name": "Old key",
+      "description": "Fits the cupboard.",
+      "shape": "None",
+      "tags": ["key"],
+      "physics": { "mass": 0.15 },
+      "children": {
+        "bow": { "shape": "Cylinder", "position": [0, 0, -0.045], "size": [0.05, 0.012, 0.05], "color": "#D6A840" },
+        "shaft": { "shape": "Cube", "position": [0, 0, 0.01], "size": [0.012, 0.012, 0.08], "color": "#D6A840" },
+        "teeth": { "shape": "Cube", "position": [0.012, 0, 0.038], "size": [0.02, 0.01, 0.02], "color": "#D6A840" }
+      }
+    },
+    "fuse-blue": {
+      "template": "grabbable",
+      "name": "Blue fuse",
+      "shape": "None",
+      "tags": ["fuse", "fuse-blue"],
+      "physics": { "mass": 0.15 },
+      "children": {
+        "glass": { "shape": "Cylinder", "position": [0, 0, 0], "size": [0.05, 0.08, 0.05], "color": "#3E7CB8" },
+        "top": { "shape": "Cylinder", "position": [0, 0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" },
+        "bottom": { "shape": "Cylinder", "position": [0, -0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" }
+      }
+    },
+    "fuse-orange": {
+      "template": "grabbable",
+      "name": "Orange fuse",
+      "shape": "None",
+      "tags": ["fuse", "fuse-orange"],
+      "physics": { "mass": 0.15 },
+      "children": {
+        "glass": { "shape": "Cylinder", "position": [0, 0, 0], "size": [0.05, 0.08, 0.05], "color": "#E08A2C" },
+        "top": { "shape": "Cylinder", "position": [0, 0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" },
+        "bottom": { "shape": "Cylinder", "position": [0, -0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" }
+      }
+    },
+    "fuse-white": {
+      "template": "grabbable",
+      "name": "White fuse",
+      "shape": "None",
+      "tags": ["fuse", "fuse-white"],
+      "physics": { "mass": 0.15 },
+      "children": {
+        "glass": { "shape": "Cylinder", "position": [0, 0, 0], "size": [0.05, 0.08, 0.05], "color": "#E8EAED" },
+        "top": { "shape": "Cylinder", "position": [0, 0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" },
+        "bottom": { "shape": "Cylinder", "position": [0, -0.05, 0], "size": [0.055, 0.025, 0.055], "color": "#8C949E" }
+      }
+    },
+    "valve": {
+      "template": "wheel",
+      "name": "Valve",
+      "behaviours": { "mechanism": { "settings": { "min": 0, "max": 270, "glide": 0.4, "returnsToStart": true, "moveSpeed": 0.7 } } }
+    },
+    "step": {
+      "name": "Step",
+      "description": "Happens once: the first use empties it.",
+      "behaviours": { "resource": { "settings": { "kind": "step", "amount": 1, "max": 1, "display": "None" } }, "consumer": { "settings": { "kind": "step" } } }
+    }
+  },
+  "objects": {
+    "ground": { "template": "static", "position": [0, -0.11, 8], "size": [80, 0.2, 80], "color": "#6F8F58" },
+    "floor": { "template": "static", "position": [0, -0.1, -0.85], "size": [5.4, 0.2, 6.3], "color": "#6E6A63" },
+    "ceiling": { "template": "static", "position": [0, 2.65, -0.85], "size": [5.4, 0.1, 6.3], "color": "#6E6A63" },
+    "wall-north": { "template": "static", "position": [-0.75, 1.3, 2.1], "size": [3.9, 2.6, 0.2], "color": "#A79F8E" },
+    "wall-north-end": { "template": "static", "position": [2.45, 1.3, 2.1], "size": [0.5, 2.6, 0.2], "color": "#A79F8E" },
+    "gatehouse": { "template": "static", "position": [1.7, 3.2, 2.1], "size": [1, 2.2, 0.2], "color": "#A79F8E" },
+    "wall-east": { "template": "static", "position": [2.6, 1.3, 0], "size": [0.2, 2.6, 4.4], "color": "#A79F8E" },
+    "wall-west-low": { "template": "static", "position": [-2.6, 0.675, 0], "size": [0.2, 1.35, 4.4], "color": "#A79F8E" },
+    "wall-west-high": { "template": "static", "position": [-2.6, 2.175, 0], "size": [0.2, 0.85, 4.4], "color": "#A79F8E" },
+    "wall-west-left": { "template": "static", "position": [-2.6, 1.55, -1.425], "size": [0.2, 0.4, 1.55], "color": "#A79F8E" },
+    "wall-west-right": { "template": "static", "position": [-2.6, 1.55, 1.025], "size": [0.2, 0.4, 2.35], "color": "#A79F8E" },
+    "niche": { "template": "static", "position": [-2.71, 1.55, -0.4], "size": [0.03, 0.44, 0.54], "color": "#33373D" },
+    "wall-south-end": { "template": "static", "position": [-2.3, 1.3, -2.1], "size": [0.8, 2.6, 0.2], "color": "#A79F8E" },
+    "wall-south": { "template": "static", "position": [0.85, 1.3, -2.1], "size": [3.7, 2.6, 0.2], "color": "#A79F8E" },
+    "wall-south-top": { "template": "static", "position": [-1.45, 2.32, -2.1], "size": [0.9, 0.56, 0.2], "color": "#A79F8E" },
+    "store-west": { "template": "static", "position": [-2.25, 1.3, -3], "size": [0.2, 2.6, 1.8], "color": "#4B4F57" },
+    "store-east": { "template": "static", "position": [-0.1, 1.3, -3], "size": [0.2, 2.6, 1.8], "color": "#4B4F57" },
+    "store-back": { "template": "static", "position": [-1.175, 1.3, -3.9], "size": [2.35, 2.6, 0.2], "color": "#4B4F57" },
+    "skirting-north": { "template": "static", "position": [-0.75, 0.05, 1.985], "size": [3.9, 0.1, 0.03], "color": "#5E5A52", "solid": false },
+    "skirting-east": { "template": "static", "position": [2.485, 0.05, 0], "size": [0.03, 0.1, 4], "color": "#5E5A52", "solid": false },
+    "skirting-west": { "template": "static", "position": [-2.485, 0.05, 0], "size": [0.03, 0.1, 4], "color": "#5E5A52", "solid": false },
+    "skirting-south": { "template": "static", "position": [0.75, 0.05, -1.985], "size": [3.5, 0.1, 0.03], "color": "#5E5A52", "solid": false },
+    "door-frame-1": { "template": "static", "position": [-1.93, 1.02, -1.985], "size": [0.07, 2.04, 0.04], "color": "#5C3F28", "solid": false },
+    "door-frame-2": { "template": "static", "position": [-0.97, 1.02, -1.985], "size": [0.07, 2.04, 0.04], "color": "#5C3F28", "solid": false },
+    "door-frame-3": { "template": "static", "position": [-1.45, 2.055, -1.985], "size": [1.03, 0.07, 0.04], "color": "#5C3F28", "solid": false },
+    "gate-frame-1": { "template": "static", "position": [1.16, 1.05, 1.98], "size": [0.08, 2.1, 0.05], "color": "#C9A227", "solid": false },
+    "gate-frame-2": { "template": "static", "position": [2.24, 1.05, 1.98], "size": [0.08, 2.1, 0.05], "color": "#C9A227", "solid": false },
+    "gate-frame-3": { "template": "static", "position": [1.7, 2.14, 1.98], "size": [1.16, 0.08, 0.05], "color": "#C9A227", "solid": false },
+    "desk-top": { "template": "static", "position": [-2.19, 0.75, -0.4], "size": [0.62, 0.04, 1.5], "color": "#8A5E3A" },
+    "desk-left": { "template": "static", "position": [-2.2, 0.365, -0.88], "size": [0.56, 0.73, 0.5], "color": "#5C3F28" },
+    "desk-right": { "template": "static", "position": [-2.2, 0.365, 0.08], "size": [0.56, 0.73, 0.5], "color": "#5C3F28" },
+    "drawer": {
+      "template": "drawer",
+      "position": [-2.12, 0.56, -0.4],
+      "rotation": [0, -90, 0],
+      "children": {
+        "tray": {
+          "template": "socket",
+          "position": [0, 0.05, 0],
+          "rotation": [0, 90, 0],
+          "behaviours": { "socket": { "settings": { "acceptTags": ["flashlight"], "startWith": "old-flashlight", "onlyFromHand": true } } }
+        }
+      }
+    },
+    "charger": { "template": "charging-station", "position": [-2.2, 0.8, 0.14], "rotation": [0, -90, 0] },
+    "charger-sign": {
+      "template": "sign",
+      "position": [-2.36, 0.93, 0.14],
+      "rotation": [0, 90, 0],
+      "size": [0.3, 0.11, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "Battery charger", "size": 0.03, "width": 0.22 } } } } }
+    },
+    "mug": {
+      "template": "grabbable",
+      "name": "Mug",
+      "shape": "Cylinder",
+      "position": [-2.25, 0.82, -0.95],
+      "size": [0.08, 0.1, 0.08],
+      "color": "#F1EADB",
+      "physics": { "mass": 0.3 }
+    },
+    "store-door": { "template": "door", "name": "Store room door", "position": [-1.9, 0.01, -2.1], "children": { "panel": { "color": "#4F6B5A" } } },
+    "store-sign": {
+      "template": "sign",
+      "position": [-1.45, 2.2, -1.985],
+      "rotation": [0, 0, 0],
+      "size": [0.6, 0.16, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "STORE ROOM", "size": 0.07, "width": 0.52, "bold": true } } } } }
+    },
+    "clue": {
+      "template": "static",
+      "name": "Painted clue",
+      "shape": "None",
+      "position": [-0.21, 1.4, -3.05],
+      "children": {
+        "disc": { "shape": "Cylinder", "position": [0, 0, 0], "rotation": [0, 0, 90], "size": [0.5, 0.012, 0.5], "color": "#3E7CB8", "solid": false },
+        "hub": { "shape": "Cylinder", "position": [-0.008, 0, 0], "rotation": [0, 0, 90], "size": [0.14, 0.012, 0.14], "color": "#4B4F57", "solid": false },
+        "bar-1": { "shape": "Cube", "position": [0, 0.38, -0.05], "size": [0.012, 0.16, 0.04], "color": "#E8EAED", "solid": false },
+        "bar-2": { "shape": "Cube", "position": [0, 0.38, 0.05], "size": [0.012, 0.16, 0.04], "color": "#E8EAED", "solid": false },
+        "tick-1": { "shape": "Cube", "position": [0, -0.4, -0.075], "rotation": [-45, 0, 0], "size": [0.012, 0.04, 0.12], "color": "#6FBF73", "solid": false },
+        "tick-2": { "shape": "Cube", "position": [0, -0.36, 0.05], "rotation": [-45, 0, 0], "size": [0.012, 0.04, 0.24], "color": "#6FBF73", "solid": false }
+      }
+    },
+    "shelf": { "template": "static", "position": [-1.1, 1.3, -3.62], "size": [1.7, 0.04, 0.34], "color": "#5C3F28" },
+    "shelf-low": { "template": "static", "position": [-1.1, 0.75, -3.62], "size": [1.7, 0.04, 0.34], "color": "#5C3F28" },
+    "box-1": { "template": "static", "position": [-1.7, 1.42, -3.64], "size": [0.3, 0.2, 0.26], "color": "#7A6A4F" },
+    "box-2": { "template": "static", "position": [-1.3, 1.45, -3.64], "size": [0.24, 0.26, 0.26], "color": "#5E6B52" },
+    "box-3": { "template": "static", "position": [-0.6, 1.4, -3.64], "size": [0.4, 0.16, 0.26], "color": "#6B4A4A" },
+    "box-4": { "template": "static", "position": [-1.5, 0.88, -3.64], "size": [0.5, 0.22, 0.26], "color": "#5B5F73" },
+    "bottle": { "template": "bottle", "position": [-0.95, 0.875, -3.6] },
+    "crate": {
+      "template": "grabbable",
+      "name": "Heavy crate",
+      "description": "16 kg: carry it with both hands or push it.",
+      "position": [-0.6, 0.22, -3],
+      "size": [0.42, 0.42, 0.42],
+      "color": "#A8743F",
+      "physics": { "mass": 16, "friction": 0.5 },
+      "children": {
+        "band-1": { "shape": "Cube", "position": [0, 0.15, 0], "size": [0.44, 0.04, 0.44], "color": "#5C3F28", "solid": false },
+        "band-2": { "shape": "Cube", "position": [0, -0.15, 0], "size": [0.44, 0.04, 0.44], "color": "#5C3F28", "solid": false },
+        "weight": { "position": [0, 0, 0.214], "behaviours": { "text": { "settings": { "text": "16 kg", "size": 0.08, "width": 0.4, "bold": true } } } }
+      }
+    },
+    "valve-1": { "template": "valve", "position": [1.7, 1.2, -1.86], "rotation": [90, 0, 0], "children": { "disc": { "color": "#C8372D" } } },
+    "pipe-1": { "template": "static", "position": [1.7, 1.3, -1.95], "size": [0.08, 2.6, 0.08], "color": "#8C949E", "shape": "Cylinder" },
+    "stem-1": { "template": "static", "position": [1.7, 1.2, -1.9], "rotation": [90, 0, 0], "size": [0.05, 0.07, 0.05], "color": "#8C949E", "shape": "Cylinder", "solid": false },
+    "mark-1": {
+      "template": "sign",
+      "position": [1.7, 1.62, -1.89],
+      "rotation": [0, 0, 0],
+      "size": [0.24, 0.17, 0.02],
+      "solid": false,
+      "color": "#C8372D",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "I", "size": 0.11, "width": 0.16, "color": "#FFFFFF", "bold": true } } } } }
+    },
+    "valve-2": {
+      "template": "valve",
+      "position": [0.95, 1.2, -1.86],
+      "rotation": [90, 0, 0],
+      "children": { "disc": { "color": "#3E7CB8" } },
+      "behaviours": { "mechanism": { "settings": { "returnsToStart": false } } }
+    },
+    "pipe-2": { "template": "static", "position": [0.95, 1.3, -1.95], "size": [0.08, 2.6, 0.08], "color": "#8C949E", "shape": "Cylinder" },
+    "stem-2": { "template": "static", "position": [0.95, 1.2, -1.9], "rotation": [90, 0, 0], "size": [0.05, 0.07, 0.05], "color": "#8C949E", "shape": "Cylinder", "solid": false },
+    "mark-2": {
+      "template": "sign",
+      "position": [0.95, 1.62, -1.89],
+      "rotation": [0, 0, 0],
+      "size": [0.24, 0.17, 0.02],
+      "solid": false,
+      "color": "#3E7CB8",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "II", "size": 0.11, "width": 0.16, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "valve-3": { "template": "valve", "position": [0.2, 1.2, -1.86], "rotation": [90, 0, 0], "children": { "disc": { "color": "#D9B13B" } } },
+    "pipe-3": { "template": "static", "position": [0.2, 1.3, -1.95], "size": [0.08, 2.6, 0.08], "color": "#8C949E", "shape": "Cylinder" },
+    "stem-3": { "template": "static", "position": [0.2, 1.2, -1.9], "rotation": [90, 0, 0], "size": [0.05, 0.07, 0.05], "color": "#8C949E", "shape": "Cylinder", "solid": false },
+    "mark-3": {
+      "template": "sign",
+      "position": [0.2, 1.62, -1.89],
+      "rotation": [0, 0, 0],
+      "size": [0.24, 0.17, 0.02],
+      "solid": false,
+      "color": "#D9B13B",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "III", "size": 0.11, "width": 0.16, "color": "#FFFFFF", "bold": true } } } }
+      }
+    },
+    "pipe-across": { "template": "static", "position": [0.95, 2.3, -1.95], "rotation": [0, 0, 90], "size": [0.1, 1.9, 0.1], "color": "#8C949E", "shape": "Cylinder", "solid": false },
+    "hiss": { "name": "Steam", "position": [0.95, 1.4, -1.9], "behaviours": { "sound": { "settings": { "frequency": 3000, "duration": 0.9, "volume": 0.35, "noise": 1 } } } },
+    "secret": {
+      "template": "step",
+      "name": "Picture moves",
+      "position": [-2.4, 1.55, -0.4],
+      "behaviours": { "sound": { "settings": { "frequency": 95, "duration": 1.3, "volume": 0.9, "noise": 0.4 } } }
+    },
+    "picture": {
+      "name": "Picture",
+      "shape": "Cube",
+      "position": [-2.475, 1.55, -0.4],
+      "size": [0.04, 0.6, 0.76],
+      "color": "#5C3F28",
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 0, 1], "min": 0, "max": 0.82, "speed": 0.5, "easeTime": 0.3 } } },
+      "children": {
+        "sky": { "shape": "Cube", "position": [0.018, 0, 0], "size": [0.012, 0.5, 0.66], "color": "#9DB8CF", "solid": false },
+        "hill": { "shape": "Cube", "position": [0.02, -0.14, 0], "size": [0.012, 0.22, 0.66], "color": "#6E8F5B", "solid": false },
+        "house": { "shape": "Cube", "position": [0.023, -0.03, 0.12], "size": [0.012, 0.14, 0.16], "color": "#C8372D", "solid": false },
+        "sun": { "shape": "Cylinder", "position": [0.022, 0.13, -0.18], "rotation": [0, 0, 90], "size": [0.1, 0.012, 0.1], "color": "#F2C14E", "solid": false }
+      }
+    },
+    "key": { "template": "old-key", "position": [-2.6, 1.365, -0.4], "rotation": [0, 90, 0], "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } } },
+    "cupboard-low": { "template": "static", "position": [0, 0.45, 1.75], "size": [1, 0.9, 0.5], "color": "#8A5E3A" },
+    "cupboard-top": { "template": "static", "position": [0, 1.9, 1.75], "size": [1, 0.3, 0.5], "color": "#8A5E3A" },
+    "cupboard-left": { "template": "static", "position": [-0.48, 1.325, 1.75], "size": [0.04, 0.85, 0.5], "color": "#8A5E3A" },
+    "cupboard-right": { "template": "static", "position": [0.41, 1.325, 1.75], "size": [0.18, 0.85, 0.5], "color": "#8A5E3A" },
+    "cupboard-back": { "template": "static", "position": [0, 1.325, 1.985], "size": [1, 0.85, 0.03], "color": "#5C3F28" },
+    "cupboard-front": {
+      "name": "Cupboard front",
+      "shape": "Cube",
+      "position": [-0.07, 1.325, 1.53],
+      "size": [0.78, 0.85, 0.03],
+      "color": "#7A4E2E",
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, -1, 0], "min": 0, "max": 0.84, "speed": 0.7, "easeTime": 0.3 } } },
+      "children": { "field": { "shape": "Cube", "position": [0, 0, -0.012], "size": [0.64, 0.7, 0.02], "color": "#8A5E3A", "solid": false } }
+    },
+    "key-lock": {
+      "template": "socket",
+      "name": "Lock",
+      "position": [0.41, 1.3, 1.455],
+      "behaviours": {
+        "socket": { "settings": { "acceptTags": ["key"], "radius": 0.09 } },
+        "sound": { "settings": { "frequency": 600, "duration": 0.12, "volume": 0.8, "noise": 0.3 } }
+      },
+      "children": {
+        "plate": { "shape": "Cube", "position": [0, 0, 0.04], "size": [0.09, 0.14, 0.012], "color": "#D6A840", "solid": false },
+        "hole": { "shape": "Cube", "position": [0, 0, 0.034], "size": [0.02, 0.045, 0.006], "color": "#14171A", "solid": false }
+      }
+    },
+    "fuse-blue": { "template": "fuse-blue", "position": [-0.27, 0.966, 1.75], "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } } },
+    "fuse-orange": { "template": "fuse-orange", "position": [-0.07, 0.966, 1.75], "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } } },
+    "fuse-white": { "template": "fuse-white", "position": [0.13, 0.966, 1.75], "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } } },
+    "fuse-board": { "template": "static", "position": [2.47, 1.47, -0.95], "size": [0.06, 1.1, 1.1], "color": "#5C6670" },
+    "slot-orange": {
+      "template": "socket",
+      "name": "Orange slot",
+      "position": [2.36, 1.12, -1.25],
+      "rotation": [0, 0, 90],
+      "behaviours": {
+        "socket": { "settings": { "acceptTags": ["fuse-orange"], "radius": 0.08 } },
+        "sound": { "settings": { "frequency": 520, "duration": 0.1, "volume": 0.7, "noise": 0.2 } }
+      },
+      "children": { "ring": { "shape": "Cylinder", "position": [0, -0.07, 0], "size": [0.09, 0.03, 0.09], "color": "#33373D" } }
+    },
+    "light-orange": {
+      "template": "lamp",
+      "position": [2.42, 1.85, -0.95],
+      "size": [0.07, 0.07, 0.07],
+      "behaviours": { "light": { "settings": { "color": "#E08A2C" } } },
+      "children": { "ring": { "shape": "Cylinder", "position": [0.012, 0, 0], "rotation": [0, 0, 90], "size": [0.13, 0.012, 0.13], "color": "#E08A2C", "solid": false } }
+    },
+    "cable-orange-1": { "template": "static", "position": [2.435, 1.22, -1.25], "size": [0.012, 0.12, 0.02], "color": "#14171A", "solid": false },
+    "cable-orange-2": { "template": "static", "position": [2.435, 1.48, -1.1], "rotation": [36.87, 0, 0], "size": [0.012, 0.512, 0.02], "color": "#14171A", "solid": false },
+    "cable-orange-3": { "template": "static", "position": [2.435, 1.75, -0.95], "size": [0.012, 0.14, 0.02], "color": "#14171A", "solid": false },
+    "slot-blue": {
+      "template": "socket",
+      "name": "Blue slot",
+      "position": [2.36, 1.12, -0.95],
+      "rotation": [0, 0, 90],
+      "behaviours": {
+        "socket": { "settings": { "acceptTags": ["fuse-blue"], "radius": 0.08 } },
+        "sound": { "settings": { "frequency": 520, "duration": 0.1, "volume": 0.7, "noise": 0.2 } }
+      },
+      "children": { "ring": { "shape": "Cylinder", "position": [0, -0.07, 0], "size": [0.09, 0.03, 0.09], "color": "#33373D" } }
+    },
+    "light-blue": {
+      "template": "lamp",
+      "position": [2.42, 1.85, -0.65],
+      "size": [0.07, 0.07, 0.07],
+      "behaviours": { "light": { "settings": { "color": "#3E7CB8" } } },
+      "children": { "ring": { "shape": "Cylinder", "position": [0.012, 0, 0], "rotation": [0, 0, 90], "size": [0.13, 0.012, 0.13], "color": "#3E7CB8", "solid": false } }
+    },
+    "cable-blue-1": { "template": "static", "position": [2.435, 1.22, -0.95], "size": [0.012, 0.12, 0.02], "color": "#14171A", "solid": false },
+    "cable-blue-2": { "template": "static", "position": [2.435, 1.48, -0.8], "rotation": [36.87, 0, 0], "size": [0.012, 0.512, 0.02], "color": "#14171A", "solid": false },
+    "cable-blue-3": { "template": "static", "position": [2.435, 1.75, -0.65], "size": [0.012, 0.14, 0.02], "color": "#14171A", "solid": false },
+    "slot-white": {
+      "template": "socket",
+      "name": "White slot",
+      "position": [2.36, 1.12, -0.65],
+      "rotation": [0, 0, 90],
+      "behaviours": {
+        "socket": { "settings": { "acceptTags": ["fuse-white"], "radius": 0.08 } },
+        "sound": { "settings": { "frequency": 520, "duration": 0.1, "volume": 0.7, "noise": 0.2 } }
+      },
+      "children": { "ring": { "shape": "Cylinder", "position": [0, -0.07, 0], "size": [0.09, 0.03, 0.09], "color": "#33373D" } }
+    },
+    "light-white": {
+      "template": "lamp",
+      "position": [2.42, 1.85, -1.25],
+      "size": [0.07, 0.07, 0.07],
+      "behaviours": { "light": { "settings": { "color": "#E8EAED" } } },
+      "children": { "ring": { "shape": "Cylinder", "position": [0.012, 0, 0], "rotation": [0, 0, 90], "size": [0.13, 0.012, 0.13], "color": "#E8EAED", "solid": false } }
+    },
+    "cable-white-1": { "template": "static", "position": [2.435, 1.22, -0.65], "size": [0.012, 0.12, 0.02], "color": "#14171A", "solid": false },
+    "cable-white-2": { "template": "static", "position": [2.435, 1.48, -0.95], "rotation": [-56.31, 0, 0], "size": [0.012, 0.733, 0.02], "color": "#14171A", "solid": false },
+    "cable-white-3": { "template": "static", "position": [2.435, 1.75, -1.25], "size": [0.012, 0.14, 0.02], "color": "#14171A", "solid": false },
+    "switch-board": { "template": "static", "position": [2.47, 1.35, 0.35], "size": [0.06, 0.62, 0.3], "color": "#33373D" },
+    "main-switch": {
+      "template": "lever",
+      "name": "Main switch",
+      "position": [2.44, 1.35, 0.35],
+      "rotation": [-90, 90, 0],
+      "behaviours": { "mechanism": { "settings": { "min": -42, "max": 42, "start": 42, "glide": 0 } } },
+      "children": { "stick": { "size": [0.035, 0.24, 0.035] }, "knob": { "size": [0.08, 0.08, 0.08] } }
+    },
+    "switch-sign": {
+      "template": "sign",
+      "position": [2.485, 1.76, 0.35],
+      "rotation": [0, -90, 0],
+      "size": [0.36, 0.14, 0.02],
+      "solid": false,
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "MAIN SWITCH", "size": 0.042, "width": 0.28, "bold": true } } } } }
+    },
+    "fuses": {
+      "name": "Missing fuses",
+      "position": [2.4, 1.4, 0],
+      "behaviours": { "resource": { "settings": { "kind": "fuse", "amount": 3, "max": 3, "display": "None" } }, "consumer": { "settings": { "kind": "fuse" } } }
+    },
+    "current": {
+      "template": "step",
+      "name": "Current",
+      "position": [2.4, 1.4, 0.35],
+      "behaviours": { "resource": { "settings": { "amount": 0 } }, "sound": { "settings": { "frequency": 110, "duration": 0.35, "volume": 0.6, "noise": 0.2 } } }
+    },
+    "grid": {
+      "name": "Power",
+      "position": [0, 2.4, 0],
+      "behaviours": {
+        "resource": { "settings": { "kind": "power", "amount": 0, "max": 1, "display": "None" } },
+        "sound": { "settings": { "frequency": 330, "duration": 1.4, "volume": 0.6 } }
+      }
+    },
+    "lamp-1": {
+      "template": "lamp",
+      "position": [-1.2, 2.52, 0.2],
+      "size": [0.26, 0.14, 0.26],
+      "behaviours": { "light": { "settings": { "color": "#FFE9C4", "brightness": 3, "range": 6, "spotAngle": 0 } } }
+    },
+    "lamp-2": {
+      "template": "lamp",
+      "position": [1.2, 2.52, 0.2],
+      "size": [0.26, 0.14, 0.26],
+      "behaviours": { "light": { "settings": { "color": "#FFE9C4", "brightness": 3, "range": 6, "spotAngle": 0 } } }
+    },
+    "lamp-3": {
+      "template": "lamp",
+      "position": [-1, 2.52, -2.8],
+      "size": [0.26, 0.14, 0.26],
+      "behaviours": { "light": { "settings": { "color": "#FFE9C4", "brightness": 1.5, "range": 6, "spotAngle": 0 } } }
+    },
+    "gate": {
+      "name": "Gate",
+      "shape": "Cube",
+      "position": [1.7, 1.05, 2.1],
+      "size": [1, 2.1, 0.08],
+      "color": "#7B848E",
+      "behaviours": { "mover": { "settings": { "motion": "Slide", "axis": [0, 1, 0], "min": 0, "max": 2.05, "speed": 2, "easeTime": 0.25 } } },
+      "children": {
+        "rib-1": { "shape": "Cube", "position": [0, -0.8, -0.045], "size": [0.96, 0.06, 0.03], "color": "#5C6670", "solid": false },
+        "rib-2": { "shape": "Cube", "position": [0, -0.4, -0.045], "size": [0.96, 0.06, 0.03], "color": "#5C6670", "solid": false },
+        "rib-3": { "shape": "Cube", "position": [0, 0, -0.045], "size": [0.96, 0.06, 0.03], "color": "#5C6670", "solid": false },
+        "rib-4": { "shape": "Cube", "position": [0, 0.4, -0.045], "size": [0.96, 0.06, 0.03], "color": "#5C6670", "solid": false },
+        "rib-5": { "shape": "Cube", "position": [0, 0.8, -0.045], "size": [0.96, 0.06, 0.03], "color": "#5C6670", "solid": false }
+      }
+    },
+    "gate-sound": {
+      "name": "Gate motor",
+      "position": [1.7, 2, 1.9],
+      "behaviours": {
+        "up": { "type": "sound", "settings": { "frequency": 150, "duration": 0.9, "volume": 0.6, "noise": 0.5 } },
+        "down": { "type": "sound", "settings": { "frequency": 70, "duration": 0.5, "volume": 0.9, "noise": 0.6 } }
+      }
+    },
+    "plate": { "template": "pressure-plate", "position": [-1.75, 0.02, 1.25], "children": { "base": { "color": "#C9A227" } } },
+    "wire-1": { "template": "static", "position": [-1, 0.012, 1.44], "size": [0.8, 0.02, 0.03], "color": "#C9A227", "solid": false },
+    "wire-2": { "template": "static", "position": [0.28, 0.012, 1.44], "size": [1.76, 0.02, 0.03], "color": "#C9A227", "solid": false },
+    "wire-3": { "template": "static", "position": [1.16, 0.012, 1.71], "size": [0.03, 0.02, 0.54], "color": "#C9A227", "solid": false },
+    "exit-sign": {
+      "template": "sign",
+      "position": [1.7, 2.32, 1.985],
+      "rotation": [0, 180, 0],
+      "size": [0.6, 0.2, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "EXIT", "size": 0.12, "width": 0.52, "color": "#5C6670", "bold": true } } } }
+      }
+    },
+    "exit-light": {
+      "template": "sign",
+      "position": [1.7, 2.32, 1.975],
+      "rotation": [0, 180, 0],
+      "size": [0.6, 0.2, 0.02],
+      "solid": false,
+      "color": "#2F9E55",
+      "children": {
+        "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "EXIT", "size": 0.12, "width": 0.52, "color": "#FFFFFF", "bold": true } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "rules": {
+      "template": "sign",
+      "position": [-1.55, 1.6, 1.985],
+      "rotation": [0, 180, 0],
+      "size": [1.1, 0.72, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.25, 0.012], "behaviours": { "text": { "settings": { "text": "The power is out", "size": 0.075, "width": 1.02, "bold": true } } } },
+        "text": {
+          "position": [0, -0.07, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "and the gate only opens with power. Look into everything, turn what turns and find your way out.\n\nStuck? Hold the button beside the gate.",
+                "size": 0.042,
+                "width": 1.02
+              }
+            }
+          }
+        }
+      }
+    },
+    "clock": {
+      "name": "Clock",
+      "position": [-2.4, 2, 1.3],
+      "behaviours": { "resource": { "settings": { "kind": "seconds", "amount": 0, "max": 100000, "flowPerSecond": 1, "display": "None" } }, "visibility": {} }
+    },
+    "clock-sign": {
+      "template": "sign",
+      "position": [-2.485, 1.75, 1.3],
+      "rotation": [0, 90, 0],
+      "size": [0.5, 0.26, 0.02],
+      "solid": false,
+      "color": "#14171A",
+      "children": { "words": { "position": [0, 0, 0.012], "behaviours": { "text": { "settings": { "text": "#", "size": 0.17, "width": 0.42, "color": "#F2C14E", "bold": true } } } } }
+    },
+    "hint-button": {
+      "template": "button",
+      "name": "Hint button",
+      "position": [0.85, 1.1, 1.97],
+      "rotation": [-90, 0, 0],
+      "behaviours": { "pressable": { "settings": { "tags": ["player"] } } },
+      "children": { "cap": { "color": "#3FA65A" } }
+    },
+    "hint-board": {
+      "template": "sign",
+      "position": [0.85, 1.52, 1.985],
+      "rotation": [0, 180, 0],
+      "size": [0.56, 0.5, 0.02],
+      "solid": false,
+      "children": {
+        "words": { "position": [0, 0.05, 0.012], "behaviours": { "text": { "settings": { "text": "HINT", "size": 0.09, "width": 0.48, "color": "#6FE08A", "bold": true } } } },
+        "text": { "position": [0, -0.09, 0.012], "behaviours": { "text": { "settings": { "text": "Hold the button", "size": 0.04, "width": 0.48 } } } }
+      }
+    },
+    "hint-1": {
+      "name": "Hint 1",
+      "position": [0.85, 1.52, 1.96],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": true } } },
+      "children": {
+        "page": {
+          "template": "sign",
+          "position": [0, 0, 0],
+          "rotation": [0, 180, 0],
+          "size": [0.56, 0.5, 0.02],
+          "solid": false,
+          "color": "#1E4A35",
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": {
+                "text": {
+                  "settings": {
+                    "text": "The flashlight in the desk has an empty battery: pull it out and charge it.\n\nThen look around the store room. Somebody painted the right valve on its wall.",
+                    "size": 0.034,
+                    "width": 0.48
+                  }
+                }
+              }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        }
+      }
+    },
+    "hint-2": {
+      "name": "Hint 2",
+      "position": [0.85, 1.52, 1.96],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "page": {
+          "template": "sign",
+          "position": [0, 0, 0],
+          "rotation": [0, 180, 0],
+          "size": [0.56, 0.5, 0.02],
+          "solid": false,
+          "color": "#1E4A35",
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": { "text": { "settings": { "text": "The valve moved the picture above the desk.\n\nThe key behind it fits the cupboard.", "size": 0.034, "width": 0.48 } } }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        }
+      }
+    },
+    "hint-3": {
+      "name": "Hint 3",
+      "position": [0.85, 1.52, 1.96],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "page": {
+          "template": "sign",
+          "position": [0, 0, 0],
+          "rotation": [0, 180, 0],
+          "size": [0.56, 0.5, 0.02],
+          "solid": false,
+          "color": "#1E4A35",
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": {
+                "text": {
+                  "settings": { "text": "Three fuses, three slots: follow each cable up to its colour.\n\nThen pull the main switch down.", "size": 0.034, "width": 0.48 }
+                }
+              }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        }
+      }
+    },
+    "hint-4": {
+      "name": "Hint 4",
+      "position": [0.85, 1.52, 1.96],
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } },
+      "children": {
+        "page": {
+          "template": "sign",
+          "position": [0, 0, 0],
+          "rotation": [0, 180, 0],
+          "size": [0.56, 0.5, 0.02],
+          "solid": false,
+          "color": "#1E4A35",
+          "children": {
+            "words": {
+              "position": [0, 0, 0.012],
+              "behaviours": {
+                "text": {
+                  "settings": {
+                    "text": "The yellow plate opens the gate, but only while something heavy lies on it.\n\nThere is a crate in the store room.",
+                    "size": 0.034,
+                    "width": 0.48
+                  }
+                }
+              }
+            }
+          },
+          "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+        }
+      }
+    },
+    "path": { "template": "static", "position": [1.7, 0, 7], "size": [1.6, 0.02, 9.6], "color": "#B8AD97" },
+    "finish": {
+      "template": "pressable",
+      "name": "Way out",
+      "position": [1.7, 0.04, 3.1],
+      "behaviours": { "pressable": { "settings": { "size": [1.4, 0.03, 1.1], "tags": ["player"] } } },
+      "children": {
+        "base": { "shape": "Cube", "size": [1.5, 0.03, 1.2], "position": [0, -0.015, 0] },
+        "cap": { "shape": "Cube", "size": [1.4, 0.03, 1.1], "position": [0, 0.015, 0], "color": "#3FA65A", "solid": true }
+      }
+    },
+    "result": {
+      "template": "sign",
+      "position": [1.7, 1.7, 5.2],
+      "rotation": [0, 180, 0],
+      "size": [2, 0.9, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.2, 0.012],
+          "behaviours": { "text": { "settings": { "text": "You are out!", "size": 0.2, "width": 1.92, "color": "#6FE08A", "bold": true } } }
+        },
+        "time": { "position": [0, -0.16, 0.012], "behaviours": { "text": { "settings": { "text": "It took you # seconds.", "size": 0.11, "width": 1.92 } } } }
+      },
+      "behaviours": { "visibility": { "settings": { "visibleAtStart": false } } }
+    },
+    "party": { "name": "Confetti", "position": [1.7, 2.2, 4.2], "behaviours": { "confetti": { "settings": { "count": 200, "speed": 5, "size": 2.5 } } } },
+    "tree-1": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-3, 1.25, 8],
+      "size": [0.35, 2.5, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.75, 0], "size": [2.75, 2.5, 2.75], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3, 0.05], "size": [1.9, 2, 1.9], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-2": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [5.5, 1.375, 7],
+      "size": [0.35, 2.75, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 1.925, 0], "size": [3.025, 2.75, 3.025], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.3, 0.05], "size": [2.09, 2.2, 2.09], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-3": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-1.5, 1.625, 14],
+      "size": [0.35, 3.25, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.275, 0], "size": [3.575, 3.25, 3.575], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.9, 0.05], "size": [2.47, 2.6, 2.47], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-4": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [6, 1.5, 14],
+      "size": [0.35, 3, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.1, 0], "size": [3.3, 3, 3.3], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.6, 0.05], "size": [2.28, 2.4, 2.28], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-5": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [2.2, 1.75, 19],
+      "size": [0.35, 3.5, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.45, 0], "size": [3.85, 3.5, 3.85], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 4.2, 0.05], "size": [2.66, 2.8, 2.66], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-6": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [-7, 1.5, 12],
+      "size": [0.35, 3, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.1, 0], "size": [3.3, 3, 3.3], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.6, 0.05], "size": [2.28, 2.4, 2.28], "color": "#4F7A45", "solid": false }
+      }
+    },
+    "tree-7": {
+      "template": "static",
+      "shape": "Cylinder",
+      "position": [10, 1.5, 10],
+      "size": [0.35, 3, 0.35],
+      "color": "#6B4A2E",
+      "children": {
+        "low": { "shape": "Sphere", "position": [0, 2.1, 0], "size": [3.3, 3, 3.3], "color": "#4F7A45", "solid": false },
+        "top": { "shape": "Sphere", "position": [0.1, 3.6, 0.05], "size": [2.28, 2.4, 2.28], "color": "#4F7A45", "solid": false }
+      }
+    }
+  },
+  "links": {
+    "valve-1-hiss": { "from": "valve-1:mechanism.reachedMax", "to": "hiss:sound.play" },
+    "valve-3-hiss": { "from": "valve-3:mechanism.reachedMax", "to": "hiss:sound.play" },
+    "valve-2-secret": { "from": "valve-2:mechanism.reachedMax", "to": "secret:consumer.use" },
+    "secret-sound": { "from": "secret:consumer.used", "to": "secret:sound.play" },
+    "secret-key": { "from": "secret:consumer.used", "to": "key:visibility.show" },
+    "secret-hint-1": { "from": "secret:consumer.used", "to": "hint-1:visibility.hide" },
+    "secret-hint-2": { "from": "secret:consumer.used", "to": "hint-2:visibility.show" },
+    "secret-picture": { "from": "secret:resource.fraction", "to": "picture:mover.speed", "scale": -2, "offset": 1 },
+    "lock-sound": { "from": "key-lock:socket.inserted", "to": "key-lock:sound.play" },
+    "lock-hint-2": { "from": "key-lock:socket.inserted", "to": "hint-2:visibility.hide" },
+    "lock-hint-3": { "from": "key-lock:socket.inserted", "to": "hint-3:visibility.show" },
+    "lock-fuse-blue": { "from": "key-lock:socket.inserted", "to": "fuse-blue:visibility.show" },
+    "lock-fuse-orange": { "from": "key-lock:socket.inserted", "to": "fuse-orange:visibility.show" },
+    "lock-fuse-white": { "from": "key-lock:socket.inserted", "to": "fuse-white:visibility.show" },
+    "lock-keeps-key": { "from": "key-lock:socket.filled", "to": "key-lock:socket.locked" },
+    "lock-front": { "from": "key-lock:socket.filled", "to": "cupboard-front:mover.speed", "scale": 2, "offset": -1 },
+    "blue-counts": { "from": "slot-blue:socket.inserted", "to": "fuses:consumer.use" },
+    "blue-click": { "from": "slot-blue:socket.inserted", "to": "slot-blue:sound.play" },
+    "blue-stays": { "from": "slot-blue:socket.filled", "to": "slot-blue:socket.locked" },
+    "blue-lights": { "from": "slot-blue:socket.filled", "to": "light-blue:light.intensity" },
+    "orange-counts": { "from": "slot-orange:socket.inserted", "to": "fuses:consumer.use" },
+    "orange-click": { "from": "slot-orange:socket.inserted", "to": "slot-orange:sound.play" },
+    "orange-stays": { "from": "slot-orange:socket.filled", "to": "slot-orange:socket.locked" },
+    "orange-lights": { "from": "slot-orange:socket.filled", "to": "light-orange:light.intensity" },
+    "white-counts": { "from": "slot-white:socket.inserted", "to": "fuses:consumer.use" },
+    "white-click": { "from": "slot-white:socket.inserted", "to": "slot-white:sound.play" },
+    "white-stays": { "from": "slot-white:socket.filled", "to": "slot-white:socket.locked" },
+    "white-lights": { "from": "slot-white:socket.filled", "to": "light-white:light.intensity" },
+    "fuses-current": { "from": "fuses:resource.emptied", "to": "current:resource.refill" },
+    "main-switch-current": { "from": "main-switch:mechanism.reachedMin", "to": "current:consumer.use" },
+    "no-current": { "from": "current:consumer.failed", "to": "current:sound.play" },
+    "power-on": { "from": "current:consumer.used", "to": "grid:resource.refill" },
+    "power-sound": { "from": "current:consumer.used", "to": "grid:sound.play" },
+    "power-hint-3": { "from": "current:consumer.used", "to": "hint-3:visibility.hide" },
+    "power-hint-4": { "from": "current:consumer.used", "to": "hint-4:visibility.show" },
+    "switch-stays-down": { "from": "grid:resource.fraction", "to": "main-switch:mechanism.target", "scale": -2, "offset": 1 },
+    "power-lamp-1": { "from": "grid:resource.fraction", "to": "lamp-1:light.intensity" },
+    "power-lamp-2": { "from": "grid:resource.fraction", "to": "lamp-2:light.intensity" },
+    "power-lamp-3": { "from": "grid:resource.fraction", "to": "lamp-3:light.intensity" },
+    "power-gate": { "from": "grid:resource.fraction", "to": "gate:mover.power" },
+    "power-exit": { "from": "grid:resource.fraction", "to": "exit-light:visibility.visible" },
+    "plate-gate": { "from": "plate:pressable.value", "to": "gate:mover.speed", "scale": 2, "offset": -1 },
+    "gate-gate-sound": { "from": "gate:mover.reachedMax", "to": "gate-sound:up.play" },
+    "gate-gate-sound-2": { "from": "gate:mover.reachedMin", "to": "gate-sound:down.play" },
+    "show-hint-1": { "from": "hint-button:pressable.value", "to": "hint-1/page:visibility.visible" },
+    "show-hint-2": { "from": "hint-button:pressable.value", "to": "hint-2/page:visibility.visible" },
+    "show-hint-3": { "from": "hint-button:pressable.value", "to": "hint-3/page:visibility.visible" },
+    "show-hint-4": { "from": "hint-button:pressable.value", "to": "hint-4/page:visibility.visible" },
+    "show-time": { "from": "clock:resource.amount", "to": "clock-sign/words:text.number" },
+    "show-result": { "from": "clock:resource.amount", "to": "result/time:text.number" },
+    "out-result": { "from": "finish:pressable.pressed", "to": "result:visibility.show" },
+    "out-clock": { "from": "finish:pressable.pressed", "to": "clock:visibility.hide" },
+    "out-party": { "from": "finish:pressable.pressed", "to": "party:confetti.play" }
+  }
+}

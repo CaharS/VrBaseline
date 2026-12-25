@@ -19,6 +19,15 @@
       }
     },
     {
+      "file": "escape-room",
+      "manifest": {
+        "id": "builtin-escape-room",
+        "name": "Escape Room",
+        "author": "VrBaseline",
+        "description": "The power is out and the gate is locked. Look into everything and find your way out."
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

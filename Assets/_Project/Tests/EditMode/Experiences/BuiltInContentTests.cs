@@ -130,6 +130,42 @@ namespace VrBaseline.Tests.Experiences
                     Assert.AreEqual(1, data.links.Values.Count(link => link.from == $"gallery/{target}:consumer.used" && link.to.StartsWith(counter) && link.to.EndsWith(".start")), target + " " + counter);
         }
 
+        // From the drawer to the open air: every step brings the next one within reach.
+        [Test]
+        public void TheEscapeRoomCanBeSolved()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("escape-room")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            void Linked(string from, string to) => Assert.IsTrue(data.links.Values.Any(link => link.from == from && link.to == to), from + " does not reach " + to);
+            Color DiscColor(string id) => resolver.Resolve(data.objects[id]).children["disc"].color;
+
+            Assert.AreEqual(DiscColor("clue"), DiscColor("valve-2"), "the clue shows the right valve");
+            Assert.AreNotEqual(DiscColor("valve-1"), DiscColor("valve-2"));
+            Assert.AreNotEqual(DiscColor("valve-3"), DiscColor("valve-2"));
+            Linked("valve-2:mechanism.reachedMax", "secret:consumer.use");
+            Linked("secret:consumer.used", "key:visibility.show");
+            Linked("secret:resource.fraction", "picture:mover.speed");
+            Linked("key-lock:socket.filled", "cupboard-front:mover.speed");
+
+            string[] fuses = data.objects.Keys.Where(id => id.StartsWith("fuse-") && data.objects.ContainsKey("slot-" + id.Substring(5))).ToArray();
+            Assert.AreEqual(data.objects["fuses"].SelectToken("behaviours.resource.settings.amount").Value<int>(), fuses.Length);
+            foreach (string fuse in fuses)
+            {
+                string slot = "slot-" + fuse.Substring(5);
+                Linked("key-lock:socket.inserted", fuse + ":visibility.show");
+                CollectionAssert.IsSubsetOf(resolver.Resolve(data.objects[slot]).behaviours["socket"].settings["acceptTags"].Values<string>(), resolver.Resolve(data.objects[fuse]).tags);
+                Linked(slot + ":socket.inserted", "fuses:consumer.use");
+                Linked(slot + ":socket.filled", slot + ":socket.locked");
+            }
+
+            Linked("fuses:resource.emptied", "current:resource.refill");
+            Linked("main-switch:mechanism.reachedMin", "current:consumer.use");
+            Linked("current:consumer.used", "grid:resource.refill");
+            Linked("grid:resource.fraction", "gate:mover.power");
+            Linked("plate:pressable.value", "gate:mover.speed");
+            Linked("finish:pressable.pressed", "result:visibility.show");
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
