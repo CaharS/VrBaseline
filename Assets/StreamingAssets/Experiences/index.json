@@ -46,6 +46,15 @@
       }
     },
     {
+      "file": "juice-bar",
+      "manifest": {
+        "id": "builtin-juice-bar",
+        "name": "Juice Bar",
+        "author": "VrBaseline",
+        "description": "Three fruits, three juicers and a queue at the window. How much do you earn in three minutes?"
+      }
+    },
+    {
       "file": "plank-walk",
       "manifest": {
         "id": "builtin-plank-walk",

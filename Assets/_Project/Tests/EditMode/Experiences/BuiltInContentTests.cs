@@ -205,6 +205,39 @@ namespace VrBaseline.Tests.Experiences
                 Assert.IsTrue(Linked("cans-stack:resource.filled", can + ":spawner.spawn"), can);
         }
 
+        [Test]
+        public void EveryJuiceOrderOpensTheNext()
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(Read(ContentFiles.ExperienceFile("juice-bar")));
+            var resolver = new TemplateResolver(data.templates, Templates());
+            bool Linked(string from, string to) => data.links.Values.Any(link => link.from == from && link.to == to);
+
+            // What the three juicers make, by the tags on the bottles.
+            var juices = new HashSet<string>(data.objects.Keys.Where(id => id.StartsWith("juicer-"))
+                .Select(id => (string)resolver.Resolve(data.objects[id]).behaviours["converter"].settings["outputTemplate"])
+                .SelectMany(id => data.templates[id]["tags"].Values<string>()));
+            int orders = data.objects.Keys.Count(id => id.StartsWith("order-"));
+            Assert.AreEqual(3, data.objects.Keys.Count(id => id.StartsWith("juicer-")));
+            Assert.Greater(orders, 1);
+            for (int i = 1; i <= orders; i++)
+            {
+                string order = "order-" + i, next = "order-" + (i % orders + 1), served = order + ":resource.emptied";
+                ObjectData resolved = resolver.Resolve(data.objects[order]);
+                string[] wishes = resolved.children.Keys.Where(id => id.StartsWith("wish-")).ToArray();
+                Assert.AreEqual(wishes.Length, resolved.behaviours["resource"].settings["amount"].Value<int>(), order);
+                foreach (string wish in wishes)
+                    Assert.IsTrue(juices.Contains((string)resolved.children[wish].behaviours["area"].settings["tags"][0]), $"{order}/{wish}");
+
+                Assert.IsTrue(Linked(served, order + ":visibility.hide"), order);
+                Assert.IsTrue(Linked(served, $"till:pay-{wishes.Length}.start"), order);
+                Assert.IsTrue(Linked(served, next + ":visibility.show"), order);
+                Assert.IsTrue(Linked(served, next + ":resource.refill"), order);
+                foreach (string wish in resolver.Resolve(data.objects[next]).children.Keys.Where(id => id.StartsWith("wish-")))
+                    Assert.IsTrue(Linked(served, $"{next}/{wish}:visibility.show"), $"{next}/{wish}");
+                Assert.IsTrue(Linked("clock:resource.emptied", order + ":visibility.hide"), order);
+            }
+        }
+
         // Broken objects and links only log, so any log fails the test.
         [TestCaseSource(nameof(IndexedFiles))]
         public void BuiltInExperienceBuildsWithoutWarnings(string file)
