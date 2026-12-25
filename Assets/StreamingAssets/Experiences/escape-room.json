@@ -627,7 +627,7 @@
       "behaviours": { "pressable": { "settings": { "size": [1.4, 0.03, 1.1], "tags": ["player"] } } },
       "children": {
         "base": { "shape": "Cube", "size": [1.5, 0.03, 1.2], "position": [0, -0.015, 0] },
-        "cap": { "shape": "Cube", "size": [1.4, 0.03, 1.1], "position": [0, 0.015, 0], "color": "#3FA65A", "solid": true }
+        "cap": { "shape": "Cube", "size": [1.4, 0.03, 1.1], "position": [0, 0.015, 0], "color": "#3FA65A" }
       }
     },
     "result": {
