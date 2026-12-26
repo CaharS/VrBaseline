@@ -139,7 +139,7 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
 
 **İki görünüm, tek veri:**
 - **Kart:** panelde cümle gibi okunur. Nesneler ışınla gösterilerek seçilir. Koşul ve eylemler burada eklenir.
-- **Kablo:** edit mode'da aynı kural nesneler arasında kablo olarak görünür. Bir nesneden diğerine kablo çekmek yeni kural kartı açar, kabloya dokunmak kartını açar. Sahne karışmasın diye sadece seçili nesnenin kabloları tam görünür, diğerleri soluktur ya da gizlenir.
+- **Kablo:** edit mode'da aynı kural nesneler arasında kablo olarak görünür. Bir nesneden diğerine kablo çekmek yeni kural kartı açar, kabloya dokunmak kartını açar. Sahne karışmasın diye sadece seçili nesnenin kabloları tam görünür, diğerleri soluktur. Hiçbir şey seçili değilken hepsi soluktur ama hepsine basılabilir.
 
 **Tetikleyiciler:**
 
@@ -910,7 +910,7 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 5. **Atış poligonu ve kaçış odası** (7.4) bağlantılardan kural kartlarına çevrilir, poligona patlayan hedef eklenir; müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
 
 **Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; atış poligonu ve kaçış odası kural kartlarıyla oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
-**Durum (2026-12-26):** beş adım da yazıldı. Hazır deneyimlerin kuralları testte baştan sona oynatılıyor (`BuiltInRulesTests`).
+**Durum (2026-12-26):** beş adım da yazıldı. Hazır deneyimlerin kuralları testte baştan sona oynatılıyor (`BuiltInRulesTests`). Hepsi Mac'te Play modunda da denendi: poligon, kaçış odası, süre ve tur tabelaları, müze standı, gözlükler, X-ray.
 **Gözlük testinin asıl odağı:** kural kurmak anlaşılır mı, kablolar sahneyi karıştırıyor mu, görme algısı doğru mu.
 
 ### Faz 5 — Sıfırdan inşa

@@ -74,8 +74,11 @@ namespace VrBaseline.Behaviours.Sensors
             ports.Output("occupied", _occupied, "has something in it", true);
         }
 
-        void OnTriggerEnter(Collider other)
+        internal void OnTriggerEnter(Collider other)
         {
+            // The first part of a car may have hidden this area, and the other parts still arrive in the same step.
+            if (!isActiveAndEnabled)
+                return;
             // Those stand around the player and not in the experience.
             if (other.gameObject.layer == PlayerRig.RealThingsLayer)
                 return;

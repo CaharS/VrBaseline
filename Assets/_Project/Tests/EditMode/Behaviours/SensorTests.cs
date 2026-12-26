@@ -45,6 +45,32 @@ namespace VrBaseline.Tests.Behaviours
         public void NumbersAreWrittenAsAsked(float value, NumberStyle style, string expected) =>
             Assert.AreEqual(expected, TextLabel.Write(TextLabel.InUnits(value, style), style));
 
+        // A gate hides itself with the first part of a car, and the wheels still arrive in the same step.
+        [Test]
+        public void AHiddenAreaNoticesNothingAndIsReadyWhenItComesBack()
+        {
+            var gate = new GameObject("Gate");
+            GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            try
+            {
+                var area = gate.AddComponent<AreaSensor>();
+                int entered = 0;
+                PortMap.Of(area).EventOutputs["entered"].Raised += _ => entered++;
+                gate.SetActive(false);
+                area.OnTriggerEnter(wheel.GetComponent<Collider>());
+                Assert.AreEqual(0, entered);
+
+                gate.SetActive(true);
+                area.OnTriggerEnter(wheel.GetComponent<Collider>());
+                Assert.AreEqual(1, entered);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gate);
+                Object.DestroyImmediate(wheel);
+            }
+        }
+
         [Test]
         public void EveryBehaviourCanSayWhatItsPortsAre()
         {

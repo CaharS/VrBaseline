@@ -39,10 +39,21 @@ namespace VrBaseline.Behaviours.Objects
             Eyepiece found = null;
             if (socketActive && hasSelection)
                 interactablesSelected[0].transform.TryGetComponent(out found);
-            else if (socketActive && interactablesHovered.Count > 0)
-                interactablesHovered[0].transform.TryGetComponent(out found);
+            else if (socketActive)
+                found = HeldToTheEyes();
             if (found != _used)
                 Use(found);
+        }
+
+        // One that only lies or falls there is not looked through.
+        Eyepiece HeldToTheEyes()
+        {
+            for (int i = 0; i < interactablesHovered.Count; i++)
+            {
+                if (interactablesHovered[i] is IXRSelectInteractable { isSelected: true } held && held.transform.TryGetComponent(out Eyepiece eyepiece))
+                    return eyepiece;
+            }
+            return null;
         }
 
         void Use(Eyepiece eyepiece)

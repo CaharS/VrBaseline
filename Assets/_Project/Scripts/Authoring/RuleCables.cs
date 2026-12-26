@@ -21,6 +21,7 @@ namespace VrBaseline.Authoring
             public ObjectMark From;
             public ObjectMark To;
             public bool IsLit;
+            public bool CanPress;
             public Color32 Color;
             // Where it is in this frame.
             public Vector3 Start;
@@ -69,13 +70,15 @@ namespace VrBaseline.Authoring
             _plug = selected != null ? new ObjectMark(selected) : null;
             _hasPlug = false;
             var known = new HashSet<(string, string)>();
+            // With nothing selected all of them are faint, so that a big scene stays readable, but each can be pressed.
+            bool pressAll = open == null && ids.Count == 0;
             // What it is about right now comes first, in case there are too many.
             for (int pass = 0; pass < 2; pass++)
             {
                 foreach (KeyValuePair<string, RuleData> entry in rules)
                 {
                     string address = ":" + entry.Key;
-                    bool isLit = open != null ? open == address : ids.Count == 0 || RuleEdits.IsAbout(entry.Value, ids);
+                    bool isLit = open != null ? open == address : RuleEdits.IsAbout(entry.Value, ids);
                     if (isLit != (pass == 0))
                         continue;
                     known.Clear();
@@ -87,21 +90,21 @@ namespace VrBaseline.Authoring
                         foreach (ActionData action in entry.Value.actions)
                         {
                             if (RuleEdits.HasTarget(action) && RuleTargets.IsObject(action.target))
-                                Add(address, trigger.target, action.target, isLit, color, known);
+                                Add(address, trigger.target, action.target, isLit, pressAll, color, known);
                             if (action.kind == ActionKind.Move && action.to.Length > 0)
-                                Add(address, RuleTargets.IsObject(action.target) ? action.target : trigger.target, action.to, isLit, color, known);
+                                Add(address, RuleTargets.IsObject(action.target) ? action.target : trigger.target, action.to, isLit, pressAll, color, known);
                         }
                     }
                 }
             }
         }
 
-        void Add(string address, string from, string to, bool isLit, Color32 color, HashSet<(string, string)> known)
+        void Add(string address, string from, string to, bool isLit, bool canPress, Color32 color, HashSet<(string, string)> known)
         {
             // Within one object there is nothing to see.
             if (_cables.Count >= MostCables || ExperienceDocument.ObjectOf(from) == ExperienceDocument.ObjectOf(to) || !known.Add((from, to)))
                 return;
-            _cables.Add(new Cable { Address = address, From = new ObjectMark(from), To = new ObjectMark(to), IsLit = isLit, Color = color });
+            _cables.Add(new Cable { Address = address, From = new ObjectMark(from), To = new ObjectMark(to), IsLit = isLit, CanPress = isLit || canPress, Color = color });
         }
 
         // Once a frame, before anything is asked or drawn.
@@ -137,7 +140,7 @@ namespace VrBaseline.Authoring
             return _hasPlug && Misses(ray, _plugAt, touchRadius, out distance) < PlugSize * Reach * _plugRadius;
         }
 
-        // The rule of the closest lit cable in front of whatever is farther than this; null for none.
+        // The rule of the closest cable that can be pressed in front of whatever is farther than this; null for none.
         public string FindCable(Ray ray, float touchRadius, float before, Vector3 eye, out float distance)
         {
             string found = null;
@@ -145,7 +148,7 @@ namespace VrBaseline.Authoring
             float best = 1f;
             foreach (Cable cable in _cables)
             {
-                if (!cable.IsShown || !cable.IsLit)
+                if (!cable.IsShown || !cable.CanPress)
                     continue;
                 Vector3 last = cable.Start;
                 for (int i = 1; i <= Pieces; i++)
@@ -202,8 +205,9 @@ namespace VrBaseline.Authoring
         {
             foreach (Cable cable in _cables)
             {
+                bool isAimed = cable.Address == aimed;
                 if (cable.IsShown)
-                    DrawCable(overlay, eye, cable.Start, cable.End, cable.IsLit ? LitWidth : FaintWidth, cable.Address == aimed ? s_AimedColor : cable.Color);
+                    DrawCable(overlay, eye, cable.Start, cable.End, cable.IsLit || isAimed ? LitWidth : FaintWidth, isAimed ? s_AimedColor : cable.Color);
             }
             if (_hasPlug)
                 overlay.AddHandle(_plugAt, Quaternion.Euler(45f, 0f, 45f), _plugRadius * (aimsAtPlug ? PlugSize * 1.4f : PlugSize), aimsAtPlug ? s_AimedColor : s_LitColor);

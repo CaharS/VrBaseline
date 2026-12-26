@@ -80,6 +80,9 @@ namespace VrBaseline.Tests.Authoring
             Show(new[] { "right" });
             Assert.AreEqual(":near", Aim(s_Middle));
 
+            Show(new string[0]);
+            Assert.AreEqual(":near", Aim(s_Middle), "With nothing selected every one can be.");
+
             Show(new[] { "right" }, ":away");
             Assert.IsNull(Aim(s_Middle), "The card of another rule is open.");
         }
