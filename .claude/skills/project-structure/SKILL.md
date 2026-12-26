@@ -45,6 +45,7 @@ Assets/
 │  └─ Art/                        Models/, Textures/, Audio/  (binaries → Git LFS)
 ├─ StreamingAssets/               JSON shipped with the app, read-only at runtime
 │  ├─ Templates/platform.json     base objects and their variants
+│  ├─ Templates/things.json       furniture, nature, food, weapons made of plain shapes (not in the museum)
 │  └─ Experiences/                built-in experience files
 ├─ Samples/                       XRI Starter Assets — reference only, never edit
 ├─ Settings/, XR/, XRI/           URP, OpenXR, XRI project settings (Unity-managed)
@@ -66,6 +67,7 @@ Folders are created on first use, not up front (Git doesn't track empty folders 
 | Code that uses `UnityEditor` | `Editor/` (never in `Scripts/`, not even behind `#if`) |
 | Built-in sample experience | `StreamingAssets/Experiences/<name>.json` |
 | New base object or variant made of existing behaviours | `StreamingAssets/Templates/platform.json` (no code, no prefab) |
+| New thing made of plain shapes (furniture, food...) | `StreamingAssets/Templates/things.json` |
 | Something from `Samples/` you need to change | copy into the matching `_Project` folder, then trim it |
 
 ## Rules

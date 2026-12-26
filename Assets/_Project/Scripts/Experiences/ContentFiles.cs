@@ -9,6 +9,8 @@ namespace VrBaseline.Experiences
     public static class ContentFiles
     {
         public const string PlatformTemplates = "Templates/platform.json";
+        // Furniture, nature, food and weapons put together from the plain shapes.
+        public const string ThingTemplates = "Templates/things.json";
         public const string PersonalTemplates = "Templates/personal.json";
         public const string BuiltInIndex = "Experiences/index.json";
 

@@ -213,7 +213,7 @@ Hedef: oyuncu gözlüğün içinde hazır objeleri değiştirerek kendi objeleri
 
 **Yapı:**
 - **Kodda sınıf hiyerarşisi yok.** Kodda yetenekler (katalog davranışları) vardır. Base obje, bu yeteneklerin hazır bir kombinasyonu ve ayarlarıdır.
-- **Base ve varyantlar veri şablonudur (JSON), Unity prefab'ı değil.** Quest'te çalışırken prefab üretilemez, oyuncunun yarattığı varyant da kaydedilebilmeli. Modeller geldiğinde şablon bir model adı da tutar.
+- **Base ve varyantlar veri şablonudur (JSON), Unity prefab'ı değil.** Quest'te çalışırken prefab üretilemez, oyuncunun yarattığı varyant da kaydedilebilmeli.
 - **Üç seviye, prefab variant gibi:**
   - base, örneğin Tutulabilir
   - varyant, örneğin Top (küre, 0,4 kg, sekmeli, hızlı)
@@ -664,7 +664,9 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 ## 8. Görseller ve içerik
 
 - Faz 5'e kadar her şey temel Unity şekilleriyle kurulur.
-- Faz 5'te CC0 lisanslı, sade bir **low-poly set** eklenir: mobilya, doğa, silah, yiyecek. Nesne verisine model adı alanı gelir; modelin boyutu, rengi ve davranışı değiştirilebilir. Setteki modeller tek ortak malzemeyi paylaşır. Hangi setin indirileceği (kaynak, boyut, lisans) o zaman ayrıca onaya sunulur.
+- **Karar (2026-12-26):** dışarıdan model alınmaz. Mobilya, doğa, yiyecek ve silahlar yer tutucu olarak temel şekillerden, uzatılıp birleştirilerek kurulur. Rafta "Things" sekmesinde durur (4 sayfa, 48 eşya); boyutu, rengi, parçaları ve davranışı her nesne gibi değiştirilebilir.
+- Eşyalar `Templates/things.json` dosyasındadır, platform şablonlarıyla birlikte yüklenir. Müzeye girmez: müze yalnızca base objeleri ve varyantlarını gösterir.
+- Az sayıda ortak renk kullanılır, böylece aynı renkteki parçalar birlikte çizilir.
 - Oyuncunun kendi modelini yüklemesi kapsam dışı.
 
 ## 9. Aşamalar
@@ -681,7 +683,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter. Numaralar ad olarak kaldı
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
-| **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
+| **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Temel şekillerden hazır eşyalar var | |
 | **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
@@ -915,7 +917,7 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 
 ### Faz 5 — Sıfırdan inşa
 
-Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ayarı, şekilleri tek nesnede birleştirme, parça düzenleme, kişisel kütüphaneye kaydetme, değer bağlantılarını panelden kurma, low-poly set.
+Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ayarı, şekilleri tek nesnede birleştirme, parça düzenleme, kişisel kütüphaneye kaydetme, değer bağlantılarını panelden kurma, temel şekillerden hazır eşyalar.
 
 **Bitti:** üç kabul deneyimi (7.1–7.3) gözlüğün içinde baştan kuruluyor.
 **Gözlük testinin asıl odağı:** basit bir deneyimi ne kadar sürede ve nerede takılarak kurduğun.

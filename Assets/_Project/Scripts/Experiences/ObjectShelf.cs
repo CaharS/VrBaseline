@@ -4,8 +4,9 @@ using Newtonsoft.Json.Linq;
 
 namespace VrBaseline.Experiences
 {
-    // Everything that can be added to an experience, sorted for the player: plain shapes to build with, the
-    // platform's base objects and what is made of them, and then the templates of the experience and the player.
+    // Everything that can be added to an experience, sorted for the player: plain shapes to build with, things put
+    // together from them, the platform's base objects and what is made of them, and then the templates of the
+    // experience and the player.
     public static class ObjectShelf
     {
         public const string Mine = "Mine";
@@ -38,16 +39,20 @@ namespace VrBaseline.Experiences
             public List<Item> Items { get; } = new List<Item>();
         }
 
-        // Without empty sections.
-        public static List<Section> Build(IReadOnlyDictionary<string, JObject> platform, IReadOnlyDictionary<string, JObject> experience,
-            IReadOnlyDictionary<string, JObject> personal)
+        // things: those of the platform that have a section of their own. Without empty sections.
+        public static List<Section> Build(IReadOnlyDictionary<string, JObject> platform, IReadOnlyDictionary<string, JObject> things,
+            IReadOnlyDictionary<string, JObject> experience, IReadOnlyDictionary<string, JObject> personal)
         {
             var bases = new Section("Basics");
             var objects = new Section("Objects");
             foreach (KeyValuePair<string, JObject> entry in platform)
+            {
+                if (things.ContainsKey(entry.Key))
+                    continue;
                 (string.IsNullOrEmpty(entry.Value.Value<string>("template")) ? bases : objects).Items.Add(ItemFor(entry));
+            }
 
-            var sections = new List<Section> { Shapes(), objects, bases, SectionOf("In here", experience, personal), SectionOf(Mine, personal) };
+            var sections = new List<Section> { Shapes(), SectionOf("Things", things), objects, bases, SectionOf("In here", experience, personal), SectionOf(Mine, personal) };
             sections.RemoveAll(section => section.Items.Count == 0);
             return sections;
         }

@@ -20,7 +20,7 @@ Lightweight VR experience platform: experiences are built and edited inside the 
 - Assemblies: `VrBaseline.Runtime` (`Scripts/`, except `Core/Lens/`, which an `.asmref` compiles into URP's core assembly), `VrBaseline.Admin` (`Scripts/Admin/`, Windows + Editor only), `VrBaseline.Editor` (`Editor/`), `VrBaseline.Tests.EditMode` (`Tests/EditMode/`).
 - **Before creating or moving any file, load the `project-structure` skill** (full map, dependency direction, check script). Run its check at the end of such tasks.
 - `Assets/Samples/XR Interaction Toolkit/` = Starter Assets, reference and temporary rig only. Don't edit it (package updates overwrite it); copy what you need into `_Project` and make it lean.
-- Base objects and variants are JSON templates in `Assets/StreamingAssets/Templates/platform.json`; built-in experiences are in `Assets/StreamingAssets/Experiences/`.
+- Base objects and variants are JSON templates in `Assets/StreamingAssets/Templates/platform.json`; furniture, nature, food and weapons are placeholders made of plain shapes in `things.json` beside it (no models from outside); built-in experiences are in `Assets/StreamingAssets/Experiences/`.
 - Build scene: `Assets/_Project/Scenes/Core.unity` (rig, session, Hub). Experiences are loaded into it.
 - After changing `platform.json`, run `VrBaseline > Build Museum`; a test fails when the museum is out of date.
 - Ignore: `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `_PackageBackup/`, generated `*.csproj` / `*.slnx`.

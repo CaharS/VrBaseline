@@ -186,7 +186,7 @@ namespace VrBaseline.Tests.Experiences
             string id = Keep("lantern", "Lantern");
             _data.templates.Add(id, _shelf.Templates[id]);
 
-            List<ObjectShelf.Section> sections = ObjectShelf.Build(s_Platform, _data.templates, _shelf.Templates);
+            List<ObjectShelf.Section> sections = ObjectShelf.Build(s_Platform, new Dictionary<string, JObject>(), _data.templates, _shelf.Templates);
 
             Assert.AreEqual(1, sections.SelectMany(section => section.Items).Count(item => item.Template == id));
             Assert.AreEqual(id, sections.Single(section => section.Title == ObjectShelf.Mine).Items.Single().Template);

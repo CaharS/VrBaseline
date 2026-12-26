@@ -14,7 +14,7 @@ namespace VrBaseline.Authoring
         public enum Change { None, Rename, Remove }
 
         public const int ItemsPerPage = Columns * Rows;
-        public const int MostTabs = 5;
+        public const int MostTabs = 6;
         const int Columns = 4;
         const int Rows = 3;
         const float Width = 400f;
@@ -28,6 +28,7 @@ namespace VrBaseline.Authoring
         const float NameHeight = 32f;
         const float ItemHeight = ItemWidth + NameHeight;
         const float FontSize = 14f;
+        const float TabFontSize = 13f;
         const float SmallFontSize = 12.5f;
         public const float Height = 2f * Padding + TabHeight + Rows * (ItemHeight + Gap) + Gap + FooterHeight;
 
@@ -50,7 +51,7 @@ namespace VrBaseline.Authoring
             for (int i = 0; i < MostTabs; i++)
             {
                 int index = i;
-                _tabs[i] = PanelUi.CreateButton(canvas, "Tab " + i, "", new Rect(Padding, Padding, 1f, TabHeight), FontSize, () => onTab(index));
+                _tabs[i] = PanelUi.CreateButton(canvas, "Tab " + i, "", new Rect(Padding, Padding, 1f, TabHeight), TabFontSize, () => onTab(index));
                 _tabLabels[i] = _tabs[i].GetComponentInChildren<TextMeshProUGUI>();
             }
 

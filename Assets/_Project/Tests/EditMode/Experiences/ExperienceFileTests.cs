@@ -24,7 +24,10 @@ namespace VrBaseline.Tests.Experiences
         static string Read(string path) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, path));
 
         static IEnumerable<string> PlatformTemplates() =>
-            ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates)).templates.Keys;
+            Templates().Keys;
+
+        static Dictionary<string, JObject> Templates() => ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates)).templates
+            .Concat(ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.ThingTemplates)).templates).ToDictionary(entry => entry.Key, entry => entry.Value);
 
         [SetUp]
         public void SetUp()
@@ -35,7 +38,7 @@ namespace VrBaseline.Tests.Experiences
             foreach (string field in new[] { "_colored", "_seeThrough" })
                 typeof(ObjectPalette).GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     .SetValue(_palette, material);
-            _platform = ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates));
+            _platform = new TemplateLibrary { templates = Templates() };
         }
 
         [TearDown]

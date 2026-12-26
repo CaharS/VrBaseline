@@ -1,0 +1,728 @@
+{
+  "format": 1,
+  "templates": {
+    "sofa": {
+      "template": "seat",
+      "name": "Sofa",
+      "description": "Wide and soft. Sit down with the trigger.",
+      "behaviours": {
+        "seat": { "settings": { "eyeHeight": 1.1 } }
+      },
+      "children": {
+        "cushion": { "size": [1.6, 0.16, 0.7], "position": [0, 0.36, 0], "color": "#4C7DB8" },
+        "leg": { "size": [1.7, 0.28, 0.75], "position": [0, 0.14, -0.02], "color": "#33373D" },
+        "back": { "size": [1.7, 0.55, 0.16], "position": [0, 0.6, -0.4], "color": "#4C7DB8" },
+        "arm-left": { "shape": "Cube", "size": [0.14, 0.34, 0.75], "position": [-0.85, 0.45, -0.02], "color": "#4C7DB8" },
+        "arm-right": { "shape": "Cube", "size": [0.14, 0.34, 0.75], "position": [0.85, 0.45, -0.02], "color": "#4C7DB8" }
+      }
+    },
+    "bench": {
+      "template": "seat",
+      "name": "Bench",
+      "description": "Room for more than one. Sit down with the trigger.",
+      "children": {
+        "cushion": { "size": [1.4, 0.06, 0.36], "position": [0, 0.42, 0], "color": "#9C6B3F" },
+        "leg": { "size": [0.06, 0.39, 0.32], "position": [-0.55, 0.195, 0], "color": "#6B4A2E" },
+        "back": { "enabled": false },
+        "leg-2": { "shape": "Cube", "size": [0.06, 0.39, 0.32], "position": [0.55, 0.195, 0], "color": "#6B4A2E" }
+      }
+    },
+    "stool": {
+      "template": "grabbable",
+      "name": "Stool",
+      "description": "Light enough to carry, or to knock over.",
+      "shape": "None",
+      "physics": { "mass": 3 },
+      "children": {
+        "top": { "shape": "Cylinder", "size": [0.34, 0.05, 0.34], "position": [0, 0.45, 0], "color": "#9C6B3F" },
+        "leg-1": { "shape": "Cylinder", "size": [0.035, 0.45, 0.035], "position": [-0.1, 0.225, -0.1], "color": "#6B4A2E" },
+        "leg-2": { "shape": "Cylinder", "size": [0.035, 0.45, 0.035], "position": [0.1, 0.225, -0.1], "color": "#6B4A2E" },
+        "leg-3": { "shape": "Cylinder", "size": [0.035, 0.45, 0.035], "position": [-0.1, 0.225, 0.1], "color": "#6B4A2E" },
+        "leg-4": { "shape": "Cylinder", "size": [0.035, 0.45, 0.035], "position": [0.1, 0.225, 0.1], "color": "#6B4A2E" }
+      }
+    },
+    "bed": {
+      "name": "Bed",
+      "description": "For one, with a pillow that can be thrown.",
+      "children": {
+        "frame": { "shape": "Cube", "size": [1, 0.26, 2.05], "position": [0, 0.13, 0], "color": "#6B4A2E" },
+        "mattress": { "shape": "Cube", "size": [0.94, 0.18, 1.95], "position": [0, 0.35, 0], "color": "#E9E4D8" },
+        "blanket": { "shape": "Cube", "size": [0.97, 0.05, 1.25], "position": [0, 0.44, 0.32], "color": "#C8372D" },
+        "head": { "shape": "Cube", "size": [1, 0.85, 0.06], "position": [0, 0.425, -1.04], "color": "#6B4A2E" },
+        "pillow": { "template": "pillow", "position": [0, 0.53, -0.72], "size": [0.55, 0.13, 0.35], "rotation": [0, 180, 0] }
+      }
+    },
+    "desk": {
+      "name": "Desk",
+      "description": "A desk with a drawer to put things in.",
+      "children": {
+        "top": { "shape": "Cube", "size": [1.3, 0.04, 0.65], "position": [0, 0.74, 0], "color": "#9C6B3F" },
+        "side-left": { "shape": "Cube", "size": [0.04, 0.72, 0.6], "position": [0.6, 0.36, 0], "color": "#6B4A2E" },
+        "side-right": { "shape": "Cube", "size": [0.04, 0.72, 0.6], "position": [-0.6, 0.36, 0], "color": "#6B4A2E" },
+        "back": { "shape": "Cube", "size": [1.16, 0.4, 0.03], "position": [0, 0.5, -0.28], "color": "#6B4A2E" },
+        "drawer": { "template": "drawer", "position": [-0.35, 0.56, 0.12], "rotation": [0, 180, 0] }
+      }
+    },
+    "round-table": {
+      "name": "Round table",
+      "description": "Things stay on it.",
+      "children": {
+        "top": { "shape": "Cylinder", "size": [0.95, 0.04, 0.95], "position": [0, 0.72, 0], "color": "#9C6B3F" },
+        "leg": { "shape": "Cylinder", "size": [0.09, 0.7, 0.09], "position": [0, 0.35, 0], "color": "#6B4A2E" },
+        "foot": { "shape": "Cylinder", "size": [0.5, 0.03, 0.5], "position": [0, 0.015, 0], "color": "#6B4A2E" }
+      }
+    },
+    "bookshelf": {
+      "name": "Bookshelf",
+      "description": "Books that stay, and room for your own things.",
+      "children": {
+        "left": { "shape": "Cube", "size": [0.04, 1.8, 0.3], "position": [0.48, 0.9, 0], "color": "#6B4A2E" },
+        "right": { "shape": "Cube", "size": [0.04, 1.8, 0.3], "position": [-0.48, 0.9, 0], "color": "#6B4A2E" },
+        "back": { "shape": "Cube", "size": [0.94, 1.8, 0.02], "position": [0, 0.9, -0.14], "color": "#6B4A2E" },
+        "board-1": { "shape": "Cube", "size": [0.92, 0.03, 0.28], "position": [0, 0.06, 0], "color": "#9C6B3F" },
+        "board-2": { "shape": "Cube", "size": [0.92, 0.03, 0.28], "position": [0, 0.5, 0], "color": "#9C6B3F" },
+        "board-3": { "shape": "Cube", "size": [0.92, 0.03, 0.28], "position": [0, 0.94, 0], "color": "#9C6B3F" },
+        "board-4": { "shape": "Cube", "size": [0.92, 0.03, 0.28], "position": [0, 1.38, 0], "color": "#9C6B3F" },
+        "board-5": { "shape": "Cube", "size": [0.92, 0.03, 0.28], "position": [0, 1.785, 0], "color": "#9C6B3F" },
+        "books-1": { "shape": "Cube", "size": [0.36, 0.26, 0.17], "position": [0.27, 0.645, -0.03], "color": "#C8372D" },
+        "books-2": { "shape": "Cube", "size": [0.24, 0.3, 0.17], "position": [-0.05, 0.665, -0.03], "color": "#4C7DB8" },
+        "books-3": { "shape": "Cube", "size": [0.42, 0.27, 0.17], "position": [-0.22, 1.09, -0.03], "color": "#3FA65A" }
+      }
+    },
+    "cabinet": {
+      "name": "Cabinet",
+      "description": "Two doors that open, and a shelf behind them.",
+      "children": {
+        "left": { "shape": "Cube", "size": [0.04, 1.1, 0.42], "position": [0.48, 0.55, 0], "color": "#9C6B3F" },
+        "right": { "shape": "Cube", "size": [0.04, 1.1, 0.42], "position": [-0.48, 0.55, 0], "color": "#9C6B3F" },
+        "back": { "shape": "Cube", "size": [0.92, 1.1, 0.03], "position": [0, 0.55, -0.195], "color": "#9C6B3F" },
+        "top": { "shape": "Cube", "size": [1.04, 0.04, 0.46], "position": [0, 1.12, 0], "color": "#6B4A2E" },
+        "floor": { "shape": "Cube", "size": [0.92, 0.04, 0.38], "position": [0, 0.06, 0], "color": "#9C6B3F" },
+        "shelf": { "shape": "Cube", "size": [0.92, 0.03, 0.36], "position": [0, 0.58, 0], "color": "#9C6B3F" },
+        "door-left": {
+          "template": "door",
+          "position": [0.46, 0.08, 0.2],
+          "children": { "panel": { "size": [0.455, 0.98, 0.03], "position": [0.23, 0.5, 0] }, "handle": { "size": [0.03, 0.14, 0.08], "position": [0.4, 0.5, 0] } },
+          "rotation": [0, 180, 0]
+        },
+        "door-right": {
+          "template": "door",
+          "position": [-0.46, 0.08, 0.2],
+          "behaviours": {
+            "mechanism": { "settings": { "axis": [0, -1, 0] } }
+          },
+          "children": { "panel": { "size": [0.455, 0.98, 0.03], "position": [-0.23, 0.5, 0] }, "handle": { "size": [0.03, 0.14, 0.08], "position": [-0.4, 0.5, 0] } },
+          "rotation": [0, 180, 0]
+        }
+      }
+    },
+    "floor-lamp": {
+      "name": "Floor lamp",
+      "description": "Press the switch on its pole.",
+      "links": { "light": { "from": "switch:pressable.value", "to": "shade:light.intensity" } },
+      "children": {
+        "foot": { "shape": "Cylinder", "size": [0.32, 0.03, 0.32], "position": [0, 0.015, 0], "color": "#33373D" },
+        "pole": { "shape": "Cylinder", "size": [0.035, 1.45, 0.035], "position": [0, 0.74, 0], "color": "#33373D" },
+        "shade": {
+          "template": "lamp",
+          "shape": "Cylinder",
+          "size": [0.36, 0.28, 0.36],
+          "position": [0, 1.55, 0],
+          "solid": true,
+          "behaviours": {
+            "light": { "settings": { "brightness": 1, "color": "#FFE2A8", "spotAngle": 0, "range": 5 } }
+          }
+        },
+        "switch": { "template": "switch", "position": [0, 1.05, 0.03], "rotation": [90, 0, 0] }
+      }
+    },
+    "rug": {
+      "name": "Rug",
+      "description": "Flat on the floor.",
+      "children": {
+        "edge": { "shape": "Cube", "size": [2, 0.012, 1.4], "position": [0, 0.006, 0], "color": "#C8372D", "solid": false },
+        "middle": { "shape": "Cube", "size": [1.7, 0.016, 1.1], "position": [0, 0.008, 0], "color": "#E3C796", "solid": false }
+      }
+    },
+    "picture": {
+      "name": "Picture",
+      "description": "Hangs on a wall. Its back is flat.",
+      "children": {
+        "frame": { "shape": "Cube", "size": [0.9, 0.65, 0.03], "position": [0, 0, 0], "color": "#6B4A2E" },
+        "sky": { "shape": "Cube", "size": [0.8, 0.55, 0.01], "position": [0, 0, 0.015], "color": "#4C7DB8", "solid": false },
+        "hill": { "shape": "Cube", "size": [0.8, 0.2, 0.012], "position": [0, -0.175, 0.016], "color": "#3FA65A", "solid": false },
+        "sun": { "shape": "Cylinder", "size": [0.12, 0.012, 0.12], "position": [-0.22, 0.12, 0.017], "rotation": [90, 0, 0], "color": "#F2C230", "solid": false }
+      }
+    },
+    "plant-pot": {
+      "template": "grabbable",
+      "name": "Pot plant",
+      "description": "Light enough to carry around.",
+      "shape": "None",
+      "physics": { "mass": 2 },
+      "children": {
+        "pot": { "shape": "Cylinder", "size": [0.24, 0.22, 0.24], "position": [0, 0.11, 0], "color": "#E67A26" },
+        "earth": { "shape": "Cylinder", "size": [0.21, 0.02, 0.21], "position": [0, 0.215, 0], "color": "#6B4A2E", "solid": false },
+        "leaf-1": { "shape": "Sphere", "size": [0.24, 0.24, 0.24], "position": [0, 0.38, 0], "color": "#2F7D46" },
+        "leaf-2": { "shape": "Sphere", "size": [0.17, 0.17, 0.17], "position": [0.09, 0.5, 0.03], "color": "#3FA65A" },
+        "leaf-3": { "shape": "Sphere", "size": [0.15, 0.15, 0.15], "position": [-0.09, 0.47, -0.04], "color": "#3FA65A" }
+      }
+    },
+    "tree": {
+      "name": "Tree",
+      "description": "A trunk and three balls of leaves.",
+      "children": {
+        "trunk": { "shape": "Cylinder", "size": [0.3, 2, 0.3], "position": [0, 1, 0], "color": "#6B4A2E" },
+        "crown-1": { "shape": "Sphere", "size": [1.9, 1.9, 1.9], "position": [0, 2.7, 0], "color": "#2F7D46" },
+        "crown-2": { "shape": "Sphere", "size": [1.3, 1.3, 1.3], "position": [0.75, 2.35, 0.3], "color": "#3FA65A" },
+        "crown-3": { "shape": "Sphere", "size": [1.2, 1.2, 1.2], "position": [-0.65, 2.45, -0.35], "color": "#3FA65A" }
+      }
+    },
+    "pine": {
+      "name": "Pine",
+      "description": "Tall and narrow. Looks best in a group.",
+      "children": {
+        "trunk": { "shape": "Cylinder", "size": [0.22, 0.9, 0.22], "position": [0, 0.45, 0], "color": "#6B4A2E" },
+        "layer-1": { "shape": "Cylinder", "size": [1.7, 0.55, 1.7], "position": [0, 1.05, 0], "color": "#2F7D46" },
+        "layer-2": { "shape": "Cylinder", "size": [1.3, 0.55, 1.3], "position": [0, 1.55, 0], "color": "#3FA65A" },
+        "layer-3": { "shape": "Cylinder", "size": [0.9, 0.55, 0.9], "position": [0, 2.05, 0], "color": "#2F7D46" },
+        "layer-4": { "shape": "Cylinder", "size": [0.5, 0.55, 0.5], "position": [0, 2.55, 0], "color": "#3FA65A" }
+      }
+    },
+    "palm": {
+      "name": "Palm",
+      "description": "Leans a little. For beaches.",
+      "children": {
+        "trunk-1": { "shape": "Cylinder", "size": [0.22, 1.55, 0.22], "position": [0.1, 0.75, 0], "rotation": [0, 0, -8], "color": "#9C6B3F" },
+        "trunk-2": { "shape": "Cylinder", "size": [0.18, 1.6, 0.18], "position": [0.31, 2.25, 0], "rotation": [0, 0, -8], "color": "#9C6B3F" },
+        "leaf-1": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [0.42, 2.98, 0.55], "rotation": [18, 0, 0], "color": "#3FA65A", "solid": false },
+        "leaf-2": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [0.896, 2.98, 0.275], "rotation": [18, 60, 0], "color": "#2F7D46", "solid": false },
+        "leaf-3": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [0.896, 2.98, -0.275], "rotation": [18, 120, 0], "color": "#3FA65A", "solid": false },
+        "leaf-4": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [0.42, 2.98, -0.55], "rotation": [18, 180, 0], "color": "#2F7D46", "solid": false },
+        "leaf-5": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [-0.056, 2.98, -0.275], "rotation": [18, 240, 0], "color": "#3FA65A", "solid": false },
+        "leaf-6": { "shape": "Cube", "size": [0.28, 0.03, 1.25], "position": [-0.056, 2.98, 0.275], "rotation": [18, 300, 0], "color": "#2F7D46", "solid": false },
+        "nut": { "shape": "Sphere", "size": [0.17, 0.17, 0.17], "position": [0.52, 2.85, 0.12], "color": "#6B4A2E", "solid": false }
+      }
+    },
+    "bush": {
+      "name": "Bush",
+      "description": "Something to hide behind.",
+      "children": {
+        "leaves-1": { "shape": "Sphere", "size": [0.9, 0.9, 0.9], "position": [0, 0.32, 0], "color": "#2F7D46" },
+        "leaves-2": { "shape": "Sphere", "size": [0.65, 0.65, 0.65], "position": [0.45, 0.24, 0.1], "color": "#3FA65A" },
+        "leaves-3": { "shape": "Sphere", "size": [0.6, 0.6, 0.6], "position": [-0.42, 0.22, -0.08], "color": "#3FA65A" }
+      }
+    },
+    "grass": {
+      "name": "Grass",
+      "description": "A tuft. You walk through it.",
+      "children": {
+        "blade-1": { "shape": "Cube", "size": [0.03, 0.32, 0.01], "position": [0, 0.15, 0], "rotation": [6, 0, 4], "color": "#3FA65A", "solid": false },
+        "blade-2": { "shape": "Cube", "size": [0.03, 0.26, 0.01], "position": [0.07, 0.12000000000000001, 0.04], "rotation": [8, 40, -12], "color": "#2F7D46", "solid": false },
+        "blade-3": { "shape": "Cube", "size": [0.03, 0.28, 0.01], "position": [-0.07, 0.13, 0.02], "rotation": [-6, -30, 13], "color": "#3FA65A", "solid": false },
+        "blade-4": { "shape": "Cube", "size": [0.03, 0.22, 0.01], "position": [0.03, 0.1, -0.07], "rotation": [-14, 70, -6], "color": "#2F7D46", "solid": false },
+        "blade-5": { "shape": "Cube", "size": [0.03, 0.24, 0.01], "position": [-0.04, 0.11, -0.06], "rotation": [-10, 15, 10], "color": "#3FA65A", "solid": false }
+      }
+    },
+    "flower": {
+      "template": "grabbable",
+      "name": "Flower",
+      "description": "Can be picked.",
+      "shape": "None",
+      "tags": ["flower"],
+      "physics": { "mass": 0.05 },
+      "children": {
+        "stem": { "shape": "Cylinder", "size": [0.012, 0.34, 0.012], "position": [0, 0.17, 0], "color": "#3FA65A" },
+        "middle": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0.35, 0], "color": "#F2C230" },
+        "petals-1": { "shape": "Cube", "size": [0.13, 0.012, 0.045], "position": [0, 0.35, 0], "color": "#C8372D", "solid": false },
+        "petals-2": { "shape": "Cube", "size": [0.13, 0.012, 0.045], "position": [0, 0.35, 0], "rotation": [0, 60, 0], "color": "#C8372D", "solid": false },
+        "petals-3": { "shape": "Cube", "size": [0.13, 0.012, 0.045], "position": [0, 0.35, 0], "rotation": [0, 120, 0], "color": "#C8372D", "solid": false }
+      }
+    },
+    "mushroom": {
+      "template": "grabbable",
+      "name": "Mushroom",
+      "description": "Can be picked. Not everyone should eat it.",
+      "shape": "None",
+      "tags": ["food", "mushroom"],
+      "physics": { "mass": 0.08 },
+      "children": {
+        "stem": { "shape": "Cylinder", "size": [0.05, 0.1, 0.05], "position": [0, 0.05, 0], "color": "#E9E4D8" },
+        "cap": { "shape": "Cylinder", "size": [0.15, 0.035, 0.15], "position": [0, 0.11, 0], "color": "#C8372D" },
+        "top": { "shape": "Cylinder", "size": [0.1, 0.025, 0.1], "position": [0, 0.138, 0], "color": "#C8372D" },
+        "spot-1": { "shape": "Sphere", "size": [0.025, 0.025, 0.025], "position": [0.03, 0.15, 0.01], "color": "#E9E4D8", "solid": false },
+        "spot-2": { "shape": "Sphere", "size": [0.022, 0.022, 0.022], "position": [-0.025, 0.15, -0.02], "color": "#E9E4D8", "solid": false }
+      }
+    },
+    "cactus": {
+      "name": "Cactus",
+      "description": "Stands in a desert.",
+      "children": {
+        "body": { "shape": "Capsule", "size": [0.34, 1.7, 0.34], "position": [0, 0.8, 0], "color": "#2F7D46" },
+        "arm-1": { "shape": "Capsule", "size": [0.18, 0.5, 0.18], "position": [0.27, 0.85, 0], "rotation": [0, 0, 90], "color": "#2F7D46" },
+        "arm-2": { "shape": "Capsule", "size": [0.18, 0.6, 0.18], "position": [0.43, 1.08, 0], "color": "#2F7D46" },
+        "arm-3": { "shape": "Capsule", "size": [0.16, 0.45, 0.16], "position": [-0.25, 0.65, 0], "rotation": [0, 0, 90], "color": "#2F7D46" },
+        "arm-4": { "shape": "Capsule", "size": [0.16, 0.45, 0.16], "position": [-0.39, 0.82, 0], "color": "#2F7D46" }
+      }
+    },
+    "rock": {
+      "name": "Rock",
+      "description": "Big enough to climb on.",
+      "children": {
+        "body": { "shape": "Cube", "size": [1.3, 0.8, 1], "position": [0, 0.32, 0], "rotation": [8, 20, 6], "color": "#7C828A" },
+        "side": { "shape": "Cube", "size": [0.8, 0.55, 0.8], "position": [0.6, 0.2, 0.25], "rotation": [-10, 50, 12], "color": "#8C949E" },
+        "top": { "shape": "Cube", "size": [0.7, 0.5, 0.6], "position": [-0.15, 0.68, 0.05], "rotation": [12, -15, -8], "color": "#8C949E" }
+      }
+    },
+    "stone": {
+      "template": "grabbable",
+      "name": "Stone",
+      "description": "Fits in a hand. Made for throwing.",
+      "size": [0.12, 0.08, 0.09],
+      "color": "#7C828A",
+      "tags": ["stone"],
+      "physics": { "mass": 0.9, "friction": 0.8 },
+      "children": { "side": { "shape": "Cube", "size": [0.09, 0.07, 0.08], "position": [0.025, 0.005, 0.01], "rotation": [20, 40, 15], "color": "#8C949E" } }
+    },
+    "log": {
+      "template": "physical",
+      "name": "Log",
+      "description": "Rolls when it is pushed.",
+      "shape": "None",
+      "physics": { "mass": 15 },
+      "children": {
+        "wood": { "shape": "Cylinder", "size": [0.3, 1.2, 0.3], "position": [0, 0.15, 0], "rotation": [0, 0, 90], "color": "#6B4A2E" },
+        "end-1": { "shape": "Cylinder", "size": [0.25, 0.012, 0.25], "position": [0.6, 0.15, 0], "rotation": [0, 0, 90], "color": "#E3C796", "solid": false },
+        "end-2": { "shape": "Cylinder", "size": [0.25, 0.012, 0.25], "position": [-0.6, 0.15, 0], "rotation": [0, 0, 90], "color": "#E3C796", "solid": false }
+      }
+    },
+    "campfire": {
+      "name": "Campfire",
+      "description": "A ring of logs around the flames.",
+      "children": {
+        "log-1": { "shape": "Cylinder", "size": [0.09, 0.62, 0.09], "position": [0, 0.06, 0], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "log-2": { "shape": "Cylinder", "size": [0.09, 0.62, 0.09], "position": [0, 0.095, 0], "rotation": [90, 60, 0], "color": "#6B4A2E" },
+        "log-3": { "shape": "Cylinder", "size": [0.09, 0.62, 0.09], "position": [0, 0.13, 0], "rotation": [90, 120, 0], "color": "#6B4A2E" },
+        "flame-1": { "shape": "Cube", "size": [0.17, 0.36, 0.17], "position": [0, 0.3, 0], "rotation": [6, 25, 8], "color": "#E67A26", "solid": false },
+        "flame-2": { "shape": "Cube", "size": [0.11, 0.3, 0.11], "position": [0.08, 0.34, 0.04], "rotation": [-8, 60, -10], "color": "#F2C230", "solid": false },
+        "flame-3": { "shape": "Cube", "size": [0.09, 0.24, 0.09], "position": [-0.08, 0.28, -0.05], "rotation": [12, 10, 14], "color": "#C8372D", "solid": false }
+      }
+    },
+    "bread": {
+      "template": "grabbable",
+      "name": "Bread",
+      "description": "A whole loaf.",
+      "tags": ["food"],
+      "physics": { "mass": 0.4, "friction": 0.7 },
+      "shape": "Cube",
+      "size": [0.11, 0.095, 0.24],
+      "color": "#D9A05B",
+      "children": {
+        "cut-1": { "shape": "Cube", "size": [0.085, 0.012, 0.012], "position": [0, 0.048, -0.05], "rotation": [0, 25, 0], "color": "#E3C796", "solid": false },
+        "cut-2": { "shape": "Cube", "size": [0.085, 0.012, 0.012], "position": [0, 0.048, 0], "rotation": [0, 25, 0], "color": "#E3C796", "solid": false },
+        "cut-3": { "shape": "Cube", "size": [0.085, 0.012, 0.012], "position": [0, 0.048, 0.05], "rotation": [0, 25, 0], "color": "#E3C796", "solid": false }
+      }
+    },
+    "cheese": {
+      "template": "grabbable",
+      "name": "Cheese",
+      "description": "A block with holes in it.",
+      "tags": ["food"],
+      "physics": { "mass": 0.3, "friction": 0.7 },
+      "shape": "Cube",
+      "size": [0.11, 0.06, 0.13],
+      "color": "#F2C230",
+      "children": {
+        "hole-1": { "shape": "Cylinder", "size": [0.026, 0.004, 0.026], "position": [0.02, 0.031, 0.03], "color": "#E67A26", "solid": false },
+        "hole-2": { "shape": "Cylinder", "size": [0.018, 0.004, 0.018], "position": [-0.025, 0.031, -0.02], "color": "#E67A26", "solid": false },
+        "hole-3": { "shape": "Cylinder", "size": [0.022, 0.004, 0.022], "position": [0.055, 0.005, -0.02], "rotation": [0, 0, 90], "color": "#E67A26", "solid": false }
+      }
+    },
+    "carrot": {
+      "template": "grabbable",
+      "name": "Carrot",
+      "description": "Long and orange.",
+      "tags": ["food", "vegetable"],
+      "physics": { "mass": 0.1, "friction": 0.7 },
+      "shape": "None",
+      "children": {
+        "body": { "shape": "Cylinder", "size": [0.036, 0.12, 0.036], "position": [0, 0, 0], "rotation": [90, 0, 0], "color": "#E67A26" },
+        "point": { "shape": "Cylinder", "size": [0.022, 0.06, 0.022], "position": [0, 0, 0.085], "rotation": [90, 0, 0], "color": "#E67A26" },
+        "leaves": { "shape": "Cube", "size": [0.03, 0.012, 0.07], "position": [0, 0.004, -0.09], "color": "#3FA65A", "solid": false },
+        "leaves-2": { "shape": "Cube", "size": [0.012, 0.03, 0.06], "position": [0, 0.006, -0.085], "color": "#3FA65A", "solid": false }
+      }
+    },
+    "banana": {
+      "template": "grabbable",
+      "name": "Banana",
+      "description": "Bent, as it should be.",
+      "tags": ["food", "fruit"],
+      "physics": { "mass": 0.15, "friction": 0.7 },
+      "shape": "None",
+      "children": {
+        "middle": { "shape": "Capsule", "size": [0.036, 0.1, 0.036], "position": [0, 0, 0], "rotation": [90, 0, 0], "color": "#F2C230" },
+        "end-1": { "shape": "Capsule", "size": [0.032, 0.08, 0.032], "position": [0, 0.014, 0.06], "rotation": [65, 0, 0], "color": "#F2C230" },
+        "end-2": { "shape": "Capsule", "size": [0.032, 0.08, 0.032], "position": [0, 0.014, -0.06], "rotation": [115, 0, 0], "color": "#F2C230" },
+        "stalk": { "shape": "Cylinder", "size": [0.012, 0.03, 0.012], "position": [0, 0.036, 0.098], "rotation": [55, 0, 0], "color": "#6B4A2E", "solid": false }
+      }
+    },
+    "orange": {
+      "template": "grabbable",
+      "name": "Orange",
+      "description": "Round and heavy for its size.",
+      "tags": ["food", "fruit"],
+      "physics": { "mass": 0.2, "friction": 0.7 },
+      "shape": "Sphere",
+      "size": [0.085, 0.085, 0.085],
+      "color": "#E67A26",
+      "children": {
+        "leaf": { "shape": "Cube", "size": [0.03, 0.004, 0.016], "position": [0.012, 0.042, 0], "rotation": [0, 30, 12], "color": "#3FA65A", "solid": false }
+      }
+    },
+    "watermelon": {
+      "template": "grabbable",
+      "name": "Watermelon",
+      "description": "Big. Best carried with two hands.",
+      "tags": ["food", "fruit"],
+      "physics": { "mass": 4, "friction": 0.7 },
+      "shape": "Sphere",
+      "size": [0.26, 0.26, 0.26],
+      "color": "#3FA65A",
+      "children": {
+        "band-1": { "shape": "Cylinder", "size": [0.262, 0.02, 0.262], "position": [0, 0, 0], "rotation": [90, 0, 0], "color": "#2F7D46", "solid": false },
+        "band-2": { "shape": "Cylinder", "size": [0.245, 0.02, 0.245], "position": [0, 0, 0.05], "rotation": [90, 0, 0], "color": "#2F7D46", "solid": false },
+        "band-3": { "shape": "Cylinder", "size": [0.245, 0.02, 0.245], "position": [0, 0, -0.05], "rotation": [90, 0, 0], "color": "#2F7D46", "solid": false }
+      }
+    },
+    "burger": {
+      "template": "grabbable",
+      "name": "Burger",
+      "description": "A bun with everything in it.",
+      "tags": ["food"],
+      "physics": { "mass": 0.25, "friction": 0.7 },
+      "shape": "None",
+      "children": {
+        "bottom": { "shape": "Cylinder", "size": [0.11, 0.022, 0.11], "position": [0, -0.032, 0], "color": "#D9A05B" },
+        "meat": { "shape": "Cylinder", "size": [0.116, 0.018, 0.116], "position": [0, -0.012, 0], "color": "#6B4A2E" },
+        "cheese": { "shape": "Cube", "size": [0.105, 0.005, 0.105], "position": [0, 0, 0], "rotation": [0, 20, 0], "color": "#F2C230", "solid": false },
+        "salad": { "shape": "Cylinder", "size": [0.124, 0.008, 0.124], "position": [0, 0.007, 0], "color": "#3FA65A", "solid": false },
+        "top": { "shape": "Cylinder", "size": [0.11, 0.026, 0.11], "position": [0, 0.024, 0], "color": "#D9A05B" },
+        "top-2": { "shape": "Cylinder", "size": [0.08, 0.014, 0.08], "position": [0, 0.043, 0], "color": "#D9A05B", "solid": false }
+      }
+    },
+    "pizza": {
+      "template": "grabbable",
+      "name": "Pizza",
+      "description": "A whole one on its crust.",
+      "tags": ["food"],
+      "physics": { "mass": 0.6, "friction": 0.7 },
+      "shape": "None",
+      "children": {
+        "crust": { "shape": "Cylinder", "size": [0.3, 0.018, 0.3], "position": [0, 0, 0], "color": "#D9A05B" },
+        "cheese": { "shape": "Cylinder", "size": [0.265, 0.006, 0.265], "position": [0, 0.01, 0], "color": "#F2C230", "solid": false },
+        "slice-1": { "shape": "Cylinder", "size": [0.045, 0.005, 0.045], "position": [0.07, 0.0145, 0.03], "color": "#C8372D", "solid": false },
+        "slice-2": { "shape": "Cylinder", "size": [0.045, 0.005, 0.045], "position": [-0.05, 0.0145, 0.075], "color": "#C8372D", "solid": false },
+        "slice-3": { "shape": "Cylinder", "size": [0.045, 0.005, 0.045], "position": [-0.075, 0.0145, -0.03], "color": "#C8372D", "solid": false },
+        "slice-4": { "shape": "Cylinder", "size": [0.045, 0.005, 0.045], "position": [0.02, 0.0145, -0.08], "color": "#C8372D", "solid": false },
+        "slice-5": { "shape": "Cylinder", "size": [0.045, 0.005, 0.045], "position": [0.0, 0.0145, 0.0], "color": "#C8372D", "solid": false }
+      }
+    },
+    "cake": {
+      "template": "grabbable",
+      "name": "Cake",
+      "description": "With a candle on it.",
+      "tags": ["food"],
+      "physics": { "mass": 0.8, "friction": 0.7 },
+      "shape": "None",
+      "children": {
+        "base": { "shape": "Cylinder", "size": [0.24, 0.1, 0.24], "position": [0, 0, 0], "color": "#E3C796" },
+        "icing": { "shape": "Cylinder", "size": [0.246, 0.025, 0.246], "position": [0, 0.048, 0], "color": "#E9E4D8", "solid": false },
+        "filling": { "shape": "Cylinder", "size": [0.243, 0.012, 0.243], "position": [0, 0, 0], "color": "#C8372D", "solid": false },
+        "candle": { "shape": "Cylinder", "size": [0.014, 0.07, 0.014], "position": [0, 0.09, 0], "color": "#4C7DB8", "solid": false },
+        "flame": { "shape": "Sphere", "size": [0.018, 0.018, 0.018], "position": [0, 0.132, 0], "color": "#E67A26", "solid": false }
+      }
+    },
+    "egg": {
+      "template": "grabbable",
+      "name": "Egg",
+      "description": "Raw. Be careful with it.",
+      "tags": ["food"],
+      "physics": { "mass": 0.06, "friction": 0.7 },
+      "shape": "Capsule",
+      "size": [0.044, 0.058, 0.044],
+      "color": "#E9E4D8"
+    },
+    "mug": {
+      "template": "grabbable",
+      "name": "Mug",
+      "description": "Empty, sadly.",
+      "shape": "Cylinder",
+      "size": [0.082, 0.1, 0.082],
+      "color": "#E9E4D8",
+      "tags": ["mug"],
+      "physics": { "mass": 0.35 },
+      "children": {
+        "inside": { "shape": "Cylinder", "size": [0.068, 0.004, 0.068], "position": [0, 0.05, 0], "color": "#33373D", "solid": false },
+        "handle-1": { "shape": "Cube", "size": [0.035, 0.012, 0.012], "position": [0.055, 0.025, 0], "color": "#E9E4D8", "solid": false },
+        "handle-2": { "shape": "Cube", "size": [0.035, 0.012, 0.012], "position": [0.055, -0.022, 0], "color": "#E9E4D8", "solid": false },
+        "handle-3": { "shape": "Cube", "size": [0.012, 0.059, 0.012], "position": [0.072, 0.0015, 0], "color": "#E9E4D8" }
+      }
+    },
+    "plate": {
+      "template": "grabbable",
+      "name": "Plate",
+      "description": "Flat enough to throw far.",
+      "shape": "Cylinder",
+      "size": [0.23, 0.014, 0.23],
+      "color": "#E9E4D8",
+      "tags": ["plate"],
+      "physics": { "mass": 0.4 },
+      "children": { "middle": { "shape": "Cylinder", "size": [0.15, 0.004, 0.15], "position": [0, 0.007, 0], "color": "#8C949E", "solid": false } }
+    },
+    "sword": {
+      "template": "grabbable",
+      "name": "Sword",
+      "description": "Straight, with an edge on both sides.",
+      "shape": "None",
+      "tags": ["blade"],
+      "physics": { "mass": 1.1 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.034, 0.16, 0.034], "position": [0, 0, -0.01], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "pommel": { "shape": "Sphere", "size": [0.045, 0.045, 0.045], "position": [0, 0, -0.1], "color": "#F2C230" },
+        "guard": { "shape": "Cube", "size": [0.03, 0.19, 0.025], "position": [0, 0, 0.08], "color": "#F2C230" },
+        "blade": { "shape": "Cube", "size": [0.01, 0.05, 0.72], "position": [0, 0, 0.45], "color": "#8C949E" },
+        "tip": { "shape": "Cube", "size": [0.0095, 0.036, 0.036], "position": [0, 0, 0.81], "rotation": [45, 0, 0], "color": "#8C949E" }
+      }
+    },
+    "dagger": {
+      "template": "grabbable",
+      "name": "Dagger",
+      "description": "Short and quick.",
+      "shape": "None",
+      "tags": ["blade"],
+      "physics": { "mass": 0.35 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.028, 0.12, 0.028], "position": [0, 0, 0.0], "rotation": [90, 0, 0], "color": "#33373D" },
+        "guard": { "shape": "Cube", "size": [0.022, 0.09, 0.016], "position": [0, 0, 0.066], "color": "#8C949E" },
+        "blade": { "shape": "Cube", "size": [0.008, 0.032, 0.2], "position": [0, 0, 0.172], "color": "#8C949E" },
+        "tip": { "shape": "Cube", "size": [0.0075, 0.023, 0.023], "position": [0, 0, 0.272], "rotation": [45, 0, 0], "color": "#8C949E" }
+      }
+    },
+    "axe": {
+      "template": "grabbable",
+      "name": "Axe",
+      "description": "Heavy at the end.",
+      "shape": "None",
+      "tags": ["blade"],
+      "physics": { "mass": 1.6 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.034, 0.68, 0.034], "position": [0, 0, 0.22], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "head": { "shape": "Cube", "size": [0.045, 0.1, 0.09], "position": [0, -0.015, 0.5], "color": "#33373D" },
+        "edge": { "shape": "Cube", "size": [0.016, 0.13, 0.15], "position": [0, -0.115, 0.5], "color": "#8C949E" }
+      }
+    },
+    "hammer": {
+      "template": "grabbable",
+      "name": "Hammer",
+      "description": "Big. Two hands help.",
+      "shape": "None",
+      "tags": ["blunt"],
+      "physics": { "mass": 4 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.034, 0.75, 0.034], "position": [0, 0, 0.25], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "head": { "shape": "Cube", "size": [0.13, 0.26, 0.13], "position": [0, 0, 0.63], "color": "#7C828A" },
+        "band-1": { "shape": "Cube", "size": [0.136, 0.03, 0.136], "position": [0, 0.09, 0.63], "color": "#33373D", "solid": false },
+        "band-2": { "shape": "Cube", "size": [0.136, 0.03, 0.136], "position": [0, -0.09, 0.63], "color": "#33373D", "solid": false }
+      }
+    },
+    "spear": {
+      "template": "grabbable",
+      "name": "Spear",
+      "description": "Long. Can be thrown.",
+      "shape": "None",
+      "tags": ["blade"],
+      "physics": { "mass": 1.4 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.03, 1.7, 0.03], "position": [0, 0, 0.15], "rotation": [90, 0, 0], "color": "#9C6B3F" },
+        "ring": { "shape": "Cylinder", "size": [0.042, 0.05, 0.042], "position": [0, 0, 1.0], "rotation": [90, 0, 0], "color": "#C8372D", "solid": false },
+        "point": { "shape": "Cube", "size": [0.012, 0.055, 0.2], "position": [0, 0, 1.1], "color": "#8C949E" },
+        "tip": { "shape": "Cube", "size": [0.0115, 0.0385, 0.0385], "position": [0, 0, 1.2], "rotation": [45, 0, 0], "color": "#8C949E" }
+      }
+    },
+    "club": {
+      "template": "grabbable",
+      "name": "Club",
+      "description": "Simple, and it works.",
+      "shape": "None",
+      "tags": ["blunt"],
+      "physics": { "mass": 1.5 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.036, 0.3, 0.036], "position": [0, 0, 0.06], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "head": { "shape": "Cylinder", "size": [0.075, 0.34, 0.075], "position": [0, 0, 0.36], "rotation": [90, 0, 0], "color": "#9C6B3F" },
+        "end": { "shape": "Sphere", "size": [0.078, 0.078, 0.078], "position": [0, 0, 0.53], "color": "#9C6B3F" }
+      }
+    },
+    "staff": {
+      "template": "grabbable",
+      "name": "Staff",
+      "description": "Has a stone at the end. What it does is up to your rules.",
+      "shape": "None",
+      "tags": ["staff"],
+      "physics": { "mass": 1 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [20, 0, 0] } }
+      },
+      "children": {
+        "handle": { "shape": "Cylinder", "size": [0.03, 1.3, 0.03], "position": [0, 0, 0.2], "rotation": [90, 0, 0], "color": "#6B4A2E" },
+        "claw": { "shape": "Cylinder", "size": [0.055, 0.05, 0.055], "position": [0, 0, 0.86], "rotation": [90, 0, 0], "color": "#F2C230" },
+        "stone": { "shape": "Sphere", "size": [0.09, 0.09, 0.09], "position": [0, 0, 0.93], "color": "#4C7DB8" }
+      }
+    },
+    "shield": {
+      "template": "grabbable",
+      "name": "Shield",
+      "description": "Holds off what flies at you.",
+      "shape": "None",
+      "tags": ["shield"],
+      "physics": { "mass": 2.5 },
+      "behaviours": {
+        "grabbable": { "settings": { "fixedGrip": true, "gripRotation": [0, 0, 0] } }
+      },
+      "children": {
+        "board": { "shape": "Cylinder", "size": [0.62, 0.03, 0.62], "position": [0, 0, 0.09], "rotation": [90, 0, 0], "color": "#4C7DB8" },
+        "rim": { "shape": "Cylinder", "size": [0.66, 0.025, 0.66], "position": [0, 0, 0.085], "rotation": [90, 0, 0], "color": "#8C949E" },
+        "boss": { "shape": "Sphere", "size": [0.14, 0.14, 0.14], "position": [0, 0, 0.1], "color": "#8C949E", "solid": false },
+        "grip": { "shape": "Cube", "size": [0.03, 0.14, 0.03], "position": [0, 0, 0], "color": "#33373D" },
+        "grip-top": { "shape": "Cube", "size": [0.03, 0.025, 0.085], "position": [0, 0.075, 0.035], "color": "#33373D" },
+        "grip-low": { "shape": "Cube", "size": [0.03, 0.025, 0.085], "position": [0, -0.075, 0.035], "color": "#33373D" }
+      }
+    },
+    "bomb": {
+      "template": "grabbable",
+      "name": "Bomb",
+      "description": "Explodes when it is thrown at something.",
+      "shape": "Sphere",
+      "size": [0.16, 0.16, 0.16],
+      "color": "#33373D",
+      "tags": ["bomb"],
+      "physics": { "mass": 1 },
+      "behaviours": {
+        "hit": { "settings": { "speed": 4 } },
+        "explosion": {}
+      },
+      "rules": {
+        "hit": { "name": "Hit hard", "when": [ { "port": "hit.hit" } ], "do": [ { "port": "explosion.play" } ] },
+        "chain": {
+          "name": "Caught in an explosion",
+          "when": [
+            { "port": "hit.blasted" }
+          ],
+          "do": [
+            { "kind": "Wait", "seconds": 0.15 },
+            { "port": "explosion.play" }
+          ]
+        }
+      },
+      "children": {
+        "cap": { "shape": "Cylinder", "size": [0.05, 0.03, 0.05], "position": [0, 0.08, 0], "color": "#8C949E", "solid": false },
+        "fuse": { "shape": "Cylinder", "size": [0.012, 0.05, 0.012], "position": [0.008, 0.115, 0], "rotation": [0, 0, -18], "color": "#E3C796", "solid": false },
+        "spark": { "shape": "Sphere", "size": [0.022, 0.022, 0.022], "position": [0.017, 0.143, 0], "color": "#E67A26", "solid": false }
+      }
+    },
+    "target": {
+      "name": "Target",
+      "description": "Throws confetti when something hits it.",
+      "tags": ["target"],
+      "behaviours": {
+        "hit": { "settings": { "speed": 1.5 } }
+      },
+      "rules": {
+        "hit": { "name": "Hit", "when": [ { "port": "hit.hit" } ], "do": [ { "target": "middle", "port": "confetti.play" } ] }
+      },
+      "children": {
+        "post": { "shape": "Cube", "size": [0.08, 1.3, 0.06], "position": [0, 0.65, -0.05], "color": "#6B4A2E" },
+        "foot": { "shape": "Cube", "size": [0.5, 0.05, 0.4], "position": [0, 0.025, -0.05], "color": "#6B4A2E" },
+        "board": { "shape": "Cylinder", "size": [0.8, 0.05, 0.8], "position": [0, 1.4, 0], "rotation": [90, 0, 0], "color": "#E9E4D8" },
+        "ring": { "shape": "Cylinder", "size": [0.55, 0.054, 0.55], "position": [0, 1.4, 0.001], "rotation": [90, 0, 0], "color": "#C8372D", "solid": false },
+        "ring-2": { "shape": "Cylinder", "size": [0.32, 0.058, 0.32], "position": [0, 1.4, 0.002], "rotation": [90, 0, 0], "color": "#E9E4D8", "solid": false },
+        "middle": {
+          "shape": "Cylinder",
+          "size": [0.13, 0.062, 0.13],
+          "position": [0, 1.4, 0.003],
+          "rotation": [90, 0, 0],
+          "color": "#C8372D",
+          "solid": false,
+          "behaviours": { "confetti": {} }
+        }
+      }
+    },
+    "dummy": {
+      "template": "physical",
+      "name": "Dummy",
+      "description": "Stands there and takes it. Falls when it is hit hard.",
+      "shape": "None",
+      "tags": ["target", "dummy"],
+      "physics": { "mass": 14 },
+      "children": {
+        "foot": { "shape": "Cylinder", "size": [0.5, 0.08, 0.5], "position": [0, 0.04, 0], "color": "#33373D" },
+        "post": { "shape": "Cylinder", "size": [0.08, 0.8, 0.08], "position": [0, 0.45, 0], "color": "#6B4A2E" },
+        "body": { "shape": "Cylinder", "size": [0.34, 0.6, 0.34], "position": [0, 1.05, 0], "color": "#E3C796" },
+        "arms": { "shape": "Cylinder", "size": [0.08, 0.95, 0.08], "position": [0, 1.2, 0], "rotation": [0, 0, 90], "color": "#6B4A2E" },
+        "head": { "shape": "Sphere", "size": [0.25, 0.25, 0.25], "position": [0, 1.52, 0], "color": "#E3C796" }
+      }
+    },
+    "balloon": {
+      "name": "Balloon",
+      "description": "Pops when something fast hits it.",
+      "tags": ["balloon", "target"],
+      "behaviours": { "confetti": {} },
+      "rules": {
+        "pop": {
+          "name": "Pop",
+          "when": [
+            { "target": "skin", "port": "hit.hit" }
+          ],
+          "do": [
+            { "port": "confetti.play" },
+            { "target": "skin", "port": "visibility.hide" }
+          ]
+        }
+      },
+      "children": {
+        "skin": {
+          "shape": "Sphere",
+          "size": [0.32, 0.32, 0.32],
+          "position": [0, 0, 0],
+          "color": "#C8372D",
+          "tags": ["balloon", "target"],
+          "behaviours": {
+            "hit": { "settings": { "speed": 1.5 } },
+            "visibility": {}
+          },
+          "children": {
+            "knot": { "shape": "Cylinder", "size": [0.03, 0.02, 0.03], "position": [0, -0.17, 0], "color": "#C8372D", "solid": false },
+            "string": { "shape": "Cylinder", "size": [0.006, 0.6, 0.006], "position": [0, -0.47, 0], "color": "#E9E4D8", "solid": false }
+          }
+        }
+      }
+    }
+  }
+}

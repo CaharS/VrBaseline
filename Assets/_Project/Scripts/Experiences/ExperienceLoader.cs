@@ -24,7 +24,9 @@ namespace VrBaseline.Experiences
         readonly Dictionary<string, ExperienceObject> _objects = new Dictionary<string, ExperienceObject>();
         readonly Dictionary<string, string> _ruleProblems = new Dictionary<string, string>();
         readonly SceneryMerger _scenery = new SceneryMerger();
-        TemplateLibrary _platform = new TemplateLibrary();
+        // The base objects and the things made of them.
+        Dictionary<string, JObject> _platform = new Dictionary<string, JObject>();
+        Dictionary<string, JObject> _things = new Dictionary<string, JObject>();
         ExperienceData _data;
         TemplateResolver _resolver;
         TeleportSurfaces _surfaces;
@@ -78,10 +80,19 @@ namespace VrBaseline.Experiences
         // Needed once before Build, and again when the player's own templates changed outside the app.
         public async Awaitable LoadTemplates()
         {
-            string platform = await ContentFiles.ReadBuiltIn(ContentFiles.PlatformTemplates);
+            Dictionary<string, JObject> platform = await ReadTemplates(ContentFiles.PlatformTemplates);
+            _things = await ReadTemplates(ContentFiles.ThingTemplates);
+            foreach (KeyValuePair<string, JObject> thing in _things)
+                platform.Add(thing.Key, thing.Value);
+            _platform = platform;
+            Personal = new PersonalShelf(ReadPersonal(), _platform, WritePersonal);
+        }
+
+        async Awaitable<Dictionary<string, JObject>> ReadTemplates(string path)
+        {
+            string file = await ContentFiles.ReadBuiltIn(path);
             destroyCancellationToken.ThrowIfCancellationRequested();
-            _platform = platform != null ? ExperienceJson.ParseFile<TemplateLibrary>(platform) : new TemplateLibrary();
-            Personal = new PersonalShelf(ReadPersonal(), _platform.templates, WritePersonal);
+            return file != null ? ExperienceJson.ParseFile<TemplateLibrary>(file).templates : new Dictionary<string, JObject>();
         }
 
         TemplateLibrary ReadPersonal()
@@ -106,10 +117,10 @@ namespace VrBaseline.Experiences
 
         // The experience's own templates win over the player's, the player's over the platform's.
         public TemplateResolver ResolverFor(ExperienceData data) =>
-            new TemplateResolver(data.templates, Personal.Templates, Personal.Gone, _platform.templates);
+            new TemplateResolver(data.templates, Personal.Templates, Personal.Gone, _platform);
 
         // What can be added to the open experience.
-        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform.templates, _data.templates, Personal.Templates);
+        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform, _things, _data.templates, Personal.Templates);
 
         // Every word that is in use as a tag or as a kind of resource, in the experience or in any template.
         public List<string> KnownTags() => WordList.Tags(Everything());
@@ -119,7 +130,7 @@ namespace VrBaseline.Experiences
         public List<string> Materials() => _palette.Names;
 
         IEnumerable<JObject> Everything() =>
-            _platform.templates.Values.Concat(Personal.Templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
+            _platform.Values.Concat(Personal.Templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
 
         // Puts something from the open experience on the player's own shelf.
         public void Keep(string name, ObjectData data) => Personal.Keep(name, data, _resolver);
