@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; basamak, Room lamp ve son istekler (bilek menüsü, görünürlük, etkileşim) test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-25
 
 ## 1. Amaç
@@ -557,10 +557,10 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 **Gözlük testi (2026-12-26) ve ardından yapılanlar:**
 - **Kabul edilenler:** sarı direk gerçek direğin yerinde, tutunca el ile direk ayrılmıyor, mide bulanmıyor, bırakıp yeniden tutmak rahatsız etmiyor. Yer doğruluğu "fikir verecek kadar yakın". Masaya bırakılan nesne kalıyor, iki dokunuş her şeyi düzeltiyor.
 - **Kontrolcü eldeyken gerçek eşya kavranamıyor.** Oyunda "tutunmak" bu yüzden dokunup grip'e basmaktır. Hiçbir deneyim oyuncunun gerçek bir şeye ağırlığını vererek tutunmasını istemez.
-- **Bilek menüsüne iki satır eklendi** (`RealThingsRows`), her sayfada ve her deneyimde görünür. Oyuncunun kendi tercihidir, `profile.json` içinde `room.opacity` ve `room.contact` olarak saklanır:
+- **Bilek menüsüne bir satır eklendi** (`RealThingsRow`, dört küçük düğme yan yana), her sayfada ve her deneyimde görünür. Gözlükte kabul edildi; uzun yazılı düğme isteğe göre tek kelimeye indi. Oyuncunun kendi tercihidir, `profile.json` içinde `room.opacity` ve `room.contact` olarak saklanır:
   - **Görünürlük:** "Fainter" her basışta %25 azaltır (en az %25), "Hide" görünmez yapar, "Solid" tam görünür yapar. Ölçerken ve çizgiler sorulurken hep tam görünürler. Hub'daki "always / when near" ayrı bir seçimdir ve durur.
-  - **Etkileşim,** tek düğmeyle sırayla: "What I put down stays on them" (hazır değer), "Everything bumps into them", "Nothing touches them".
-- **"Everything"** (`RealObstacles`): atılan top gerçek duvardan ve direkten seker, düşen şey masada kalır ve masayla birlikte gelir. **Yalnız oyuncu bir yerde dururken** geçerlidir; çubukla yürürken, ışınlanırken ya da araçta giderken duvar odadaki her şeyi süpürürdü. İçinde bir nesne duran eşya, o nesne çıkana kadar sertleşmez, yoksa nesne fırlardı. Oyuncunun elleri ve gövdesi hiçbir zaman çarpmaz.
+  - **Etkileşim,** tek düğmeyle sırayla: "Holds" (hazır değer: elden bırakılan üstünde kalır), "Blocks" (her şey çarpar), "Off" (hiçbir şey çarpmaz).
+- **"Blocks"** (`RealObstacles`): atılan top gerçek duvardan ve direkten seker, düşen şey masada kalır ve masayla birlikte gelir. **Yalnız oyuncu bir yerde dururken** geçerlidir; çubukla yürürken, ışınlanırken ya da araçta giderken duvar odadaki her şeyi süpürürdü. İçinde bir nesne duran eşya, o nesne çıkana kadar sertleşmez, yoksa nesne fırlardı. Oyuncunun elleri ve gövdesi hiçbir zaman çarpmaz.
 - **Görünmez ile etkisiz ayrı şeylerdir:** gizlenen masa hâlâ eşya taşıyabilir. Deneyim bunları gizlediyse (`realThings: Hidden`) menüde "not here" yazar ve ikisi de çalışmaz. Dokunma sensörü ve eşleştirme bu düğmeden etkilenmez.
 
 ## 6. Etkileşim ve fizik kuralları
@@ -671,7 +671,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
-| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Ana kısmı gözlükte kabul edildi, son istekler test bekliyor |
+| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |

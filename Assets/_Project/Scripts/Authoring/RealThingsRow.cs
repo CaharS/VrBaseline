@@ -6,11 +6,13 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // Two lines of a panel: how much is seen of the things in the player's real room, and what bumps into them. Both are the
+    // A line of a panel: how much is seen of the things in the player's real room, and what bumps into them. Both are the
     // player's own and the same in every experience.
-    public sealed class RealThingsRows
+    public sealed class RealThingsRow
     {
-        const float LabelWidth = 146f;
+        const int Buttons = 4;
+        const float LabelWidth = 96f;
+        const float LabelFontSize = 14f;
         const float Fainter = 0.25f;
         const float Faintest = 0.25f;
 
@@ -22,20 +24,19 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _contact;
         RealThingsLook _look;
 
-        // Line: the first of the two, the other one follows below it.
-        public RealThingsRows(RectTransform panel, Rect line, float gap, float fontSize, RealFurniture furniture)
+        public RealThingsRow(RectTransform panel, Rect line, float gap, float fontSize, RealFurniture furniture)
         {
             _furniture = furniture;
-            _label = PanelUi.CreateText(panel, "Real Things", new Rect(line.x, line.y, LabelWidth, line.height), fontSize, TextAlignmentOptions.MidlineLeft);
-            float width = (line.width - LabelWidth - 3f * gap) / 3f;
+            _label = PanelUi.CreateText(panel, "Real Things", new Rect(line.x, line.y, LabelWidth, line.height), LabelFontSize, TextAlignmentOptions.MidlineLeft);
+            float width = (line.width - LabelWidth) / Buttons - gap;
             var area = new Rect(line.x + LabelWidth + gap, line.y, width, line.height);
             _fainter = PanelUi.CreateButton(panel, "Fainter", "Fainter", area, fontSize, () => SetOpacity(Mathf.Max(Faintest, Room.opacity - Fainter)));
             area.x += width + gap;
             _hide = PanelUi.CreateButton(panel, "Hide", "Hide", area, fontSize, () => SetOpacity(0f));
             area.x += width + gap;
             _solid = PanelUi.CreateButton(panel, "Solid", "Solid", area, fontSize, () => SetOpacity(1f));
-            _contact = PanelUi.CreateButton(panel, "Contact", "", new Rect(line.x, line.yMax + gap, line.width, line.height), fontSize, SwitchContact)
-                .GetComponentInChildren<TextMeshProUGUI>();
+            area.x += width + gap;
+            _contact = PanelUi.CreateButton(panel, "Contact", "", area, fontSize, SwitchContact).GetComponentInChildren<TextMeshProUGUI>();
         }
 
         RealRoom Room => _furniture.Room;
@@ -69,15 +70,15 @@ namespace VrBaseline.Authoring
         void Refresh()
         {
             float opacity = Room.opacity;
-            _label.text = _look == RealThingsLook.Hidden ? "Real things: not here" : opacity <= 0f ? "Real things: hidden" : $"Real things: {Mathf.RoundToInt(opacity * 100f)}%";
+            _label.text = _look == RealThingsLook.Hidden ? "Real things\nnot here" : opacity <= 0f ? "Real things\nhidden" : $"Real things\n{Mathf.RoundToInt(opacity * 100f)}%";
             _fainter.interactable = opacity > Faintest;
             _hide.interactable = opacity > 0f;
             _solid.interactable = opacity < 1f;
             _contact.text = Room.contact switch
             {
-                RealThingsContact.WhatIPutDown => "What I put down stays on them",
-                RealThingsContact.Everything => "Everything bumps into them",
-                _ => "Nothing touches them",
+                RealThingsContact.WhatIPutDown => "Holds",
+                RealThingsContact.Everything => "Blocks",
+                _ => "Off",
             };
         }
     }

@@ -38,7 +38,7 @@ namespace VrBaseline.Authoring
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
             PanelPointer pointer, IValueTurner turner, RealFurniture furniture, Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand, Action onMeasure)
         {
-            float height = Padding * 6f + HeaderHeight * 5f + (rowCount + 1) * RowGap + rowCount * RowHeight;
+            float height = Padding * 5f + HeaderHeight * 4f + (rowCount + 1) * RowGap + rowCount * RowHeight;
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
 
@@ -60,8 +60,8 @@ namespace VrBaseline.Authoring
             }
 
             y += Padding;
-            RealThings = new RealThingsRows(canvas, new Rect(Padding, y, Width - 2f * Padding, HeaderHeight), Padding, RowFontSize, furniture);
-            y += 2f * (HeaderHeight + Padding);
+            RealThings = new RealThingsRow(canvas, new Rect(Padding, y, Width - 2f * Padding, HeaderHeight), Padding, RowFontSize, furniture);
+            y += HeaderHeight + Padding;
             _leave = PanelUi.CreateButton(canvas, "Leave", "Hub", new Rect(Padding, y, FooterButtonWidth, HeaderHeight),
                 RowFontSize, () => onLeave()).gameObject;
             _restart = PanelUi.CreateButton(canvas, "Restart", "Restart", new Rect(Padding * 2f + FooterButtonWidth, y, FooterButtonWidth, HeaderHeight),
@@ -83,7 +83,7 @@ namespace VrBaseline.Authoring
 
         public GameObject Root { get; }
 
-        public RealThingsRows RealThings { get; }
+        public RealThingsRow RealThings { get; }
 
         public void SetTitle(string title) => _title.text = title;
 
