@@ -4,11 +4,13 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using Newtonsoft.Json.Linq;
+using VrBaseline.Experiences.Models;
 
 namespace VrBaseline.Experiences
 {
-    // A .vrb file is a zip with an experience, its manifest and its cover. Files come from strangers: only
-    // known entries are read, straight into memory, and never past the limits.
+    // A .vrb file is a zip with an experience, its manifest, its cover and its models. Files come from strangers:
+    // only known entries are read, straight into memory, and never past the limits. The same files can lie open in
+    // a folder, see LevelFolder.
     public static class VrbFile
     {
         public const string Extension = ".vrb";
@@ -17,10 +19,13 @@ namespace VrBaseline.Experiences
         internal const string ManifestEntry = "manifest.json";
         internal const string ExperienceEntry = "experience.json";
         internal const string CoverEntry = "cover.jpg";
+        internal const string ModelsFolder = "models/";
         internal const int MaxManifestBytes = 256 * 1024;
         internal const int MaxExperienceBytes = 16 * 1024 * 1024;
         internal const int MaxCoverBytes = 2 * 1024 * 1024;
         internal const int MaxObjects = 5000;
+        internal const int MaxModels = 1000;
+        internal const long MaxModelBytes = 1024L * 1024 * 1024;
         public const int MaxNameLength = 60;
         const int MaxDescriptionLength = 500;
 
@@ -28,15 +33,48 @@ namespace VrBaseline.Experiences
 
         public static void Write(Stream stream, ExperiencePackage package)
         {
-            package.manifest.format = Format;
             using var archive = new ZipArchive(stream, ZipArchiveMode.Create, true);
-            byte[] data = s_Utf8.GetBytes(ExperienceJson.Write(package.data));
+            foreach ((string name, byte[] content) in Compose(package, (_, _) => true))
+                WriteEntry(archive, name, content, name == CoverEntry ? CompressionLevel.NoCompression
+                    : name.StartsWith(ModelsFolder, StringComparison.Ordinal) ? CompressionLevel.Fastest : CompressionLevel.Optimal);
+        }
+
+        // The files an experience consists of, by their names. Models get short ones, as long as there is no other
+        // of that name. isFree: whether a model may be written there.
+        internal static List<(string Name, byte[] Content)> Compose(ExperiencePackage package, Func<string, byte[], bool> isFree)
+        {
+            package.manifest.format = Format;
+            var names = new Dictionary<string, string>();
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var files = new List<(string, byte[])>();
+            // What it refers to without having it keeps its name, and nothing else may get that.
+            foreach (JObject node in package.data.objects.Values)
+                ModelNames.Collect(node, taken);
+            foreach (JObject node in package.data.templates.Values)
+                ModelNames.Collect(node, taken);
+            taken.ExceptWith(package.models.Keys);
+            long total = 0;
+            foreach (KeyValuePair<string, byte[]> model in package.models)
+            {
+                string name = ExperienceLibrary.FileNameFor(ModelNames.BaseOf(model.Key));
+                if (taken.Contains(name) || !isFree(ModelsFolder + name + GlbFile.Extension, model.Value))
+                    name = model.Key;
+                taken.Add(name);
+                names.Add(model.Key, name);
+                total += model.Value.Length;
+                files.Add((ModelsFolder + name + GlbFile.Extension, model.Value));
+            }
+            if (total > MaxModelBytes || package.models.Count > MaxModels)
+                throw new InvalidDataException("Its models are too large for one file.");
+
+            byte[] data = s_Utf8.GetBytes(ExperienceJson.Write(ModelNames.Rename(package.data, names)));
             if (data.Length > MaxExperienceBytes)
                 throw new InvalidDataException("The experience is too large for one file.");
-            WriteEntry(archive, ManifestEntry, s_Utf8.GetBytes(ExperienceJson.Write(package.manifest)), CompressionLevel.Optimal);
-            WriteEntry(archive, ExperienceEntry, data, CompressionLevel.Optimal);
+            files.Insert(0, (ManifestEntry, s_Utf8.GetBytes(ExperienceJson.Write(package.manifest))));
+            files.Insert(1, (ExperienceEntry, data));
             if (package.cover != null && package.cover.Length > 0)
-                WriteEntry(archive, CoverEntry, package.cover, CompressionLevel.NoCompression);
+                files.Add((CoverEntry, package.cover));
+            return files;
         }
 
         // Throws InvalidDataException for damaged files and NotSupportedException for ones from a newer platform.
@@ -50,21 +88,24 @@ namespace VrBaseline.Experiences
             try
             {
                 using var archive = new ZipArchive(stream, ZipArchiveMode.Read, true);
-                byte[] manifest = ReadEntry(archive, ManifestEntry, MaxManifestBytes)
-                                  ?? throw new InvalidDataException("There is no manifest.");
                 var package = new ExperiencePackage
                 {
-                    manifest = ReadManifest(s_Utf8.GetString(manifest)),
+                    manifest = ReadManifest(ReadEntry(archive, ManifestEntry, MaxManifestBytes)
+                                            ?? throw new InvalidDataException("There is no manifest.")),
                     cover = ReadEntry(archive, CoverEntry, MaxCoverBytes),
                 };
-                if (withData)
+                if (!withData)
+                    return package;
+                package.data = ReadData(ReadEntry(archive, ExperienceEntry, MaxExperienceBytes)
+                                        ?? throw new InvalidDataException("There is no experience."));
+                var models = new Dictionary<string, byte[]>();
+                foreach (ZipArchiveEntry entry in archive.Entries)
                 {
-                    byte[] data = ReadEntry(archive, ExperienceEntry, MaxExperienceBytes)
-                                  ?? throw new InvalidDataException("There is no experience.");
-                    package.data = ExperienceJson.ParseFile<ExperienceData>(s_Utf8.GetString(data));
-                    if (package.data.objects.Count > MaxObjects)
-                        throw new InvalidDataException($"There are more than {MaxObjects} objects.");
+                    if (IsModel(entry.FullName, out string name))
+                        models[name] = Unpack(entry, GlbFile.MaxBytes);
+                    CheckModels(models);
                 }
+                TakeModels(package, models);
                 return package;
             }
             catch (Exception exception) when (!(exception is NotSupportedException) && !(exception is IOException))
@@ -73,9 +114,51 @@ namespace VrBaseline.Experiences
             }
         }
 
-        static ExperienceManifest ReadManifest(string json)
+        static bool IsModel(string entry, out string name)
         {
-            JObject file = JObject.Parse(json);
+            name = null;
+            if (!entry.StartsWith(ModelsFolder, StringComparison.Ordinal) || !entry.EndsWith(GlbFile.Extension, StringComparison.OrdinalIgnoreCase))
+                return false;
+            name = entry.Substring(ModelsFolder.Length, entry.Length - ModelsFolder.Length - GlbFile.Extension.Length);
+            return name.Length > 0 && name.IndexOfAny(new[] { '/', '\\' }) < 0;
+        }
+
+        internal static void CheckModels(Dictionary<string, byte[]> models)
+        {
+            long total = 0;
+            foreach (byte[] model in models.Values)
+                total += model.Length;
+            if (total > MaxModelBytes || models.Count > MaxModels)
+                throw new InvalidDataException("There are too many models.");
+        }
+
+        // models: by the names of their files.
+        internal static void TakeModels(ExperiencePackage package, Dictionary<string, byte[]> models)
+        {
+            var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, byte[]> model in models)
+            {
+                string id = ModelNames.IdFor(model.Key, model.Value);
+                names[model.Key] = id;
+                package.models[id] = model.Value;
+            }
+            package.data = ModelNames.Rename(package.data, names);
+        }
+
+        internal static ExperienceData ReadData(byte[] json)
+        {
+            var data = ExperienceJson.ParseFile<ExperienceData>(ReadText(json));
+            if (data.objects.Count > MaxObjects)
+                throw new InvalidDataException($"There are more than {MaxObjects} objects.");
+            return data;
+        }
+
+        // Editors like to begin files with a mark.
+        static string ReadText(byte[] file) => s_Utf8.GetString(file).TrimStart('\uFEFF');
+
+        internal static ExperienceManifest ReadManifest(byte[] json)
+        {
+            JObject file = JObject.Parse(ReadText(json));
             int format = file.Value<int?>("format") ?? 1;
             if (format > Format)
                 throw new NotSupportedException("This experience needs a newer version of the platform.");
@@ -117,16 +200,19 @@ namespace VrBaseline.Experiences
         static byte[] ReadEntry(ZipArchive archive, string name, int maxBytes)
         {
             ZipArchiveEntry entry = archive.GetEntry(name);
-            if (entry == null)
-                return null;
+            return entry != null ? Unpack(entry, maxBytes) : null;
+        }
+
+        static byte[] Unpack(ZipArchiveEntry entry, int maxBytes)
+        {
             using Stream source = entry.Open();
             using var content = new MemoryStream();
-            var buffer = new byte[16 * 1024];
+            var buffer = new byte[64 * 1024];
             int read;
             while ((read = source.Read(buffer, 0, buffer.Length)) > 0)
             {
                 if (content.Length + read > maxBytes)
-                    throw new InvalidDataException($"{name} is too large.");
+                    throw new InvalidDataException($"{entry.FullName} is too large.");
                 content.Write(buffer, 0, read);
             }
             return content.ToArray();

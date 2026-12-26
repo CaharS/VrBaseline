@@ -20,5 +20,19 @@ namespace VrBaseline.Experiences
         // About placed objects as well; those of a template are kept in it.
         public Dictionary<string, RuleData> rules = new Dictionary<string, RuleData>();
         public Dictionary<string, GameValueData> values = new Dictionary<string, GameValueData>();
+
+        // The same experience with other templates and objects. Later edits do not reach it.
+        internal ExperienceData With(Dictionary<string, JObject> templates, Dictionary<string, JObject> objects) => new ExperienceData
+        {
+            name = name,
+            settings = settings,
+            spawn = spawn,
+            environment = environment,
+            templates = templates,
+            objects = objects,
+            links = new Dictionary<string, LinkData>(links),
+            rules = new Dictionary<string, RuleData>(rules),
+            values = new Dictionary<string, GameValueData>(values),
+        };
     }
 }

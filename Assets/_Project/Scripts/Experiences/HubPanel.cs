@@ -161,8 +161,18 @@ namespace VrBaseline.Experiences
                     name => WriteFile(entry, "renamed", renamed => _session.Library.Rename(renamed, name)));
         }
 
+        // Between one file to give away and a folder to work in with other programs.
+        public void ConvertSelected()
+        {
+            LibraryEntry entry = Selected();
+            if (entry == null || entry.IsBuiltIn)
+                return;
+            WriteFile(entry, entry.IsFolder ? "packed" : "unpacked", _session.Library.Convert, entry.IsFolder
+                ? "One file again, ready to give away." : "A folder now. Change its files, then open it here again.");
+        }
+
         // Shows the file that comes out of it.
-        async void WriteFile(LibraryEntry entry, string what, Func<LibraryEntry, Awaitable<string>> write)
+        async void WriteFile(LibraryEntry entry, string what, Func<LibraryEntry, Awaitable<string>> write, string done = null)
         {
             if (_working)
                 return;
@@ -172,7 +182,7 @@ namespace VrBaseline.Experiences
                 string written = await write(entry);
                 await _session.Library.Refresh();
                 _selected = written;
-                _notice = null;
+                _notice = done;
             }
             catch (Exception exception)
             {
@@ -214,6 +224,8 @@ namespace VrBaseline.Experiences
         {
             string folder = _session.Library.Folder;
             System.IO.Directory.CreateDirectory(folder);
+            if (Selected() is LibraryEntry entry && entry.IsFolder)
+                folder = entry.Location;
             Application.OpenURL(new Uri(folder).AbsoluteUri);
             _notice = "The folder is open on the computer.";
             Show();

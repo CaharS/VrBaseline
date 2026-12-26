@@ -13,7 +13,7 @@ namespace VrBaseline.Experiences
         }
 
         public LibrarySource Source { get; }
-        // Full path of a .vrb file, or the name of a built-in experience.
+        // Full path of a .vrb file or of a folder with the same in it, or the name of a built-in experience.
         public string Location { get; }
         public ExperienceManifest Manifest { get; }
         public byte[] Cover { get; internal set; }
@@ -24,6 +24,8 @@ namespace VrBaseline.Experiences
         public bool NeedsNewerPlatform { get; internal set; }
 
         // Shipped with the app and never written to.
+        // Its files lie open.
+        public bool IsFolder => !IsBuiltIn && ExperienceLibrary.IsFolder(Location);
         public bool IsBuiltIn => Source == LibrarySource.BuiltIn || Source == LibrarySource.Start;
     }
 }

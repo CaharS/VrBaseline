@@ -7,8 +7,8 @@ using VrBaseline.Behaviours.Catalog;
 
 namespace VrBaseline.Experiences
 {
-    // Every experience the player has: the built-in ones, and the .vrb files in one folder. A file dropped into
-    // that folder shows up at the next refresh. Built-in experiences are never written to.
+    // Every experience the player has: the built-in ones, and the .vrb files in one folder, or folders in it that hold
+    // the same files. Whatever is dropped there shows up at the next refresh. Built-in experiences are never written to.
     public sealed class ExperienceLibrary
     {
         // Deleted files are moved here, so a slip of the hand in the headset does not lose anyone's work.
@@ -63,8 +63,9 @@ namespace VrBaseline.Experiences
         {
             if (!entry.IsBuiltIn)
             {
-                using FileStream stream = File.OpenRead(entry.Location);
-                return VrbFile.Read(stream);
+                ExperiencePackage package = null;
+                await InBackground(() => package = Read(entry.Location));
+                return package;
             }
 
             string json = await ContentFiles.ReadBuiltIn(ContentFiles.ExperienceFile(entry.Location));
@@ -81,8 +82,10 @@ namespace VrBaseline.Experiences
         // Writes a file of the player's own and returns its path. The original stays as it is.
         public async Awaitable<string> Copy(LibraryEntry entry)
         {
-            ExperiencePackage package = await Open(entry);
-            return SaveNew(MakeCopy(package, package.manifest.name + " (copy)"));
+            ExperiencePackage package = MakeCopy(await Open(entry), entry.Manifest.name + " (copy)");
+            string path = null;
+            await InBackground(() => path = SaveNew(package));
+            return path;
         }
 
         // Writes over the player's own file. The package brings its data, cover and behaviours.
@@ -151,9 +154,72 @@ namespace VrBaseline.Experiences
                 throw new InvalidOperationException("Built-in experiences cannot be deleted.");
             string folder = Path.Combine(Folder, DeletedFolder);
             Directory.CreateDirectory(folder);
-            File.Move(entry.Location, FreePath(folder, Path.GetFileNameWithoutExtension(entry.Location)));
+            MoveTo(folder, entry.Location);
             _entries.Remove(entry);
         }
+
+        // From one file to a folder that other programs can work in, or back again. Returns where it is now; what it
+        // was made of can still be found with the deleted ones.
+        public async Awaitable<string> Convert(LibraryEntry entry)
+        {
+            if (entry.IsBuiltIn)
+                throw new InvalidOperationException("Built-in experiences stay as they are.");
+            string path = null;
+            await InBackground(() => path = ConvertAt(entry.Location));
+            return path;
+        }
+
+        internal string ConvertAt(string location)
+        {
+            ExperiencePackage package = Read(location);
+            string name = NameOf(location);
+            string path;
+            if (IsFolder(location))
+            {
+                path = FreePath(Folder, name);
+                File.Move(WriteTemporary(path, package), path);
+            }
+            else
+            {
+                path = FreeFolder(Folder, name);
+                LevelFolder.Write(path, package);
+            }
+            string deleted = Path.Combine(Folder, DeletedFolder);
+            Directory.CreateDirectory(deleted);
+            MoveTo(deleted, location);
+            return path;
+        }
+
+        // A folder can be called like "Version 1.2".
+        static string NameOf(string location) => IsFolder(location) ? Path.GetFileName(location) : Path.GetFileNameWithoutExtension(location);
+
+        internal static bool IsFolder(string location) => !location.EndsWith(VrbFile.Extension, StringComparison.OrdinalIgnoreCase);
+
+        static void MoveTo(string folder, string location)
+        {
+            if (IsFolder(location))
+                Directory.Move(location, FreeFolder(folder, NameOf(location)));
+            else
+                File.Move(location, FreePath(folder, NameOf(location)));
+        }
+
+        ExperiencePackage Read(string location)
+        {
+            if (IsFolder(location))
+                return LevelFolder.Read(location, HandMade(location));
+            using FileStream stream = File.OpenRead(location);
+            ExperiencePackage package = VrbFile.Read(stream);
+            return package;
+        }
+
+        // Of a folder that somebody made without a manifest: the player.
+        ExperienceManifest HandMade(string folder) => new ExperienceManifest
+        {
+            id = Guid.NewGuid().ToString("N"),
+            name = VrbFile.Clean(Path.GetFileName(folder), VrbFile.MaxNameLength),
+            author = _profile.name,
+            authorId = _profile.id,
+        };
 
         // The same experience under this player's name, remembering whose work it started from.
         internal ExperiencePackage MakeCopy(ExperiencePackage original, string name)
@@ -177,6 +243,7 @@ namespace VrBaseline.Experiences
                 },
                 data = original.data,
                 cover = original.cover,
+                models = original.models,
             };
         }
 
@@ -191,6 +258,11 @@ namespace VrBaseline.Experiences
 
         internal static void WriteOver(string path, ExperiencePackage package)
         {
+            if (IsFolder(path))
+            {
+                LevelFolder.Write(path, package);
+                return;
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? throw new ArgumentException(path));
             string temporary = WriteTemporary(path, package);
             // Somebody may have moved the old one away in the meantime.
@@ -202,16 +274,21 @@ namespace VrBaseline.Experiences
 
         internal string RenameFile(string path, string name)
         {
-            ExperiencePackage package;
-            using (FileStream stream = File.OpenRead(path))
-                package = VrbFile.Read(stream);
+            ExperiencePackage package = Read(path);
             package.manifest.name = name;
             package.data.name = name;
             // Also when only the case is different, which some file systems do not notice.
-            if (string.Equals(FileNameFor(name), Path.GetFileNameWithoutExtension(path), StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(FileNameFor(name), NameOf(path), StringComparison.OrdinalIgnoreCase))
             {
                 WriteOver(path, package);
                 return path;
+            }
+            if (IsFolder(path))
+            {
+                WriteOver(path, package);
+                string moved = FreeFolder(Folder, FileNameFor(name));
+                Directory.Move(path, moved);
+                return moved;
             }
             string renamed = SaveNew(package);
             File.Delete(path);
@@ -232,24 +309,30 @@ namespace VrBaseline.Experiences
             if (!Directory.Exists(Folder))
                 return found;
             foreach (string path in Directory.GetFiles(Folder, "*" + VrbFile.Extension))
-                found.Add(ReadFile(path));
+                found.Add(ReadHeader(path));
+            foreach (string path in Directory.GetDirectories(Folder))
+            {
+                if (IsFolder(path) && Path.GetFileName(path) != DeletedFolder && LevelFolder.IsLevel(path))
+                    found.Add(ReadHeader(path));
+            }
             found.Sort((a, b) => b.Modified.CompareTo(a.Modified));
             return found;
         }
 
-        LibraryEntry ReadFile(string path)
+        LibraryEntry ReadHeader(string path)
         {
             try
             {
-                using FileStream stream = File.OpenRead(path);
-                ExperiencePackage header = VrbFile.ReadHeader(stream);
+                bool folder = IsFolder(path);
+                using FileStream stream = folder ? null : File.OpenRead(path);
+                ExperiencePackage header = folder ? LevelFolder.ReadHeader(path, HandMade(path)) : VrbFile.ReadHeader(stream);
                 if (header.manifest.name.Length == 0)
-                    header.manifest.name = Path.GetFileNameWithoutExtension(path);
+                    header.manifest.name = NameOf(path);
                 return new LibraryEntry(header.manifest.authorId == _profile.id ? LibrarySource.Mine : LibrarySource.Imported,
                     path, header.manifest)
                 {
                     Cover = header.cover,
-                    Modified = File.GetLastWriteTimeUtc(path),
+                    Modified = folder ? LevelFolder.ModifiedAt(path) : File.GetLastWriteTimeUtc(path),
                 };
             }
             catch (Exception exception) when (exception is IOException || exception is InvalidDataException
@@ -257,7 +340,7 @@ namespace VrBaseline.Experiences
             {
                 // A broken file is shown as broken; it must not hide the others.
                 return new LibraryEntry(LibrarySource.Imported, path,
-                    new ExperienceManifest { name = Path.GetFileNameWithoutExtension(path) }) { Error = exception.Message };
+                    new ExperienceManifest { name = NameOf(path) }) { Error = exception.Message };
             }
         }
 
@@ -302,6 +385,14 @@ namespace VrBaseline.Experiences
             string path = Path.Combine(folder, name + VrbFile.Extension);
             for (int i = 2; File.Exists(path); i++)
                 path = Path.Combine(folder, $"{name} {i}{VrbFile.Extension}");
+            return path;
+        }
+
+        static string FreeFolder(string folder, string name)
+        {
+            string path = Path.Combine(folder, name);
+            for (int i = 2; Directory.Exists(path) || File.Exists(path); i++)
+                path = Path.Combine(folder, $"{name} {i}");
             return path;
         }
     }

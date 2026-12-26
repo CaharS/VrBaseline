@@ -4,6 +4,7 @@ using System.Reflection;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Core;
+using VrBaseline.Experiences.Models;
 
 namespace VrBaseline.Authoring
 {
@@ -161,6 +162,8 @@ namespace VrBaseline.Authoring
                 case SettingKind.Tags:
                     var tags = (string[])value;
                     return tags == null || tags.Length == 0 ? Nothing : string.Join(", ", tags);
+                case SettingKind.Word when Words == WordKind.Model && !string.IsNullOrEmpty((string)value):
+                    return ModelNames.TitleOf((string)value);
                 default:
                     return string.IsNullOrEmpty((string)value) ? Nothing : (string)value;
             }

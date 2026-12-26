@@ -24,7 +24,7 @@ namespace VrBaseline.Authoring
 
         static readonly IReadOnlyList<SettingField>[] s_Groups =
         {
-            SettingsSchema.Pick(typeof(ObjectData), "name", "enabled", "shape", "color", "material", "solid", "tags"),
+            SettingsSchema.Pick(typeof(ObjectData), "name", "enabled", "shape", "model", "color", "material", "solid", "tags"),
             SettingsSchema.Pick(typeof(ObjectData), "position", "rotation", "size"),
             SettingsSchema.Pick(typeof(ObjectData), "physics.mass", "physics.bounciness", "physics.friction", "physics.absorbs", "physics.eco"),
         };
@@ -52,6 +52,7 @@ namespace VrBaseline.Authoring
                 case nameof(ObjectData.enabled):
                     return isPart;
                 case nameof(ObjectData.shape):
+                case nameof(ObjectData.model):
                     return !several && (isPart || data.children.Count == 0);
                 case nameof(ObjectData.position):
                 case nameof(ObjectData.rotation):
@@ -77,12 +78,44 @@ namespace VrBaseline.Authoring
                     WriteAlike(data, field, field.GetValue(main), value);
                 return;
             }
+            if (field.Name == nameof(ObjectData.model))
+            {
+                WriteModel(data, (string)value);
+                return;
+            }
             Vector3 size = data.size;
             field.SetValue(data, value);
             if (field.Name == nameof(ObjectData.size))
                 data.size = ObjectSizing.Stretch(data.shape, size, field.Axis, data.size[field.Axis]);
             else if (field.Name == nameof(ObjectData.shape))
                 data.size = ObjectSizing.Fit(data.shape, size);
+        }
+
+        // The object looks like it, or like a plain box again.
+        static void WriteModel(ObjectData data, string model)
+        {
+            data.model = model;
+            if (model.Length == 0)
+            {
+                if (data.shape == ObjectShape.Model)
+                    data.shape = ObjectShape.Cube;
+                return;
+            }
+            if (data.shape == ObjectShape.Model)
+                return;
+            data.shape = ObjectShape.Model;
+            // It brings its own colours.
+            data.color = Color.white;
+            data.material = "";
+        }
+
+        // As long as it was, with the sides of the model.
+        public static void FitToModel(ObjectData data, Vector3 size)
+        {
+            float longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+            float wanted = Mathf.Max(data.size.x, Mathf.Max(data.size.y, data.size.z));
+            if (longest > 0f && wanted > 0f)
+                data.size = Vector3.Max(size * (wanted / longest), Vector3.one * ObjectSizing.Shortest);
         }
 
         static void WriteAlike(ObjectData data, SettingField field, object before, object value)

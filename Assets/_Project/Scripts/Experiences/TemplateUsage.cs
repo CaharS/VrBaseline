@@ -34,18 +34,7 @@ namespace VrBaseline.Experiences
                 if (!templates.ContainsKey(id) && library.TryGetValue(id, out JObject template))
                     templates.Add(id, template);
             }
-            return new ExperienceData
-            {
-                name = experience.name,
-                settings = experience.settings,
-                spawn = experience.spawn,
-                environment = experience.environment,
-                templates = templates,
-                objects = new Dictionary<string, JObject>(experience.objects),
-                links = new Dictionary<string, LinkData>(experience.links),
-                rules = new Dictionary<string, RuleData>(experience.rules),
-                values = new Dictionary<string, GameValueData>(experience.values),
-            };
+            return experience.With(templates, new Dictionary<string, JObject>(experience.objects));
         }
 
         // Every behaviour the experience needs, with the version it is made for. Ones this platform does not

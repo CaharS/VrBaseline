@@ -85,9 +85,9 @@ namespace VrBaseline.Tests.Authoring
             var area = new ObjectData();
 
             CollectionAssert.AreEqual(new[] { "name", "color", "material", "solid", "tags" }, Names(ObjectProperties.Group.Look, table));
-            CollectionAssert.AreEqual(new[] { "enabled", "shape", "color", "material", "solid" }, Names(ObjectProperties.Group.Look, table.children["leg"], true));
+            CollectionAssert.AreEqual(new[] { "enabled", "shape", "model", "color", "material", "solid" }, Names(ObjectProperties.Group.Look, table.children["leg"], true));
             CollectionAssert.AreEqual(new[] { "color", "material", "solid", "tags" }, Names(ObjectProperties.Group.Look, table, false, true));
-            CollectionAssert.AreEqual(new[] { "name", "shape", "tags" }, Names(ObjectProperties.Group.Look, area));
+            CollectionAssert.AreEqual(new[] { "name", "shape", "model", "tags" }, Names(ObjectProperties.Group.Look, area));
             CollectionAssert.AreEqual(new[] { "position", "rotation" }, Names(ObjectProperties.Group.Place, table));
             CollectionAssert.AreEqual(new[] { "position", "rotation", "size" }, Names(ObjectProperties.Group.Place, table.children["leg"], true));
             CollectionAssert.AreEqual(new[] { "mass", "eco" }, Names(ObjectProperties.Group.Physics, area));

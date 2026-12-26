@@ -748,7 +748,7 @@ namespace VrBaseline.Experiences
             return "";
         }
 
-        static string Words(string id)
+        internal static string Words(string id)
         {
             string words = id.Replace('-', ' ');
             return words.Length > 0 ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;

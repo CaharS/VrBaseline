@@ -14,6 +14,8 @@ namespace VrBaseline.Experiences
         // cell, such as distant buildings, share cells of their own size.
         const float SmallestCell = 8f;
         const float CellPerSize = 4f;
+        // Merging copies the shape for every object. Large models are better drawn by themselves.
+        const int MostVertices = 3000;
 
         readonly List<Mesh> _meshes = new List<Mesh>();
         IReadOnlyDictionary<ExperienceObject, bool> _changed;
@@ -108,7 +110,8 @@ namespace VrBaseline.Experiences
         }
 
         static bool CanMerge(Renderer renderer) =>
-            renderer.name == ObjectBuilder.ShapeName && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent;
+            renderer.name == ObjectBuilder.ShapeName && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent
+            && renderer.TryGetComponent(out MeshFilter filter) && filter.sharedMesh.subMeshCount == 1 && filter.sharedMesh.vertexCount <= MostVertices;
 
         // Carrier: what all of this moves with. Null when its parts may move or change by themselves.
         void CollectMoving(ExperienceObject node, Transform carrier, Dictionary<(Material, Transform), List<MeshRenderer>> groups)

@@ -19,15 +19,19 @@ namespace VrBaseline.Experiences
         public static string CoverFile(string name) => "Experiences/" + name + ".jpg";
 
         // Where the player's .vrb files live. On Windows somewhere easy to find, because sharing is done by hand.
-        public static string LibraryFolder
+        public static string LibraryFolder => Path.Combine(PlayerFolder, "Experiences");
+
+        // And their own models, for every experience.
+        public static string ModelsFolder => Path.Combine(PlayerFolder, "Models");
+
+        static string PlayerFolder
         {
             get
             {
                 bool windows = Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor;
-                string root = windows
+                return windows
                     ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VrBaseline")
                     : Application.persistentDataPath;
-                return Path.Combine(root, "Experiences");
             }
         }
 

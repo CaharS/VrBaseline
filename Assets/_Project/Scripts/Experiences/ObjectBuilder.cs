@@ -6,6 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
+using VrBaseline.Experiences.Models;
 using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
@@ -21,6 +22,9 @@ namespace VrBaseline.Experiences
 
         static readonly Color s_MarkerColor = new Color(0.95f, 0.55f, 0.15f, 0.5f);
 
+        // Instead of a model that is not there, or not yet.
+        static readonly Color s_MissingColor = new Color(0.6f, 0.62f, 0.68f, 0.45f);
+
         static readonly Dictionary<ObjectShape, Mesh> s_Meshes = new Dictionary<ObjectShape, Mesh>();
         static readonly Dictionary<(float, float, bool), PhysicsMaterial> s_PhysicsMaterials = new Dictionary<(float, float, bool), PhysicsMaterial>();
 
@@ -31,6 +35,8 @@ namespace VrBaseline.Experiences
         // Rules of the objects built so far that nobody has taken yet.
         readonly List<(ExperienceObject Owner, string Key, RuleData Rule)> _rules = new List<(ExperienceObject, string, RuleData)>();
         readonly Dictionary<string, ObjectData> _spawnCache = new Dictionary<string, ObjectData>();
+        // The object that is being built will fall as soon as it is played.
+        bool _isLoose;
 
         // While editing, objects only have their looks and colliders: no physics, no behaviours and no links.
         public ObjectBuilder(TemplateResolver resolver, ObjectPalette palette, Transform root, bool editing = false)
@@ -46,9 +52,16 @@ namespace VrBaseline.Experiences
 
         internal IRulePlayer RulePlayer { get; set; }
 
+        // Without them, models are boxes.
+        internal ModelStore Models { get; set; }
+
+        // An object got its model later than the rest of it.
+        internal event Action ModelArrived;
+
         // Returns an inactive object; activate it once everything linked to it exists.
         public ExperienceObject Build(string id, ObjectData data)
         {
+            _isLoose = _editing && IsLoose(data);
             ExperienceObject built = BuildNode(id, data, _root, true);
             AssignInteractableColliders(built.gameObject);
             return built;
@@ -147,6 +160,8 @@ namespace VrBaseline.Experiences
 
             foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
                 AddBehaviour(node, entry.Key, entry.Value);
+            if (IsModel(data))
+                ShowModel(target.transform.Find(ShapeName).gameObject, data, _isLoose || IsCarried(target));
             if (target.TryGetComponent(out Rigidbody body))
                 SetWeight(body, data.physics);
 
@@ -228,17 +243,91 @@ namespace VrBaseline.Experiences
                 return;
             var shape = new GameObject(ShapeName);
             shape.transform.SetParent(parent, false);
-            shape.transform.localScale = ScaleFor(data.shape, data.size);
-
             Mesh mesh = MeshFor(data.shape);
+            shape.transform.localScale = ScaleFor(data.shape, data.size, mesh);
             shape.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = shape.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = _palette.Get(data.material, data.color);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // The rest of a model follows when it is known how it moves.
+            if (IsModel(data))
+                return;
+            renderer.sharedMaterial = _palette.Get(data.material, data.color);
             if (data.solid)
                 AddCollider(shape, data.shape, mesh).sharedMaterial = PhysicsMaterialFor(data.physics);
             else if (_editing)
                 AddTouchArea(shape, data.shape, mesh);
+        }
+
+        static bool IsModel(ObjectData data) => data.shape == ObjectShape.Model && data.model.Length > 0;
+
+        // Whether it falls or gets held: Unity only lets shapes without hollows do that.
+        static bool IsCarried(GameObject target) =>
+            target.GetComponentInParent<Rigidbody>(true) != null || target.GetComponentInParent<XRBaseInteractable>(true) != null;
+
+        void ShowModel(GameObject shape, ObjectData data, bool carried)
+        {
+            if (Models != null && Models.TryGet(data.model, out Model model))
+            {
+                DressAs(model, shape, data, carried);
+                return;
+            }
+            shape.GetComponent<MeshRenderer>().sharedMaterial = _palette.Get("", s_MissingColor);
+            BoxCollider place = null;
+            if (data.solid || _editing)
+            {
+                place = shape.AddComponent<BoxCollider>();
+                place.isTrigger = !data.solid;
+                place.sharedMaterial = PhysicsMaterialFor(data.physics);
+            }
+            if (Models == null || Models.HasFailed(data.model))
+                return;
+            Models.Want(data.model, read =>
+            {
+                if (read == null || shape == null)
+                    return;
+                if (place != null)
+                {
+                    place.enabled = false;
+                    UnityEngine.Object.Destroy(place);
+                }
+                DressAs(read, shape, data, carried);
+                ModelArrived?.Invoke();
+            });
+        }
+
+        void DressAs(Model model, GameObject shape, ObjectData data, bool carried)
+        {
+            shape.transform.localScale = ScaleFor(data.shape, data.size, model.Mesh);
+            shape.GetComponent<MeshFilter>().sharedMesh = model.Mesh;
+            Material[] materials = model.MaterialsFor(data.color, _palette);
+            if (data.material.Length > 0)
+            {
+                materials = new Material[materials.Length];
+                Array.Fill(materials, _palette.Get(data.material, data.color));
+            }
+            shape.GetComponent<MeshRenderer>().sharedMaterials = materials;
+            if (!data.solid && !_editing)
+                return;
+
+            Collider collider;
+            bool closed = carried || !data.solid;
+            if (closed && model.Hull == null)
+            {
+                var box = shape.AddComponent<BoxCollider>();
+                box.center = Vector3.zero;
+                box.size = Vector3.Max(model.Size, Vector3.one * (ModelInfo.LongestOf(model.Size) * 0.01f));
+                collider = box;
+            }
+            else
+            {
+                // Inside of a house that stands, but not inside of a cup that is held.
+                var exact = shape.AddComponent<MeshCollider>();
+                exact.convex = closed;
+                exact.sharedMesh = closed ? model.Hull : model.Mesh;
+                collider = exact;
+            }
+            collider.isTrigger = !data.solid;
+            collider.sharedMaterial = PhysicsMaterialFor(data.physics);
         }
 
         // Lets things without a collider be pointed at while editing, without getting in the way.
@@ -254,6 +343,7 @@ namespace VrBaseline.Experiences
             switch (kind)
             {
                 case ObjectShape.Cube:
+                case ObjectShape.Model:
                     return shape.AddComponent<BoxCollider>();
                 case ObjectShape.Sphere:
                     return shape.AddComponent<SphereCollider>();
@@ -271,7 +361,8 @@ namespace VrBaseline.Experiences
         }
 
         // Unity's cylinder and capsule are 2 m tall and its plane 10 m wide; sizes in data are metres.
-        internal static Vector3 ScaleFor(ObjectShape shape, Vector3 size)
+        // mesh: what the shape is drawn with. Models have a size of their own.
+        internal static Vector3 ScaleFor(ObjectShape shape, Vector3 size, Mesh mesh)
         {
             switch (shape)
             {
@@ -280,6 +371,9 @@ namespace VrBaseline.Experiences
                     return new Vector3(size.x, size.y * 0.5f, size.z);
                 case ObjectShape.Plane:
                     return new Vector3(size.x * 0.1f, 1f, size.z * 0.1f);
+                case ObjectShape.Model:
+                    Vector3 own = mesh.bounds.size;
+                    return new Vector3(own.x > 0f ? size.x / own.x : 1f, own.y > 0f ? size.y / own.y : 1f, own.z > 0f ? size.z / own.z : 1f);
                 default:
                     return size;
             }
@@ -289,7 +383,7 @@ namespace VrBaseline.Experiences
         {
             if (s_Meshes.TryGetValue(shape, out Mesh mesh) && mesh != null)
                 return mesh;
-            string file = shape == ObjectShape.Cube ? "Cube.fbx" : "New-" + shape + ".fbx";
+            string file = shape == ObjectShape.Cube || shape == ObjectShape.Model ? "Cube.fbx" : "New-" + shape + ".fbx";
             mesh = Resources.GetBuiltinResource<Mesh>(file);
             s_Meshes[shape] = mesh;
             return mesh;

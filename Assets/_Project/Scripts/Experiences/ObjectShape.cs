@@ -8,5 +8,7 @@ namespace VrBaseline.Experiences
         Cylinder,
         Capsule,
         Plane,
+        // From a file: ObjectData.model says which.
+        Model,
     }
 }

@@ -22,8 +22,8 @@ namespace VrBaseline.Authoring
         List<ObjectShelf.Section> _sections = new List<ObjectShelf.Section>();
         int _section;
         int _page;
-        // The next place on this page that may still need a picture.
-        int _nextPicture;
+        // The places on this page that still need a picture.
+        readonly List<int> _missing = new List<int>();
         // Set while a template is picked for a setting instead of an object being added. Null when nothing was picked.
         Action<string> _onChosen;
         string _help = Help;
@@ -36,8 +36,9 @@ namespace VrBaseline.Authoring
             _tools = tools;
             _prompt = prompt;
             _pictures = new ObjectPictures(loader, PanelUi.ButtonColor);
-            _view = new ShelfPanelView(parent, metersPerUnit, eventCamera, OnTab, OnPage, OnItem, OnHover, OnChange);
+            _view = new ShelfPanelView(parent, metersPerUnit, eventCamera, OnTab, OnPage, OnItem, OnHover, OnChange, OpenModels);
             _view.Root.SetActive(false);
+            _loader.Models.Changed += OnModelsChanged;
         }
 
         public bool IsOpen => _view.Root != null && _view.Root.activeSelf;
@@ -46,13 +47,33 @@ namespace VrBaseline.Authoring
         int PageCount => Mathf.Max(1, (Items.Count + ShelfPanelView.ItemsPerPage - 1) / ShelfPanelView.ItemsPerPage);
         List<ObjectShelf.Item> Items => _sections[_section].Items;
 
-        public void Dispose() => _pictures.Dispose();
+        public void Dispose()
+        {
+            _loader.Models.Changed -= OnModelsChanged;
+            _pictures.Dispose();
+        }
 
         public void Open()
         {
             _onChosen = null;
             _help = Help;
+            _loader.Models.LookSoon();
             Show(_loader.Shelf());
+        }
+
+        // Somebody puts files into the folder while the shelf is open.
+        void OnModelsChanged()
+        {
+            if (IsOpen && !IsChoosing && _change == ShelfPanelView.Change.None)
+                Show(_loader.Shelf());
+        }
+
+        void OpenModels()
+        {
+            string folder = _loader.Models.Folder;
+            Directory.CreateDirectory(folder);
+            Application.OpenURL(new Uri(folder).AbsoluteUri);
+            _view.ShowDescription("The folder is open on the computer.");
         }
 
         // Where the newest of the player's own objects is.
@@ -70,7 +91,7 @@ namespace VrBaseline.Authoring
             _onChosen = onChosen;
             _help = question;
             List<ObjectShelf.Section> sections = _loader.Shelf();
-            sections.RemoveAll(section => section.Items[0].Template == null);
+            sections.RemoveAll(section => section.Items.Count == 0 || section.Items[0].Template == null);
             Show(sections);
         }
 
@@ -93,8 +114,11 @@ namespace VrBaseline.Authoring
         public void Close()
         {
             _onChosen = null;
-            if (_view.Root != null)
-                _view.Root.SetActive(false);
+            if (_view.Root == null)
+                return;
+            if (IsOpen)
+                _loader.ForgetOtherModels();
+            _view.Root.SetActive(false);
         }
 
         // Another experience was opened.
@@ -109,15 +133,18 @@ namespace VrBaseline.Authoring
         // Every frame while open: the missing pictures, one at a time.
         public void Update()
         {
-            int first = _page * ShelfPanelView.ItemsPerPage;
-            while (_nextPicture < ShelfPanelView.ItemsPerPage && first + _nextPicture < Items.Count)
+            if (_missing.Count == 0)
+                return;
+            ObjectShelf.Item item = ItemAt(_missing[0]);
+            // Reading models takes a while, and what they look like is only known then.
+            string model = item.Object.Value<string>("model");
+            if (model != null && !_loader.Models.TryGet(model, out _) && !_loader.Models.HasFailed(model))
             {
-                ObjectShelf.Item item = Items[first + _nextPicture];
-                bool known = _pictures.TryGet(item.Key, out RenderTexture picture);
-                _view.ShowPicture(_nextPicture++, known ? picture : _pictures.Take(item));
-                if (!known)
-                    return;
+                _loader.Models.Want(model, null);
+                return;
             }
+            _view.ShowPicture(_missing[0], _pictures.TryGet(item.Key, out RenderTexture picture) ? picture : _pictures.Take(item));
+            _missing.RemoveAt(0);
         }
 
         void ShowPage()
@@ -130,14 +157,19 @@ namespace VrBaseline.Authoring
                 _tabs.Add("Back");
             _view.ShowTabs(_tabs, _section);
             _view.ShowPages(PageCount);
-            _view.ShowChanges(!IsChoosing && _sections[_section].Title == ObjectShelf.Mine, _change);
-            _view.ShowDescription(_change == ShelfPanelView.Change.None ? _help : $"Pick what to {_change.ToString().ToLowerInvariant()}");
+            bool models = _sections[_section].Title == ObjectShelf.Models;
+            _view.ShowChanges(!IsChoosing && _sections[_section].Title == ObjectShelf.Mine, models && !Application.isMobilePlatform, _change);
+            _view.ShowDescription(models && Items.Count == 0 ? "Put .glb files into your Models folder" : _change == ShelfPanelView.Change.None ? _help : $"Pick what to {_change.ToString().ToLowerInvariant()}");
+            _missing.Clear();
             for (int i = 0; i < ShelfPanelView.ItemsPerPage; i++)
             {
-                _view.ShowItem(i, ItemAt(i));
-                _view.ShowPicture(i, null);
+                ObjectShelf.Item item = ItemAt(i);
+                _view.ShowItem(i, item);
+                RenderTexture picture = null;
+                if (item != null && !_pictures.TryGet(item.Key, out picture) && item.Problem == null)
+                    _missing.Add(i);
+                _view.ShowPicture(i, picture);
             }
-            _nextPicture = 0;
         }
 
         ObjectShelf.Item ItemAt(int place)
@@ -156,6 +188,9 @@ namespace VrBaseline.Authoring
             _section = section;
             _page = 0;
             _change = ShelfPanelView.Change.None;
+            _loader.ForgetOtherModels();
+            if (_sections[_section].Title == ObjectShelf.Models)
+                _loader.Models.LookSoon();
             ShowPage();
         }
 
@@ -168,6 +203,7 @@ namespace VrBaseline.Authoring
         void OnPage(int direction)
         {
             _page = (_page + direction + PageCount) % PageCount;
+            _loader.ForgetOtherModels();
             ShowPage();
         }
 

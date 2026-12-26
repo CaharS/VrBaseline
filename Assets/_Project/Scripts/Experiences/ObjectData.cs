@@ -21,6 +21,9 @@ namespace VrBaseline.Experiences
         public bool enabled = true;
 
         public ObjectShape shape = ObjectShape.None;
+        // Only for the shape of a model. A box as long as there is none.
+        [Tooltip("One of the .glb files in your Models folder.")]
+        [Word(WordKind.Model)] public string model = "";
         [Tooltip("In metres. Of a part: seen from its object.")]
         [Step(0.05f)] public Vector3 position;
         [Tooltip("In degrees.")]

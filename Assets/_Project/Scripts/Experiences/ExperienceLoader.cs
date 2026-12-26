@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences.Models;
 using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
@@ -27,6 +28,7 @@ namespace VrBaseline.Experiences
         // The base objects and the things made of them.
         Dictionary<string, JObject> _platform = new Dictionary<string, JObject>();
         Dictionary<string, JObject> _things = new Dictionary<string, JObject>();
+        ModelStore _models;
         ExperienceData _data;
         TemplateResolver _resolver;
         TeleportSurfaces _surfaces;
@@ -44,11 +46,14 @@ namespace VrBaseline.Experiences
         public RuleRunner Rules { get; private set; }
         public ObjectBuilder Builder { get; private set; }
         public PersonalShelf Personal { get; private set; } = new PersonalShelf(new TemplateLibrary(), new Dictionary<string, JObject>(), WritePersonal);
+        // Others ask for them before this wakes up.
+        public ModelStore Models => _models ??= new ModelStore(ContentFiles.ModelsFolder, destroyCancellationToken);
         public bool IsLoaded => _root != null;
         public bool Editing { get; private set; }
 
         async void Start()
         {
+            Models.LookSoon();
             if (string.IsNullOrEmpty(_experience))
                 return;
             try
@@ -64,6 +69,8 @@ namespace VrBaseline.Experiences
             }
         }
 
+        void OnDestroy() => _models?.KeepOnly(Array.Empty<string>());
+
         public async Awaitable Load(string builtIn)
         {
             await LoadTemplates();
@@ -74,8 +81,16 @@ namespace VrBaseline.Experiences
                 Debug.LogError($"There is no built-in experience named '{builtIn}'.", this);
                 return;
             }
-            Build(ExperienceJson.ParseFile<ExperienceData>(file));
+            var data = ExperienceJson.ParseFile<ExperienceData>(file);
+            await LoadModels(data);
+            Build(data);
         }
+
+        // Before Build: nothing changes its shape while it is played.
+        public async Awaitable LoadModels(ExperienceData data) => await Models.Load(ModelNames.Collect(data, ResolverFor(data)));
+
+        // Those that were only looked at take a lot of room.
+        public void ForgetOtherModels() => Models.KeepOnly(_data != null && IsLoaded ? ModelNames.Collect(_data, _resolver) : new HashSet<string>());
 
         // Needed once before Build, and again when the player's own templates changed outside the app.
         public async Awaitable LoadTemplates()
@@ -120,7 +135,7 @@ namespace VrBaseline.Experiences
             new TemplateResolver(data.templates, Personal.Templates, Personal.Gone, _platform);
 
         // What can be added to the open experience.
-        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform, _things, _data.templates, Personal.Templates);
+        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform, _things, _data.templates, Personal.Templates, Models.Known);
 
         // Every word that is in use as a tag or as a kind of resource, in the experience or in any template.
         public List<string> KnownTags() => WordList.Tags(Everything());
@@ -132,8 +147,20 @@ namespace VrBaseline.Experiences
         IEnumerable<JObject> Everything() =>
             _platform.Values.Concat(Personal.Templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
 
-        // Puts something from the open experience on the player's own shelf.
-        public void Keep(string name, ObjectData data) => Personal.Keep(name, data, _resolver);
+        // Puts something from the open experience on the player's own shelf, and its models into their folder.
+        public void Keep(string name, ObjectData data)
+        {
+            var models = new HashSet<string>();
+            JObject whole = ExperienceJson.From(data);
+            ModelNames.Collect(whole, models);
+            foreach (string id in TemplateUsage.Collect(whole, _resolver))
+            {
+                if (_resolver.TryGetTemplate(id, out JObject template))
+                    ModelNames.Collect(template, models);
+            }
+            Models.Keep(models);
+            Personal.Keep(name, data, _resolver);
+        }
 
         // Everything its templates bring filled in.
         public ObjectData Resolve(JObject changes) => _resolver.Resolve(changes);
@@ -141,7 +168,7 @@ namespace VrBaseline.Experiences
         // The looks of something that is not part of the experience.
         public ExperienceObject BuildSample(JObject changes, Transform parent)
         {
-            var builder = new ObjectBuilder(_resolver, _palette, parent, true);
+            var builder = new ObjectBuilder(_resolver, _palette, parent, true) { Models = Models };
             ExperienceObject sample = builder.Build("Sample", _resolver.Resolve(changes));
             sample.gameObject.SetActive(true);
             builder.MakeReachable(sample);
@@ -151,19 +178,21 @@ namespace VrBaseline.Experiences
         // While playing, or in the hub, where only the platform's and the player's own templates are known.
         public GameObject Spawn(string template, Vector3 position, Quaternion rotation)
         {
-            ObjectBuilder builder = Builder ?? new ObjectBuilder(ResolverFor(new ExperienceData()), _palette, transform);
+            ObjectBuilder builder = Builder ?? new ObjectBuilder(ResolverFor(new ExperienceData()), _palette, transform) { Models = Models };
             return builder.Spawn(template, position, rotation);
         }
 
-        // As it is now, ready to be written to a file: the player's own templates in use go along.
-        public ExperiencePackage Pack(ExperienceData data)
+        // As it is now, ready to be written to a file: the player's own templates and models in use go along.
+        public async Awaitable<ExperiencePackage> Pack(ExperienceData data)
         {
             TemplateResolver resolver = ResolverFor(data);
-            return new ExperiencePackage
+            var package = new ExperiencePackage
             {
                 manifest = new ExperienceManifest { behaviours = TemplateUsage.CollectBehaviours(data, resolver) },
                 data = TemplateUsage.Include(Personal.Gone, TemplateUsage.Include(Personal.Templates, data, resolver), resolver),
             };
+            package.models = await Models.Collect(ModelNames.Collect(package.data, resolver));
+            return package;
         }
 
         // While editing, the experience stands still and single objects can be rebuilt after a change.
@@ -178,7 +207,8 @@ namespace VrBaseline.Experiences
             _resolver = ResolverFor(data);
             _root = new GameObject("Experience " + data.name);
             _root.transform.SetParent(transform, false);
-            Builder = new ObjectBuilder(_resolver, _palette, _root.transform, editing);
+            Builder = new ObjectBuilder(_resolver, _palette, _root.transform, editing) { Models = Models };
+            Builder.ModelArrived += () => _surfaces?.Refresh();
             foreach (KeyValuePair<string, GameValueData> value in data.values)
                 GameValues.Get(value.Key).Set(value.Value.start);
             if (!editing)
@@ -210,6 +240,7 @@ namespace VrBaseline.Experiences
             if (!editing)
                 _scenery.Merge(_objects.Values, _root.transform, changed);
             _surfaces = new TeleportSurfaces(_root.transform);
+            ForgetOtherModels();
             Loaded?.Invoke();
         }
 

@@ -39,6 +39,7 @@ namespace VrBaseline.Player
         readonly List<Item> _items = new List<Item>();
         readonly List<Transform> _roots = new List<Transform>();
         readonly List<MeshRenderer> _renderers = new List<MeshRenderer>();
+        readonly List<Material> _materials = new List<Material>();
         readonly List<XRBaseInteractor> _holders = new List<XRBaseInteractor>();
         MaterialPropertyBlock _block;
         MaterialPropertyBlock _look;
@@ -159,10 +160,15 @@ namespace VrBaseline.Player
                 Item item = _items[i];
                 if (item.Renderer == null || !item.Renderer.enabled || !item.Renderer.gameObject.activeInHierarchy)
                     continue;
-                ReadLook(item.Renderer);
                 Matrix4x4 place = item.Transform.localToWorldMatrix;
-                for (int part = 0; part < item.Mesh.subMeshCount; part++)
+                item.Renderer.GetSharedMaterials(_materials);
+                for (int part = 0; part < item.Mesh.subMeshCount && part < _materials.Count; part++)
+                {
+                    if (_materials[part] == null || !_materials[part].HasProperty(ColorId))
+                        continue;
+                    ReadLook(item.Renderer, _materials[part]);
                     Graphics.RenderMesh(look, item.Mesh, part, place);
+                }
             }
 
             if (!_view.IsShown)
@@ -173,9 +179,8 @@ namespace VrBaseline.Player
         }
 
         // Some objects change colour by themselves, such as a battery that runs empty.
-        void ReadLook(MeshRenderer renderer)
+        void ReadLook(MeshRenderer renderer, Material material)
         {
-            Material material = renderer.sharedMaterial;
             Color color = material.GetColor(ColorId);
             if (renderer.HasPropertyBlock())
             {

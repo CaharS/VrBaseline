@@ -112,7 +112,7 @@ namespace VrBaseline.Experiences
             ExperienceDocument document = Document;
             LibraryEntry entry = Current;
             int revision = document.Revision;
-            ExperiencePackage package = _loader.Pack(document.Data);
+            ExperiencePackage package = await _loader.Pack(document.Data);
             package.cover = cover ?? entry.Cover;
             if (name == null)
                 await Library.Save(entry, package);
@@ -175,7 +175,15 @@ namespace VrBaseline.Experiences
                 // Read first: until this has worked, the player stays where the floor is.
                 ExperiencePackage package = await Library.Open(entry);
                 destroyCancellationToken.ThrowIfCancellationRequested();
+                _loader.Models.Open(package.models);
+                await _loader.LoadModels(package.data);
                 SetDocument(new ExperienceDocument(package.data, _loader.ResolverFor(package.data)));
+            }
+
+            else
+            {
+                // Something may have been added since.
+                await _loader.LoadModels(Document.Data);
             }
 
             ExperienceData data = Document.Data;
@@ -191,6 +199,8 @@ namespace VrBaseline.Experiences
         void EnterHub()
         {
             _loader.Unload();
+            _loader.Models.Open(null);
+            _loader.ForgetOtherModels();
             SetDocument(null);
             Current = null;
             _hub.SetActive(true);

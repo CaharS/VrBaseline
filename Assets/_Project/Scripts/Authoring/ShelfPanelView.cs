@@ -14,7 +14,7 @@ namespace VrBaseline.Authoring
         public enum Change { None, Rename, Remove }
 
         public const int ItemsPerPage = Columns * Rows;
-        public const int MostTabs = 6;
+        public const int MostTabs = 7;
         const int Columns = 4;
         const int Rows = 3;
         const float Width = 400f;
@@ -28,7 +28,7 @@ namespace VrBaseline.Authoring
         const float NameHeight = 32f;
         const float ItemHeight = ItemWidth + NameHeight;
         const float FontSize = 14f;
-        const float TabFontSize = 13f;
+        const float TabFontSize = 12.5f;
         const float SmallFontSize = 12.5f;
         public const float Height = 2f * Padding + TabHeight + Rows * (ItemHeight + Gap) + Gap + FooterHeight;
 
@@ -42,9 +42,10 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _description;
         readonly Button _rename;
         readonly Button _remove;
+        readonly Button _folder;
 
         public ShelfPanelView(Transform parent, float metersPerUnit, Camera eventCamera, Action<int> onTab, Action<int> onPage,
-            Action<int> onItem, Action<int> onHover, Action<Change> onChange)
+            Action<int> onItem, Action<int> onHover, Action<Change> onChange, UnityEngine.Events.UnityAction onFolder)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
@@ -80,6 +81,7 @@ namespace VrBaseline.Authoring
             float changes = Width - textStart - 2f * ChangeWidth;
             _rename = PanelUi.CreateButton(canvas, "Rename", "Rename", new Rect(changes - Gap, bottom, ChangeWidth, FooterHeight), SmallFontSize, () => onChange(Change.Rename));
             _remove = PanelUi.CreateButton(canvas, "Remove", "Remove", new Rect(changes + ChangeWidth, bottom, ChangeWidth, FooterHeight), SmallFontSize, () => onChange(Change.Remove));
+            _folder = PanelUi.CreateButton(canvas, "Folder", "Folder", new Rect(changes + ChangeWidth, bottom, ChangeWidth, FooterHeight), SmallFontSize, onFolder);
         }
 
         public GameObject Root { get; }
@@ -122,15 +124,16 @@ namespace VrBaseline.Authoring
             _next.SetActive(pageCount > 1);
         }
 
-        // Only for what belongs to the player. The description makes room.
-        public void ShowChanges(bool visible, Change current)
+        // Only for what belongs to the player. folder: where it comes from on the computer. The description makes room.
+        public void ShowChanges(bool visible, bool folder, Change current)
         {
             _rename.gameObject.SetActive(visible);
             _remove.gameObject.SetActive(visible);
+            _folder.gameObject.SetActive(folder);
             PanelUi.SetColor(_rename, current == Change.Rename ? PanelUi.AccentColor : PanelUi.ButtonColor);
             PanelUi.SetColor(_remove, current == Change.Remove ? PanelUi.AccentColor : PanelUi.ButtonColor);
             float free = Width - 2f * (Padding + PageButtonWidth + 2f * Gap);
-            _description.rectTransform.sizeDelta = new Vector2(visible ? free - 2f * (ChangeWidth + Gap) - Gap : free, FooterHeight);
+            _description.rectTransform.sizeDelta = new Vector2(visible ? free - 2f * (ChangeWidth + Gap) - Gap : folder ? free - ChangeWidth - 2f * Gap : free, FooterHeight);
         }
 
         public void ShowDescription(string text) => _description.text = text;

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
+using VrBaseline.Experiences.Models;
 
 namespace VrBaseline.Experiences
 {
@@ -10,6 +12,7 @@ namespace VrBaseline.Experiences
     public static class ObjectShelf
     {
         public const string Mine = "Mine";
+        public const string Models = "Models";
 
         public sealed class Item
         {
@@ -27,6 +30,8 @@ namespace VrBaseline.Experiences
             public JObject Object { get; }
             // The same for items that look the same.
             public string Key { get; }
+            // Why it cannot be added; null when it can.
+            public string Problem { get; internal set; }
             // Null when it is more than just a template, which is all that settings can name.
             public string Template => Object.Count == 1 ? Object.Value<string>("template") : null;
         }
@@ -39,9 +44,10 @@ namespace VrBaseline.Experiences
             public List<Item> Items { get; } = new List<Item>();
         }
 
-        // things: those of the platform that have a section of their own. Without empty sections.
+        // things: those of the platform that have a section of their own. Without empty sections, apart from the one for
+        // models: how to get some is written there.
         public static List<Section> Build(IReadOnlyDictionary<string, JObject> platform, IReadOnlyDictionary<string, JObject> things,
-            IReadOnlyDictionary<string, JObject> experience, IReadOnlyDictionary<string, JObject> personal)
+            IReadOnlyDictionary<string, JObject> experience, IReadOnlyDictionary<string, JObject> personal, IReadOnlyList<ModelInfo> models = null)
         {
             var bases = new Section("Basics");
             var objects = new Section("Objects");
@@ -52,8 +58,8 @@ namespace VrBaseline.Experiences
                 (string.IsNullOrEmpty(entry.Value.Value<string>("template")) ? bases : objects).Items.Add(ItemFor(entry));
             }
 
-            var sections = new List<Section> { Shapes(), SectionOf("Things", things), objects, bases, SectionOf("In here", experience, personal), SectionOf(Mine, personal) };
-            sections.RemoveAll(section => section.Items.Count == 0);
+            var sections = new List<Section> { Shapes(), SectionOf("Things", things), SectionOf(models), objects, bases, SectionOf("In here", experience, personal), SectionOf(Mine, personal) };
+            sections.RemoveAll(section => section.Items.Count == 0 && (models == null || section.Title != Models));
             return sections;
         }
 
@@ -68,6 +74,29 @@ namespace VrBaseline.Experiences
             }
             return section;
         }
+
+        static Section SectionOf(IReadOnlyList<ModelInfo> models)
+        {
+            var section = new Section(Models);
+            for (int i = 0; models != null && i < models.Count; i++)
+            {
+                ModelInfo info = models[i];
+                Vector3 size = info.PlacedSize;
+                section.Items.Add(new Item(info.Name, info.Description, info.Error != null ? new JObject { ["template"] = "static", ["name"] = info.Name }
+                    : new JObject
+                    {
+                        ["template"] = "static",
+                        ["name"] = info.Name,
+                        ["shape"] = nameof(ObjectShape.Model),
+                        ["model"] = info.Id,
+                        ["size"] = new JArray(Round(size.x), Round(size.y), Round(size.z)),
+                        ["color"] = "#FFFFFF",
+                    }) { Problem = info.Error });
+            }
+            return section;
+        }
+
+        static double Round(float length) => System.Math.Round(length, 4);
 
         static Item ItemFor(KeyValuePair<string, JObject> template)
         {

@@ -828,7 +828,10 @@ namespace VrBaseline.Authoring
             _pull.Pull(Mathf.Clamp(pull - _pullStart, -most, most), Step);
             _selection.Show(_pull.Pose, _pull.Factor);
             if (_pull is ObjectStretch stretch && stretch.IsSingle)
-                _selection.Single.transform.Find(ObjectBuilder.ShapeName).localScale = ObjectBuilder.ScaleFor(_selection.Single.Data.shape, stretch.Size);
+            {
+                Transform shape = _selection.Single.transform.Find(ObjectBuilder.ShapeName);
+                shape.localScale = ObjectBuilder.ScaleFor(_selection.Single.Data.shape, stretch.Size, shape.GetComponent<MeshFilter>().sharedMesh);
+            }
             // Each line of the grid can be felt.
             if (Snaps && _pull is ObjectMove && _pull.Pose.position != before)
                 _lead.Buzz(0.15f);
@@ -977,6 +980,11 @@ namespace VrBaseline.Authoring
         // In front of the player, facing them, on whatever is there.
         public void Add(ObjectShelf.Item item)
         {
+            if (item.Problem != null)
+            {
+                Say(item.Problem);
+                return;
+            }
             LetGo();
             _physics.WriteDown();
             try

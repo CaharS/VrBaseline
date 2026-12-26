@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Experiences;
+using VrBaseline.Experiences.Models;
 using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
@@ -414,10 +415,22 @@ namespace VrBaseline.Authoring
                     return WordList.Parts(Target);
                 case WordKind.Material:
                     return Loader.Materials();
+                case WordKind.Model:
+                    return Models();
                 case WordKind.Value:
                     return Document.Data.values.Keys;
                 default:
                     return Loader.KnownResources();
+            }
+        }
+
+        IEnumerable<string> Models()
+        {
+            Loader.Models.LookSoon();
+            foreach (ModelInfo info in Loader.Models.Known)
+            {
+                if (info.Error == null)
+                    yield return info.Id;
             }
         }
 
@@ -447,7 +460,12 @@ namespace VrBaseline.Authoring
             Change($"Change {field.Label.ToLowerInvariant()} of", data =>
             {
                 if (definition == null)
-                    ObjectProperties.Write(data, field, change(field.GetValue(ObjectProperties.SourceOf(field, data, IsPart))), IsPart);
+                {
+                    object value = change(field.GetValue(ObjectProperties.SourceOf(field, data, IsPart)));
+                    ObjectProperties.Write(data, field, value, IsPart);
+                    if (field.Name == nameof(ObjectData.model) && Loader.Models.InfoOf((string)value) is ModelInfo info)
+                        ObjectProperties.FitToModel(data, info.PlacedSize);
+                }
                 else
                     data.behaviours[key].ChangeSettings(definition, settings => field.SetValue(settings, change(field.GetValue(settings))));
             }, continues);

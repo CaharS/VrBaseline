@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** **Sıra (2026-12-26 kararı): Faz 5 sıfırdan inşa, sonra Faz 8 monitör editörü, en son Faz 6 ve 7.** Gözlük testleri ertelendi: her fazın listesi birikir, fazlar onları beklemeden ilerler. **Faz 5 ve Faz 8 yazıldı, gözlük ve Windows testini bekliyor. Sırada Faz 6.**
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** **Sıra (2026-12-26 kararı): Faz 5 sıfırdan inşa, sonra Faz 8 monitör editörü, en son Faz 6 ve 7.** Gözlük testleri ertelendi: her fazın listesi birikir, fazlar onları beklemeden ilerler. **Faz 5, Faz 8 ve kendi modelini yükleme (5.16) yazıldı, gözlük ve Windows testini bekliyor. Sırada Faz 6.**
 > Son güncelleme: 2026-12-26
 
 ## 1. Amaç
@@ -16,7 +16,7 @@ VR oyuncuları için tek kişilik bir **deneyim hub'ı**. Oyuncu hazır deneyiml
 - Yeni davranış türleri C# ile geliştirici tarafında yazılır.
 - Platform hafif ve sade kalır, fizik sadece gereken yerde kullanılır.
 
-**Kapsam dışı (şimdilik):** çok oyunculu, çevrimiçi deneyim listesi, skor sıralaması, oyuncunun kendi 3B modelini yüklemesi, dosya içinde kod.
+**Kapsam dışı (şimdilik):** çok oyunculu, çevrimiçi deneyim listesi, skor sıralaması, dosya içinde kod. Oyuncunun kendi 3B modeli 2026-12-26'da kapsama alındı (5.16).
 
 ## 2. Hedef platformlar ve donanım
 
@@ -580,6 +580,26 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 - **"Blocks"** (`RealObstacles`): atılan top gerçek duvardan ve direkten seker, düşen şey masada kalır ve masayla birlikte gelir. **Yalnız oyuncu bir yerde dururken** geçerlidir; çubukla yürürken, ışınlanırken ya da araçta giderken duvar odadaki her şeyi süpürürdü. İçinde bir nesne duran eşya, o nesne çıkana kadar sertleşmez, yoksa nesne fırlardı. Oyuncunun elleri ve gövdesi hiçbir zaman çarpmaz.
 - **Görünmez ile etkisiz ayrı şeylerdir:** gizlenen masa hâlâ eşya taşıyabilir. Deneyim bunları gizlediyse (`realThings: Hidden`) menüde "not here" yazar ve ikisi de çalışmaz. Dokunma sensörü ve eşleştirme bu düğmeden etkilenmez.
 
+### 5.16 Oyuncunun kendi modelleri
+
+**İstek (2026-12-26):** oyuncu kendi 3B modelini yükleyebilsin; hem klasörden çalışsın hem de paylaşılan level dosyasının içinde taşınsın.
+
+**Kullanıcının kararları:**
+- **İki klasör yolu da var.** Ortak `Models` klasörü (Windows'ta `Belgeler/VrBaseline/Models`) her deneyimin rafında "Models" sekmesidir. Ayrıca bir deneyim tek `.vrb` yerine açık bir klasör de olabilir.
+- **Yalnızca GLB.** Animasyon oynamaz, model tek bir şekildir.
+- **Ağır model reddedilmez,** yalnızca uyarılır.
+- **Alan kişi modeli kullanabilir:** remix'lerken raftadır, Keep ile kendi `Models` klasörüne geçer.
+- **Çarpışma ayarsızdır:** yerinde duran model birebir şekliyle, hareket eden ya da elle tutulan model sade bir dış kabukla çarpışır.
+
+**Nasıl çalışır:**
+- Model `ObjectShape.Model` adlı bir şekildir; hangi dosya olduğunu nesnenin `model` alanı söyler. Boyut, renk, davranış, kural, parça ve raf öteki şekillerdeki gibi çalışır. Properties'teki "Model" satırı var olan bir nesnenin görünüşünü modelle değiştirir.
+- Oyun içinde modelin kimliği adı ve içeriğinin özetidir (`chair-3fa9c21b04`), bu yüzden iki kişinin "chair" modeli karışmaz. Dosyada okunur ad kalır: `models/chair.glb` ve `"model": "chair"`.
+- Deneyim kullandığı modelin kopyasını taşır. `Models` klasöründeki dosya sonradan değişse de silinse de deneyim bozulmaz.
+- **Klasör hâlindeki deneyim:** `Experiences` içinde `experience.json` bulunan her klasör bir deneyimdir (`manifest.json`, `cover.jpg`, `models/`). İçindeki dosyalar dışarıdan değiştirilebilir; Hub'dan yeniden açınca görünür. Hub'daki "Unpack" dosyayı klasöre, "Pack" klasörü dosyaya çevirir; eskisi `Deleted` klasörüne gider.
+- **Okuyucu kendi kodumuzdur, paket eklenmedi.** glTFast yabancı dosyada güvenli çalışmak için proje genelinde ayar istiyor, oysa `.vrb` tam olarak yabancı dosyadır. Bizimki her okumayı sınırla denetler ve arka planda çalışır. Dokusuz renkler tek dokuda toplanır, düşük poligonlu bir model tek çizim olur.
+- **Okunamayanlar:** Draco ya da meshopt ile sıkıştırılmış dosya nedeni yazılarak açılmaz. WebP ve KTX dokular boş kalır. Metal parlaklığı ve normal haritası çizilmez.
+- **Tek sert sınır** yabancı dosyanın bilgisayarı kilitlememesi içindir: model başına 512 MB ve 10 milyon üçgen, deneyim başına 1 GB, doku kenarı 8192.
+
 ## 6. Etkileşim ve fizik kuralları
 
 - **Fizik sadece gereken yerde:** ortam sabit çarpışma alanlarından oluşur. Fizik bileşeni (Rigidbody) sadece tutulan, fırlatılan veya devrilen nesnelere eklenir. Hareketsiz nesneler uyur.
@@ -676,7 +696,7 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 - **Karar (2026-12-26):** dışarıdan model alınmaz. Mobilya, doğa, yiyecek ve silahlar yer tutucu olarak temel şekillerden, uzatılıp birleştirilerek kurulur. Rafta "Things" sekmesinde durur (4 sayfa, 48 eşya); boyutu, rengi, parçaları ve davranışı her nesne gibi değiştirilebilir.
 - Eşyalar `Templates/things.json` dosyasındadır, platform şablonlarıyla birlikte yüklenir. Müzeye girmez: müze yalnızca base objeleri ve varyantlarını gösterir.
 - Az sayıda ortak renk kullanılır, böylece aynı renkteki parçalar birlikte çizilir.
-- Oyuncunun kendi modelini yüklemesi kapsam dışı.
+- Oyuncunun kendi modelini yüklemesi: 5.16.
 
 ## 9. Aşamalar
 
@@ -694,9 +714,10 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter. Numaralar ad olarak kaldı
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Temel şekillerden hazır eşyalar var | Yazıldı, gözlük testini bekliyor |
 | **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | Yazıldı, Windows testini bekliyor |
+| **8b — Kendi modelin** | Klasöre attığın `.glb` dosyası rafta çıkıyor, tutuluyor, düşüyor, kurallarda kullanılıyor ve paylaştığın `.vrb` ile birlikte gidiyor | Yazıldı, gözlük ve Windows testini bekliyor |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
-| **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması, kendi modelini yükleme | Kapsam dışı |
+| **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması | Kapsam dışı |
 
 ### Teslim düzeni
 
@@ -944,6 +965,11 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 5.8'deki editör. **Bitti:** Faz 3'ün remix döngüsü klavye ve fareyle baştan sona yapılabiliyor.
 **Durum (2026-12-26):** yazıldı. Mac'te benzetilen fare ve klavyeyle döngünün tamamı yapıldı: Hub'dan aç, seç, taşı, değer kaydır, kural kablosu çek, adını yazıp kaydet, Hub'a dön, kopyayı oyna. Windows'ta gözlük takılıyken denenmedi.
 **Testin asıl odağı:** gözlük takılıyken serbest kameranın monitörde görünmesi ve oyunun kare hızını düşürmemesi. Bu Mac'te denenemez, yalnızca URP'nin kaynağından doğrulandı.
+
+### Faz 8b — Kendi modelin (Faz 6'dan önce)
+
+5.16'daki model yükleme. **Bitti:** klasöre atılan bir model rafta çıkıyor, bir deneyimde kullanılıyor ve modeli hiç görmemiş biri aynı `.vrb` ile onu görüyor.
+**Durum (2026-12-26):** yazıldı. Mac'te koddan üretilen beş GLB ile (ev, sandalye, dokulu kasa, ışıklı lamba, 320 bin üçgenlik top) döngünün tamamı monitörden yapıldı: rafa düşme, ekleme, evin kapı boşluğunun açık kalması, sandalyenin düşmesi, kaydetme, klasör boşken açma, klasöre açıp elle değiştirme, Keep, yeniden paketleme. Modeli elle tutmak, Blender gibi gerçek programlardan çıkmış bir dosya ve Windows build'i denenmedi.
 
 ### Faz 6 — PC sürümü 1.0
 

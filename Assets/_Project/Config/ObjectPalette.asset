@@ -15,6 +15,8 @@ MonoBehaviour:
   _colored: {fileID: 2100000, guid: acde12d4ae4c84eb6bd36eb57ad48936, type: 2}
   _seeThrough: {fileID: 2100000, guid: 7927209ecf9d442de9926e2219e01c55, type: 2}
   _effect: {fileID: 2100000, guid: 34ebacef3f45445a68f87f1d3c691391, type: 2}
+  _cutout: {fileID: 2100000, guid: 07ddbc7d0c08446a78bebcc367cc507a, type: 2}
+  _glowing: {fileID: 2100000, guid: bc6c00f3d92fd4d518c147ca7b63afee, type: 2}
   _named:
   - name: concrete
     material: {fileID: 2100000, guid: f4c6d64d828a84ea39cb7e7ca4c80bbf, type: 2}

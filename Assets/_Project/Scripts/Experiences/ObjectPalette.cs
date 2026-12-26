@@ -25,12 +25,20 @@ namespace VrBaseline.Experiences
         [SerializeField] Material _seeThrough;
         [Tooltip("Unlit material using vertex colours, for confetti and trajectory lines.")]
         [SerializeField] Material _effect;
+        [Tooltip("For models with holes in their picture. An asset of its own, so that builds have what it takes.")]
+        [SerializeField] Material _cutout;
+        [Tooltip("For models that bring their own light.")]
+        [SerializeField] Material _glowing;
         [SerializeField] Entry[] _named = Array.Empty<Entry>();
 
         // Runtime copies, shared by every object of the same colour so they still batch.
         [NonSerialized] readonly Dictionary<(Material, Color32), Material> _byColor = new Dictionary<(Material, Color32), Material>();
 
         public Material Effect => _effect;
+        internal Material Colored => _colored;
+        internal Material SeeThrough => _seeThrough;
+        internal Material Cutout => _cutout;
+        internal Material Glowing => _glowing;
 
         public List<string> Names
         {

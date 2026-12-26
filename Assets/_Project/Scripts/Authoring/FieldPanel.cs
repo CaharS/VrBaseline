@@ -6,6 +6,7 @@ using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Behaviours.Sensors;
 using VrBaseline.Experiences;
+using VrBaseline.Experiences.Models;
 using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
@@ -447,8 +448,8 @@ namespace VrBaseline.Authoring
             {
                 choices.Add(new Choice
                 {
-                    Label = word.Length == 0 ? "None" : word,
-                    Description = field.Description,
+                    Label = word.Length == 0 ? "None" : NameOf(field, word),
+                    Description = DescriptionOf(field, word),
                     IsChosen = () => word == current,
                     Choose = () => Pick(word),
                 });
@@ -490,6 +491,13 @@ namespace VrBaseline.Authoring
         }
 
         protected abstract IEnumerable<string> CollectWords(SettingField field);
+
+        // Models have names that are only for files.
+        string NameOf(SettingField field, string word) =>
+            field.Words == WordKind.Model ? Loader.Models.InfoOf(word)?.Name ?? ModelNames.TitleOf(word) : word;
+
+        string DescriptionOf(SettingField field, string word) =>
+            field.Words == WordKind.Model && word.Length > 0 ? Loader.Models.InfoOf(word)?.Description ?? "Its file is missing." : field.Description;
 
         void OnOpacity(int direction)
         {

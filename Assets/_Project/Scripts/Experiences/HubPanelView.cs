@@ -58,6 +58,8 @@ namespace VrBaseline.Experiences
         readonly Button _delete;
         readonly TextMeshProUGUI _deleteLabel;
         readonly GameObject _folder;
+        readonly Button _convert;
+        readonly TextMeshProUGUI _convertLabel;
         readonly TextMeshProUGUI _hint;
         readonly TextMeshProUGUI _volume;
         bool _starting;
@@ -118,17 +120,20 @@ namespace VrBaseline.Experiences
 
             const float SmallGap = Gap * 0.5f;
             float quarter = (DetailWidth - 3f * SmallGap) / 4f;
-            Rect Cell(int column, float top) => new Rect(column * (quarter + SmallGap), top, quarter, ButtonHeight);
             _play = PanelUi.CreateButton(detail, "Play", "Play", new Rect(0f, buttons, 3f * quarter + 2f * SmallGap, ButtonHeight), 26f, panel.PlaySelected);
             PanelUi.SetColor(_play, s_MainColor);
             _playLabel = _play.GetComponentInChildren<TextMeshProUGUI>();
-            _edit = PanelUi.CreateButton(detail, "Edit", "Edit", Cell(3, buttons), 20f, panel.EditSelected);
+            _edit = PanelUi.CreateButton(detail, "Edit", "Edit", new Rect(3f * (quarter + SmallGap), buttons, quarter, ButtonHeight), 20f, panel.EditSelected);
             float lower = buttons + ButtonHeight + Gap;
-            _rename = PanelUi.CreateButton(detail, "Rename", "Rename", Cell(0, lower), 17f, panel.RenameSelected);
-            _copy = PanelUi.CreateButton(detail, "Copy", "Copy", Cell(1, lower), 17f, panel.CopySelected);
-            _delete = PanelUi.CreateButton(detail, "Delete", "Delete", Cell(2, lower), 17f, panel.DeleteSelected);
+            float fifth = (DetailWidth - 4f * SmallGap) / 5f;
+            Rect Cell(int column) => new Rect(column * (fifth + SmallGap), lower, fifth, ButtonHeight);
+            _rename = PanelUi.CreateButton(detail, "Rename", "Rename", Cell(0), 15f, panel.RenameSelected);
+            _copy = PanelUi.CreateButton(detail, "Copy", "Copy", Cell(1), 15f, panel.CopySelected);
+            _delete = PanelUi.CreateButton(detail, "Delete", "Delete", Cell(2), 15f, panel.DeleteSelected);
             _deleteLabel = _delete.GetComponentInChildren<TextMeshProUGUI>();
-            _folder = PanelUi.CreateButton(detail, "Folder", "Folder", Cell(3, lower), 17f, panel.OpenFolder).gameObject;
+            _convert = PanelUi.CreateButton(detail, "Unpack", "Unpack", Cell(3), 15f, panel.ConvertSelected);
+            _convertLabel = _convert.GetComponentInChildren<TextMeshProUGUI>();
+            _folder = PanelUi.CreateButton(detail, "Folder", "Folder", Cell(4), 15f, panel.OpenFolder).gameObject;
 
             _hint = PanelUi.CreateText(canvas, "Hint", new Rect(Padding, top, CardsWidth, CardsHeight), 22f, TextAlignmentOptions.Center);
             _hint.color = PanelUi.DimTextColor;
@@ -160,7 +165,7 @@ namespace VrBaseline.Experiences
                 return;
             SetCover(card.Cover, cover);
             card.Name.text = entry.Manifest.name;
-            card.Tag.text = entry.Error != null ? "Cannot be opened" : TagOf(entry.Source);
+            card.Tag.text = entry.Error != null ? "Cannot be opened" : TagOf(entry.Source) + (entry.IsFolder ? ", folder" : "");
             card.Tag.color = entry.Error != null ? PanelUi.AccentColor : PanelUi.DimTextColor;
             PanelUi.SetColor(card.Button, selected ? SelectedColor : CardColor);
         }
@@ -185,6 +190,9 @@ namespace VrBaseline.Experiences
             foreach (Button button in new[] { _edit, _rename, _copy, _delete })
                 button.gameObject.SetActive(!_starting);
             _folder.SetActive(!_starting && !Application.isMobilePlatform);
+            _convert.gameObject.SetActive(!_starting && !Application.isMobilePlatform);
+            _convert.interactable = opens && !entry.IsBuiltIn;
+            _convertLabel.text = entry.IsFolder ? "Pack" : "Unpack";
             _play.interactable = opens;
             _edit.interactable = opens;
             _rename.interactable = opens && !entry.IsBuiltIn;

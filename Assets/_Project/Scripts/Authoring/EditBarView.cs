@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
+using VrBaseline.Experiences.Models;
 using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
@@ -58,7 +59,7 @@ namespace VrBaseline.Authoring
         readonly Button _keep;
         bool _isInside;
         Vector3 _shownSize = -Vector3.one;
-        Vector3Int _shownBudget = -Vector3Int.one;
+        (int, int, int, int) _shownBudget = (-1, -1, -1, -1);
 
         public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, EditNavigation navigation, EditTools tools,
             ExperienceSaver saver, Action onKeep, Action onAdd, Action onProperties, Action onRules, Action onPlay)
@@ -164,7 +165,7 @@ namespace VrBaseline.Authoring
         // Only a warning: green, yellow and red.
         public void ShowBudget(ExperienceBudget budget, int drawn)
         {
-            var numbers = new Vector3Int(budget.Parts, budget.Moving, drawn);
+            var numbers = (budget.Parts, budget.Moving, drawn, budget.Triangles);
             if (numbers == _shownBudget)
                 return;
             _shownBudget = numbers;
@@ -172,8 +173,18 @@ namespace VrBaseline.Authoring
             _parts.color = ColorOf(budget.PartsLevel);
             _moving.SetText("Moving {0}", budget.Moving);
             _moving.color = ColorOf(budget.MovingLevel);
-            _drawn.SetText("To draw {0}", drawn);
-            _drawn.color = ColorOf(ExperienceBudget.DrawnLevel(drawn));
+            // Whichever is worse. Only models can have too many triangles.
+            ExperienceBudget.Level level = ExperienceBudget.DrawnLevel(drawn);
+            if (budget.TrianglesLevel > level)
+            {
+                level = budget.TrianglesLevel;
+                _drawn.text = ModelInfo.Short(budget.Triangles) + " triangles";
+            }
+            else
+            {
+                _drawn.SetText("To draw {0}", drawn);
+            }
+            _drawn.color = ColorOf(level);
         }
 
         static Color ColorOf(ExperienceBudget.Level level) =>
