@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** **Sıra (2026-12-26 kararı): Faz 5 sıfırdan inşa, sonra Faz 8 monitör editörü, en son Faz 6 ve 7.** Gözlük testleri ertelendi: her fazın listesi birikir, fazlar onları beklemeden ilerler. Faz 5 bitince Faz 8'e kullanıcı söyleyince geçilir.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** **Sıra (2026-12-26 kararı): Faz 5 sıfırdan inşa, sonra Faz 8 monitör editörü, en son Faz 6 ve 7.** Gözlük testleri ertelendi: her fazın listesi birikir, fazlar onları beklemeden ilerler. **Faz 5 ve Faz 8 yazıldı, gözlük ve Windows testini bekliyor. Sırada Faz 6.**
 > Son güncelleme: 2026-12-26
 
 ## 1. Amaç
@@ -206,6 +206,15 @@ VR editörünün klavye ve fareyle kullanılan monitör hâli. Aynı komut katma
 - Önce VR editörü biter. Eski "yönetim paneli" planının işe yarayan kısımları VR menüsüne girer: oyuncuyu başlangıca döndürme, deneyimi sıfırlama, canlı deneyim ayarları, FPS ve fizik göstergesi.
 - Monitör editörüyle birlikte gelecekler: oyuncunun gözünden görüntü (SteamVR'ın çizdiği sol göz, ek yük yok) ve serbest kamera (ikinci çizim gerektirir, düşük çözünürlük, kapatılınca sıfır maliyet).
 - Quest'te bilgisayarsız çalışırken yoktur.
+
+**Nasıl çalışır (2026-12-26 kararları):**
+- **F1** monitörü açar ve kapatır. Kapalıyken ekranda oyuncunun gözünden görüntü vardır ve hiçbir ek maliyet yoktur. Gözlük takılı değilse oyun monitör açık başlar.
+- Monitör açıkken ekranda serbest kamera vardır. Oynarken yalnızca izler (düşük çözünürlük), düzenlerken araçlar farenin elindedir. Gözlükteki kişi o sırada yürüyebilir ve kol panelini kullanabilir; B'yi basılı tutunca araçlar gözlüğe döner.
+- İkinci bir editör yazılmaz: fare, düzenleme araçları için üçüncü bir "el"dir. Çubuk, raf, özellikler, kurallar ve bağlantılar gözlüktekilerin aynısıdır, yalnızca ekranın soluna dizilir. VR'a eklenen her araç monitöre kendiliğinden gelir.
+- Hub'ın duvarı ve dünyadaki öteki paneller fareyle doğrudan tıklanır. Sorular ve yazı yazma, nereden basıldıysa orada açılır; yazı gerçek klavyeyle yazılır.
+- **Fare:** sağ tuş baktırır (WASD ve QE ile uçurur), orta tuş kaydırır, Alt + sol tuş çevresinde döndürür, tekerlek yaklaştırır. Tıklamak seçer (Ctrl ile birden çok), sürüklemek yerde taşır; Shift yukarı aşağı, tekerlek 15° döndürür. Tuşların tamamı ekrandaki "Keys" düğmesindedir.
+- Unity Editor'deki sahte gözlük, monitör kapalıyken (F1) çalışır; fare ikisine birden hizmet edemez.
+- Sahneye eklenmez, `VrBaseline.Admin` kendini kurar; APK'da izi kalmaz.
 
 ### 5.9 Base objeler ve varyantlar
 
@@ -684,7 +693,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter. Numaralar ad olarak kaldı
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Temel şekillerden hazır eşyalar var | Yazıldı, gözlük testini bekliyor |
-| **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
+| **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | Yazıldı, Windows testini bekliyor |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
 | **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması, kendi modelini yükleme | Kapsam dışı |
@@ -933,6 +942,8 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 ### Faz 8 — Monitör editörü (Faz 5'ten hemen sonra)
 
 5.8'deki editör. **Bitti:** Faz 3'ün remix döngüsü klavye ve fareyle baştan sona yapılabiliyor.
+**Durum (2026-12-26):** yazıldı. Mac'te benzetilen fare ve klavyeyle döngünün tamamı yapıldı: Hub'dan aç, seç, taşı, değer kaydır, kural kablosu çek, adını yazıp kaydet, Hub'a dön, kopyayı oyna. Windows'ta gözlük takılıyken denenmedi.
+**Testin asıl odağı:** gözlük takılıyken serbest kameranın monitörde görünmesi ve oyunun kare hızını düşürmemesi. Bu Mac'te denenemez, yalnızca URP'nin kaynağından doğrulandı.
 
 ### Faz 6 — PC sürümü 1.0
 

@@ -3,6 +3,7 @@
     "rootNamespace": "VrBaseline.Tests",
     "references": [
         "VrBaseline.Runtime",
+        "VrBaseline.Admin",
         "Unity.XR.Interaction.Toolkit",
         "Unity.RenderPipelines.Core.Runtime",
         "UnityEngine.TestRunner",

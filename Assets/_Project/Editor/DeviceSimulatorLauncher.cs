@@ -2,10 +2,12 @@ using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR;
+using VrBaseline.Admin;
 
 namespace VrBaseline.Editor
 {
     // Starts the XRI device simulator in Play mode when no headset runtime is running (Mac, or Windows without SteamVR).
+    // Mouse and keyboard are its hands only while the monitor does not need them (F1).
     [InitializeOnLoad]
     static class DeviceSimulatorLauncher
     {
@@ -16,6 +18,8 @@ namespace VrBaseline.Editor
         const float SimulatedEyeHeight = 1.6f;
 
         static double s_CheckAt = -1;
+        static GameObject s_Simulator;
+        static MonitorDesk s_Monitor;
 
         static DeviceSimulatorLauncher()
         {
@@ -44,7 +48,14 @@ namespace VrBaseline.Editor
             else if (change == PlayModeStateChange.ExitingPlayMode)
             {
                 EditorApplication.update -= WaitForXR;
+                EditorApplication.update -= GiveWay;
             }
+        }
+
+        static void GiveWay()
+        {
+            if (s_Simulator != null && s_Monitor != null && s_Simulator.activeSelf == s_Monitor.IsOn)
+                s_Simulator.SetActive(!s_Monitor.IsOn);
         }
 
         // XR subsystems start shortly after entering Play mode, so the headset check waits a moment.
@@ -72,7 +83,10 @@ namespace VrBaseline.Editor
             GameObject instance = Object.Instantiate(prefab);
             instance.name = prefab.name;
             Object.DontDestroyOnLoad(instance);
-            Debug.Log("No headset runtime: XR Device Simulator started. Disable via VrBaseline > Simulator When No Headset.");
+            s_Simulator = instance;
+            s_Monitor = Object.FindAnyObjectByType<MonitorDesk>();
+            EditorApplication.update += GiveWay;
+            Debug.Log("No headset runtime: XR Device Simulator started, F1 switches to it. Disable via VrBaseline > Simulator When No Headset.");
         }
     }
 }
