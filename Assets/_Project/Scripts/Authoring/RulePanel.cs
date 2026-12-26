@@ -37,6 +37,7 @@ namespace VrBaseline.Authoring
         static readonly string[] s_Tabs = { "Selected", "All rules", "Numbers" };
 
         readonly RuleText _text;
+        readonly RuleCables _cables;
         // Everything rules have asked about since the document was last changed.
         readonly Dictionary<string, ObjectData> _read = new Dictionary<string, ObjectData>();
         ExperienceDocument _readFrom;
@@ -56,6 +57,8 @@ namespace VrBaseline.Authoring
         readonly List<(string Text, string Help, Action Open)> _subjects = new List<(string, string, Action)>();
         // Where a page of choices came from; null for the page before.
         Action _back;
+        // Where a new cable was plugged in: the rule goes on with that after what sets it off.
+        string _plugged;
         int _shownRevision;
         string _shownSelection = "";
         bool _writing;
@@ -64,6 +67,7 @@ namespace VrBaseline.Authoring
             : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
             _text = new RuleText(Find, id => Document.NameOf(id));
+            _cables = new RuleCables { Pressed = OpenRule, Connected = Connect };
             Actions.Back = GoBack;
             Actions.PickPart = AskName;
             Actions.Tab = OnTab;
@@ -91,6 +95,7 @@ namespace VrBaseline.Authoring
             Document = document;
             _tab = Tools.HasSelection || document.Data.rules.Count == 0 ? Tab.Selected : Tab.All;
             View.Root.SetActive(true);
+            Tools.ShowCables(_cables);
             CloseRule();
         }
 
@@ -99,6 +104,8 @@ namespace VrBaseline.Authoring
             if (!IsOpen)
                 return;
             View.Root.SetActive(false);
+            Tools.ShowCables(null);
+            _cables.Clear();
             Tools.StopPicking();
             Tools.Mark();
         }
@@ -145,6 +152,7 @@ namespace VrBaseline.Authoring
             if (Body != Page.Choices)
             {
                 _back = null;
+                _plugged = null;
                 Tools.StopPicking();
             }
             if (Body != Page.Fields)
@@ -179,6 +187,8 @@ namespace VrBaseline.Authoring
         {
             _shownRevision = Document.Revision;
             _shownSelection = Selection;
+            IReadOnlyList<string> ids = Tools.SelectedIds;
+            _cables.Show(Document.Data.rules, Loader.RuleProblems, new HashSet<string>(ids), _address, ids.Count == 1 ? ids[0] : null);
         }
 
         static string NameOf(Section section) => section == Section.When ? "When" : section == Section.If ? "If" : "Do";
@@ -632,6 +642,15 @@ namespace VrBaseline.Authoring
             AskSubject();
         }
 
+        // A cable was pulled from one object to another.
+        void Connect(string from, string to)
+        {
+            CloseRule();
+            _section = Section.When;
+            AskWhat(from);
+            _plugged = to;
+        }
+
         void AskSubject()
         {
             var choices = new List<Choice>();
@@ -822,6 +841,15 @@ namespace VrBaseline.Authoring
                     Document.ChangeRule(_address, label, rule => index = Insert(rule, step, index));
                 }
             });
+            if (_plugged != null)
+            {
+                string to = _plugged;
+                _plugged = null;
+                _section = Section.Do;
+                _index = -1;
+                AskWhat(to);
+                return;
+            }
             if (FieldsOf(step).Count == 0)
             {
                 CloseLine();

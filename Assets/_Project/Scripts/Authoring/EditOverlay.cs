@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace VrBaseline.Authoring
 {
-    // Boxes around objects and the handles and arrows on them, seen through everything, and the grid, which is not.
+    // Boxes around objects and the handles and arrows on them, seen through everything, and the grid and cables, which are not.
     // Drawn as one mesh. Lines look equally thin from anywhere.
     public sealed class EditOverlay : IDisposable
     {
@@ -121,6 +121,11 @@ namespace VrBaseline.Authoring
             Vector3 thick = origin + direction * (length * MoveArrows.ShaftStart);
             AddLine(origin, thick, color);
             AddBar(thick, neck, direction, size * ShaftRadius, size * ShaftRadius, color, color);
+            AddTip(neck, end, direction, size, color);
+        }
+
+        void AddTip(Vector3 neck, Vector3 end, Vector3 direction, float size, Color32 color)
+        {
             Vector3 side = Vector3.Cross(direction, Mathf.Abs(direction.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
             int first = _vertices.Count;
             Add(end, color);
@@ -150,6 +155,23 @@ namespace VrBaseline.Authoring
             end.a = 0;
             _triangles = _inWorld;
             AddPiece(from, to, to - from, color, end);
+            _triangles = _onTop;
+        }
+
+        // One piece of a cable, hidden behind things. The width is in those of a line.
+        public void AddCable(Vector3 from, Vector3 to, float width, Color32 color)
+        {
+            float half = LineWidth * 0.5f * width;
+            _triangles = _inWorld;
+            AddBar(from, to, to - from, half * Vector3.Distance(_eye, from), half * Vector3.Distance(_eye, to), color, color);
+            _triangles = _onTop;
+        }
+
+        // Points along the cable.
+        public void AddCableTip(Vector3 position, Vector3 direction, float size, Color32 color)
+        {
+            _triangles = _inWorld;
+            AddTip(position - direction * (size * MoveArrows.TipLength * 0.5f), position + direction * (size * MoveArrows.TipLength * 0.5f), direction, size, color);
             _triangles = _onTop;
         }
 

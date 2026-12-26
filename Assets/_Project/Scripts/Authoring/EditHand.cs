@@ -29,6 +29,10 @@ namespace VrBaseline.Authoring
         internal bool Touches;
         internal float Distance;
         internal bool HoldsSpace;
+        // Points at the plug for a new cable, or at the cable of a rule, which is this far away.
+        internal bool OnPlug;
+        internal string Cable;
+        internal float CableDistance;
 
         public Transform Controller => _controller;
         public Pose Pose => new Pose(_controller.position, _controller.rotation);
@@ -56,6 +60,8 @@ namespace VrBaseline.Authoring
             TargetCollider = null;
             Handle = -1;
             Touches = false;
+            OnPlug = false;
+            Cable = null;
         }
 
         internal void Buzz(float strength)

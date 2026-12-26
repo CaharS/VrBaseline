@@ -76,6 +76,10 @@ namespace VrBaseline.Authoring
         readonly EditMarks _marks = new EditMarks();
         // Waits for the object the trigger is pressed on next, which is not selected then.
         Action<string> _onPicked;
+        // While the rules are on a panel. Null otherwise.
+        RuleCables _cables;
+        // Pulls a new cable out of its plug.
+        EditHand _plugged;
 
         ObjectDrag _drag;
         // By a cube or an arrow.
@@ -175,6 +179,7 @@ namespace VrBaseline.Authoring
             Release(_right);
             _sweeping = null;
             _onPicked = null;
+            _plugged = null;
             _left.ClearTarget();
             _right.ClearTarget();
             _selection.Clear();
@@ -190,12 +195,15 @@ namespace VrBaseline.Authoring
             if (HasPhysics && _drag == null && _pull == null)
                 _selection.Measure();
 
+            _cables?.Place(_loader.Objects, _head.position);
             Aim(_left, scale);
             Aim(_right, scale);
             if (_drag != null || _pull != null)
                 Work(scale);
             Press(_left, _right);
             Press(_right, _left);
+            if (_plugged != null && !_plugged.TriggerHeld)
+                Plug();
             Sweep();
             _rig.SetTakenSticks(_drag != null && _lead == _left, _drag != null && _lead == _right);
             _physics.Watch();
@@ -234,6 +242,8 @@ namespace VrBaseline.Authoring
                     AddHandles(eye);
             }
             _marks.Draw(_overlay, _loader.Objects, s_PartColor);
+            if (_cables != null && _drag == null && _pull == null)
+                AddCables(eye, scale);
             AddRemoved(_left);
             AddRemoved(_right);
             _overlay.End();
@@ -264,6 +274,8 @@ namespace VrBaseline.Authoring
             }
             hand.Handle = _selection.Count > 0 && _drag == null && _pull == null && _onPicked == null ? FindHandle(hand, scale) : -1;
 
+            AimAtCables(hand, found != null, scale);
+
             if (found == hand.TargetCollider && (found == null || hand.Target != null))
                 return;
             ExperienceObject target = found != null ? _loader.ObjectOf(found) : null;
@@ -275,6 +287,18 @@ namespace VrBaseline.Authoring
                 return;
             ObjectBounds.TryMeasure(target.transform, out hand.TargetBounds);
             hand.Buzz(0.1f);
+        }
+
+        void AimAtCables(EditHand hand, bool hasTarget, float scale)
+        {
+            hand.OnPlug = false;
+            hand.Cable = null;
+            if (_cables == null || _plugged != null || _onPicked != null || _drag != null || _pull != null || SelectsSeveral || hand.Handle >= 0)
+                return;
+            float touch = TouchRadius * scale;
+            hand.OnPlug = _cables.AimsAtPlug(hand.Ray, touch, out hand.CableDistance);
+            if (!hand.OnPlug)
+                hand.Cable = _cables.FindCable(hand.Ray, touch, hasTarget ? hand.Distance : float.MaxValue, _head.position, out hand.CableDistance);
         }
 
         // Large things around the hand do not count: it is always inside or near a floor.
@@ -420,7 +444,7 @@ namespace VrBaseline.Authoring
                     Join(hand);
                 return;
             }
-            if (_pull != null)
+            if (_pull != null || _plugged != null)
                 return;
 
             // Pressed together, the grip wins.
@@ -429,6 +453,10 @@ namespace VrBaseline.Authoring
                 Hold(hand);
             else if (trigger && _onPicked != null)
                 Pick(hand);
+            else if (trigger && hand.OnPlug)
+                TakePlug(hand);
+            else if (trigger && hand.Cable != null)
+                _cables.Pressed(hand.Cable);
             else if (trigger && hand.Handle >= 0)
                 StartPull(hand);
             else if (trigger)
@@ -467,6 +495,24 @@ namespace VrBaseline.Authoring
             Action<string> onPicked = _onPicked;
             _onPicked = null;
             onPicked(PathOf(hand.TargetCollider, hand.Target));
+        }
+
+        void TakePlug(EditHand hand)
+        {
+            _plugged = hand;
+            hand.OnPlug = false;
+            hand.Buzz(0.3f);
+        }
+
+        // Let go over an object, the cable goes there.
+        void Plug()
+        {
+            EditHand hand = _plugged;
+            _plugged = null;
+            if (_cables == null || hand.Target == null)
+                return;
+            hand.Buzz(0.3f);
+            _cables.Connected(_cables.PlugPath, PathOf(hand.TargetCollider, hand.Target));
         }
 
         static string PathOf(Collider collider, ExperienceObject root)
@@ -868,6 +914,15 @@ namespace VrBaseline.Authoring
 
         public void StopPicking() => _onPicked = null;
 
+        // Null for none.
+        internal void ShowCables(RuleCables cables)
+        {
+            _cables = cables;
+            _plugged = null;
+            _left.OnPlug = _right.OnPlug = false;
+            _left.Cable = _right.Cable = null;
+        }
+
         // The copies appear to the right of the originals and are selected.
         public void Copy()
         {
@@ -904,8 +959,17 @@ namespace VrBaseline.Authoring
 
         void AddTarget(EditHand hand)
         {
-            if (hand.Target != null && hand.Handle < 0 && (_onPicked != null || !_selection.Contains(hand.Target)))
+            if (hand.Target != null && hand.Handle < 0 && !hand.OnPlug && hand.Cable == null && (_onPicked != null || _plugged != null || !_selection.Contains(hand.Target)))
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, IsLarge(hand) ? s_LargeTargetColor : s_TargetColor);
+        }
+
+        void AddCables(Vector3 eye, float scale)
+        {
+            _cables.Place(_loader.Objects, eye);
+            _cables.Draw(_overlay, eye, _right.Cable ?? _left.Cable, _left.OnPlug || _right.OnPlug);
+            if (_plugged != null)
+                _cables.DrawPulled(_overlay, eye, _plugged.Target != null
+                    ? _plugged.Target.transform.TransformPoint(_plugged.TargetBounds.center) : _plugged.Ray.GetPoint(IdleBeam * scale));
         }
 
         // What the trigger would take out of the selection.
@@ -974,8 +1038,9 @@ namespace VrBaseline.Authoring
                 hand.HideBeam();
                 return;
             }
-            bool aims = hand.Target != null || hand.Handle >= 0;
-            hand.ShowBeam(_beamMaterial, aims ? hand.Distance : IdleBeam * scale, aims ? PanelUi.AccentColor : s_BeamColor, scale);
+            bool aimsAtCable = hand.OnPlug || hand.Cable != null;
+            bool aims = aimsAtCable || hand.Target != null || hand.Handle >= 0;
+            hand.ShowBeam(_beamMaterial, aimsAtCable ? hand.CableDistance : aims ? hand.Distance : IdleBeam * scale, aims ? PanelUi.AccentColor : s_BeamColor, scale);
         }
 
         // Its real size, also in the model view: there the hands are always pointing at some floor or wall, and a
