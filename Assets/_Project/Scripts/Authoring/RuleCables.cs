@@ -6,7 +6,7 @@ using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Authoring
 {
-    // Rules seen in the world: a cable from every object that sets one off to every object it does something with, and a
+    // Rules or links seen in the world: a cable from every object that sets one off to every object it does something with, and a
     // plug beside the selected object to pull a new one from.
     sealed class RuleCables
     {
@@ -45,6 +45,8 @@ namespace VrBaseline.Authoring
 
         static readonly Color32 s_LitColor = new Color32(255, 200, 60, 255);
         static readonly Color32 s_FaintColor = new Color32(255, 200, 60, 45);
+        static readonly Color32 s_LinkColor = new Color32(110, 230, 150, 255);
+        static readonly Color32 s_FaintLinkColor = new Color32(110, 230, 150, 60);
         static readonly Color32 s_BrokenColor = new Color32(255, 80, 70, 255);
         static readonly Color32 s_OffColor = new Color32(150, 155, 165, 120);
         static readonly Color32 s_AimedColor = new Color32(255, 255, 255, 255);
@@ -98,6 +100,29 @@ namespace VrBaseline.Authoring
                 }
             }
         }
+
+        public void Show(IReadOnlyDictionary<string, LinkData> links, ICollection<string> ids, string open, string selected)
+        {
+            _cables.Clear();
+            _plug = selected != null ? new ObjectMark(selected) : null;
+            _hasPlug = false;
+            var known = new HashSet<(string, string)>();
+            bool pressAll = open == null && ids.Count == 0;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                foreach (KeyValuePair<string, LinkData> entry in links)
+                {
+                    string address = ":" + entry.Key;
+                    string from = PathOf(entry.Value.from), to = PathOf(entry.Value.to);
+                    bool isLit = open != null ? open == address : ids.Contains(ExperienceDocument.ObjectOf(from)) || ids.Contains(ExperienceDocument.ObjectOf(to));
+                    if (isLit == (pass == 0))
+                        Add(address, from, to, isLit, pressAll, !entry.Value.enabled ? s_OffColor : isLit ? s_LinkColor : s_FaintLinkColor, known);
+                    known.Clear();
+                }
+            }
+        }
+
+        static string PathOf(string end) => end.Substring(0, Mathf.Max(0, end.IndexOf(':')));
 
         void Add(string address, string from, string to, bool isLit, bool canPress, Color32 color, HashSet<(string, string)> known)
         {

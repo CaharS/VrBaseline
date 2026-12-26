@@ -335,6 +335,26 @@ namespace VrBaseline.Authoring
             return null;
         }
 
+        // ---- Links, whose ends are written "wheel:mechanism.value"
+
+        // "Lever: how far it is". isInput: the end that follows.
+        public string Say(string address, string end, bool isInput)
+        {
+            RuleStep step = StepOf(end, isInput);
+            return $"{NameOf(address, step.target)}: {Short(PortOf(address, step)?.LinkLabel ?? step.port)}";
+        }
+
+        public PortInfo? PortOf(string address, string end, bool isInput) => PortOf(address, StepOf(end, isInput));
+
+        static RuleStep StepOf(string end, bool isInput)
+        {
+            int colon = end.IndexOf(':');
+            RuleStep step = isInput ? new ActionData { kind = ActionKind.Set } : (RuleStep)new TriggerData { kind = TriggerKind.Value };
+            step.target = colon < 0 ? "" : end.Substring(0, colon);
+            step.port = end.Substring(colon + 1);
+            return step;
+        }
+
         string LabelOf(string address, RuleStep step) => PortOf(address, step)?.Label ?? step.port;
 
         // Whether there is something about it that only the port knows.

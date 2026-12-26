@@ -96,8 +96,8 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("throttle", value => _throttle = PastDeadZone(value));
-            ports.Input("steer", value => _steer = PastDeadZone(value));
+            ports.Input("throttle", value => _throttle = PastDeadZone(value), wire: "drives, -1 back to 1 ahead");
+            ports.Input("steer", value => _steer = PastDeadZone(value), wire: "steers, -1 left to 1 right");
             ports.Input("brake", value => _brake = value > 0.5f, "brakes", true);
             ports.Input("power", value => _powered = value > 0.5f, "has power", true);
             ports.Input("remember", (EventSignal _) => _remembered = Here(), "remembers this place");

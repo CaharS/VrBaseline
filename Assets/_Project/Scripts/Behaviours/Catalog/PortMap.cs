@@ -28,17 +28,17 @@ namespace VrBaseline.Behaviours.Catalog
             return map;
         }
 
-        // The labels are for rule cards; see PortInfo.
+        // The labels are for rule cards, wire is for a value that only links need; see PortInfo.
         public void Output(string name, EventPort port, string label = null, bool brings = false)
         {
             _eventOutputs.Add(name, port);
             _all.Add(new PortInfo(name, label, false, true, brings));
         }
 
-        public void Output(string name, ValuePort port, string label = null, bool isSwitch = false)
+        public void Output(string name, ValuePort port, string label = null, bool isSwitch = false, string wire = null)
         {
             _valueOutputs.Add(name, port);
-            _all.Add(new PortInfo(name, label, false, false, false, isSwitch));
+            _all.Add(new PortInfo(name, label, false, false, false, isSwitch, wire));
         }
 
         public void Input(string name, Action<EventSignal> handler, string label = null)
@@ -47,10 +47,10 @@ namespace VrBaseline.Behaviours.Catalog
             _all.Add(new PortInfo(name, label, true, true, false));
         }
 
-        public void Input(string name, Action<float> handler, string label = null, bool isSwitch = false)
+        public void Input(string name, Action<float> handler, string label = null, bool isSwitch = false, string wire = null)
         {
             _valueInputs.Add(name, handler);
-            _all.Add(new PortInfo(name, label, true, false, false, isSwitch));
+            _all.Add(new PortInfo(name, label, true, false, false, isSwitch, wire));
         }
     }
 }

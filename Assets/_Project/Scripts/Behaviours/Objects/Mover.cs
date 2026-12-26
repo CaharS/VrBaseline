@@ -47,7 +47,7 @@ namespace VrBaseline.Behaviours.Objects
             ports.Input("speed", value => _wanted = Mathf.Clamp(value, -1f, 1f), "moves: 1 forward, -1 back, 0 stops");
             ports.Input("power", value => _powered = value > 0.5f, "has power", true);
             ports.Output("value", _value, "how far it is, 0 to 1");
-            ports.Output("moving", _moving, "is moving", true);
+            ports.Output("moving", _moving, "how fast it moves, 0 to 1");
             ports.Output("reachedMax", _reachedMax, "gets to its end");
             ports.Output("reachedMin", _reachedMin, "is back at its start");
         }

@@ -87,7 +87,7 @@ namespace VrBaseline.Behaviours.Objects
         {
             ports.Input("fire", (EventSignal signal) => Fire(), "shoots");
             ports.Input("autoFire", value => _autoFire = value > 0.5f, "keeps shooting", true);
-            ports.Input("showTrajectory", value => ShowTrajectory = value > 0.5f);
+            ports.Input("showTrajectory", value => ShowTrajectory = value > 0.5f, isSwitch: true, wire: "shows where it aims");
         }
 
         void Awake()

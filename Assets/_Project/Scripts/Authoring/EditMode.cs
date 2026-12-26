@@ -37,6 +37,8 @@ namespace VrBaseline.Authoring
         // Instead of the properties while nothing is selected.
         WorldPanel _world;
         RulePanel _rules;
+        // A tab of the rules.
+        LinkPanel _links;
         readonly ExperienceBudget _budget = new ExperienceBudget();
         ExperienceDocument _measured;
         int _measuredRevision;
@@ -158,11 +160,26 @@ namespace VrBaseline.Authoring
 
         void ToggleRules()
         {
-            bool open = !_rules.IsOpen;
+            bool open = !_rules.IsOpen && !_links.IsOpen;
             ClosePanels();
             if (open)
                 _rules.Open(_session.Document);
             RefreshBar();
+        }
+
+        // from, to: of a new one, or null.
+        void ShowLinks(string from, string to)
+        {
+            ClosePanels();
+            _links.Open(_session.Document);
+            if (from != null)
+                _links.Connect(from, to);
+        }
+
+        void ShowRules(int tab)
+        {
+            ClosePanels();
+            _rules.Open(_session.Document, tab);
         }
 
         // The shelf takes the place of the properties until something is picked.
@@ -185,6 +202,7 @@ namespace VrBaseline.Authoring
             _properties.Close();
             _world.Close();
             _rules.Close();
+            _links.Close();
         }
 
         void OnSessionChanged()
@@ -220,7 +238,8 @@ namespace VrBaseline.Authoring
             _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt);
             _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ChooseTemplate);
             _world = new WorldPanel(PlaceAbove("World", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
-            _rules = new RulePanel(PlaceAbove("Rules", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
+            _rules = new RulePanel(PlaceAbove("Rules", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ShowLinks);
+            _links = new LinkPanel(PlaceAbove("Links", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ShowRules);
         }
 
         Transform PlaceAbove(string name, float height)
@@ -257,7 +276,7 @@ namespace VrBaseline.Authoring
                 OpenProperties();
             }
             _bar.ShowProperties(_properties.IsOpen || _world.IsOpen || _shelf.IsChoosing);
-            _bar.ShowRules(_rules.IsOpen);
+            _bar.ShowRules(_rules.IsOpen || _links.IsOpen);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
             _bar.ShowSelection(_tools.SubjectName, _tools.HasSelection, _tools.Inside.Length > 0);
             _bar.ShowJoining(_tools.CanJoin, _tools.CanSplit, _tools.CanOpen, _tools.CanKeep);
@@ -267,6 +286,7 @@ namespace VrBaseline.Authoring
             _properties.Refresh();
             _world.Refresh();
             _rules.Refresh();
+            _links.Refresh();
         }
     }
 }

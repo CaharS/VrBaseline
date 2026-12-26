@@ -434,6 +434,47 @@ namespace VrBaseline.Experiences
                 Commit("Remove rule", new List<EditChange> { new EditChange(EditTarget.Rule, key, ExperienceJson.From(Data.rules[key]), null) });
         }
 
+        // ---- Links, with the same addresses.
+        public LinkData ReadLink(string address)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            Dictionary<string, LinkData> links = id.Length == 0 ? Data.links
+                : Data.objects.ContainsKey(id) ? Read(id).FindPart(part)?.links : null;
+            return links != null && links.TryGetValue(key, out LinkData link) ? ExperienceJson.To<LinkData>(ExperienceJson.From(link)) : null;
+        }
+
+        // Returns its address.
+        public string AddLink(LinkData link)
+        {
+            string key = FreeKey("link", Data.links.ContainsKey);
+            Commit("Add link", new List<EditChange> { new EditChange(EditTarget.Link, key, null, ExperienceJson.From(link)) });
+            return ":" + key;
+        }
+
+        public void ChangeLink(string address, string label, Action<LinkData> edit)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            if (id.Length > 0)
+            {
+                Change(id, label, data => edit(data.FindPart(part).links[key]));
+                return;
+            }
+            LinkData link = ReadLink(address);
+            JObject before = ExperienceJson.From(link);
+            edit(link);
+            Commit(label, new List<EditChange> { new EditChange(EditTarget.Link, key, before, ExperienceJson.From(link)) });
+        }
+
+        // One that a template brings along can only be switched off.
+        public void RemoveLink(string address)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            if (id.Length > 0)
+                Change(id, "Remove link", data => data.FindPart(part).links.Remove(key));
+            else
+                Commit("Remove link", new List<EditChange> { new EditChange(EditTarget.Link, key, ExperienceJson.From(Data.links[key]), null) });
+        }
+
         // The numbers of the game. A new one, or another beginning for one that is there.
         public void SetValue(string name, float start) =>
             Commit(Data.values.ContainsKey(name) ? "Change " + name : "Add " + name, new List<EditChange>

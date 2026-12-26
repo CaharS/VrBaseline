@@ -30,7 +30,7 @@ namespace VrBaseline.Behaviours.Objects
         public void CollectPorts(PortMap ports)
         {
             ports.Input("fire", Fire, "shoots");
-            ports.Input("power", value => _power = Mathf.Clamp01(value));
+            ports.Input("power", value => _power = Mathf.Clamp01(value), wire: "its force, 0 to 1");
             ports.Output("fired", _fired, "has shot", true);
         }
 

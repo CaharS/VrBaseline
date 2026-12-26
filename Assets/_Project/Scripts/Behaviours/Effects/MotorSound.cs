@@ -30,7 +30,7 @@ namespace VrBaseline.Behaviours.Effects
         public void CollectPorts(PortMap ports)
         {
             ports.Input("running", value => _running = value > 0.5f, "hums", true);
-            ports.Input("speed", value => _speed = Mathf.Clamp01(value));
+            ports.Input("speed", value => _speed = Mathf.Clamp01(value), wire: "how fast it hums, 0 to 1");
         }
 
         void Awake()

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Objects;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Behaviours.Sensors;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
 using VrBaseline.Experiences.Rules;
@@ -39,6 +41,8 @@ namespace VrBaseline.Authoring
         // Of the size of the object, for parts that have no looks.
         const float PartMarker = 0.12f;
         const float LeastPartMarker = 0.02f;
+        // Metres an area reaches beyond the object that gets it.
+        const float AreaMargin = 0.1f;
 
         static readonly Color s_BeamColor = new Color(1f, 1f, 1f, 0.35f);
         static readonly Color32 s_TargetColor = new Color32(255, 255, 255, 150);
@@ -1021,6 +1025,18 @@ namespace VrBaseline.Authoring
                 Say(exception.Message);
             }
         }
+
+        // For a rule or a link that needs it.
+        internal void AddBehaviour(string path, BehaviourDefinition definition) => _document.Change(path, "Add behaviour", data =>
+        {
+            ObjectBehaviours.Add(data, definition);
+            ExperienceObject built = _loader.Find(path);
+            if (definition.SettingsType != typeof(AreaSettings) || built == null || !ObjectBounds.TryMeasure(built.transform, out Bounds bounds))
+                return;
+            // Around the whole object, so that something can be in it.
+            Vector3 far = Vector3.Max(bounds.max, -bounds.min);
+            data.behaviours[definition.Id].ChangeSettings(definition, settings => ((AreaSettings)settings).size = 2f * (far + Vector3.one * AreaMargin));
+        });
 
         // ---- Objects made of others
 

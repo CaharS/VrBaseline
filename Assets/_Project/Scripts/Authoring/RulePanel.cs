@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
-using VrBaseline.Behaviours.Sensors;
 using VrBaseline.Experiences;
 using VrBaseline.Experiences.Rules;
 using VrBaseline.Player;
@@ -31,17 +30,16 @@ namespace VrBaseline.Authoring
         const string PointAt = "Point at an object, or choose";
         const string PointHelp = "Point at any object and press the trigger to choose it";
         const int LongestName = 40;
-        // Metres an area reaches beyond the object that gets it.
-        const float AreaMargin = 0.1f;
 
-        static readonly string[] s_Tabs = { "Selected", "All rules", "Numbers" };
+        // The last one is a panel of its own.
+        internal static readonly string[] Tabs = { "Selected", "All rules", "Numbers", "Links" };
+        internal const int LinksTab = 3;
 
         readonly RuleText _text;
         readonly RuleCables _cables;
-        // Everything rules have asked about since the document was last changed.
-        readonly Dictionary<string, ObjectData> _read = new Dictionary<string, ObjectData>();
-        ExperienceDocument _readFrom;
-        int _readRevision;
+        readonly ObjectReader _reader = new ObjectReader();
+        // Shows the links, with what a new one is pulled from and to, or without.
+        readonly Action<string, string> _showLinks;
         Tab _tab;
         // Addresses of rules, or the names of numbers.
         List<string> _listed = new List<string>();
@@ -63,9 +61,11 @@ namespace VrBaseline.Authoring
         string _shownSelection = "";
         bool _writing;
 
-        public RulePanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer)
+        public RulePanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer,
+            Action<string, string> showLinks)
             : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
+            _showLinks = showLinks;
             _text = new RuleText(Find, id => Document.NameOf(id));
             _cables = new RuleCables { Pressed = OpenRule, Connected = Connect };
             Actions.Back = GoBack;
@@ -90,10 +90,12 @@ namespace VrBaseline.Authoring
 
         bool IsOwned => Owner.Length > 0;
 
-        public void Open(ExperienceDocument document)
+        public void Open(ExperienceDocument document) => Open(document, (int)(Tools.HasSubject || document.Data.rules.Count == 0 ? Tab.Selected : Tab.All));
+
+        public void Open(ExperienceDocument document, int tab)
         {
             Document = document;
-            _tab = Tools.HasSubject || document.Data.rules.Count == 0 ? Tab.Selected : Tab.All;
+            _tab = (Tab)tab;
             View.Root.SetActive(true);
             Tools.ShowCables(_cables);
             CloseRule();
@@ -196,7 +198,7 @@ namespace VrBaseline.Authoring
         void ShowList()
         {
             View.ShowTitle("Rules", false, null);
-            View.ShowTabs(s_Tabs, (int)_tab);
+            View.ShowTabs(Tabs, (int)_tab);
             _listed = _tab == Tab.Numbers ? new List<string>(Document.Data.values.Keys) : RulesOf(_tab == Tab.All);
             ShowPages(_listed.Count, PropertyPanelView.LinesBesideAdd);
             for (int i = 0; i < PropertyPanelView.LinesBesideAdd && ListedAt(i) is string listed; i++)
@@ -530,6 +532,11 @@ namespace VrBaseline.Authoring
 
         void OnTab(int index)
         {
+            if (index == LinksTab)
+            {
+                _showLinks(null, null);
+                return;
+            }
             _tab = (Tab)index;
             Go(Page.List);
         }
@@ -647,8 +654,8 @@ namespace VrBaseline.Authoring
         {
             CloseRule();
             _section = Section.When;
-            AskWhat(from);
             _plugged = to;
+            AskWhat(from);
         }
 
         void AskSubject()
@@ -721,6 +728,8 @@ namespace VrBaseline.Authoring
                 offers = RuleOffers.OfAny(target, true);
             }
             var choices = new List<Choice>();
+            if (_section == Section.When && _plugged is string follower && CanFollow(target, follower))
+                choices.Add(new Choice { Label = "gives a number to follow", Description = _text.NameOf(":", follower) + " follows it all the time, without a rule", Choose = () => _showLinks(target, follower) });
             foreach (RuleOffers.Offer offer in offers)
             {
                 RuleStep current = HasSource ? OpenStep : null;
@@ -737,6 +746,14 @@ namespace VrBaseline.Authoring
             string name = _text.NameOf(":", root);
             AskFrom(HasSource ? null : AskSubject, _section == Section.Do ? name + " ..." : $"{NameOf(_section)} {name} ...", choices);
             Tools.Mark(RuleTargets.IsObject(root) ? root : "");
+        }
+
+        bool CanFollow(string giver, string follower) => HasValues(giver, false) && HasValues(follower, true);
+
+        bool HasValues(string path, bool inputs)
+        {
+            RuleEdits.SplitPath(path, out string id, out string part);
+            return RuleOffers.Values(Find(id), part, inputs).Exists(offer => offer.Missing == null);
         }
 
         bool IsSame(RuleStep current, RuleStep offered, string root) => current.port == offered.port && KindOf(current) == KindOf(offered)
@@ -770,7 +787,7 @@ namespace VrBaseline.Authoring
                     return;
                 }
             }
-            Put(step, offer.Missing == null ? (Action)null : () => AddBehaviour(RuleEdits.FullPath(root, part), offer.Missing));
+            Put(step, offer.Missing == null ? (Action)null : () => Tools.AddBehaviour(RuleEdits.FullPath(root, part), offer.Missing));
         }
 
         void AskPlace(RuleStep step)
@@ -908,22 +925,6 @@ namespace VrBaseline.Authoring
                 rule.actions = (ActionData[])lines;
         }
 
-        void AddBehaviour(string path, BehaviourDefinition definition)
-        {
-            RuleEdits.SplitPath(path, out string id, out string part);
-            Document.Change(id, "Add rule", data =>
-            {
-                ObjectData target = data.FindPart(part);
-                ObjectBehaviours.Add(target, definition);
-                if (definition.SettingsType != typeof(AreaSettings) || Loader.Objects[id].FindPart(part) is not ExperienceObject built
-                    || !ObjectBounds.TryMeasure(built.transform, out Bounds bounds))
-                    return;
-                // Around the whole object, so that something can be in it.
-                Vector3 far = Vector3.Max(bounds.max, -bounds.min);
-                target.behaviours[definition.Id].ChangeSettings(definition, settings => ((AreaSettings)settings).size = 2f * (far + Vector3.one * AreaMargin));
-            });
-        }
-
         protected override void WriteEach(SettingField field, Func<object, object> change, bool counts = false)
         {
             string label = $"Change {field.Label.ToLowerInvariant()} of rule";
@@ -980,17 +981,6 @@ namespace VrBaseline.Authoring
         }
 
         // Null when there is no such object.
-        ObjectData Find(string id)
-        {
-            if (_readFrom != Document || _readRevision != Document.Revision)
-            {
-                _read.Clear();
-                _readFrom = Document;
-                _readRevision = Document.Revision;
-            }
-            if (!_read.TryGetValue(id, out ObjectData data))
-                _read[id] = data = Document.Data.objects.ContainsKey(id) ? Document.Read(id) : null;
-            return data;
-        }
+        ObjectData Find(string id) => _reader.Find(Document, id);
     }
 }

@@ -56,6 +56,25 @@ namespace VrBaseline.Tests.Authoring
             _cables.Place(_objects, Vector3.zero);
         }
 
+        [Test]
+        public void LinksAreCablesToo()
+        {
+            var links = new Dictionary<string, LinkData>
+            {
+                { "near", new LinkData { from = "left:mechanism.value", to = "right/top:light.intensity" } },
+                { "inside", new LinkData { from = "right:mechanism.value", to = "right/top:light.intensity" } },
+            };
+            _cables.Show(links, new[] { "right" }, null, "right");
+            _cables.Place(_objects, Vector3.zero);
+
+            Assert.AreEqual(":near", Aim(new Vector3(-1f, 0f, 4f)));
+            Assert.AreEqual("right", _cables.PlugPath);
+
+            _cables.Show(links, new[] { "far" }, null, "far");
+            _cables.Place(_objects, Vector3.zero);
+            Assert.IsNull(Aim(new Vector3(-1f, 0f, 4f)), "only those of the selected object can be pressed");
+        }
+
         string Aim(Vector3 at, float before = float.MaxValue) => _cables.FindCable(new Ray(Vector3.zero, at.normalized), 0.02f, before, Vector3.zero, out _);
 
         // From the middle of the left one to that of the right one with its top; the cable hangs over the line between them.

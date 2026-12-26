@@ -32,7 +32,7 @@ namespace VrBaseline.Behaviours.Effects
             base.CollectPorts(ports);
             ports.Input("show", (EventSignal signal) => Show(true));
             ports.Input("hide", (EventSignal signal) => Show(false));
-            ports.Input("visible", OnVisible);
+            ports.Input("visible", OnVisible, isSwitch: true, wire: "is there");
         }
 
         // The first value arrives while links connect; before Start the setting decides.

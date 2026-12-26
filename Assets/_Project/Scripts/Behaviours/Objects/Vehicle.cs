@@ -50,10 +50,10 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("throttle", value => _throttle = PastDeadZone(value));
-            ports.Input("strafe", value => _strafe = PastDeadZone(value));
-            ports.Input("lift", value => _lift = PastDeadZone(value));
-            ports.Input("turn", value => _turn = PastDeadZone(value));
+            ports.Input("throttle", value => _throttle = PastDeadZone(value), wire: "goes ahead, -1 back to 1 ahead");
+            ports.Input("strafe", value => _strafe = PastDeadZone(value), wire: "goes sideways, -1 left to 1 right");
+            ports.Input("lift", value => _lift = PastDeadZone(value), wire: "climbs, -1 down to 1 up");
+            ports.Input("turn", value => _turn = PastDeadZone(value), wire: "turns, -1 left to 1 right");
             ports.Input("brake", value => _brake = value > 0.5f, "brakes", true);
             ports.Input("power", value => _powered = value > 0.5f, "has power", true);
             ports.Output("speed", _speed, "its speed");

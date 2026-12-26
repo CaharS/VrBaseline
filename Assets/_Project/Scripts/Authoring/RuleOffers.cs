@@ -22,6 +22,8 @@ namespace VrBaseline.Authoring
 
         static readonly string[] s_Sensors = { "usable", "hit", "gaze", "eyes", "area", "pressable" };
         static readonly string[] s_Effects = { "confetti", "sound", "explosion", "light" };
+        static readonly string[] s_Givers = { "pressable", "gaze", "area" };
+        static readonly string[] s_Followers = { "light", "color", "visibility", "text" };
 
         // first: the part the player pointed at. What it does comes first.
         public static List<Offer> Triggers(ObjectData data, string first)
@@ -145,6 +147,35 @@ namespace VrBaseline.Authoring
             return offers;
         }
 
+        // For links: every number it has, or every one it can follow.
+        public static List<Offer> Values(ObjectData data, string first, bool inputs)
+        {
+            var offers = new List<Offer>();
+            RuleStep StepFor(string part, string port) => inputs ? new ActionData { kind = ActionKind.Set, target = part, port = port }
+                : (RuleStep)new TriggerData { kind = TriggerKind.Value, target = part, port = port };
+            foreach ((string part, ObjectData node) in Nodes(data, first))
+            {
+                foreach ((string port, PortInfo info, BehaviourDefinition definition) in PortsOf(node, true))
+                {
+                    if (info.IsInput == inputs && !info.IsEvent)
+                        offers.Add(new Offer { Label = WithPart(part, info.LinkLabel), Description = definition.Description, Step = StepFor(part, port) });
+                }
+            }
+            foreach (string id in inputs ? s_Followers : s_Givers)
+            {
+                if (Has(data, id) || !BehaviourCatalog.TryGet(id, out BehaviourDefinition definition) || ObjectBehaviours.MissingFor(definition, data) != null)
+                    continue;
+                foreach (PortInfo info in definition.Ports)
+                {
+                    if (info.LinkLabel != null && info.IsInput == inputs && !info.IsEvent)
+                        offers.Add(new Offer { Label = info.LinkLabel, Description = GetsBehaviour(definition), Step = StepFor("", id + "." + info.Name), Missing = definition });
+                }
+            }
+            return offers;
+        }
+
+        static string GetsBehaviour(BehaviourDefinition definition) => $"It gets the behaviour {definition.Name.ToLowerInvariant()} for this";
+
         static void AddMissing(List<Offer> offers, ObjectData data, string[] ids, bool inputs, Func<string, RuleStep> create)
         {
             foreach (string id in ids)
@@ -157,7 +188,7 @@ namespace VrBaseline.Authoring
                         offers.Add(new Offer
                         {
                             Label = info.Label,
-                            Description = $"It gets the behaviour {definition.Name.ToLowerInvariant()} for this",
+                            Description = GetsBehaviour(definition),
                             Step = create(id + "." + info.Name),
                             Missing = definition,
                         });
@@ -187,7 +218,7 @@ namespace VrBaseline.Authoring
             }
         }
 
-        static IEnumerable<(string Port, PortInfo Info, BehaviourDefinition Definition)> PortsOf(ObjectData node)
+        static IEnumerable<(string Port, PortInfo Info, BehaviourDefinition Definition)> PortsOf(ObjectData node, bool forLinks = false)
         {
             foreach (KeyValuePair<string, BehaviourData> entry in node.behaviours)
             {
@@ -195,7 +226,7 @@ namespace VrBaseline.Authoring
                     continue;
                 foreach (PortInfo info in definition.Ports)
                 {
-                    if (info.Label != null)
+                    if ((forLinks ? info.LinkLabel : info.Label) != null)
                         yield return (entry.Key + "." + info.Name, info, definition);
                 }
             }
