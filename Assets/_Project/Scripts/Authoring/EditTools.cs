@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Sensors;
@@ -13,7 +14,8 @@ namespace VrBaseline.Authoring
 {
     // Both hands as editing tools: the trigger selects and pulls the handles of the selection, the grip
     // carries, and a second hand turns and resizes. Objects move freely while held; letting go writes one
-    // step to the document, which rebuilds them. Enabled only while editing.
+    // step to the document, which rebuilds them. At the monitor the mouse does the work of both. Enabled only while
+    // editing.
     public class EditTools : MonoBehaviour
     {
         const int ObjectLayers = 1;
@@ -59,15 +61,18 @@ namespace VrBaseline.Authoring
         [SerializeField] ExperienceLoader _loader;
         [SerializeField] PlayerRig _rig;
         [SerializeField] EditNavigation _navigation;
-        [SerializeField] Transform _head;
-        [SerializeField] EditHand _left = new EditHand();
-        [SerializeField] EditHand _right = new EditHand();
+        [SerializeField, FormerlySerializedAs("_left")] ControllerHand _leftController = new ControllerHand();
+        [SerializeField, FormerlySerializedAs("_right")] ControllerHand _rightController = new ControllerHand();
         [SerializeField] PanelPointer _pointer;
         [SerializeField] Material _overlayMaterial;
         [SerializeField] Material _beamMaterial;
 
         readonly Collider[] _touched = new Collider[32];
         readonly RaycastHit[] _hits = new RaycastHit[32];
+        // Where the tools are right now, and the hands that use them there.
+        IEditView _view;
+        EditHand _left;
+        EditHand _right;
         EditOverlay _overlay;
         EditPhysics _physics;
         ExperienceDocument _document;
@@ -117,10 +122,18 @@ namespace VrBaseline.Authoring
         // The selection, the last step or the snapping is different now.
         public event Action Changed;
 
+        // Not in the headset.
+        public bool IsElsewhere => !ReferenceEquals(_view, _navigation);
+        // From where new things are looked at and placed.
+        public Transform Eye => _view.Eye;
+        public bool IsAbove => _view.IsAbove;
+        // Waits for an object to be pressed.
+        public bool IsPicking => _onPicked != null;
+
         // Loose things fall and get pushed.
         public bool HasPhysics => _physics != null && _physics.IsOn;
         public bool Snaps { get; private set; } = true;
-        public float SnapStep => ChosenStep > 0f ? ChosenStep : EditSnap.StepFor(_navigation.ViewScale);
+        public float SnapStep => ChosenStep > 0f ? ChosenStep : EditSnap.StepFor(_view.Scale);
         // The trigger adds to the selection instead of starting a new one.
         public bool SelectsSeveral { get; private set; }
         public bool HasSelection => _selection.Count > 0;
@@ -161,10 +174,24 @@ namespace VrBaseline.Authoring
             }
         }
 
-        float Step => Snaps ? SnapStep : 0f;
-        ref float ChosenStep => ref (_navigation.Mode == TravelMode.Miniature ? ref _modelStep : ref _step);
+        public bool TryGetSelected(out Vector3 centre, out float longest)
+        {
+            bool any = _selection.Count > 0;
+            centre = any ? _selection.ToWorld.MultiplyPoint3x4(_selection.Bounds.center) : default;
+            longest = any ? LongestSide : 0f;
+            return any;
+        }
 
-        void Awake() => _physics = new EditPhysics(_loader);
+        float Step => Snaps ? SnapStep : 0f;
+        ref float ChosenStep => ref (_view.IsAbove ? ref _modelStep : ref _step);
+
+        void Awake()
+        {
+            _view = _navigation;
+            _left = _leftController;
+            _right = _rightController;
+            _physics = new EditPhysics(_loader);
+        }
 
         void OnEnable()
         {
@@ -172,14 +199,14 @@ namespace VrBaseline.Authoring
             // Whatever is held down now was pressed in the game.
             _left.Read();
             _right.Read();
-            _navigation.Changing += LetGo;
+            _view.Changing += LetGo;
             _session.Changing += Finish;
             Restart();
         }
 
         void OnDisable()
         {
-            _navigation.Changing -= LetGo;
+            _view.Changing -= LetGo;
             _session.Changing -= Finish;
             Forget();
             _physics.Close();
@@ -192,6 +219,36 @@ namespace VrBaseline.Authoring
             _onPanel = null;
             if (_pointer != null)
                 _pointer.ShowBeam(true);
+        }
+
+        // Takes the tools elsewhere, or with null back into the headset.
+        public void Use(IEditView view, EditHand hand)
+        {
+            view ??= _navigation;
+            if (ReferenceEquals(view, _view))
+                return;
+            if (enabled)
+            {
+                LetGo();
+                _sweeping = null;
+                _plugged = null;
+                _onPicked = null;
+                _onPanel = null;
+                _view.Changing -= LetGo;
+                view.Changing += LetGo;
+                _left.ClearTarget();
+                _right.ClearTarget();
+                _left.HideBeam();
+                _right.HideBeam();
+                _pointer.ShowBeam(true);
+            }
+            _view = view;
+            _left = hand != null ? new IdleHand() : _leftController;
+            _right = hand ?? _rightController;
+            // What is held down already is not a press.
+            _left.Read();
+            _right.Read();
+            Changed?.Invoke();
         }
 
         // The experience was built again: nothing pointed at or held is there any more.
@@ -222,13 +279,16 @@ namespace VrBaseline.Authoring
         {
             _left.Read();
             _right.Read();
-            float scale = _navigation.ViewScale;
-            _onPanel = !_pointer.PointsAtPanel && !_pointer.HasQuestion ? null : _pointer.PanelsOnRight ? _left : _right;
-            _pointer.ShowBeam(_onPanel != null);
+            float scale = _view.Scale;
+            if (!IsElsewhere)
+            {
+                _onPanel = !_pointer.PointsAtPanel && !_pointer.HasQuestion ? null : _pointer.PanelsOnRight ? _left : _right;
+                _pointer.ShowBeam(_onPanel != null);
+            }
             if (HasPhysics && _drag == null && _pull == null)
                 _selection.Measure();
 
-            _cables?.Place(_loader.Objects, _head.position);
+            _cables?.Place(_loader.Objects, _view.Eye.position);
             Aim(_left, scale);
             Aim(_right, scale);
             if (_drag != null || _pull != null)
@@ -238,7 +298,7 @@ namespace VrBaseline.Authoring
             if (_plugged != null && !_plugged.TriggerHeld)
                 Plug();
             Sweep();
-            _rig.SetTakenSticks(_drag != null && _lead == _left, _drag != null && _lead == _right);
+            _rig.SetTakenSticks(_drag != null && _lead == _leftController, _drag != null && _lead == _rightController);
             _physics.Watch();
         }
 
@@ -246,8 +306,8 @@ namespace VrBaseline.Authoring
 
         void LateUpdate()
         {
-            float scale = _navigation.ViewScale;
-            Vector3 eye = _head.position;
+            float scale = _view.Scale;
+            Vector3 eye = _view.Eye.position;
             _overlay.Begin(eye);
             SpawnData start = _document.Data.spawn;
             _overlay.AddStart(start.position, start.facing, s_StartColor);
@@ -293,13 +353,13 @@ namespace VrBaseline.Authoring
         {
             if (hand == _lead || hand == _helper)
                 return;
-            if (hand == _onPanel || hand.HoldsSpace || AimsTeleport(hand))
+            if (hand == _onPanel || hand.HoldsSpace || AimsTeleport(hand) || !hand.Points)
             {
                 hand.ClearTarget();
                 return;
             }
 
-            Collider found = FindTouched(hand.Pose.position, TouchRadius * scale);
+            Collider found = hand.CanTouch ? FindTouched(hand.Pose.position, TouchRadius * scale) : null;
             hand.Touches = found != null;
             hand.Distance = 0f;
             if (found == null && TryHit(hand.Ray, out RaycastHit hit))
@@ -333,7 +393,7 @@ namespace VrBaseline.Authoring
             float touch = TouchRadius * scale;
             hand.OnPlug = _cables.AimsAtPlug(hand.Ray, touch, out hand.CableDistance);
             if (!hand.OnPlug)
-                hand.Cable = _cables.FindCable(hand.Ray, touch, hasTarget ? hand.Distance : float.MaxValue, _head.position, out hand.CableDistance);
+                hand.Cable = _cables.FindCable(hand.Ray, touch, hasTarget ? hand.Distance : float.MaxValue, _view.Eye.position, out hand.CableDistance);
         }
 
         bool TryHit(Ray ray, out RaycastHit nearest)
@@ -378,7 +438,7 @@ namespace VrBaseline.Authoring
             int count = Physics.OverlapSphereNonAlloc(hand, radius, _touched, ObjectLayers, QueryTriggerInteraction.Collide);
             Collider nearest = null;
             float best = float.MaxValue;
-            float loose = LooseSize * _navigation.ViewScale;
+            float loose = LooseSize * _view.Scale;
             for (int i = 0; i < count; i++)
             {
                 Collider collider = _touched[i];
@@ -397,10 +457,10 @@ namespace VrBaseline.Authoring
         int FindHandle(EditHand hand, float scale)
         {
             Matrix4x4 toWorld = _selection.ToWorld;
-            Vector3 eye = _head.position;
+            Vector3 eye = _view.Eye.position;
             int found = -1;
             // Beside a handle the trigger is for the objects when it picks them one by one.
-            float best = SelectsSeveral ? 1f : HandleReach;
+            float best = SelectsSeveral ? 1f : HandleReach * hand.Shakes;
             for (int i = 0; i < ObjectStretch.HandleCount; i++)
             {
                 Vector3 position = toWorld.MultiplyPoint3x4(ObjectStretch.HandlePosition(_selection.Bounds, i));
@@ -412,7 +472,7 @@ namespace VrBaseline.Authoring
                 return found;
             Vector3 origin = _selection.Pose.position;
             if (found < 0)
-                best = HandleReach;
+                best = HandleReach * hand.Shakes;
             for (int i = 0; i < MoveArrows.Count; i++)
             {
                 if (IsCloser(hand, MoveArrows.Tip(origin, i, length, arrowSize), arrowSize, scale, ref best))
@@ -437,7 +497,7 @@ namespace VrBaseline.Authoring
                 hand.Distance = 0f;
                 return found;
             }
-            best = ShaftReach * arrowSize;
+            best = ShaftReach * hand.Shakes * arrowSize;
             for (int i = 0; i < MoveArrows.Count; i++)
             {
                 float miss = MoveArrows.MissShaft(hand.Ray, origin, i, length, out float distance);
@@ -534,10 +594,10 @@ namespace VrBaseline.Authoring
                 Choose(hand);
             else if (hand.Handle >= 0 || hand.Target != null && CanCarry(hand))
                 StartDrag(hand);
-            else if (_navigation.CanHoldSpace)
+            else if (_view.CanHoldSpace)
                 Hold(hand);
             else if (hand.Target != null)
-                Say(_document.NameOf(hand.Target.Path) + (IsLarge(hand) ? " is large: select it first (trigger)" : " is not selected (trigger adds it)"));
+                Say(_document.NameOf(hand.Target.Path) + (IsLarge(hand) ? $" is large: select it first ({hand.TriggerName.ToLowerInvariant()})" : $" is not selected ({hand.TriggerName.ToLowerInvariant()} adds it)"));
         }
 
         // A selection of several is not thrown away because the hand was a little off.
@@ -546,9 +606,9 @@ namespace VrBaseline.Authoring
 
         void Choose(EditHand hand)
         {
-            if (!SelectsSeveral)
+            if (!SelectsSeveral && !hand.Adds)
             {
-                Select(hand.Target == _selection.Single ? null : hand.Target);
+                Select(hand.Target == _selection.Single && hand.CanTouch ? null : hand.Target);
                 return;
             }
             _sweeping = hand;
@@ -629,7 +689,7 @@ namespace VrBaseline.Authoring
         void Hold(EditHand hand)
         {
             hand.HoldsSpace = true;
-            _navigation.HoldSpace(hand.Controller);
+            _view.HoldSpace(hand.Controller);
         }
 
         void Release(EditHand hand)
@@ -637,7 +697,7 @@ namespace VrBaseline.Authoring
             if (!hand.HoldsSpace)
                 return;
             hand.HoldsSpace = false;
-            _navigation.ReleaseSpace(hand.Controller);
+            _view.ReleaseSpace(hand.Controller);
         }
 
         void Select(ExperienceObject target)
@@ -694,7 +754,7 @@ namespace VrBaseline.Authoring
             _pull = hand.Handle < ObjectStretch.HandleCount
                 ? new ObjectStretch(_selection.Pose, _selection.Bounds, single != null ? single.Data : null, hand.Handle)
                 : (HandlePull)new ObjectMove(_selection.Pose, _selection.Bounds, hand.Handle - ObjectStretch.HandleCount);
-            _gridSide = EditGrid.SideBehind(_selection.ToWorld.MultiplyPoint3x4(_selection.Bounds.center) - _head.position,
+            _gridSide = EditGrid.SideBehind(_selection.ToWorld.MultiplyPoint3x4(_selection.Bounds.center) - _view.Eye.position,
                 EditGrid.HalfSize(_selection.Bounds.extents, _selection.Pose.rotation));
             Take(hand);
             _pullsByTouch = hand.Touches;
@@ -763,7 +823,7 @@ namespace VrBaseline.Authoring
         {
             if (!TryPull(out float pull))
                 return;
-            float most = FarthestPull * Mathf.Max(_navigation.ViewScale, Vector3.Distance(_lead.Pose.position, _pull.Origin));
+            float most = FarthestPull * Mathf.Max(_view.Scale, Vector3.Distance(_lead.Pose.position, _pull.Origin));
             Vector3 before = _pull.Pose.position;
             _pull.Pull(Mathf.Clamp(pull - _pullStart, -most, most), Step);
             _selection.Show(_pull.Pose, _pull.Factor);
@@ -879,7 +939,7 @@ namespace VrBaseline.Authoring
             if (!SelectsSeveral && _selection.Count > 1)
                 Select(null);
             else
-                Say(SelectsSeveral ? "Trigger adds or takes out (red), hold it to sweep" : "");
+                Say(SelectsSeveral ? _right.TriggerName + " adds or takes out (red), hold it to sweep" : "");
         }
 
         public void Deselect()
@@ -905,12 +965,12 @@ namespace VrBaseline.Authoring
         public void MoveStart()
         {
             LetGo();
-            if (!_navigation.TryFindPlace(out Vector3 place))
+            if (!_view.TryFindPlace(out Vector3 place))
             {
                 Say("There is no ground here to start on");
                 return;
             }
-            float facing = Mathf.Repeat(EditSnap.Angle(_head.eulerAngles.y, Snaps), 360f);
+            float facing = Mathf.Repeat(EditSnap.Angle(_view.Eye.eulerAngles.y, Snaps), 360f);
             _document.ChangeSpawn("Move start", start => start.MoveTo(place, facing));
         }
 
@@ -922,7 +982,7 @@ namespace VrBaseline.Authoring
             try
             {
                 ObjectData data = _loader.Resolve(item.Object);
-                float facing = Snaps ? Mathf.Round(_head.eulerAngles.y / RightAngle) * RightAngle : Mathf.Round(_head.eulerAngles.y);
+                float facing = Snaps ? Mathf.Round(_view.Eye.eulerAngles.y / RightAngle) * RightAngle : Mathf.Round(_view.Eye.eulerAngles.y);
                 data.rotation = new Vector3(0f, Mathf.Repeat(facing + 180f, 360f), 0f);
                 string label = "Add " + item.Name;
                 string id;
@@ -937,9 +997,9 @@ namespace VrBaseline.Authoring
                     ObjectBounds.TryMeasure(built.transform, out Bounds bounds);
                     built.gameObject.SetActive(false);
                     Vector3? focus = null;
-                    if (_navigation.Mode == TravelMode.Miniature && _navigation.TryFindPlace(out Vector3 place))
+                    if (_view.IsAbove && _view.TryFindPlace(out Vector3 place))
                         focus = place;
-                    Vector3 position = FreePlace.Ahead(_head, focus, bounds, OpenTurn * Quaternion.Euler(data.rotation), Step);
+                    Vector3 position = FreePlace.Ahead(_view.Eye, focus, bounds, OpenTurn * Quaternion.Euler(data.rotation), Step);
                     built.gameObject.SetActive(true);
                     if (_open != null)
                         position = _open.transform.InverseTransformPoint(position);
@@ -1014,7 +1074,7 @@ namespace VrBaseline.Authoring
             Catch();
             if (_selection.Count == 0)
                 return;
-            Vector3 offset = FreePlace.Beside(_selection.Pose, _selection.Bounds, _head.right);
+            Vector3 offset = FreePlace.Beside(_selection.Pose, _selection.Bounds, _view.Eye.right);
             try
             {
                 _selection.Swap(Inside.Length > 0 ? _document.DuplicateParts(_selection.Ids, Quaternion.Inverse(OpenTurn) * offset) : _document.Duplicate(_selection.Ids, offset), _loader.Find);
@@ -1233,8 +1293,19 @@ namespace VrBaseline.Authoring
 
         static bool IsBackdrop(EditHand hand) => Longest(hand.TargetBounds.size) > BackdropSize;
 
-        bool AimsTeleport(EditHand hand) => hand == _right && _rig.IsAimingTeleport;
+        bool AimsTeleport(EditHand hand) => hand == _rightController && _rig.IsAimingTeleport;
 
         static float Longest(Vector3 size) => Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+
+        // The mouse is only one.
+        sealed class IdleHand : EditHand
+        {
+            public override Transform Controller => null;
+            public override Pose Pose => Pose.identity;
+            public override Ray Ray => default;
+            public override bool Points => false;
+
+            protected override void Read(out bool grip, out bool trigger) => grip = trigger = false;
+        }
     }
 }

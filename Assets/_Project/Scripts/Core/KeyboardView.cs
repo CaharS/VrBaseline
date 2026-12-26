@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace VrBaseline.Core
 {
-    // A line of text and the keys to write it with, pressed by the panel ray.
+    // A line of text and the keys to write it with, pressed by the panel ray. A real keyboard writes into it as well.
     public sealed class KeyboardView
     {
         const float Key = 52f;
@@ -85,13 +85,13 @@ namespace VrBaseline.Core
             Set(text.Length > maxLength ? text.Substring(0, maxLength) : text);
         }
 
-        void Write(char letter)
+        public void Write(char letter)
         {
             if (Text.Length < _maxLength)
                 Set(Text + letter);
         }
 
-        void RemoveLast()
+        public void RemoveLast()
         {
             if (Text.Length > 0)
                 Set(Text.Substring(0, Text.Length - 1));

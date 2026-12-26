@@ -9,7 +9,7 @@ using VrBaseline.Player;
 namespace VrBaseline.Authoring
 {
     // The small panel over one hand while editing: what is selected, how the player gets around, and the
-    // commands for the selection and the experience.
+    // commands for the selection and the experience. At the monitor nobody walks, so there is no navigation.
     public sealed class EditBarView
     {
         const float Width = 400f;
@@ -75,13 +75,13 @@ namespace VrBaseline.Authoring
             _deselect = PanelUi.CreateButton(canvas, "Deselect", "Deselect", Cell(3, y), SmallFontSize, tools.Deselect);
 
             y += RowHeight + Gap;
-            for (int i = 0; i < _modes.Length; i++)
+            for (int i = 0; navigation != null && i < _modes.Length; i++)
             {
                 TravelMode mode = TravelMode.Walk + i;
                 _modes[i] = PanelUi.CreateButton(canvas, s_ModeNames[i], s_ModeNames[i],
                     new Rect(Padding + i * (ModeWidth + Gap), y, ModeWidth, RowHeight), FontSize, () => navigation.SetMode(mode));
             }
-            float snap = Padding + _modes.Length * (ModeWidth + Gap);
+            float snap = Padding + (navigation != null ? _modes.Length * (ModeWidth + Gap) : 0f);
             float last = Width - Padding - StepWidth;
             CreateStep(canvas, "Finer", "-", snap, y, () => tools.ChangeStep(-1));
             _snap = PanelUi.CreateButton(canvas, "Snap", "", new Rect(snap + StepWidth + 2f, y, last - snap - StepWidth - 4f, RowHeight), FontSize, tools.ToggleSnap);

@@ -12,7 +12,7 @@ namespace VrBaseline.Player
 {
     // One hand carries the panels, the other one's ray points at them. Which is which is the player's own choice,
     // the same in every experience. The ray is on while at least one panel is in use.
-    public class PanelPointer : MonoBehaviour
+    public class PanelPointer : MonoBehaviour, IPanelPointer
     {
         const string SavedKey = "PanelsOnRightHand";
 

@@ -16,7 +16,7 @@ namespace VrBaseline.Authoring
         const float Tick = 0.2f;
 
         readonly HandTurn _turn = new HandTurn();
-        PanelPointer _pointer;
+        IPanelPointer _pointer;
         IValueTurner _owner;
         int _place;
         bool _held;
@@ -27,7 +27,7 @@ namespace VrBaseline.Authoring
         // Since it was last pressed, so that letting go is not a press as well.
         public bool WasTurned { get; private set; }
 
-        public static ValueTurn Add(GameObject value, PanelPointer pointer, IValueTurner owner, int place)
+        public static ValueTurn Add(GameObject value, IPanelPointer pointer, IValueTurner owner, int place)
         {
             var turn = value.AddComponent<ValueTurn>();
             turn._pointer = pointer;

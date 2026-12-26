@@ -28,7 +28,7 @@ namespace VrBaseline.Authoring
         SettingKind _kind;
 
         public SettingRowView(RectTransform parent, string name, Rect area, float buttonWidth, float valueWidth, float fontSize, bool detailed,
-            Action<int> onStep, Action onValue, PanelPointer pointer, IValueTurner turner, int place, Action onClear = null, Action onHover = null)
+            Action<int> onStep, Action onValue, IPanelPointer pointer, IValueTurner turner, int place, Action onClear = null, Action onHover = null)
         {
             _detailed = detailed;
             _buttonWidth = buttonWidth;

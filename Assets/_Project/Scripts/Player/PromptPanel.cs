@@ -11,6 +11,7 @@ namespace VrBaseline.Player
 {
     // Opens in front of the player to ask something: a question with a few answers, or a name to type. Lives
     // under the rig, so it stays in front of whoever walks, flies or grows. One at a time, a new one replaces it.
+    // What was pressed at the monitor is asked there.
     public class PromptPanel : MonoBehaviour
     {
         const float Padding = 16f;
@@ -42,12 +43,21 @@ namespace VrBaseline.Player
         // Every other panel within reach of the ray. Nothing on them can be pressed while a question is open.
         readonly List<TrackedDeviceGraphicRaycaster> _held = new List<TrackedDeviceGraphicRaycaster>();
         RectTransform _canvas;
+        Transform _world;
+        Vector3 _worldScale;
+        // Where it is open right now, if that is on a screen.
+        RectTransform _screen;
+        int _answers;
         TextMeshProUGUI _message;
         KeyboardView _keyboard;
         // Whether what is typed can be accepted.
         Predicate<string> _isAnswer;
 
         public bool IsOpen => _canvas != null && _canvas.gameObject.activeSelf;
+        public bool WantsText => IsOpen && _keyboard.Root.activeSelf;
+
+        // The place on a screen for the next question. Null for the space in front of the player.
+        public RectTransform Screen { get; set; }
 
         void OnDisable() => Close();
 
@@ -67,7 +77,7 @@ namespace VrBaseline.Player
             Vector3 way = transform.position - _camera.transform.position;
             Vector3 look = PlayerSeating.Ahead(_camera.transform.rotation) * Vector3.forward;
             way.y = 0f;
-            if (IsOpen && (way.magnitude > Furthest * transform.parent.lossyScale.x || Vector3.Angle(way, look) > MostAside))
+            if (IsOpen && _screen == null && (way.magnitude > Furthest * transform.parent.lossyScale.x || Vector3.Angle(way, look) > MostAside))
                 PlaceInFront();
         }
 
@@ -93,10 +103,40 @@ namespace VrBaseline.Player
         static bool TryParse(string text, out double number) =>
             double.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
 
+        // From a real keyboard.
+        public void Type(char letter)
+        {
+            if (WantsText)
+                _keyboard.Write(letter);
+        }
+
+        public void Erase()
+        {
+            if (WantsText)
+                _keyboard.RemoveLast();
+        }
+
+        // The answer that stands out.
+        public void Accept()
+        {
+            if (IsOpen && _buttons[0].interactable)
+                Answer(0);
+        }
+
+        // The last one, which changes nothing.
+        public void Cancel()
+        {
+            if (IsOpen)
+                Answer(_answers - 1);
+        }
+
         public void Close()
         {
             if (_canvas != null)
                 _canvas.gameObject.SetActive(false);
+            if (_screen != null)
+                _screen.gameObject.SetActive(false);
+            _screen = null;
             FreeOthers();
             if (_pointer == null || !_pointer.HasQuestion)
                 return;
@@ -108,6 +148,8 @@ namespace VrBaseline.Player
         {
             if (_canvas == null)
                 Create();
+            Close();
+            _answers = answers.Length;
             _message.text = message;
             _keyboard.Root.SetActive(withKeyboard);
 
@@ -128,8 +170,16 @@ namespace VrBaseline.Player
                 _labels[i].rectTransform.sizeDelta = rect.sizeDelta;
             }
             _canvas.sizeDelta = new Vector2(Width, y + ButtonHeight + Padding);
+            _screen = Screen;
+            _canvas.SetParent(_screen != null ? _screen : _world, false);
+            _canvas.localScale = _screen != null ? Vector3.one : _worldScale;
             _canvas.gameObject.SetActive(true);
-            FreeOthers();
+            if (_screen != null)
+            {
+                // It lies over everything else there. In the headset nothing is asked.
+                _screen.gameObject.SetActive(true);
+                return;
+            }
             HoldOthers();
             _pointer.HasQuestion = true;
             _pointer.SetInUse(this, true);
@@ -160,6 +210,8 @@ namespace VrBaseline.Player
         void Create()
         {
             _canvas = PanelUi.CreateCanvas(transform, new Vector2(Width, 100f), MetersPerUnit, _camera);
+            _world = _canvas.parent;
+            _worldScale = _canvas.localScale;
             _message = PanelUi.CreateText(_canvas, "Message", new Rect(Padding, Padding, Width - 2f * Padding, MessageHeight), FontSize, TextAlignmentOptions.Center);
             _message.textWrappingMode = TextWrappingModes.Normal;
             _message.overflowMode = TextOverflowModes.Ellipsis;

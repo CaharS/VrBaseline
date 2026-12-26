@@ -26,7 +26,7 @@ namespace VrBaseline.Authoring
         EnvironmentData _environment;
         bool _writing;
 
-        public WorldPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer)
+        public WorldPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, IPanelPointer pointer)
             : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
             Actions.Back = () => Go(Page.Fields);
@@ -93,7 +93,7 @@ namespace VrBaseline.Authoring
                     break;
                 case Page.Choices:
                     ShowChoices();
-                    View.ShowDescription("Gravity and ways of moving are on the wrist panel");
+                    View.ShowDescription("Gravity and ways of moving are in the settings on the wrist");
                     break;
                 case Page.Colors:
                     ShowColorPage();

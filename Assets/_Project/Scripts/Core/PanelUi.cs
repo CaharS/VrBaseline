@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace VrBaseline.Core
 {
-    // Building blocks and colours shared by every in-headset panel. Positions run right and down from the
+    // Building blocks and colours shared by every panel. Positions run right and down from the
     // panel's top left corner.
     public static class PanelUi
     {
@@ -21,9 +21,11 @@ namespace VrBaseline.Core
         // words disappear. So the canvas itself is this much coarser than what is on it.
         const float CanvasUnits = 100f;
 
-        // Returns what everything on the panel belongs to.
+        // Returns what everything on the panel belongs to. Under a place on a screen it needs no canvas of its own.
         public static RectTransform CreateCanvas(Transform parent, Vector2 size, float metersPerUnit, Camera eventCamera)
         {
+            if (parent is RectTransform place)
+                return CreateContent(place, size, 1f);
             var canvasObject = new GameObject("Canvas", typeof(RectTransform));
             canvasObject.layer = parent.gameObject.layer;
             var rect = (RectTransform)canvasObject.transform;
@@ -35,14 +37,19 @@ namespace VrBaseline.Core
             rect.sizeDelta = size / CanvasUnits;
             rect.localScale = Vector3.one * (metersPerUnit * CanvasUnits);
 
+            return CreateContent(rect, size, CanvasUnits);
+        }
+
+        static RectTransform CreateContent(RectTransform parent, Vector2 size, float canvasUnits)
+        {
             var content = new GameObject("Content", typeof(RectTransform));
-            content.layer = canvasObject.layer;
-            var contentRect = (RectTransform)content.transform;
-            contentRect.SetParent(rect, false);
-            contentRect.sizeDelta = size;
-            contentRect.localScale = Vector3.one / CanvasUnits;
+            content.layer = parent.gameObject.layer;
+            var rect = (RectTransform)content.transform;
+            rect.SetParent(parent, false);
+            rect.sizeDelta = size;
+            rect.localScale = Vector3.one / canvasUnits;
             content.AddComponent<Image>().color = PanelColor;
-            return contentRect;
+            return rect;
         }
 
         public static Button CreateButton(RectTransform parent, string name, string label, Rect area, float fontSize, UnityAction onClick)

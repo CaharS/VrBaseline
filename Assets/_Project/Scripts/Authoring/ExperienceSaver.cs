@@ -15,7 +15,6 @@ namespace VrBaseline.Authoring
 
         [SerializeField] ExperienceSession _session;
         [SerializeField] EditTools _tools;
-        [SerializeField] EditNavigation _navigation;
         [SerializeField] PromptPanel _prompt;
         [SerializeField] Camera _camera;
 
@@ -103,9 +102,9 @@ namespace VrBaseline.Authoring
 
         Pose CoverPose()
         {
-            Transform eye = _camera.transform;
+            Transform eye = _tools.Eye;
             Vector3 angles = eye.eulerAngles;
-            float down = Mathf.Clamp(Mathf.DeltaAngle(0f, angles.x), -HighestLook, _navigation.ViewScale > 1f ? LowestModelLook : LowestLook);
+            float down = Mathf.Clamp(Mathf.DeltaAngle(0f, angles.x), -HighestLook, _tools.IsAbove ? LowestModelLook : LowestLook);
             return new Pose(eye.position, Quaternion.Euler(down, angles.y, 0f));
         }
     }

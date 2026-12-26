@@ -12,7 +12,7 @@ namespace VrBaseline.Authoring
 {
     // Getting around while editing: walking as in the game, flying, or standing over the experience like over
     // a model. Enabled only while editing.
-    public class EditNavigation : MonoBehaviour
+    public class EditNavigation : MonoBehaviour, IEditView
     {
         const int GroundLayers = 1;
         const float FadeOut = 0.1f;
@@ -45,6 +45,9 @@ namespace VrBaseline.Authoring
         public TravelMode Mode { get; private set; } = TravelMode.Walk;
         // How many times larger than life the player is.
         public float ViewScale => _originTransform.localScale.x;
+        public Transform Eye => _head;
+        public float Scale => ViewScale;
+        public bool IsAbove => Mode == TravelMode.Miniature;
         public bool CanHoldSpace => Mode == TravelMode.Miniature && _change == null;
 
         void Awake()

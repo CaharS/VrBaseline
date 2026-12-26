@@ -28,7 +28,7 @@ namespace VrBaseline.Authoring
         }
 
         const string PointAt = "Point at an object, or choose";
-        const string PointHelp = "Point at any object and press the trigger to choose it";
+        const string PointHelp = "Point at any object and press to choose it";
         const int LongestName = 40;
 
         // The last one is a panel of its own.
@@ -61,7 +61,7 @@ namespace VrBaseline.Authoring
         string _shownSelection = "";
         bool _writing;
 
-        public RulePanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer,
+        public RulePanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, IPanelPointer pointer,
             Action<string, string> showLinks)
             : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
@@ -806,7 +806,7 @@ namespace VrBaseline.Authoring
             }
             AskFrom(HasSource ? null : AskSubject, "To where? Point at an object", choices);
             if (choices.Count == 0)
-                View.ShowEmpty("Point at the place it should go to and press the trigger. That can be a floor, a table or an invisible object.");
+                View.ShowEmpty("Point at the place it should go to and press. That can be a floor, a table or an invisible object.");
             View.ShowDescription(PointHelp);
             Pick(Choose);
         }

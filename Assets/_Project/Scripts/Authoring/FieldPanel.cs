@@ -66,7 +66,7 @@ namespace VrBaseline.Authoring
         float _turnStep;
         List<string> _turnWords;
 
-        protected FieldPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer)
+        protected FieldPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, IPanelPointer pointer)
         {
             Loader = loader;
             Tools = tools;

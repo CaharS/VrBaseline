@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VrBaseline.Experiences;
@@ -7,12 +6,10 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // Experience settings panel on the inside of the forearm that carries the panels, between the wrist and the elbow.
-    // Shows while it is turned toward the eyes, or when toggled with the button. Controls are generated from ExperienceSettings, and after them come the
-    // player's own measures, which belong to no experience.
-    public class WristSettingsPanel : MonoBehaviour, IValueTurner
+    // The settings on the inside of the forearm that carries the panels, between the wrist and the elbow. They show
+    // while they are turned toward the eyes, or when toggled with the button.
+    public class WristSettingsPanel : MonoBehaviour
     {
-        const int RowsPerPage = 8;
         const float FrameRateInterval = 0.5f;
         // From the wrist to the panel, so that it never reaches over the hand.
         const float FromWrist = 0.015f;
@@ -32,27 +29,15 @@ namespace VrBaseline.Authoring
         [SerializeField] InputAction _toggleAction = new InputAction("Settings Panel", InputActionType.Button,
             "<XRController>{LeftHand}/{PrimaryButton}");
 
-        readonly List<Vector2Int> _pages = new List<Vector2Int>();
-
         Transform _transform;
-        ExperienceSettingsSource _source;
-        // Missing in test scenes, which have no hub to go back to.
-        ExperienceSession _session;
-        ExperienceSaver _saver;
-        List<SettingSection> _sections;
-        int _bodySection;
-        SettingsPanelView _view;
+        SettingsPages _settings;
         float _showCos;
         float _hideCos;
-        int _page;
         bool _visible;
         bool _looking;
         bool _pinned;
         bool _suppressed;
         bool _togglePressed;
-        // A value follows the hand: where the experience was after the last change, -1 before the first one.
-        int _turnRevision;
-        float _turnStep;
         int _frames;
         float _frameTime;
 
@@ -125,8 +110,7 @@ namespace VrBaseline.Authoring
             _transform.SetParent(_pointer.PanelHand, false);
             _transform.SetLocalPositionAndRotation(middle + inside * _fromArm, Quaternion.LookRotation(-inside, Vector3.ProjectOnPlane(Vector3.up, toElbow)));
             _transform.localScale = Vector3.one * size;
-            if (_view != null)
-                _view.ShowPanelHand(right);
+            _settings?.ShowPanelHand(right);
         }
 
         void CountFrame()
@@ -135,7 +119,7 @@ namespace VrBaseline.Authoring
             _frameTime += Time.unscaledDeltaTime;
             if (_frameTime < FrameRateInterval)
                 return;
-            _view.SetFrameRate(Mathf.RoundToInt(_frames / _frameTime));
+            _settings.SetFrameRate(Mathf.RoundToInt(_frames / _frameTime));
             _frames = 0;
             _frameTime = 0f;
         }
@@ -172,172 +156,42 @@ namespace VrBaseline.Authoring
             _visible = visible;
             if (visible)
                 Place();
-            if (_view != null)
-                _view.Root.SetActive(visible);
+            _settings?.Show(visible);
             if (_pointer != null)
             {
                 _pointer.SetInUse(this, visible);
                 _pointer.PanelAtWrist = visible;
             }
-
-            if (visible)
-            {
-                _source.SettingsApplied -= OnSettingsApplied;
-                _source.SettingsApplied += OnSettingsApplied;
-                _view.ShowExperienceButtons(_session != null && !_session.InHub, _session != null && _session.Editing);
-                _view.RealThings.Show(_source.Settings.player.realThings);
-                ShowPage(_page);
-            }
-            else if (_source != null)
-            {
-                _source.SettingsApplied -= OnSettingsApplied;
-            }
         }
 
         bool EnsureBuilt()
         {
-            if (_source == null)
-                _source = FindAnyObjectByType<ExperienceSettingsSource>();
-            if (_source == null)
-                return false;
-            if (_view != null)
+            if (_settings != null)
                 return true;
+            var source = FindAnyObjectByType<ExperienceSettingsSource>();
+            if (source == null)
+                return false;
 
-            _session = FindAnyObjectByType<ExperienceSession>();
-            _saver = FindAnyObjectByType<ExperienceSaver>();
-            _sections = new List<SettingSection>(SettingsSchema.Build(typeof(ExperienceSettings)));
-            _bodySection = _sections.Count;
-            _sections.AddRange(SettingsSchema.Build(typeof(BodyMeasures)));
-            for (int s = 0; s < _sections.Count; s++)
-            {
-                for (int start = 0; start < _sections[s].Fields.Count; start += RowsPerPage)
-                    _pages.Add(new Vector2Int(s, start));
-            }
-
+            var session = FindAnyObjectByType<ExperienceSession>();
+            var saver = FindAnyObjectByType<ExperienceSaver>();
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
-            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, _pointer, this, _furniture, OnRowChange, OnPageChange,
-                () => OnSessionButton(_saver.Leave), () => OnSessionButton(_session.Restart),
-                () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
-                () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight), () => OnSessionButton(_measuring.Begin));
-            _view.ShowPanelHand(_pointer.PanelsOnRight);
+            _settings = new SettingsPages(_transform, _metersPerUnit, eventCamera, _pointer, source, session, _body, _furniture, new SettingsPages.Actions
+            {
+                Leave = () => OnSessionButton(saver.Leave),
+                Restart = () => OnSessionButton(session.Restart),
+                Edit = () => OnSessionButton(() => session.SetEditing(!session.Editing)),
+                SwitchHand = () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight),
+                Measure = () => OnSessionButton(_measuring.Begin),
+            });
+            _settings.ShowPanelHand(_pointer.PanelsOnRight);
             return true;
         }
-
-        void ShowPage(int page)
-        {
-            if (_pages.Count == 0)
-                return;
-
-            _page = (page % _pages.Count + _pages.Count) % _pages.Count;
-            Vector2Int entry = _pages[_page];
-            SettingSection section = _sections[entry.x];
-            _view.SetTitle(_pages.Count > 1 ? $"{section.Title}  {_page + 1}/{_pages.Count}" : section.Title);
-
-            object settings = Settings;
-            for (int i = 0; i < RowsPerPage; i++)
-            {
-                int fieldIndex = entry.y + i;
-                if (fieldIndex < section.Fields.Count)
-                    _view.ShowRow(i, section.Fields[fieldIndex], settings);
-                else
-                    _view.HideRow(i);
-            }
-        }
-
-        bool TryGetField(int row, out SettingField field)
-        {
-            Vector2Int entry = _pages[_page];
-            IReadOnlyList<SettingField> fields = _sections[entry.x].Fields;
-            int index = entry.y + row;
-            field = index < fields.Count ? fields[index] : null;
-            return field != null;
-        }
-
-        void OnRowChange(int row, int direction)
-        {
-            if (_source != null && TryGetField(row, out SettingField field))
-                Change(field, settings => field.Change(settings, direction));
-        }
-
-        bool ShowsBody => _pages[_page].x >= _bodySection;
-
-        // What the page on show changes.
-        object Settings => ShowsBody ? _body.Measures : _source.Settings;
-
-        void Change(SettingField field, Action<object> edit)
-        {
-            if (ShowsBody)
-            {
-                edit(_body.Measures);
-                _body.Apply();
-                RefreshValues();
-                return;
-            }
-            // While playing a change is only tried out; while editing it becomes part of the experience.
-            if (_session != null && _session.Editing)
-            {
-                _session.Document.ChangeSettings("Change " + field.Label, edit);
-                return;
-            }
-            edit(_source.Settings);
-            _source.Apply();
-        }
-
-        bool IValueTurner.StartTurn(int place)
-        {
-            TryGetField(place, out SettingField field);
-            _turnRevision = -1;
-            _turnStep = field.Kind == SettingKind.Number ? field.StepNow(Settings) : 0f;
-            return field.HasTenths;
-        }
-
-        bool IValueTurner.Turn(int place, int count, bool tenths)
-        {
-            if (count == 0)
-                return false;
-            TryGetField(place, out SettingField field);
-            object settings = Settings;
-            object before = field.GetValue(settings);
-            field.Turn(settings, count, tenths, _turnStep);
-            object after = field.GetValue(settings);
-            field.SetValue(settings, before);
-            if (Equals(after, before))
-                return false;
-            // All of it is one step to undo.
-            ExperienceDocument document = _session != null && _session.Editing && !ShowsBody ? _session.Document : null;
-            using (document != null && document.Revision == _turnRevision ? document.GroupWithLast("Change " + field.Label) : null)
-                Change(field, changed => field.SetValue(changed, after));
-            _turnRevision = document != null ? document.Revision : -1;
-            return true;
-        }
-
-        void IValueTurner.EndTurn()
-        {
-        }
-
-        void OnPageChange(int direction) => ShowPage(_page + direction);
 
         void OnSessionButton(Action action)
         {
             _pinned = false;
             _suppressed = _looking;
             action();
-        }
-
-        void OnSettingsApplied()
-        {
-            RefreshValues();
-            _view.RealThings.Show(_source.Settings.player.realThings);
-        }
-
-        void RefreshValues()
-        {
-            object settings = Settings;
-            for (int i = 0; i < RowsPerPage; i++)
-            {
-                if (TryGetField(i, out SettingField field))
-                    _view.RefreshValue(i, field, settings);
-            }
         }
     }
 }

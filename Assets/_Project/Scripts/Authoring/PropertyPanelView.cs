@@ -95,7 +95,7 @@ namespace VrBaseline.Authoring
         readonly GameObject _opacity;
         readonly TextMeshProUGUI _opacityLabel;
 
-        public PropertyPanelView(Transform parent, float metersPerUnit, Camera eventCamera, PanelPointer pointer, IValueTurner turner, Actions actions)
+        public PropertyPanelView(Transform parent, float metersPerUnit, Camera eventCamera, IPanelPointer pointer, IValueTurner turner, Actions actions)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;

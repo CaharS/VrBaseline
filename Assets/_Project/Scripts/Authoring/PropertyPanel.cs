@@ -14,7 +14,7 @@ namespace VrBaseline.Authoring
         const string WholeObject = "Whole object";
         const string BehaviourTab = "Behaviours";
         const string Help = "Point at a setting to read what it does";
-        const string TurnHelp = "Hold a value and slide the hand or turn the wrist to change it";
+        const string TurnHelp = "Hold a value and slide to change it, or turn the wrist";
         // Seconds. Objects of many parts take longer to build again, which is too long while the hand moves.
         const double LongestChange = 0.006;
 
@@ -43,7 +43,7 @@ namespace VrBaseline.Authoring
         Func<object, object> _waiting;
         SettingField _waitingField;
 
-        public PropertyPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer,
+        public PropertyPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, IPanelPointer pointer,
             Action<string, Action<string>> chooseTemplate) : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
             _chooseTemplate = chooseTemplate;
@@ -131,7 +131,7 @@ namespace VrBaseline.Authoring
             if (_data == null)
             {
                 View.ShowTitle("Properties", false, null);
-                View.ShowEmpty("Select an object with the trigger to see what can be changed about it.");
+                View.ShowEmpty("Select an object to see what can be changed about it.");
                 return;
             }
             Read();

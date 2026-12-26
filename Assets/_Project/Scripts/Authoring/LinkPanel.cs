@@ -13,7 +13,7 @@ namespace VrBaseline.Authoring
     // tab of the rules, with cables of its own.
     public sealed class LinkPanel : FieldPanel
     {
-        const string PointHelp = "Point at any object and press the trigger to choose it";
+        const string PointHelp = "Point at any object and press to choose it";
 
         static readonly IReadOnlyList<SettingField> s_Fields = SettingsSchema.Pick(typeof(LinkData), nameof(LinkData.scale), nameof(LinkData.offset));
 
@@ -33,7 +33,7 @@ namespace VrBaseline.Authoring
         bool _writing;
 
         // onTab: another tab of the rules was pressed.
-        public LinkPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, PanelPointer pointer, Action<int> onTab)
+        public LinkPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt, IPanelPointer pointer, Action<int> onTab)
             : base(parent, metersPerUnit, eventCamera, loader, tools, prompt, pointer)
         {
             _text = new RuleText(Find, id => Document.NameOf(id));
@@ -320,8 +320,8 @@ namespace VrBaseline.Authoring
             Tools.StopPicking();
             Ask(isInput ? "What follows it? Point at it, or choose" : "What should it follow? Point at it, or choose", choices, true);
             if (choices.Count == 0)
-                View.ShowEmpty(isInput ? "Point at what should follow it and press the trigger: a lamp, a door, a car."
-                    : "Point at what gives the number and press the trigger: a lever, a button, a tank.");
+                View.ShowEmpty(isInput ? "Point at what should follow it and press: a lamp, a door, a car."
+                    : "Point at what gives the number and press: a lever, a button, a tank.");
             View.ShowDescription(PointHelp);
             Tools.PickObject(path => AskPort(path, isInput));
         }

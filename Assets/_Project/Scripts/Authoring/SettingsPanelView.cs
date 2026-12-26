@@ -7,9 +7,9 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // World-space uGUI built once in code: a header with page buttons, a fixed pool of rows and a footer for
-    // the player's real things, for leaving, restarting or editing an experience, for choosing the hand that carries the
-    // panels and for measuring the player. Rows are rebound only when the page or a value changes.
+    // uGUI built once in code: a header with page buttons, a fixed pool of rows and a footer for the player's real
+    // things, for leaving, restarting or editing an experience, for choosing the hand that carries the panels and for
+    // measuring the player. Rows are rebound only when the page or a value changes.
     public sealed class SettingsPanelView
     {
         public const float Width = 420f;
@@ -36,10 +36,9 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _handLabel;
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
-            PanelPointer pointer, IValueTurner turner, RealFurniture furniture, Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand, Action onMeasure)
+            IPanelPointer pointer, IValueTurner turner, RealFurniture furniture, Action<int, int> onRowChange, Action<int> onPageChange, SettingsPages.Actions actions)
         {
-            float height = Padding * 5f + HeaderHeight * 4f + (rowCount + 1) * RowGap + rowCount * RowHeight;
-            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
+            RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, HeightOf(rowCount)), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
 
             float y = Padding;
@@ -63,18 +62,20 @@ namespace VrBaseline.Authoring
             RealThings = new RealThingsRow(canvas, new Rect(Padding, y, Width - 2f * Padding, HeaderHeight), Padding, RowFontSize, furniture);
             y += HeaderHeight + Padding;
             _leave = PanelUi.CreateButton(canvas, "Leave", "Hub", new Rect(Padding, y, FooterButtonWidth, HeaderHeight),
-                RowFontSize, () => onLeave()).gameObject;
+                RowFontSize, () => actions.Leave()).gameObject;
             _restart = PanelUi.CreateButton(canvas, "Restart", "Restart", new Rect(Padding * 2f + FooterButtonWidth, y, FooterButtonWidth, HeaderHeight),
-                RowFontSize, () => onRestart()).gameObject;
+                RowFontSize, () => actions.Restart()).gameObject;
             Button edit = PanelUi.CreateButton(canvas, "Edit", "Edit", new Rect(Padding * 3f + FooterButtonWidth * 2f, y, FooterButtonWidth, HeaderHeight),
-                RowFontSize, () => onEdit());
+                RowFontSize, () => actions.Edit());
             _edit = edit.gameObject;
             _editLabel = edit.GetComponentInChildren<TextMeshProUGUI>();
             y += HeaderHeight + Padding;
-            _handLabel = PanelUi.CreateButton(canvas, "Switch Hand", "", new Rect(Padding, y, HandButtonWidth, HeaderHeight),
-                RowFontSize, () => onSwitchHand()).GetComponentInChildren<TextMeshProUGUI>();
-            PanelUi.CreateButton(canvas, "Measure", "Measure me", new Rect(Padding * 2f + HandButtonWidth, y, MeasureButtonWidth, HeaderHeight),
-                RowFontSize, () => onMeasure());
+            if (actions.SwitchHand != null)
+                _handLabel = PanelUi.CreateButton(canvas, "Switch Hand", "", new Rect(Padding, y, HandButtonWidth, HeaderHeight),
+                    RowFontSize, () => actions.SwitchHand()).GetComponentInChildren<TextMeshProUGUI>();
+            if (actions.Measure != null)
+                PanelUi.CreateButton(canvas, "Measure", "Measure me", new Rect(Padding * 2f + HandButtonWidth, y, MeasureButtonWidth, HeaderHeight),
+                    RowFontSize, () => actions.Measure());
             _frameRate = PanelUi.CreateText(canvas, "Frame Rate", new Rect(Width - Padding - FrameRateWidth, y, FrameRateWidth, HeaderHeight),
                 RowFontSize, TextAlignmentOptions.MidlineRight);
             _frameRate.color = PanelUi.DimTextColor;
@@ -82,6 +83,8 @@ namespace VrBaseline.Authoring
         }
 
         public GameObject Root { get; }
+
+        public static float HeightOf(int rowCount) => Padding * 5f + HeaderHeight * 4f + (rowCount + 1) * RowGap + rowCount * RowHeight;
 
         public RealThingsRow RealThings { get; }
 
