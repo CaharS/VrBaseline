@@ -17,6 +17,14 @@ namespace VrBaseline.Experiences
             return used;
         }
 
+        // What a single template needs.
+        public static HashSet<string> Collect(JObject template, TemplateResolver resolver)
+        {
+            var used = new HashSet<string>();
+            Visit(template, resolver, used);
+            return used;
+        }
+
         // The same experience together with the templates of this library it uses. Later edits do not reach it.
         public static ExperienceData Include(IReadOnlyDictionary<string, JObject> library, ExperienceData experience, TemplateResolver resolver)
         {

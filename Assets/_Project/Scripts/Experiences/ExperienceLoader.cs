@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -24,7 +25,6 @@ namespace VrBaseline.Experiences
         readonly Dictionary<string, string> _ruleProblems = new Dictionary<string, string>();
         readonly SceneryMerger _scenery = new SceneryMerger();
         TemplateLibrary _platform = new TemplateLibrary();
-        TemplateLibrary _personal = new TemplateLibrary();
         ExperienceData _data;
         TemplateResolver _resolver;
         TeleportSurfaces _surfaces;
@@ -41,6 +41,7 @@ namespace VrBaseline.Experiences
         // Null while editing.
         public RuleRunner Rules { get; private set; }
         public ObjectBuilder Builder { get; private set; }
+        public PersonalShelf Personal { get; private set; } = new PersonalShelf(new TemplateLibrary(), new Dictionary<string, JObject>(), WritePersonal);
         public bool IsLoaded => _root != null;
         public bool Editing { get; private set; }
 
@@ -79,17 +80,36 @@ namespace VrBaseline.Experiences
         {
             string platform = await ContentFiles.ReadBuiltIn(ContentFiles.PlatformTemplates);
             destroyCancellationToken.ThrowIfCancellationRequested();
-            string personal = ContentFiles.ReadPersonal(ContentFiles.PersonalTemplates);
             _platform = platform != null ? ExperienceJson.ParseFile<TemplateLibrary>(platform) : new TemplateLibrary();
-            _personal = personal != null ? ExperienceJson.ParseFile<TemplateLibrary>(personal) : new TemplateLibrary();
+            Personal = new PersonalShelf(ReadPersonal(), _platform.templates, WritePersonal);
         }
+
+        TemplateLibrary ReadPersonal()
+        {
+            string personal = ContentFiles.ReadPersonal(ContentFiles.PersonalTemplates);
+            if (personal == null)
+                return new TemplateLibrary();
+            try
+            {
+                return ExperienceJson.ParseFile<TemplateLibrary>(personal);
+            }
+            catch (Exception exception) when (exception is JsonException || exception is InvalidOperationException || exception is NotSupportedException)
+            {
+                // The next object that is kept would write over it.
+                Debug.LogWarning($"The player's own objects could not be read: {exception.Message}", this);
+                ContentFiles.SetAside(ContentFiles.PersonalTemplates);
+                return new TemplateLibrary();
+            }
+        }
+
+        static void WritePersonal(TemplateLibrary library) => ContentFiles.WritePersonal(ContentFiles.PersonalTemplates, ExperienceJson.Write(library));
 
         // The experience's own templates win over the player's, the player's over the platform's.
         public TemplateResolver ResolverFor(ExperienceData data) =>
-            new TemplateResolver(data.templates, _personal.templates, _platform.templates);
+            new TemplateResolver(data.templates, Personal.Templates, Personal.Gone, _platform.templates);
 
         // What can be added to the open experience.
-        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform.templates, _data.templates, _personal.templates);
+        public List<ObjectShelf.Section> Shelf() => ObjectShelf.Build(_platform.templates, _data.templates, Personal.Templates);
 
         // Every word that is in use as a tag or as a kind of resource, in the experience or in any template.
         public List<string> KnownTags() => WordList.Tags(Everything());
@@ -99,7 +119,10 @@ namespace VrBaseline.Experiences
         public List<string> Materials() => _palette.Names;
 
         IEnumerable<JObject> Everything() =>
-            _platform.templates.Values.Concat(_personal.templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
+            _platform.templates.Values.Concat(Personal.Templates.Values).Concat(_data.templates.Values).Concat(_data.objects.Values);
+
+        // Puts something from the open experience on the player's own shelf.
+        public void Keep(string name, ObjectData data) => Personal.Keep(name, data, _resolver);
 
         // Everything its templates bring filled in.
         public ObjectData Resolve(JObject changes) => _resolver.Resolve(changes);
@@ -128,7 +151,7 @@ namespace VrBaseline.Experiences
             return new ExperiencePackage
             {
                 manifest = new ExperienceManifest { behaviours = TemplateUsage.CollectBehaviours(data, resolver) },
-                data = TemplateUsage.Include(_personal.templates, data, resolver),
+                data = TemplateUsage.Include(Personal.Gone, TemplateUsage.Include(Personal.Templates, data, resolver), resolver),
             };
         }
 
@@ -292,18 +315,6 @@ namespace VrBaseline.Experiences
 
         // The rule is another one now.
         public void ForgetProblem(string address) => _ruleProblems.Remove(address);
-
-        // Makes an object available everywhere as the player's own template.
-        public void SaveTemplate(string id, ObjectData data)
-        {
-            if (_platform.templates.ContainsKey(id))
-                throw new ArgumentException($"'{id}' is a platform template and cannot be replaced.");
-            JObject template = _resolver.Reduce(data);
-            template.Remove("position");
-            template.Remove("rotation");
-            _personal.templates[id] = template;
-            ContentFiles.WritePersonal(ContentFiles.PersonalTemplates, ExperienceJson.Write(_personal));
-        }
 
         // An object or a part by its path; null when there is none.
         public ExperienceObject Find(string path) => FindObject(_objects, path);

@@ -141,6 +141,7 @@ namespace VrBaseline.Authoring
         // Inside an object only what has parts, or there would be no way back out while a part is selected.
         public bool CanOpen => _selection.Single != null && (Inside.Length == 0 || _selection.Single.Parts.Count > 0);
         public bool CanJoin => _selection.Count > 1;
+        public bool CanKeep => SubjectIds.Count == 1;
         public bool CanSplit => _selection.Single != null && _selection.Single.Parts.Count > 0;
         // What the last press did not do, and why; empty when there is nothing to say.
         public string Hint { get; private set; } = "";

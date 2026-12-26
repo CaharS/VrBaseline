@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VrBaseline.Experiences;
@@ -114,6 +115,30 @@ namespace VrBaseline.Authoring
             RefreshBar();
         }
 
+        // For every experience, on a shelf of the player's own.
+        void Keep()
+        {
+            _tools.Finish();
+            if (!_tools.CanKeep)
+                return;
+            ObjectData data = _session.Document.ReadAlone(_tools.SubjectIds[0]);
+            _prompt.AskForText("Its name on your shelf", _tools.SubjectName, VrbFile.MaxNameLength, "Keep", name =>
+            {
+                try
+                {
+                    _loader.Keep(name, data);
+                }
+                catch (Exception exception) when (exception is InvalidOperationException || exception is IOException || exception is UnauthorizedAccessException)
+                {
+                    _tools.Say("Could not be kept: " + exception.Message);
+                    return;
+                }
+                ClosePanels();
+                _shelf.OpenMine();
+                _tools.Say(name + " is under Add in every experience now");
+            });
+        }
+
         void ToggleProperties()
         {
             bool open = !_properties.IsOpen && !_world.IsOpen;
@@ -191,8 +216,8 @@ namespace VrBaseline.Authoring
         {
             _barAnchor = new GameObject("Edit Bar") { layer = LayerMask.NameToLayer("UI") }.transform;
             PlaceBar();
-            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, ToggleRules, Switch);
-            _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools);
+            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, Keep, ToggleShelf, ToggleProperties, ToggleRules, Switch);
+            _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt);
             _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ChooseTemplate);
             _world = new WorldPanel(PlaceAbove("World", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
             _rules = new RulePanel(PlaceAbove("Rules", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
@@ -235,7 +260,7 @@ namespace VrBaseline.Authoring
             _bar.ShowRules(_rules.IsOpen);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
             _bar.ShowSelection(_tools.SubjectName, _tools.HasSelection, _tools.Inside.Length > 0);
-            _bar.ShowJoining(_tools.CanJoin, _tools.CanSplit, _tools.CanOpen);
+            _bar.ShowJoining(_tools.CanJoin, _tools.CanSplit, _tools.CanOpen, _tools.CanKeep);
             string hint = !string.IsNullOrEmpty(_tools.Hint) ? _tools.Hint
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;
             _bar.ShowSteps(document.UndoLabel != null, document.RedoLabel != null, hint);

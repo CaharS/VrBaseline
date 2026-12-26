@@ -57,6 +57,13 @@ namespace VrBaseline.Experiences
             return File.Exists(path) ? File.ReadAllText(path) : null;
         }
 
+        // For a file that cannot be read: out of the way, but not lost.
+        public static void SetAside(string relativePath)
+        {
+            string path = PersonalPath(relativePath);
+            File.Move(path, path + "." + DateTime.Now.ToString("yyyyMMddHHmmss") + ".old");
+        }
+
         // Written beside the old file first, so a crash while saving cannot lose it.
         public static void WritePersonal(string relativePath, string text)
         {

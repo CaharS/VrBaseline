@@ -8,6 +8,8 @@ namespace VrBaseline.Experiences
     // platform's base objects and what is made of them, and then the templates of the experience and the player.
     public static class ObjectShelf
     {
+        public const string Mine = "Mine";
+
         public sealed class Item
         {
             internal Item(string name, string description, JObject placed)
@@ -45,16 +47,20 @@ namespace VrBaseline.Experiences
             foreach (KeyValuePair<string, JObject> entry in platform)
                 (string.IsNullOrEmpty(entry.Value.Value<string>("template")) ? bases : objects).Items.Add(ItemFor(entry));
 
-            var sections = new List<Section> { Shapes(), objects, bases, SectionOf("In here", experience), SectionOf("Mine", personal) };
+            var sections = new List<Section> { Shapes(), objects, bases, SectionOf("In here", experience, personal), SectionOf(Mine, personal) };
             sections.RemoveAll(section => section.Items.Count == 0);
             return sections;
         }
 
-        static Section SectionOf(string title, IReadOnlyDictionary<string, JObject> templates)
+        // without: what is in a section of its own already.
+        static Section SectionOf(string title, IReadOnlyDictionary<string, JObject> templates, IReadOnlyDictionary<string, JObject> without = null)
         {
             var section = new Section(title);
             foreach (KeyValuePair<string, JObject> entry in templates)
-                section.Items.Add(ItemFor(entry));
+            {
+                if (without == null || !without.ContainsKey(entry.Key))
+                    section.Items.Add(ItemFor(entry));
+            }
             return section;
         }
 

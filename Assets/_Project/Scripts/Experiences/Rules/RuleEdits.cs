@@ -148,6 +148,40 @@ namespace VrBaseline.Experiences.Rules
             return copy;
         }
 
+        // The other way round. Null when it is about anything else as well, or not about the owner at all.
+        public static RuleData Attached(RuleData rule, string owner)
+        {
+            RuleData copy = Copy(rule);
+            bool isAbout = false;
+            foreach (RuleStep step in copy.Steps)
+            {
+                if (RuleTargets.IsObject(step.target))
+                {
+                    if (!TryEnter(step.target, owner, out step.target))
+                        return null;
+                    isAbout = true;
+                }
+                if (step is ActionData action && RuleTargets.IsObject(action.to) && !TryEnter(action.to, owner, out action.to))
+                    return null;
+            }
+            return isAbout ? copy : null;
+        }
+
+        // The path seen from the owner: "car/wheel:light.on" is "wheel:light.on" for "car".
+        public static bool TryEnter(string path, string owner, out string inside)
+        {
+            inside = path;
+            if (!path.StartsWith(owner, StringComparison.Ordinal))
+                return false;
+            inside = path.Substring(owner.Length);
+            if (inside.Length == 0 || inside[0] == ':')
+                return true;
+            if (inside[0] != '/')
+                return false;
+            inside = inside.Substring(1);
+            return true;
+        }
+
         public static RuleData Copy(RuleData rule) => ExperienceJson.To<RuleData>(ExperienceJson.From(rule));
     }
 }

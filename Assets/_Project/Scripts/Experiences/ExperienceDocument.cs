@@ -73,6 +73,43 @@ namespace VrBaseline.Experiences
             return _resolver.Resolve(Data.objects[id]).FindPart(part);
         }
 
+        // As it can stand anywhere else: with the links and rules around it that are about nothing but itself.
+        public ObjectData ReadAlone(string path)
+        {
+            RuleEdits.SplitPath(path, out string id, out string part);
+            ObjectData whole = Read(id);
+            ObjectData data = whole.FindPart(part);
+            Gather(data, path, Data.links, Data.rules);
+            for (string owner = part; owner.Length > 0;)
+            {
+                owner = OwnerOf(owner, out _);
+                ObjectData above = whole.FindPart(owner);
+                Gather(data, owner.Length > 0 ? part.Substring(owner.Length + 1) : part, above.links, above.rules);
+            }
+            if (part.Length > 0)
+                ObjectBehaviours.MakeWhole(data, null);
+            return data;
+        }
+
+        // path: of the object, as these links and rules call it.
+        static void Gather(ObjectData data, string path, Dictionary<string, LinkData> links, Dictionary<string, RuleData> rules)
+        {
+            foreach (KeyValuePair<string, LinkData> entry in links)
+            {
+                if (!entry.Value.enabled || !RuleEdits.TryEnter(entry.Value.from, path, out string from) || !RuleEdits.TryEnter(entry.Value.to, path, out string to))
+                    continue;
+                LinkData link = ExperienceJson.To<LinkData>(ExperienceJson.From(entry.Value));
+                link.from = from;
+                link.to = to;
+                data.links.Add(FreeKey(entry.Key, data.links.ContainsKey), link);
+            }
+            foreach (KeyValuePair<string, RuleData> entry in rules)
+            {
+                if (RuleEdits.Attached(entry.Value, path) is RuleData rule)
+                    data.rules.Add(FreeKey(entry.Key, data.rules.ContainsKey), rule);
+            }
+        }
+
         // What an object or a part is without its own changes: all of this can only be switched off, not removed.
         // Null when it has nothing from a template.
         public ObjectData ReadInherited(string path)
@@ -658,11 +695,12 @@ namespace VrBaseline.Experiences
             return words.Length > 0 ? char.ToUpperInvariant(words[0]) + words.Substring(1) : words;
         }
 
+        static string IdFor(ObjectData data) => IdFor(!string.IsNullOrEmpty(data.template) ? data.template
+            : !string.IsNullOrEmpty(data.name) ? data.name : data.shape.ToString());
+
         // Ids are part of link paths, so only characters without a meaning there are used.
-        static string IdFor(ObjectData data)
+        internal static string IdFor(string source)
         {
-            string source = !string.IsNullOrEmpty(data.template) ? data.template
-                : !string.IsNullOrEmpty(data.name) ? data.name : data.shape.ToString();
             var id = new StringBuilder(source.Length);
             foreach (char c in source.ToLowerInvariant())
             {

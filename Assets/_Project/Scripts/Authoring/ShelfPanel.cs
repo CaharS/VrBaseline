@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -13,6 +15,7 @@ namespace VrBaseline.Authoring
 
         readonly ExperienceLoader _loader;
         readonly EditTools _tools;
+        readonly PromptPanel _prompt;
         readonly ShelfPanelView _view;
         readonly ObjectPictures _pictures;
         readonly List<string> _tabs = new List<string>();
@@ -24,13 +27,16 @@ namespace VrBaseline.Authoring
         // Set while a template is picked for a setting instead of an object being added. Null when nothing was picked.
         Action<string> _onChosen;
         string _help = Help;
+        // What the next press on one of the player's own objects does instead of adding it.
+        ShelfPanelView.Change _change;
 
-        public ShelfPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools)
+        public ShelfPanel(Transform parent, float metersPerUnit, Camera eventCamera, ExperienceLoader loader, EditTools tools, PromptPanel prompt)
         {
             _loader = loader;
             _tools = tools;
+            _prompt = prompt;
             _pictures = new ObjectPictures(loader, PanelUi.ButtonColor);
-            _view = new ShelfPanelView(parent, metersPerUnit, eventCamera, OnTab, OnPage, OnItem, OnHover);
+            _view = new ShelfPanelView(parent, metersPerUnit, eventCamera, OnTab, OnPage, OnItem, OnHover, OnChange);
             _view.Root.SetActive(false);
         }
 
@@ -49,6 +55,15 @@ namespace VrBaseline.Authoring
             Show(_loader.Shelf());
         }
 
+        // Where the newest of the player's own objects is.
+        public void OpenMine()
+        {
+            Open();
+            _section = Mathf.Max(0, _sections.FindIndex(section => section.Title == ObjectShelf.Mine));
+            _page = PageCount - 1;
+            ShowPage();
+        }
+
         // Answers with the id of a template, or with null for going back without one.
         public void Choose(string question, Action<string> onChosen)
         {
@@ -64,6 +79,7 @@ namespace VrBaseline.Authoring
             // Not every tab is there every time.
             string last = _section < _sections.Count ? _sections[_section].Title : null;
             _sections = sections;
+            _change = ShelfPanelView.Change.None;
             _view.Root.SetActive(true);
             _section = _sections.FindIndex(section => section.Title == last);
             if (_section < 0)
@@ -114,7 +130,8 @@ namespace VrBaseline.Authoring
                 _tabs.Add("Back");
             _view.ShowTabs(_tabs, _section);
             _view.ShowPages(PageCount);
-            _view.ShowDescription(_help);
+            _view.ShowChanges(!IsChoosing && _sections[_section].Title == ObjectShelf.Mine, _change);
+            _view.ShowDescription(_change == ShelfPanelView.Change.None ? _help : $"Pick what to {_change.ToString().ToLowerInvariant()}");
             for (int i = 0; i < ShelfPanelView.ItemsPerPage; i++)
             {
                 _view.ShowItem(i, ItemAt(i));
@@ -138,6 +155,13 @@ namespace VrBaseline.Authoring
             }
             _section = section;
             _page = 0;
+            _change = ShelfPanelView.Change.None;
+            ShowPage();
+        }
+
+        void OnChange(ShelfPanelView.Change change)
+        {
+            _change = _change == change ? ShelfPanelView.Change.None : change;
             ShowPage();
         }
 
@@ -153,13 +177,41 @@ namespace VrBaseline.Authoring
                 return;
             if (IsChoosing)
                 _onChosen(item.Template);
+            else if (_change == ShelfPanelView.Change.Rename)
+                _prompt.AskForText("Its name on your shelf", item.Name, VrbFile.MaxNameLength, "Rename", name => Edit(shelf => shelf.Rename(item.Template, name)));
+            else if (_change == ShelfPanelView.Change.Remove)
+                AskToRemove(item);
             else
                 _tools.Add(item);
         }
 
+        void AskToRemove(ObjectShelf.Item item)
+        {
+            if (_loader.Personal.NeededBy(item.Template) is string other)
+                _prompt.Ask($"{NameOf(other)} makes new ones of {item.Name}. Remove that first.", ("OK", null));
+            else
+                _prompt.Ask($"Take {item.Name} off your shelf? Experiences that have it keep it.", ("Remove", () => Edit(shelf => shelf.Remove(item.Template))), ("Cancel", null));
+        }
+
+        string NameOf(string template) => Items.Find(item => item.Template == template)?.Name ?? template;
+
+        void Edit(Action<PersonalShelf> edit)
+        {
+            try
+            {
+                edit(_loader.Personal);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                _tools.Say("Your shelf could not be saved: " + exception.Message);
+            }
+            if (IsOpen)
+                Open();
+        }
+
         void OnHover(int place)
         {
-            if (ItemAt(place) is ObjectShelf.Item item)
+            if (_change == ShelfPanelView.Change.None && ItemAt(place) is ObjectShelf.Item item)
                 _view.ShowDescription(item.Description);
         }
     }

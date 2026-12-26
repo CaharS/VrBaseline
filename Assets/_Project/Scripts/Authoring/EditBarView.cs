@@ -55,12 +55,13 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _openLabel;
         readonly Button _join;
         readonly Button _split;
+        readonly Button _keep;
         bool _isInside;
         Vector3 _shownSize = -Vector3.one;
         Vector3Int _shownBudget = -Vector3Int.one;
 
         public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, EditNavigation navigation, EditTools tools,
-            ExperienceSaver saver, Action onAdd, Action onProperties, Action onRules, Action onPlay)
+            ExperienceSaver saver, Action onKeep, Action onAdd, Action onProperties, Action onRules, Action onPlay)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
@@ -98,6 +99,7 @@ namespace VrBaseline.Authoring
             _openLabel = _open.GetComponentInChildren<TextMeshProUGUI>();
             _join = PanelUi.CreateButton(canvas, "Join", "Join", Cell(1, y), SmallFontSize, tools.Join);
             _split = PanelUi.CreateButton(canvas, "Split", "Split", Cell(2, y), SmallFontSize, tools.Split);
+            _keep = PanelUi.CreateButton(canvas, "Keep", "Keep", Cell(3, y), SmallFontSize, () => onKeep());
 
             y += RowHeight + Gap;
             _add = PanelUi.CreateButton(canvas, "Add", "Add", Cell(0, y, 5), SmallFontSize, () => onAdd());
@@ -193,8 +195,9 @@ namespace VrBaseline.Authoring
         }
 
         // Inside an object the way back out, unless a part that can be opened as well is selected.
-        public void ShowJoining(bool canJoin, bool canSplit, bool canOpen)
+        public void ShowJoining(bool canJoin, bool canSplit, bool canOpen, bool canKeep)
         {
+            _keep.interactable = canKeep;
             _join.interactable = canJoin;
             _split.interactable = canSplit;
             _open.interactable = canOpen || _isInside;
