@@ -31,7 +31,7 @@
 - **Var:** oyunda duruyor.
 - **Hazır:** bugünkü parçalarla kurulabilir.
 - **Denenmeli:** parçaları var, ama bu biçimde bir arada hiç çalıştırılmadı.
-- **Kural ister:** Faz 4'teki kural sistemini bekler.
+- **Kural ister:** kural sistemiyle kurulur (Faz 4'te geldi).
 - **Kod ister:** yeni bir C# davranışı gerekir.
 
 **Konfor:** Rahat (dünya kıpırdamaz), Orta (tırmanma, yavaş araç), Yoğun (düşüş, hızlı araç).
@@ -223,17 +223,32 @@
 
 ## 4. Mantık tarifleri
 
-Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On beş oyun da bunları kullanır; örnekler dosyalarda.
+### 4.1 Kurallarla
+
+Yeni oyunlarda önce buna bak: çoğu iş gözlükte, kural kartıyla kurulur.
+
+| İstediğin | Kural | Örnek |
+|---|---|---|
+| **Skor** | Olay → sayıya ekle. Aynı işi yapan bütün hedefler tek kuralda. Yazıda `value` sayıyı gösterir | `shooting-range`: `near`, `far` |
+| **Geri sayım** | Başlangıçta sayıyı 60 yap ve geri saydır; "sayı en çok 0 olunca" → bitir | `shooting-range`: `start`, `time-up` |
+| **Süre tutma ve en iyi süre** | Başlayınca 0 yap ve ileri saydır, bitince durdur ve `last`a yaz; `last` değişince `best`ten küçükse ya da `best` 0 ise `best`e yaz | `little-drone`, `tabletop-rally` |
+| **"Skor en az N ise"** | Aynı tetikleyiciyle, her biri kendi koşulu olan kurallar | `shooting-range`: `gold`, `silver` |
+| **Aşama** | Biteni gizle, sıradakini göster, sonraki hareketliyi sür | `escape-room`: `picture` |
+| **Kilit** | Yuvaya takılınca → kilitle, kapağı sür | `escape-room`: `cupboard` |
+| **Yalnız bir kez** | Koşul: sayı 0 ise; eylem: sayıyı 1 yap | `escape-room`: `power` |
+| **Şansa bağlı** | Kuralda "birini seç": her seferinde başka bir eylem, aynısı art arda gelmez | `museum`: `view` |
+| **Bakınca** | `gaze` davranışı: bakıldı / artık bakılmıyor | `museum`: `shy` |
+| **Zincirleme patlama** | Varilin kendi kuralı: patlamadan etkilenince patla | `barrel` şablonu |
+
+### 4.2 Bağlantılarla
+
+Bağlantı sürekli değer (kol → hız) ve şablonun içindeki kablolama içindir. Kural sisteminden önce yapılan oyunların mantığı da böyle kuruludur ve çalışmaya devam eder.
 
 | İstediğin | Nasıl | Örnek |
 |---|---|---|
-| **Skor** | Skor nesnesinde `resource` (0'dan başlar) ve `converter` (`outputKind` aynı tür). Olay → `converter.start`, `resource.amount` → `text.number`. Farklı puanlar için aynı nesneye ikinci, üçüncü `converter` | `shooting-range`: `score` |
 | **Kalan iş** | `resource` iş sayısıyla başlar, her iş `consumer.use` çağırır, bitince `resource.emptied` | `crane-operator`: `jobs` |
-| **Geri sayım** | `flowPerSecond: -1` olan `resource`, baştan gizli (`visibility`). Gizliyken akmaz. Düğme → `show` ve `refill` | `shooting-range`: `clock` |
 | **Süre tutma** | Aynısı `flowPerSecond: 1` ile; bitince `visibility.hide` durdurur, tabeladaki sayı kalır | `rock-tower`: `clock` |
 | **Aşama** | Biten nesne kendini gizler, sıradakini gösterir | `little-drone` kapıları, `juice-bar` siparişleri |
-| **"Skor en az N ise"** | Skorla birlikte artan gizli ikinci kaynak ve `consumer` (`perUse: N`): `used` "yetti", `failed` bir alt basamağa sorar | `shooting-range`: `medals` |
-| **Kilit** | Anahtar yuvasının `socket.filled` çıkışı kapağın `mover.speed` girişine; eller `mover`'ı açamaz. `filled` → `socket.locked` anahtarı içeride tutar. Elle açılan kapı isteniyorsa sabit kapı gizlenip gerçek `door` gösterilir | `escape-room`: `key-lock` |
 | **Vurulunca yatan hedef** | Vuruş hedefin kaynağını boşaltır, kaynak yavaşça dolar, `resource.fraction` → `mechanism.target` | `shooting-range` |
 | **Taşıyan tutamak** | `climbable.held` → `mover.speed`; bırakınca geri gider (`scale: 2`, `offset: -1`) | `rock-tower`: zipline |
 | **Yeniden dizme** | Her yerde bir `spawner` (`maxAlive: 1`, hız 0): `spawn` eskisini alıp yenisini koyar. Tek bir eşyayı geri getirmek için `reset.play` | `fairground`: tenekeler, yay |
@@ -258,4 +273,4 @@ Kural sistemi gelene kadar oyun mantığı bağlantılarla kurulur. On beş oyun
 - İç içe nesne en çok 16 kat olabilir.
 - Etiketle aranan nesnenin bir gövdesi olmalı (`mover`, tutulabilir, fiziksel); duran bir şekli alan göremez.
 
-**Bağlantıların yapamadıkları (Faz 4):** rastgele seçim, bakışla tetikleme, alandan çıkışı ve içeridekileri sayma, oyuncuyu nesnelerden ayıran alan, kontrol noktası, çarpma hızı, patlama. Kovalayan ya da karar veren karakter kural sisteminin de dışında, yeni kod ister.
+**Kuralların da yapamadığı:** kovalayan ya da karar veren karakter. Yeni kod ister.

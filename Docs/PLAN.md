@@ -1,7 +1,7 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
-> Son güncelleme: 2026-12-25
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** Sonra Faz 5 sıfırdan inşa.
+> Son güncelleme: 2026-12-26
 
 ## 1. Amaç
 
@@ -146,11 +146,11 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
 | Tür | Ne algılar | Durum |
 |---|---|---|
 | Etkileşim | tutma, bırakma, basma, kullanma, yuvaya takma, koltuğa oturma, kol sonuna gelme | Var |
-| Alan | girme | Var. Eksik: çıkma, içerideki sayı, içeride biri var mı, `player` etiketi (şu an alan oyuncuyu ayırt edemiyor) |
-| Çarpma | etiketli nesne belirli hızın üstünde çarptı | Faz 4 |
-| Görme | oyuncu nesneye bakıyor / bakmıyor / N saniye baktı; bir nesne (kamera, nöbetçi) oyuncuyu ya da etiketli nesneyi görüyor | Faz 4 |
-| Durum | kapı açık mı, lamba yanıyor mu, kaynak bitti mi, değişken değişti | Değer çıkışları var, durum tetikleyicisi Faz 4 |
-| Zaman | deneyim başladı, N saniye sonra, her N saniyede bir | Faz 4 |
+| Alan | girme | Var: girme, çıkma, içerideki sayı, oyuncu |
+| Çarpma | etiketli nesne belirli hızın üstünde çarptı | Var |
+| Görme | oyuncu nesneye bakıyor / bakmıyor / N saniye baktı; bir nesne (kamera, nöbetçi) oyuncuyu ya da etiketli nesneyi görüyor | Var |
+| Durum | kapı açık mı, lamba yanıyor mu, kaynak bitti mi, değişken değişti | Var |
+| Zaman | deneyim başladı, N saniye sonra, her N saniyede bir | Var |
 
 **Koşullar:** değişken ya da nesne durumu bir değerle karşılaştırılır. Hepsi / herhangi biri / değil seçilir. İç içe mantık yok; gereken yerde ikinci kural yazılır.
 
@@ -164,6 +164,9 @@ Kural üç parçadır: **ne zaman** (tetikleyici), **eğer** (koşullar, isteğe
 - Portlara kartta okunacak İngilizce etiket ve açıklama eklenir.
 - Görme sorgusu her karede değil, nesnelere dağıtılmış olarak saniyede yaklaşık 10 kez yapılır: önce mesafe ve açı, geçerse tek ışın.
 - Kendi kendini tetikleyen kurallar oyunu kilitlememeli: bir karedeki kural zinciri sınırlıdır, aşan zincir durdurulur ve editörde işaretlenir.
+- **"N olunca" bir kez çalışır:** sayı koşula *yeni* uyduğunda. Uymaktan çıkıp yeniden uyarsa yine çalışır.
+- **En iyi süre ve skor** ayrı bir şey değildir: bir sayı başka bir sayıyla karşılaştırılır ve ona eşitlenir. Oyun yeniden başlayınca sıfırlanır; kalıcı kayıt yok.
+- **Mekanizma hedefi** (`mechanism.target`): iki yana dönen kolda 0 orta, 1 ve -1 uçlardır.
 
 ### 5.6 Edit mode
 
@@ -303,6 +306,7 @@ Her zaman ilk sıradaki hazır deneyim. Hem vitrin hem öğretici hem de test al
 - Her şey denenebilir ve edit mode'da değiştirilebilir. Oyuncu beğendiğini kişisel kütüphanesine kaydeder.
 - Müze dosyası `platform.json`'dan bir editör komutuyla üretilir. Şablonu olup müzede olmayan nesne testte hata verir, böylece müze hep günceldir.
 - Türevi olmayan base'lere eklenen örnekler: statik (masa), fiziksel (sandık), yuva (kılıf), alan (kale), üretici (top atıcı), koltuk (sandalye). Yazılar için `text` davranışı ve levha base'i eklendi.
+- **Kural standı** başlangıçta oyuncunun arkasındaki duvardadır, çünkü kurallar şablona değil deneyime aittir: sayan düğme (üçüncüde konfeti), her basışta başka bir kenar efekti ya da filtre açan düğme, bakınca kızaran top. Bunu da editör komutu yazar.
 
 ### 5.12 Karakter (vücut) — Faz 3b
 
@@ -383,7 +387,7 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Duvarlar:** çarpan, gözün çevresindeki kutudur (40 × 30 × 40 cm). Eğilmez, hep düz durur. Göz duvara en çok 16 cm yaklaşır.
 - **İki giriş yolu:** (a) aracın **uzaktan kumandasını** elde tutup tetiğe basmak; A oyuncuyu kendi vücuduna döndürür. Kumandası olmayan araca yanında tetiğe basarak girilir. (b) Deneyimin "Body" ayarı **Drone**: oyuncu baştan sona drone'dur, A onu çıkarmaz. Yerleştirilmiş bir drone varsa o kullanılır, yoksa oyuncunun olduğu yerde yenisi oluşur. Hub'daki "Your body" panelinde Drone yoktur, çünkü bütün deneyimlerin kurallarını değiştirirdi.
 - **Düzenleme modunda** oyuncu kendi boyuna döner; oynayınca drone, oyuncunun durduğu yerden devam eder. Y'yi basılı tutmak kalkış pistine döndürür.
-- **Little Drone** parkuru: bir oda ve bahçe, sırayla yanan 11 kapı (masanın altı, pencere, boru, bank...). Sıradaki kapı turuncu, ondan sonraki soluktur. Bütün sıra görünürlük bağlantılarıyla kurulu, kod yoktur. Bir tur yaklaşık 25 saniye. **Süre ölçümü** Faz 4'ün zamanlayıcısını ve yazı nesnesini bekler.
+- **Little Drone** parkuru: bir oda ve bahçe, sırayla yanan 11 kapı (masanın altı, pencere, boru, bank...). Sıradaki kapı turuncu, ondan sonraki soluktur. Bütün sıra görünürlük bağlantılarıyla kurulu, kod yoktur. Bir tur yaklaşık 25 saniye. Süre ilk kapıda başlar, son kapıda durur; en iyi süre tabelada kalır (kurallarla).
 - **Uzaktan kumanda** (`remote-control`; `drone-remote` ve `car-remote`): başlangıçta kendisine en yakın duran, etiketi uyan araca aittir. Araç nereye giderse gitsin oradan devam edilir.
 - **Araç bırakıldığı yerde kalır.** Drone havada, tam o noktada bekler ve pervaneleri döner (`running` çıkışı); yerde bırakılırsa pervaneleri durur. İlk sürümde yere iniyordu, istenmedi. Kumandası olmayan araç başlangıcına döner, çünkü yoksa ona ulaşılamazdı.
 - **Oyuncunun vücudu geride kalır** ve aracın kamerasından görünür: başı, elleri ve elinde kumandasıyla. Oyuncu gözlükle adım atınca adım atar, kollarını sallayınca sallar. Grip bırakılsa da kumanda elinden düşmez; dönünce el hâlâ kapalıysa kumanda eldedir, açıksa düşer.
@@ -397,7 +401,7 @@ Eskiden oyuncu kendini görmüyordu, beldeki sadak da havada duruyor gibiydi. İ
 - **Bakış arabayla birlikte akıcı döner,** deneyimin dönüş ayarı Snap olsa bile. İlk sürümde Snap arabada da adım adım çeviriyordu; araba hemen hep döndüğü için rahatsız etti. Dönüş ayarı Off ise bakış dönmez, oyuncu kendisi döner. Oyuncunun kendi dönüş çubuğu arabada kapalıdır. Hız kenarları karartır, dönüş karartmaz.
 - **Hiçbir yerde kalmaz:** devrilip kalırsa bir saniye sonra en son düzgün durduğu yere, 40 cm'den fazla düşerse hatırladığı son yere döner. Hatırlanan yer bağlantıyla verilir (`remember`); pistte her kapı bunu yapar. Dönüş kısa bir karartmayla olur.
 - **Deneyimin "Body" ayarı Car,** drone'unki gibi çalışır. Oynayınca araba, oyuncunun altındaki zemine konur.
-- **Tabletop Rally** pisti: 4,6 × 2,8 m'lik masada 18 m'lik bir tur; domino duvarı, kitaptan rampa, mısır gevreği kutusundan tünel, slalom. Tur bitince ilk kapı yeniden yanar, dominolar kalkar. Süre ve tur sayacı Faz 4'ü bekler.
+- **Tabletop Rally** pisti: 4,6 × 2,8 m'lik masada 18 m'lik bir tur; domino duvarı, kitaptan rampa, mısır gevreği kutusundan tünel, slalom. Tur bitince ilk kapı yeniden yanar, dominolar kalkar. Tabelada tur sayısı, süre ve en iyi tur var (kurallarla).
 - **Yerçekimi kapalıysa** tekerlekler zemine kendi ağırlığı kadar tutunur, araba yine sürülür. Nesne fiziği kapalıyken de sürülür.
 - **Maliyet:** pistte en çok 67 çizim. Araba her fizik adımında yaklaşık 9 µs (Mac'te), bellek ayırmaz; duran araba uyur ve bir şey harcamaz.
 - **Panel yazıları küçülünce kayboluyordu:** Unity bu kadar küçük bir tuvalin matrisini tersine çeviremiyor. `PanelUi` tuvali yüz kat büyük kurar, içeriği yüze böler; bir test bunu oyuncunun yirmide bir boyuna kadar denetler.
@@ -456,7 +460,7 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - **Yük gerçek fizikle sallanır,** çarptığını devirir, bir yere takılırsa halat boşalır. Sallanma ayarlıdır (`swing`): hazır vinçte iki üç saniyede durulur.
 - **Kabin altını göstermelidir:** konsolun ve tabanın önü camdır, kulede geniş bir tabla yoktur.
 - **"Elden bırakılınca say" diyen alanlar** kancadaki yükü de elde sayar; yük yerine konup bırakılınca sayılır.
-- **"Crane Operator" deneyimi:** 12 m yüksekte beş yük, her birinin yeri kendi renginde parlar. Hepsi bitince konfeti. Süre ve puan Faz 4'ü bekler.
+- **"Crane Operator" deneyimi:** 12 m yüksekte beş yük, her birinin yeri kendi renginde parlar. Hepsi bitince konfeti. Süre ve puan henüz yok, artık kuralla eklenebilir.
 - **Maliyet:** en çok 100 çizim. Müzenin bahçesinde de yerde duran bir vinç var.
 
 **Vincin gözlük testi (2026-12-24):** lamba, tetik, halka, dönüş hissi, taşıma ve devirme kabul edildi. İstenen ve yapılanlar:
@@ -479,6 +483,8 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 - Her birinin **gücü** vardır (0–1) ve yumuşak değişir. Kurallar sürer: "varile çarpınca kanlı 0,6", "zehirli alanda toksik artsın".
 - **Teknik:** karartma halkası gibi gözün önünde tek mesh. Ekranı okumaz, tek çizimdir, Quest'te de ucuzdur.
 
+- **Yapıldı:** ilk set. Radyasyon yavaş dalgalanır, yanıp sönmez. Deneyim ayarı `player.view`, kural eylemi "Edges"; eylem süreli ya da kalıcıdır.
+
 **Filtreler (Faz 4).** Bütün görüntüyü değiştirir, aynı anda biri açıktır:
 
 | Filtre | Not |
@@ -494,6 +500,8 @@ Oyuncunun odasındaki koltuk ve masa, oyundaki koltuk ve masayla aynı yerde olu
 
 - **Üç kullanım yolu:** deneyim ayarı (hep açık), kural eylemi (geçici), takılan ya da bakılan nesne (gece görüş gözlüğü, dürbün).
 - **Bütçe:** renk filtreleri, pikselli ve balık gözü ekranı okuyan tek bir ek geçiş ister. "Post-processing yok" kuralı bozulmasın diye geçiş yalnız filtre açıkken çalışır ve hepsi aynı geçişte yapılır. Quest 2'de ölçülür; pahalıysa renk filtreleri orada nesnelerin kendi shader'ına taşınır, ötekiler PC'ye özel kalır.
+- **Yapıldı:** tablodaki yedi filtre. Renk filtreleri, pikselli ve balık gözü tek ek geçiştedir (`Core/ViewFilterPass`), geçiş yalnız filtre açıkken eklenir. **Quest 2 maliyeti ölçülmedi:** Mac'te ve PC'de ölçülemez, Faz 7'de APK ile bakılır.
+- **Takılan nesneler** (`eyepiece` davranışı): gece görüş gözlüğü, X-ray gözlüğü ve dürbün. Göze yaklaştırınca bakılır; gözlükler yüzde bırakılınca takılı kalır, elle alınınca çıkar.
 - **Konfor:** panel ve eller okunur kalır. Hızlı yanıp sönme yoktur (ışığa duyarlı epilepsi).
 
 ### 5.15 Gerçek nesneler — Faz 3d
@@ -623,9 +631,9 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 ### 7.4 Beş yeni deneyim (2026-12-25)
 
 - **Karar:** yalnızca var olan şablonlar, davranışlar ve bağlantılar kullanıldı. Yeni davranış yazılmadı, `platform.json` değişmedi. Deneyime özel varyantlar kendi dosyasının `templates` bölümünde.
-- **Sıra değişikliği:** atış poligonu ve kaçış odası Faz 4'ü beklemedi. Faz 4'te ikisinin mantığı kural kartlarıyla yeniden kurulur; kural sisteminin yeterli olup olmadığı böyle sınanır.
-- Skor, süre, aşama ve kilidin bağlantılarla nasıl kurulduğu `EXPERIENCES.md` bölüm 4'te.
-- **Shooting Range:** hedefler 8 / 14 / 20 m'de, 10 / 25 / 50 puan; tur 60 sn; madalyalar 200 / 400 / 700.
+- **Kurallara çevrildi (Faz 4):** atış poligonu 57 bağlantıdan 10 kurala, kaçış odası 53 bağlantıdan 14 kural ve 1 bağlantıya indi. Kalan bağlantı basınç plakasından kapıya giden sürekli değerdir.
+- Skor, süre, aşama ve kilidin nasıl kurulduğu `EXPERIENCES.md` bölüm 4'te.
+- **Shooting Range:** hedefler 8 / 14 / 20 m'de, 10 / 25 / 50 puan; tur 60 sn; madalyalar 200 / 400 / 700. İki patlayan varil 25 puandır ve yanındaki hedefleri devirir, onlar da sayılır.
 - **Escape Room:** fenerin ve lambaların ışığı yalnızca PC kalite seviyesinde görünür. Quest ayarında oda loş kalır, ipucu yine okunur.
 - **Rock Tower:** kolay rotada yaklaşık 2,45 m'de bir set var. Set aralığı düşüşün sert iniş sınırının (8 m/s) altında kalması için seçildi.
 - **Fairground:** üç stant ortak bilete yazar, bir oyuncunun turu 2 dk.
@@ -672,7 +680,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
-| **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | |
+| **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
@@ -902,6 +910,7 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 5. **Atış poligonu ve kaçış odası** (7.4) bağlantılardan kural kartlarına çevrilir, poligona patlayan hedef eklenir; müzeye kural standı, Little Drone ve Tabletop Rally'ye süre ve tur sayacı.
 
 **Bitti:** ortaya kafa vurma deneyiminin "top kaleye girince konfeti ve skor" kuralı gözlükte sıfırdan kuruluyor; atış poligonu ve kaçış odası kural kartlarıyla oynanıyor; aynı anda patlayan variller kare süresini bütçede tutuyor.
+**Durum (2026-12-26):** beş adım da yazıldı. Hazır deneyimlerin kuralları testte baştan sona oynatılıyor (`BuiltInRulesTests`).
 **Gözlük testinin asıl odağı:** kural kurmak anlaşılır mı, kablolar sahneyi karıştırıyor mu, görme algısı doğru mu.
 
 ### Faz 5 — Sıfırdan inşa

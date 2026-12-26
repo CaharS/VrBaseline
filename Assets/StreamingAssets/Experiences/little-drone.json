@@ -807,6 +807,27 @@
           }
         }
       }
+    },
+    "times": {
+      "template": "sign",
+      "position": [0, 1.58, -2.95],
+      "rotation": [0, 0, 0],
+      "size": [1, 0.36, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0, 0.075, 0.012],
+          "behaviours": {
+            "text": { "settings": { "text": "#", "value": "time", "number": "ExactTime", "size": 0.13, "width": 0.95, "bold": true, "color": "#F2C14E" } }
+          }
+        },
+        "best": {
+          "position": [0, -0.095, 0.012],
+          "behaviours": {
+            "text": { "settings": { "text": "Best #", "value": "best", "number": "ExactTime", "size": 0.07, "width": 0.95, "bold": true } }
+          }
+        }
+      }
     }
   },
   "links": {
@@ -918,5 +939,53 @@
     "camera-start-soon-10": { "from": "camera-drone:vehicle-body.entered", "to": "soon-10:visibility.hide" },
     "camera-start-11": { "from": "camera-drone:vehicle-body.entered", "to": "gate-11:visibility.hide" },
     "camera-start-soon-11": { "from": "camera-drone:vehicle-body.entered", "to": "soon-11:visibility.hide" }
-  }
+  },
+  "rules": {
+    "ready": {
+      "name": "Ready",
+      "when": [
+        { "target": "drone", "port": "vehicle-body.entered" },
+        { "target": "camera-drone", "port": "vehicle-body.entered" }
+      ],
+      "do": [
+        { "kind": "Value", "value": "time", "change": "Stop" },
+        { "kind": "Value", "value": "time", "change": "SetTo", "number": 0 }
+      ]
+    },
+    "go": {
+      "name": "The first gate starts the clock",
+      "when": [
+        { "target": "gate-1", "port": "area.entered" }
+      ],
+      "do": [
+        { "kind": "Value", "value": "time", "change": "SetTo", "number": 0 },
+        { "kind": "Value", "value": "time", "change": "CountUp", "number": 1 }
+      ]
+    },
+    "finish": {
+      "name": "The last gate stops it",
+      "when": [
+        { "target": "gate-11", "port": "area.entered" }
+      ],
+      "do": [
+        { "kind": "Value", "value": "time", "change": "Stop" },
+        { "kind": "Value", "value": "last", "change": "SetTo", "from": "time" }
+      ]
+    },
+    "best": {
+      "name": "Best",
+      "when": [
+        { "kind": "Change", "value": "last" }
+      ],
+      "any": true,
+      "if": [
+        { "value": "last", "comparison": "Below", "than": "best" },
+        { "value": "best", "comparison": "Is", "number": 0 }
+      ],
+      "do": [
+        { "kind": "Value", "value": "best", "change": "SetTo", "from": "last" }
+      ]
+    }
+  },
+  "values": { "time": {}, "last": {}, "best": {} }
 }

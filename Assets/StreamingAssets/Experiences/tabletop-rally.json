@@ -1198,6 +1198,33 @@
         "chime": { "type": "sound", "settings": { "frequency": 880, "duration": 0.18, "volume": 0.3 } },
         "fanfare": { "type": "sound", "settings": { "frequency": 1320, "duration": 0.9, "volume": 0.35 } }
       }
+    },
+    "times": {
+      "template": "sign",
+      "position": [0.12, 1.48, -1.1],
+      "rotation": [0, 270, 0],
+      "size": [0.56, 0.28, 0.012],
+      "solid": false,
+      "children": {
+        "laps": {
+          "position": [0, 0.09, 0.007],
+          "behaviours": {
+            "text": { "settings": { "text": "Lap #", "value": "lap", "number": "Whole", "size": 0.045, "width": 0.52, "bold": true } }
+          }
+        },
+        "words": {
+          "position": [0, 0.005, 0.007],
+          "behaviours": {
+            "text": { "settings": { "text": "#", "value": "time", "number": "ExactTime", "size": 0.075, "width": 0.52, "bold": true, "color": "#F2C14E" } }
+          }
+        },
+        "best": {
+          "position": [0, -0.09, 0.007],
+          "behaviours": {
+            "text": { "settings": { "text": "Best #", "value": "best", "number": "ExactTime", "size": 0.045, "width": 0.52, "bold": true } }
+          }
+        }
+      }
     }
   },
   "links": {
@@ -1307,5 +1334,44 @@
     "again-ball-2": { "from": "gate-7:area.entered", "to": "ball-2:reset.play" },
     "start-ball-3": { "from": "car:vehicle-body.entered", "to": "ball-3:reset.play" },
     "again-ball-3": { "from": "gate-7:area.entered", "to": "ball-3:reset.play" }
-  }
+  },
+  "rules": {
+    "start": {
+      "name": "Start",
+      "when": [
+        { "target": "car", "port": "vehicle-body.entered" }
+      ],
+      "do": [
+        { "kind": "Value", "value": "lap", "change": "SetTo", "number": 1 },
+        { "kind": "Value", "value": "time", "change": "SetTo", "number": 0 },
+        { "kind": "Value", "value": "time", "change": "CountUp", "number": 1 }
+      ]
+    },
+    "lap": {
+      "name": "A lap is done",
+      "when": [
+        { "target": "gate-9", "port": "area.entered" }
+      ],
+      "do": [
+        { "kind": "Value", "value": "last", "change": "SetTo", "from": "time" },
+        { "kind": "Value", "value": "time", "change": "SetTo", "number": 0 },
+        { "kind": "Value", "value": "lap", "number": 1 }
+      ]
+    },
+    "best": {
+      "name": "Best",
+      "when": [
+        { "kind": "Change", "value": "last" }
+      ],
+      "any": true,
+      "if": [
+        { "value": "last", "comparison": "Below", "than": "best" },
+        { "value": "best", "comparison": "Is", "number": 0 }
+      ],
+      "do": [
+        { "kind": "Value", "value": "best", "change": "SetTo", "from": "last" }
+      ]
+    }
+  },
+  "values": { "time": {}, "last": {}, "best": {}, "lap": { "start": 1 } }
 }

@@ -72,7 +72,7 @@ namespace VrBaseline.Behaviours.Objects
             ports.Output("released", _released, "is let go");
             ports.Output("reachedMax", _reachedMax, "gets to its end");
             ports.Output("reachedMin", _reachedMin, "is back at its start");
-            ports.Input("target", Drive, "goes to: 0 start, 1 end");
+            ports.Input("target", Drive, "goes to: 0 start, 1 end, -1 other end");
         }
 
         protected override void Awake()
