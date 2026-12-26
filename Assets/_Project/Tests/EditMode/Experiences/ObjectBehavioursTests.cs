@@ -105,9 +105,9 @@ namespace VrBaseline.Tests.Experiences
                 ObjectBehaviours.Add(data.children["lens"], Definition("confetti"));
             });
 
-            CollectionAssert.AreEquivalent(new[] { "grabbable", "usable", "consumer" }, document.ReadInherited(id, "").behaviours.Keys);
-            CollectionAssert.DoesNotContain(document.ReadInherited(id, "lens").behaviours.Keys, "confetti");
-            CollectionAssert.Contains(document.ReadInherited(id, "slot").behaviours.Keys, "socket");
+            CollectionAssert.AreEquivalent(new[] { "grabbable", "usable", "consumer" }, document.ReadInherited(id).behaviours.Keys);
+            CollectionAssert.DoesNotContain(document.ReadInherited(id + "/lens").behaviours.Keys, "confetti");
+            CollectionAssert.Contains(document.ReadInherited(id + "/slot").behaviours.Keys, "socket");
 
             document.Change(id, "Remove", data =>
             {

@@ -72,5 +72,14 @@ namespace VrBaseline.Experiences
                 count += child.CountParts();
             return count;
         }
+
+        // How deep parts are inside each other; 0 without any.
+        public int CountLevels()
+        {
+            int deepest = 0;
+            foreach (ObjectData child in children.Values)
+                deepest = Math.Max(deepest, child.CountLevels() + 1);
+            return deepest;
+        }
     }
 }

@@ -74,6 +74,31 @@ namespace VrBaseline.Experiences.Rules
             return copy;
         }
 
+        // The same rule with other paths, the rule itself when none is different. now: what a path is called now, null when
+        // that is gone. Null when nothing sets it off any more, or there is nothing left to do.
+        public static RuleData Moved(RuleData rule, Func<string, string> now)
+        {
+            bool Differs(string path) => RuleTargets.IsObject(path) && now(path) != path;
+            bool changed = false;
+            foreach (RuleStep step in rule.Steps)
+                changed |= Differs(step.target) || step is ActionData action && Differs(action.to);
+            if (!changed)
+                return rule;
+            RuleData moved = Copy(rule);
+            bool IsThere(RuleStep step)
+            {
+                if (RuleTargets.IsObject(step.target))
+                    step.target = now(step.target);
+                if (step is ActionData action && RuleTargets.IsObject(action.to))
+                    action.to = now(action.to);
+                return step.target != null && !(step is ActionData { to: null });
+            }
+            moved.when = Array.FindAll(moved.when, IsThere);
+            moved.conditions = Array.FindAll(moved.conditions, IsThere);
+            moved.actions = Array.FindAll(moved.actions, IsThere);
+            return moved.when.Length > 0 && moved.actions.Length > 0 ? moved : null;
+        }
+
         static bool Rename(RuleStep step, IReadOnlyDictionary<string, string> copies)
         {
             bool renamed = Rename(ref step.target, copies);

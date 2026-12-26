@@ -17,7 +17,7 @@ namespace VrBaseline.Experiences
         internal const string ShapeName = "Shape";
         internal const string MarkerName = "Marker";
 
-        const float MarkerSize = 0.2f;
+        internal const float MarkerSize = 0.2f;
 
         static readonly Color s_MarkerColor = new Color(0.95f, 0.55f, 0.15f, 0.5f);
 
@@ -56,7 +56,7 @@ namespace VrBaseline.Experiences
 
         // Everything has to be reachable while editing: words get an area to point at, and things nobody sees
         // (wind, a light, a sensor) a marker as well. The object must be active.
-        internal void MakeReachable(ExperienceObject built)
+        internal void MakeReachable(ExperienceObject built, float markerSize = MarkerSize)
         {
             if (built.GetComponentInChildren<Collider>() != null)
                 return;
@@ -73,7 +73,7 @@ namespace VrBaseline.Experiences
             }
             var marker = new GameObject(MarkerName);
             marker.transform.SetParent(built.transform, false);
-            marker.transform.localScale = Vector3.one * MarkerSize;
+            marker.transform.localScale = Vector3.one * markerSize;
             marker.AddComponent<MeshFilter>().sharedMesh = MeshFor(ObjectShape.Sphere);
             var renderer = marker.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = _palette.Get("", s_MarkerColor);
@@ -111,7 +111,7 @@ namespace VrBaseline.Experiences
         internal void StartRules(IDictionary<ExperienceObject, bool> changed)
         {
             foreach ((ExperienceObject owner, string key, RuleData rule) in _rules)
-                AddRule(AddressOf(owner) + ":" + key, owner.gameObject, rule, owner.FindPart, changed);
+                AddRule(owner.Path + ":" + key, owner.gameObject, rule, owner.FindPart, changed);
             _rules.Clear();
         }
 
@@ -129,15 +129,6 @@ namespace VrBaseline.Experiences
             {
                 Runner.Report(address, "Does nothing: " + exception.Message);
             }
-        }
-
-        // The path of a part, starting with the id of its object.
-        static string AddressOf(ExperienceObject node)
-        {
-            string path = node.Id;
-            for (Transform parent = node.transform.parent; parent != null && parent.TryGetComponent(out ExperienceObject above); parent = parent.parent)
-                path = above.Id + "/" + path;
-            return path;
         }
 
         ExperienceObject BuildNode(string id, ObjectData data, Transform parent, bool isRoot)

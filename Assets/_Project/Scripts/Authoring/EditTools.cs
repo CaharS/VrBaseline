@@ -4,6 +4,7 @@ using UnityEngine;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
+using VrBaseline.Experiences.Rules;
 using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
@@ -35,6 +36,9 @@ namespace VrBaseline.Authoring
         const float ShaftReach = 1.5f;
         // Times the distance to it. Where a ray runs almost along an arrow, it would go on for ever.
         const float FarthestPull = 10f;
+        // Of the size of the object, for parts that have no looks.
+        const float PartMarker = 0.12f;
+        const float LeastPartMarker = 0.02f;
 
         static readonly Color s_BeamColor = new Color(1f, 1f, 1f, 0.35f);
         static readonly Color32 s_TargetColor = new Color32(255, 255, 255, 150);
@@ -59,11 +63,17 @@ namespace VrBaseline.Authoring
         [SerializeField] Material _beamMaterial;
 
         readonly Collider[] _touched = new Collider[32];
+        readonly RaycastHit[] _hits = new RaycastHit[32];
         EditOverlay _overlay;
         EditPhysics _physics;
         ExperienceDocument _document;
 
         readonly EditSelection _selection = new EditSelection();
+        // The tools only work on the parts of this one. Null for the objects of the experience.
+        ExperienceObject _open;
+        Bounds _openBounds;
+        // To be switched on again when no object is open any more.
+        bool _physicsWaits;
         // Goes over objects with its trigger held, which adds them all or takes them all out.
         EditHand _sweeping;
         bool _sweepAdds;
@@ -110,8 +120,28 @@ namespace VrBaseline.Authoring
         // The trigger adds to the selection instead of starting a new one.
         public bool SelectsSeveral { get; private set; }
         public bool HasSelection => _selection.Count > 0;
-        public string SelectedName => _selection.Count == 0 ? "" : _selection.Count == 1 ? _document.NameOf(_selection.Ids[0]) : _selection.Count + " objects";
-        public IReadOnlyList<string> SelectedIds => _selection.Ids;
+        // The path of the object whose parts the tools work on; empty for the objects of the experience.
+        public string Inside { get; private set; } = "";
+        // What panels are about: the selection, or the open object while nothing in it is selected.
+        public IReadOnlyList<string> SubjectIds => _selection.Count > 0 || Inside.Length == 0 ? _selection.Ids : new[] { Inside };
+        public bool HasSubject => _selection.Count > 0 || Inside.Length > 0;
+        public string SubjectName => _selection.Count > 1 ? _selection.Count + (Inside.Length > 0 ? " parts" : " objects")
+            : HasSubject ? _document.NameOf(SubjectIds[0]) : "";
+        // The objects they belong to.
+        public IReadOnlyList<string> SubjectRoots
+        {
+            get
+            {
+                if (Inside.Length == 0)
+                    return _selection.Ids;
+                RuleEdits.SplitPath(Inside, out string id, out _);
+                return new[] { id };
+            }
+        }
+        // Inside an object only what has parts, or there would be no way back out while a part is selected.
+        public bool CanOpen => _selection.Single != null && (Inside.Length == 0 || _selection.Single.Parts.Count > 0);
+        public bool CanJoin => _selection.Count > 1;
+        public bool CanSplit => _selection.Single != null && _selection.Single.Parts.Count > 0;
         // What the last press did not do, and why; empty when there is nothing to say.
         public string Hint { get; private set; } = "";
 
@@ -180,9 +210,7 @@ namespace VrBaseline.Authoring
             _sweeping = null;
             _onPicked = null;
             _plugged = null;
-            _left.ClearTarget();
-            _right.ClearTarget();
-            _selection.Clear();
+            Enter("");
         }
 
         void Update()
@@ -241,6 +269,8 @@ namespace VrBaseline.Authoring
                 if (_drag == null && _pull == null && _onPicked == null)
                     AddHandles(eye);
             }
+            if (_open != null)
+                _overlay.AddBox(_open.transform.localToWorldMatrix, _openBounds, s_PartColor);
             _marks.Draw(_overlay, _loader.Objects, s_PartColor);
             if (_cables != null && _drag == null && _pull == null)
                 AddCables(eye, scale);
@@ -267,7 +297,7 @@ namespace VrBaseline.Authoring
             Collider found = FindTouched(hand.Pose.position, TouchRadius * scale);
             hand.Touches = found != null;
             hand.Distance = 0f;
-            if (found == null && Physics.Raycast(hand.Ray, out RaycastHit hit, BeamRange, ObjectLayers, QueryTriggerInteraction.Collide))
+            if (found == null && TryHit(hand.Ray, out RaycastHit hit))
             {
                 found = hit.collider;
                 hand.Distance = hit.distance;
@@ -278,7 +308,7 @@ namespace VrBaseline.Authoring
 
             if (found == hand.TargetCollider && (found == null || hand.Target != null))
                 return;
-            ExperienceObject target = found != null ? _loader.ObjectOf(found) : null;
+            ExperienceObject target = found != null ? TargetOf(found) : null;
             hand.TargetCollider = found;
             if (target == hand.Target)
                 return;
@@ -301,6 +331,42 @@ namespace VrBaseline.Authoring
                 hand.Cable = _cables.FindCable(hand.Ray, touch, hasTarget ? hand.Distance : float.MaxValue, _head.position, out hand.CableDistance);
         }
 
+        bool TryHit(Ray ray, out RaycastHit nearest)
+        {
+            if (!IsInside)
+                return Physics.Raycast(ray, out nearest, BeamRange, ObjectLayers, QueryTriggerInteraction.Collide);
+            nearest = default;
+            float best = float.MaxValue;
+            int count = Physics.RaycastNonAlloc(ray, _hits, BeamRange, ObjectLayers, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                if (_hits[i].distance >= best || TargetOf(_hits[i].collider) == null)
+                    continue;
+                best = _hits[i].distance;
+                nearest = _hits[i];
+            }
+            return best < float.MaxValue;
+        }
+
+        // Rules can be about anything, whatever is open.
+        bool IsInside => _open != null && _onPicked == null && _plugged == null;
+
+        // What the hand works on when it touches this: an object, or a part of the one that is open.
+        ExperienceObject TargetOf(Collider collider)
+        {
+            if (!IsInside)
+                return _loader.ObjectOf(collider);
+            for (var part = collider.GetComponentInParent<ExperienceObject>(); part != null;)
+            {
+                Transform parent = part.transform.parent;
+                ExperienceObject above = parent != null ? parent.GetComponentInParent<ExperienceObject>() : null;
+                if (above == _open)
+                    return part;
+                part = above;
+            }
+            return null;
+        }
+
         // Large things around the hand do not count: it is always inside or near a floor.
         Collider FindTouched(Vector3 hand, float radius)
         {
@@ -312,7 +378,7 @@ namespace VrBaseline.Authoring
             {
                 Collider collider = _touched[i];
                 Bounds bounds = collider.bounds;
-                if (Longest(bounds.size) > loose)
+                if (Longest(bounds.size) > loose || IsInside && TargetOf(collider) == null)
                     continue;
                 float distance = bounds.SqrDistance(hand) + (bounds.center - hand).sqrMagnitude * 0.01f;
                 if (distance >= best)
@@ -466,7 +532,7 @@ namespace VrBaseline.Authoring
             else if (_navigation.CanHoldSpace)
                 Hold(hand);
             else if (hand.Target != null)
-                Say(_document.NameOf(hand.Target.Id) + (IsLarge(hand) ? " is large: select it first (trigger)" : " is not selected (trigger adds it)"));
+                Say(_document.NameOf(hand.Target.Path) + (IsLarge(hand) ? " is large: select it first (trigger)" : " is not selected (trigger adds it)"));
         }
 
         // A selection of several is not thrown away because the hand was a little off.
@@ -580,10 +646,10 @@ namespace VrBaseline.Authoring
         // Carries the selection, or what the hand points at instead when that is something else.
         void StartDrag(EditHand hand)
         {
-            string other = hand.Handle < 0 && !_selection.Contains(hand.Target) ? hand.Target.Id : null;
+            string other = hand.Handle < 0 && !_selection.Contains(hand.Target) ? hand.Target.Path : null;
             Catch();
             if (other != null)
-                Select(_loader.Objects[other]);
+                Select(_loader.Find(other));
             _drag = new ObjectDrag(_selection.Pose, _selection.Bounds, hand.Pose, hand.Distance);
             Take(hand);
             ShowDrag();
@@ -738,10 +804,10 @@ namespace VrBaseline.Authoring
             bool turned = drag != null && Quaternion.Angle(drag.Start.rotation, _selection.Pose.rotation) > 0.02f;
             var stretch = pull as ObjectStretch;
             bool resized = factor != 1f || stretch != null && stretch.IsSingle;
-            _document.Change(_selection.Ids, (resized ? "Resize " : turned ? "Turn " : "Move ") + SelectedName, (id, data) =>
+            _document.Change(_selection.Ids, (resized ? "Resize " : turned ? "Turn " : "Move ") + SubjectName, (id, data) =>
             {
                 // What is shown is what gets written.
-                Transform target = _loader.Objects[id].transform;
+                Transform target = _loader.Find(id).transform;
                 data.position = target.localPosition;
                 data.Turn(target.localRotation);
                 if (stretch != null && stretch.IsSingle)
@@ -821,6 +887,11 @@ namespace VrBaseline.Authoring
         public void TogglePhysics()
         {
             LetGo();
+            if (Inside.Length > 0)
+            {
+                Say("Not while the parts of an object are open");
+                return;
+            }
             _physics.Switch(!_physics.IsOn);
             Say(_physics.IsOn && !ObjectRules.Simulate ? "This experience keeps objects still (see its settings)" : "");
         }
@@ -852,8 +923,10 @@ namespace VrBaseline.Authoring
                 string id;
                 using (_document.Group(label))
                 {
-                    id = _document.Add(data);
-                    if (!_loader.Objects.TryGetValue(id, out ExperienceObject built))
+                    data.rotation = (Quaternion.Inverse(OpenTurn) * Quaternion.Euler(data.rotation)).eulerAngles;
+                    id = Inside.Length > 0 ? _document.AddPart(Inside, data) : _document.Add(data);
+                    ExperienceObject built = _loader.Find(id);
+                    if (built == null)
                         return;
                     // How much room it takes is only known now. It must not be in its own way.
                     ObjectBounds.TryMeasure(built.transform, out Bounds bounds);
@@ -861,11 +934,13 @@ namespace VrBaseline.Authoring
                     Vector3? focus = null;
                     if (_navigation.Mode == TravelMode.Miniature && _navigation.TryFindPlace(out Vector3 place))
                         focus = place;
-                    Vector3 position = FreePlace.Ahead(_head, focus, bounds, Quaternion.Euler(data.rotation), Step);
+                    Vector3 position = FreePlace.Ahead(_head, focus, bounds, OpenTurn * Quaternion.Euler(data.rotation), Step);
                     built.gameObject.SetActive(true);
+                    if (_open != null)
+                        position = _open.transform.InverseTransformPoint(position);
                     _document.Change(id, label, placed => placed.position = position);
                 }
-                Select(_loader.Objects[id]);
+                Select(_loader.Find(id));
             }
             catch (Exception exception) when (exception is InvalidOperationException || exception is KeyNotFoundException)
             {
@@ -877,7 +952,11 @@ namespace VrBaseline.Authoring
         {
             LetGo();
             _physics.WriteDown();
-            if (_selection.Count > 0)
+            if (_selection.Count == 0)
+                return;
+            if (Inside.Length > 0)
+                _document.DeleteParts(new List<string>(_selection.Ids));
+            else
                 _document.Delete(_selection.Ids);
         }
 
@@ -885,8 +964,8 @@ namespace VrBaseline.Authoring
         // number that is counted up press by press.
         public void Edit(string label, Action<ObjectData> edit, bool continues) => Change(label, () =>
         {
-            if (_selection.Count > 0)
-                _document.Change(_selection.Ids, label, (_, data) => edit(data));
+            if (HasSubject)
+                _document.Change(SubjectIds, label, (_, data) => edit(data));
         }, continues);
 
         // Something in the document that is not about the selection, as one step. continues: see Edit.
@@ -933,7 +1012,7 @@ namespace VrBaseline.Authoring
             Vector3 offset = FreePlace.Beside(_selection.Pose, _selection.Bounds, _head.right);
             try
             {
-                _selection.Swap(_document.Duplicate(_selection.Ids, offset), _loader.Objects);
+                _selection.Swap(Inside.Length > 0 ? _document.DuplicateParts(_selection.Ids, Quaternion.Inverse(OpenTurn) * offset) : _document.Duplicate(_selection.Ids, offset), _loader.Find);
                 Say("");
             }
             catch (InvalidOperationException exception)
@@ -941,6 +1020,93 @@ namespace VrBaseline.Authoring
                 Say(exception.Message);
             }
         }
+
+        // ---- Objects made of others
+
+        // Everything selected becomes one object, which can still be taken apart.
+        public void Join() => Arrange(ids => new[] { _document.Join(ids) }, "One object now. Parts opens it, Split takes it apart");
+
+        public void Split()
+        {
+            if (CanSplit)
+                Arrange(ids => _document.Split(ids[0]), "");
+        }
+
+        void Arrange(Func<IReadOnlyList<string>, IReadOnlyList<string>> edit, string hint)
+        {
+            LetGo();
+            _physics.WriteDown();
+            if (_selection.Count == 0)
+                return;
+            try
+            {
+                IReadOnlyList<string> made = edit(new List<string>(_selection.Ids));
+                _sweeping = null;
+                SelectsSeveral &= made.Count > 1;
+                _selection.Swap(made, _loader.Find);
+                _selection.Straighten();
+                _physics.Sleep();
+                Say(hint);
+            }
+            catch (InvalidOperationException exception)
+            {
+                Say(exception.Message);
+            }
+        }
+
+        // Goes into the selected object, whose parts the tools work on then, or back out of the one that is open.
+        public void ToggleOpen()
+        {
+            LetGo();
+            _sweeping = null;
+            if (CanOpen)
+            {
+                ExperienceObject single = _selection.Single;
+                Enter(_selection.Ids[0]);
+                Say(single.Parts.Count > 0 ? "Only the parts of this object now. Done goes back" : "It has no parts yet. Add puts things into it, Done goes back");
+            }
+            else if (Inside.Length > 0)
+            {
+                string left = Inside;
+                Enter(ExperienceDocument.OwnerOf(left, out _));
+                Select(_loader.Find(left));
+            }
+        }
+
+        void Enter(string path)
+        {
+            // An open object would fall whenever a part of it is changed.
+            if (path.Length > 0 && Inside.Length == 0)
+            {
+                _physicsWaits = _physics.IsOn;
+                _physics.Switch(false);
+            }
+            bool wasOpen = Inside.Length > 0;
+            Inside = path;
+            Reopen();
+            _selection.Clear();
+            _left.ClearTarget();
+            _right.ClearTarget();
+            if (wasOpen && Inside.Length == 0 && _physicsWaits)
+                _physics.Switch(true);
+        }
+
+        // It is built anew after every change, and undoing can take it away.
+        void Reopen()
+        {
+            ExperienceObject open = null;
+            while (Inside.Length > 0 && (open = _loader.Find(Inside)) == null)
+                Inside = ExperienceDocument.OwnerOf(Inside, out _);
+            if (open == _open)
+                return;
+            _open = open;
+            if (open == null)
+                return;
+            ObjectBounds.TryMeasure(open.transform, out _openBounds);
+            _loader.MakePartsReachable(open, Mathf.Clamp(Longest(_openBounds.size) * PartMarker, LeastPartMarker, ObjectBuilder.MarkerSize));
+        }
+
+        Quaternion OpenTurn => _open != null ? _open.transform.rotation : Quaternion.identity;
 
         internal void Say(string hint)
         {
@@ -950,7 +1116,8 @@ namespace VrBaseline.Authoring
 
         void OnDocumentChanged(IReadOnlyList<EditChange> changes)
         {
-            _selection.Refresh(_loader.Objects);
+            Reopen();
+            _selection.Refresh(_loader.Find);
             Say("");
             _physics.OnDocumentChanged(changes);
         }

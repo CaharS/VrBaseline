@@ -24,11 +24,11 @@ namespace VrBaseline.Authoring
         // Asks for a template; the answer is null when none was picked.
         readonly Action<string, Action<string>> _chooseTemplate;
 
-        // What is shown was read from here.
+        // What is shown was read from here: the path of an object or of one of its parts.
         string _object;
         int _count;
         ObjectData _data;
-        // "" for the whole object.
+        // Seen from there, "" for all of it.
         string _part = "";
         string _tab = s_Tabs[0];
         // The key of the open one; null while a tab is shown.
@@ -55,7 +55,7 @@ namespace VrBaseline.Authoring
             Actions.Remove = OnRemove;
         }
 
-        bool IsPart => _part.Length > 0;
+        bool IsPart => _part.Length > 0 || _object.IndexOf('/') >= 0;
         bool Several => _count > 1;
         protected override string Where => $"{_object}/{_part}:{_behaviour}";
         ObjectData Target => _data.FindPart(_part);
@@ -81,7 +81,7 @@ namespace VrBaseline.Authoring
         {
             if (!IsOpen || _writing)
                 return;
-            IReadOnlyList<string> ids = Tools.SelectedIds;
+            IReadOnlyList<string> ids = Tools.SubjectIds;
             string first = ids.Count > 0 ? ids[0] : null;
             bool other = first != _object || ids.Count != _count;
             if (!other && _waiting != null)
@@ -138,7 +138,7 @@ namespace VrBaseline.Authoring
             if (Body == Page.Fields && _behaviour == null && _tab == BehaviourTab && !Several)
                 Body = Page.List;
             bool onTab = _behaviour == null && Body < Page.Choices;
-            View.ShowTitle(Tools.SelectedName, !onTab, onTab && !Several && _data.children.Count > 0 ? "Part: " + NameOfPart(_part) : null);
+            View.ShowTitle(Tools.SubjectName, !onTab, onTab && !Several && _data.children.Count > 0 ? "Part: " + NameOfPart(_part) : null);
             if (onTab)
                 View.ShowTabs(Tabs, TabIndex);
             View.ShowDescription(Help);
@@ -221,7 +221,7 @@ namespace VrBaseline.Authoring
 
         void ShowBehaviours()
         {
-            _inherited = Document.ReadInherited(_object, _part);
+            _inherited = Document.ReadInherited(_part.Length > 0 ? _object + "/" + _part : _object);
             _keys = new List<string>(Target.behaviours.Keys);
             ShowPages(_keys.Count, PropertyPanelView.LinesBesideAdd);
             for (int i = 0; i < PropertyPanelView.LinesBesideAdd && KeyAt(i) is string key; i++)
@@ -460,7 +460,7 @@ namespace VrBaseline.Authoring
             _writing = true;
             try
             {
-                Tools.Edit($"{label} {Tools.SelectedName}", data => edit(data.FindPart(_part)), continues);
+                Tools.Edit($"{label} {Tools.SubjectName}", data => edit(data.FindPart(_part)), continues);
             }
             finally
             {

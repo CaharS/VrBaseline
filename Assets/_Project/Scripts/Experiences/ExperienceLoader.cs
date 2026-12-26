@@ -305,6 +305,16 @@ namespace VrBaseline.Experiences
             ContentFiles.WritePersonal(ContentFiles.PersonalTemplates, ExperienceJson.Write(_personal));
         }
 
+        // An object or a part by its path; null when there is none.
+        public ExperienceObject Find(string path) => FindObject(_objects, path);
+
+        // The parts of an object, also those without a shape.
+        public void MakePartsReachable(ExperienceObject built, float markerSize)
+        {
+            foreach (ExperienceObject part in built.Parts.Values)
+                Builder.MakeReachable(part, markerSize);
+        }
+
         // Splits off the object's id: "car/wheel" is the part "wheel" of the object "car".
         internal static ExperienceObject FindObject(IReadOnlyDictionary<string, ExperienceObject> objects, string path)
         {

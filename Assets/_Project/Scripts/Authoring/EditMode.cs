@@ -125,7 +125,7 @@ namespace VrBaseline.Authoring
 
         void OpenProperties()
         {
-            if (_tools.HasSelection)
+            if (_tools.HasSubject)
                 _properties.Open(_session.Document);
             else
                 _world.Open(_session.Document);
@@ -226,7 +226,7 @@ namespace VrBaseline.Authoring
             _bar.ShowPhysics(_tools.HasPhysics);
             _bar.ShowSeveral(_tools.SelectsSeveral);
             _bar.ShowShelf(_shelf.IsOpen && !_shelf.IsChoosing);
-            if (_properties.IsOpen && !_tools.HasSelection || _world.IsOpen && _tools.HasSelection)
+            if (_properties.IsOpen && !_tools.HasSubject || _world.IsOpen && _tools.HasSubject)
             {
                 ClosePanels();
                 OpenProperties();
@@ -234,7 +234,8 @@ namespace VrBaseline.Authoring
             _bar.ShowProperties(_properties.IsOpen || _world.IsOpen || _shelf.IsChoosing);
             _bar.ShowRules(_rules.IsOpen);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
-            _bar.ShowSelection(_tools.SelectedName);
+            _bar.ShowSelection(_tools.SubjectName, _tools.HasSelection, _tools.Inside.Length > 0);
+            _bar.ShowJoining(_tools.CanJoin, _tools.CanSplit, _tools.CanOpen);
             string hint = !string.IsNullOrEmpty(_tools.Hint) ? _tools.Hint
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;
             _bar.ShowSteps(document.UndoLabel != null, document.RedoLabel != null, hint);

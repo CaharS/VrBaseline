@@ -56,6 +56,12 @@ namespace VrBaseline.Tests.Experiences
             yield return Case("DeleteSeveral", d => d.Delete(new[] { "ball", "post" }));
             yield return Case("DeleteUnreadable", d => d.Delete(new[] { "lost" }));
             yield return Case("Duplicate", d => d.Duplicate(new[] { "ball", "post" }, Vector3.right));
+            yield return Case("DuplicatePart", d => d.DuplicateParts(new[] { "post/top" }, Vector3.right));
+            yield return Case("DeletePart", d => d.DeleteParts(new[] { "post/top" }));
+            yield return Case("AddPart", d => d.AddPart("post", new ObjectData { shape = ObjectShape.Cube }));
+            yield return Case("ChangeByPath", d => d.Change("post/top", "Paint", o => o.color = Color.red));
+            yield return Case("Join", d => d.Join(new[] { "ball", "post" }));
+            yield return Case("Split", d => d.Split("post"));
             yield return Case("Settings", d => d.ChangeSettings("Fly", s => s.player.fly = !s.player.fly));
             yield return Case("Spawn", d => d.ChangeSpawn("Start", s => s.facing = 45f));
             yield return Case("MoveStart", d => d.ChangeSpawn("Start", s => s.MoveTo(new Vector3(1f, 2f, 3f), 90f)));

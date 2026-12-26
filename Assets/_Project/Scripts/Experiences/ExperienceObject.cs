@@ -11,6 +11,19 @@ namespace VrBaseline.Experiences
 
         public string Id { get; private set; }
         public ObjectData Data { get; private set; }
+
+        // Of a part, with the object it belongs to: "car/wheel".
+        public string Path
+        {
+            get
+            {
+                string path = Id;
+                for (Transform parent = transform.parent; parent != null && parent.TryGetComponent(out ExperienceObject above); parent = parent.parent)
+                    path = above.Id + "/" + path;
+                return path;
+            }
+        }
+
         // Where it was put when it was built, seen from what it belongs to.
         internal Pose Home { get; set; }
         // Made while playing. The others are placed in the experience.

@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Experiences;
 
 namespace VrBaseline.Authoring
 {
-    // The objects the tools work on. One is measured along its own axes; several get one box around them all
+    // The objects, or the parts of one object, that the tools work on, by their paths. One is measured along its own axes; several get one box around them all
     // and are moved, turned and resized as if they were a single thing.
     public sealed class EditSelection
     {
@@ -66,19 +67,21 @@ namespace VrBaseline.Authoring
         public void Add(ExperienceObject target)
         {
             ObjectBounds.TryMeasure(target.transform, out Bounds bounds);
-            _items.Add(new Item { Id = target.Id, Object = target, Bounds = bounds });
-            _ids.Add(target.Id);
+            string path = target.Path;
+            _items.Add(new Item { Id = path, Object = target, Bounds = bounds });
+            _ids.Add(path);
             Straighten();
         }
 
         // Others in the same arrangement, like the copies of what is selected.
-        public void Swap(IReadOnlyList<string> ids, IReadOnlyDictionary<string, ExperienceObject> objects)
+        public void Swap(IReadOnlyList<string> ids, Func<string, ExperienceObject> find)
         {
             _items.Clear();
             _ids.Clear();
             foreach (string id in ids)
             {
-                if (!objects.TryGetValue(id, out ExperienceObject target))
+                ExperienceObject target = find(id);
+                if (target == null)
                     continue;
                 ObjectBounds.TryMeasure(target.transform, out Bounds bounds);
                 _items.Add(new Item { Id = id, Object = target, Bounds = bounds });
@@ -89,7 +92,7 @@ namespace VrBaseline.Authoring
 
         public void Remove(ExperienceObject target)
         {
-            int index = _ids.IndexOf(target.Id);
+            int index = _ids.IndexOf(target.Path);
             if (index < 0)
                 return;
             _items.RemoveAt(index);
@@ -98,13 +101,13 @@ namespace VrBaseline.Authoring
         }
 
         // Rebuilt objects are new ones with the same id, and some may be gone. True when anything is different.
-        public bool Refresh(IReadOnlyDictionary<string, ExperienceObject> objects)
+        public bool Refresh(Func<string, ExperienceObject> find)
         {
             bool changed = false;
             for (int i = _items.Count - 1; i >= 0; i--)
             {
                 Item item = _items[i];
-                objects.TryGetValue(item.Id, out ExperienceObject current);
+                ExperienceObject current = find(item.Id);
                 // Asked first: an object that is already destroyed equals one that is not there.
                 if (current == null)
                 {

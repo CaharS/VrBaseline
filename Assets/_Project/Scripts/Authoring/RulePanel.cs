@@ -93,7 +93,7 @@ namespace VrBaseline.Authoring
         public void Open(ExperienceDocument document)
         {
             Document = document;
-            _tab = Tools.HasSelection || document.Data.rules.Count == 0 ? Tab.Selected : Tab.All;
+            _tab = Tools.HasSubject || document.Data.rules.Count == 0 ? Tab.Selected : Tab.All;
             View.Root.SetActive(true);
             Tools.ShowCables(_cables);
             CloseRule();
@@ -181,13 +181,13 @@ namespace VrBaseline.Authoring
             }
         }
 
-        string Selection => string.Join(" ", Tools.SelectedIds);
+        string Selection => string.Join(" ", Tools.SubjectRoots);
 
         void RememberShown()
         {
             _shownRevision = Document.Revision;
             _shownSelection = Selection;
-            IReadOnlyList<string> ids = Tools.SelectedIds;
+            IReadOnlyList<string> ids = Tools.SubjectRoots;
             _cables.Show(Document.Data.rules, Loader.RuleProblems, new HashSet<string>(ids), _address, ids.Count == 1 ? ids[0] : null);
         }
 
@@ -205,7 +205,7 @@ namespace VrBaseline.Authoring
             if (_listed.Count == 0)
                 View.ShowEmpty(_tab == Tab.Numbers ? "Numbers are for keeping score, counting and measuring time. A sign can show one."
                     : _tab == Tab.All ? "There are no rules yet. One says: when this happens, do that."
-                    : Tools.HasSelection ? "There is no rule about it yet. One says: when this happens, do that." : "Select an object to see the rules about it.");
+                    : Tools.HasSubject ? "There is no rule about it yet. One says: when this happens, do that." : "Select an object to see the rules about it.");
             else
                 View.ShowDescription(_tab == Tab.Numbers ? "Press one to change what it starts at" : "Press one to change it");
         }
@@ -214,7 +214,7 @@ namespace VrBaseline.Authoring
         List<string> RulesOf(bool all)
         {
             var addresses = new List<string>();
-            var ids = new HashSet<string>(Tools.SelectedIds);
+            var ids = new HashSet<string>(Tools.SubjectRoots);
             foreach (KeyValuePair<string, RuleData> entry in Document.Data.rules)
             {
                 if (all || RuleEdits.IsAbout(entry.Value, ids))
@@ -229,7 +229,7 @@ namespace VrBaseline.Authoring
                 }
                 return addresses;
             }
-            foreach (string id in Tools.SelectedIds)
+            foreach (string id in Tools.SubjectRoots)
             {
                 ObjectData data = Find(id);
                 AddOwn(id, data, addresses);
@@ -286,7 +286,7 @@ namespace VrBaseline.Authoring
         bool CanRemove(string address)
         {
             string key = RuleEdits.Split(address, out string id, out string part);
-            return id.Length == 0 || Document.ReadInherited(id, part) is not ObjectData inherited || !inherited.rules.ContainsKey(key);
+            return id.Length == 0 || Document.ReadInherited(part.Length > 0 ? id + "/" + part : id) is not ObjectData inherited || !inherited.rules.ContainsKey(key);
         }
 
         void ShowCard()
@@ -655,7 +655,7 @@ namespace VrBaseline.Authoring
         {
             var choices = new List<Choice>();
             void Add(string label, string description, Action choose) => choices.Add(new Choice { Label = label, Description = description, Choose = choose });
-            string near = IsOwned ? Owner : Tools.SelectedIds.Count == 1 ? Tools.SelectedIds[0] : null;
+            string near = IsOwned ? Owner : Tools.SubjectRoots.Count == 1 ? Tools.SubjectRoots[0] : null;
             if (near != null)
                 Add(_text.NameOf(":", near), IsOwned ? "The object this rule comes with" : "The selected object", () => AskWhat(near));
             switch (_section)
@@ -782,7 +782,7 @@ namespace VrBaseline.Authoring
                 Put(action);
             }
             var choices = new List<Choice>();
-            foreach (string id in Tools.SelectedIds)
+            foreach (string id in Tools.SubjectRoots)
             {
                 if (choices.Count < PropertyPanelView.RowsPerPage && (!IsOwned || id == Owner))
                     choices.Add(new Choice { Label = _text.NameOf(":", id), Description = "To where it is", Choose = () => Choose(id) });

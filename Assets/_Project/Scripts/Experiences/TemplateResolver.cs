@@ -15,7 +15,7 @@ namespace VrBaseline.Experiences
         const string BehavioursField = "behaviours";
         const string LinksField = "links";
         const string RulesField = "rules";
-        const int MaxDepth = 16;
+        internal const int MaxDepth = 16;
         // A few templates nested in each other can multiply into millions of parts.
         internal const int MaxParts = 2000;
 

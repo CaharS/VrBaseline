@@ -70,6 +70,51 @@ namespace VrBaseline.Experiences
             return replaced;
         }
 
+        // With a body of its own, which only a whole object can have.
+        public static bool MovesFreely(ObjectData data)
+        {
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+            {
+                if (entry.Value.enabled && IsFree(entry))
+                    return true;
+            }
+            return false;
+        }
+
+        // It is carried along now. What moved it by itself is only off, for when it is an object again.
+        public static void MakePart(ObjectData data)
+        {
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+                entry.Value.enabled &= !IsFree(entry);
+        }
+
+        // It is an object now, and moves like one if it did before or the object it was a part of did. That one can be null.
+        public static void MakeWhole(ObjectData data, ObjectData from)
+        {
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+            {
+                if (entry.Value.enabled && BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition) && definition.Motion != ObjectMotion.Any)
+                    return;
+            }
+            foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)
+            {
+                if (!IsFree(entry))
+                    continue;
+                entry.Value.enabled = true;
+                return;
+            }
+            if (from == null)
+                return;
+            foreach (KeyValuePair<string, BehaviourData> entry in from.behaviours)
+            {
+                if (entry.Value.enabled && IsFree(entry) && !data.behaviours.ContainsKey(entry.Key))
+                    data.behaviours.Add(entry.Key, ExperienceJson.To<BehaviourData>(ExperienceJson.From(entry.Value)));
+            }
+        }
+
+        static bool IsFree(KeyValuePair<string, BehaviourData> entry) =>
+            BehaviourCatalog.TryGet(entry.Value.TypeFor(entry.Key), out BehaviourDefinition definition) && definition.Motion == ObjectMotion.Free;
+
         static string KeyOf(ObjectData data, string type)
         {
             foreach (KeyValuePair<string, BehaviourData> entry in data.behaviours)

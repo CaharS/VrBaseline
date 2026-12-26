@@ -13,7 +13,7 @@ namespace VrBaseline.Authoring
     public sealed class EditBarView
     {
         const float Width = 400f;
-        const int RowCount = 6;
+        const int RowCount = 7;
         const float Padding = 8f;
         const float Gap = 4f;
         const float RowHeight = 36f;
@@ -51,6 +51,11 @@ namespace VrBaseline.Authoring
         readonly Button _redo;
         readonly Button _copy;
         readonly Button _delete;
+        readonly Button _open;
+        readonly TextMeshProUGUI _openLabel;
+        readonly Button _join;
+        readonly Button _split;
+        bool _isInside;
         Vector3 _shownSize = -Vector3.one;
         Vector3Int _shownBudget = -Vector3Int.one;
 
@@ -87,6 +92,12 @@ namespace VrBaseline.Authoring
             _redo = PanelUi.CreateButton(canvas, "Redo", "Redo", Cell(1, y), FontSize, tools.Redo);
             _copy = PanelUi.CreateButton(canvas, "Copy", "Copy", Cell(2, y), FontSize, tools.Copy);
             _delete = PanelUi.CreateButton(canvas, "Delete", "Delete", Cell(3, y), FontSize, tools.Delete);
+
+            y += RowHeight + Gap;
+            _open = PanelUi.CreateButton(canvas, "Open parts", "Parts", Cell(0, y), SmallFontSize, tools.ToggleOpen);
+            _openLabel = _open.GetComponentInChildren<TextMeshProUGUI>();
+            _join = PanelUi.CreateButton(canvas, "Join", "Join", Cell(1, y), SmallFontSize, tools.Join);
+            _split = PanelUi.CreateButton(canvas, "Split", "Split", Cell(2, y), SmallFontSize, tools.Split);
 
             y += RowHeight + Gap;
             _add = PanelUi.CreateButton(canvas, "Add", "Add", Cell(0, y, 5), SmallFontSize, () => onAdd());
@@ -168,16 +179,27 @@ namespace VrBaseline.Authoring
 
         public void ShowUnsaved(bool unsaved) => _save.interactable = unsaved;
 
-        public void ShowSelection(string name)
+        // name: of what is selected, or of the object the player is inside of.
+        public void ShowSelection(string name, bool any, bool inside)
         {
-            bool any = !string.IsNullOrEmpty(name);
-            _title.text = any ? name : "No selection";
+            _isInside = inside;
+            _title.text = any ? name : inside ? "In " + name : "No selection";
             _copy.interactable = any;
             _delete.interactable = any;
             _deselect.interactable = any;
             _shownSize = -Vector3.one;
             if (!any)
                 _size.text = "";
+        }
+
+        // Inside an object the way back out, unless a part that can be opened as well is selected.
+        public void ShowJoining(bool canJoin, bool canSplit, bool canOpen)
+        {
+            _join.interactable = canJoin;
+            _split.interactable = canSplit;
+            _open.interactable = canOpen || _isInside;
+            _openLabel.text = canOpen || !_isInside ? "Parts" : "Done";
+            PanelUi.SetColor(_open, _isInside ? PanelUi.AccentColor : PanelUi.ButtonColor);
         }
 
         // Called every frame while something is selected; only writes when the number shown would change.

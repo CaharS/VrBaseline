@@ -66,12 +66,18 @@ namespace VrBaseline.Experiences
         public string RedoLabel => _undone.Count > 0 ? _undone[_undone.Count - 1].Label : null;
 
         // The object with everything its templates bring. A copy: use Change to edit it.
-        public ObjectData Read(string id) => _resolver.Resolve(Data.objects[id]);
-
-        // What a part of it ("" for the object itself) is without its own changes: all of this can only be
-        // switched off, not removed. Null when it has nothing from a template.
-        public ObjectData ReadInherited(string id, string part)
+        // The path of a part, "car/wheel", reads only that; null when there is none.
+        public ObjectData Read(string path)
         {
+            RuleEdits.SplitPath(path, out string id, out string part);
+            return _resolver.Resolve(Data.objects[id]).FindPart(part);
+        }
+
+        // What an object or a part is without its own changes: all of this can only be switched off, not removed.
+        // Null when it has nothing from a template.
+        public ObjectData ReadInherited(string path)
+        {
+            RuleEdits.SplitPath(path, out string id, out string part);
             ObjectData data = Read(id);
             string template = data.template;
             ObjectData inherited = template.Length > 0 ? _resolver.ResolveTemplate(template) : null;
@@ -86,8 +92,14 @@ namespace VrBaseline.Experiences
 
         // What to call it in front of the player: "Crate" for "crate-2", but "Floor" for a floor that is only
         // known as "Static" by its template.
-        public string NameOf(string id)
+        public string NameOf(string path)
         {
+            RuleEdits.SplitPath(path, out string id, out string part);
+            if (part.Length > 0)
+            {
+                string own = Read(path)?.name;
+                return string.IsNullOrEmpty(own) ? Words(path.Substring(path.LastIndexOf('/') + 1)) : own;
+            }
             JObject placed = Data.objects[id];
             string name = placed.Value<string>("name");
             if (!string.IsNullOrEmpty(name))
@@ -125,6 +137,135 @@ namespace VrBaseline.Experiences
             return id;
         }
 
+        // The same into an object: one more part of it. Returns its path.
+        public string AddPart(string owner, ObjectData data)
+        {
+            data.position = RoundPosition(data.position);
+            data.rotation = RoundRotation(data.rotation);
+            ObjectBehaviours.MakePart(data);
+            string key = null;
+            Rearrange("Add " + (data.name.Length > 0 ? data.name : Words(IdFor(data))), owner, null, set => key = set.Add(IdFor(data), data));
+            return owner + "/" + key;
+        }
+
+        // Several things side by side become one, with the others as its parts. Returns its path.
+        public string Join(IReadOnlyList<string> paths)
+        {
+            string owner = OwnerOf(paths[0], out _);
+            string whole = null;
+            Rearrange($"Join {paths.Count} objects", owner, paths, set => whole = set.Join(KeysOf(paths)));
+            return Under(owner, whole);
+        }
+
+        // The other way round. Returns the paths of what were its parts.
+        public IReadOnlyList<string> Split(string path)
+        {
+            string owner = OwnerOf(path, out string key);
+            List<string> pieces = null;
+            Rearrange("Split " + NameOf(path), owner, new[] { path }, set => pieces = set.Split(key));
+            return pieces.ConvertAll(piece => Under(owner, piece));
+        }
+
+        // "car/wheel" is the part "wheel" of "car". Nothing owns the objects of the experience.
+        internal static string OwnerOf(string path, out string key)
+        {
+            int slash = path.LastIndexOf('/');
+            key = path.Substring(slash + 1);
+            return slash < 0 ? "" : path.Substring(0, slash);
+        }
+
+        static string Under(string owner, string key) => owner.Length == 0 ? key : owner + "/" + key;
+
+        static List<string> KeysOf(IEnumerable<string> paths)
+        {
+            var keys = new List<string>();
+            foreach (string path in paths)
+            {
+                OwnerOf(path, out string key);
+                keys.Add(key);
+            }
+            return keys;
+        }
+
+        // Changes which things there are among those of the owner, "" for the experience itself. paths: the ones it is
+        // about. Everything that names one of them follows.
+        void Rearrange(string label, string owner, IReadOnlyCollection<string> paths, Action<PartSet> edit)
+        {
+            var links = new Dictionary<string, LinkData>(Data.links);
+            var rules = new Dictionary<string, RuleData>(Data.rules);
+            var changes = new List<EditChange>();
+            if (owner.Length == 0)
+            {
+                var objects = new Dictionary<string, ObjectData>();
+                foreach (string id in paths)
+                    objects.Add(id, Read(id));
+                var set = new PartSet(objects, links, rules, Data.objects.ContainsKey);
+                edit(set);
+                set.Follow("", links, rules);
+                CheckRoomFor(objects.Count - paths.Count);
+                foreach (string id in paths)
+                {
+                    if (!objects.ContainsKey(id))
+                        changes.Add(new EditChange(EditTarget.Object, id, Data.objects[id], null));
+                }
+                foreach (KeyValuePair<string, ObjectData> entry in objects)
+                {
+                    entry.Value.position = RoundPosition(entry.Value.position);
+                    entry.Value.rotation = RoundRotation(entry.Value.rotation);
+                    changes.Add(new EditChange(EditTarget.Object, entry.Key, Data.objects.TryGetValue(entry.Key, out JObject before) ? before : null, ReduceWhole(entry.Value)));
+                }
+            }
+            else
+            {
+                RuleEdits.SplitPath(owner, out string id, out string part);
+                ObjectData whole = Read(id);
+                JObject before = _resolver.Reduce(whole);
+                ObjectData holder = whole.FindPart(part);
+                var set = new PartSet(holder.children, holder.links, holder.rules);
+                edit(set);
+                set.Follow("", holder.links, holder.rules, holder.behaviours);
+                for (string inner = part, prefix = ""; inner.Length > 0;)
+                {
+                    inner = OwnerOf(inner, out string key);
+                    prefix = key + "/" + prefix;
+                    ObjectData above = whole.FindPart(inner);
+                    set.Follow(prefix, above.links, above.rules, above.behaviours);
+                }
+                set.Follow(owner + "/", links, rules);
+                foreach (ObjectData child in holder.children.Values)
+                {
+                    child.position = RoundPosition(child.position);
+                    child.rotation = RoundRotation(child.rotation);
+                }
+                changes.Add(new EditChange(EditTarget.Object, id, before, ReduceWhole(whole)));
+            }
+            AddChanges(EditTarget.Link, Data.links, links, changes);
+            AddChanges(EditTarget.Rule, Data.rules, rules, changes);
+            Commit(label, changes);
+        }
+
+        JObject ReduceWhole(ObjectData data)
+        {
+            if (data.CountParts() > TemplateResolver.MaxParts || data.CountLevels() > TemplateResolver.MaxDepth)
+                throw new InvalidOperationException("That is too much for one object.");
+            return _resolver.Reduce(data);
+        }
+
+        static void AddChanges<T>(EditTarget target, Dictionary<string, T> before, Dictionary<string, T> after, List<EditChange> changes) where T : class
+        {
+            foreach (KeyValuePair<string, T> entry in before)
+            {
+                after.TryGetValue(entry.Key, out T now);
+                if (now != entry.Value)
+                    changes.Add(new EditChange(target, entry.Key, ExperienceJson.From(entry.Value), now != null ? ExperienceJson.From(now) : null));
+            }
+            foreach (KeyValuePair<string, T> entry in after)
+            {
+                if (!before.ContainsKey(entry.Key))
+                    changes.Add(new EditChange(target, entry.Key, null, ExperienceJson.From(entry.Value)));
+            }
+        }
+
         // Links between the copied objects are copied too. The new ids are in the order of the old ones.
         public IReadOnlyList<string> Duplicate(IReadOnlyCollection<string> ids, Vector3 offset)
         {
@@ -156,6 +297,29 @@ namespace VrBaseline.Experiences
             Commit("Duplicate " + Describe(ids), changes);
             return added;
         }
+
+        // Parts of the same object, which get copies beside them there. The offset is along the axes of that object.
+        public IReadOnlyList<string> DuplicateParts(IReadOnlyList<string> paths, Vector3 offset)
+        {
+            string owner = OwnerOf(paths[0], out _);
+            var added = new List<string>();
+            Rearrange("Duplicate " + Describe(paths), owner, paths, set =>
+            {
+                foreach (string key in KeysOf(paths))
+                {
+                    ObjectData copy = _resolver.Resolve(_resolver.Reduce(set.Parts[key]));
+                    copy.position += offset;
+                    added.Add(Under(owner, set.Add(key, copy)));
+                }
+            });
+            return added;
+        }
+
+        public void DeleteParts(IReadOnlyList<string> paths) => Rearrange("Delete " + Describe(paths), OwnerOf(paths[0], out _), paths, set =>
+        {
+            foreach (string key in KeysOf(paths))
+                set.Remove(key);
+        });
 
         // Links to the deleted objects go with them, and come back when this is undone.
         public void Delete(IReadOnlyCollection<string> ids)
@@ -250,24 +414,32 @@ namespace VrBaseline.Experiences
         public void Change(string id, string label, Action<ObjectData> edit) =>
             Change(new[] { id }, label, (_, data) => edit(data));
 
-        // Several objects in one step.
-        public void Change(IEnumerable<string> ids, string label, Action<string, ObjectData> edit)
+        // Several objects or parts in one step.
+        public void Change(IEnumerable<string> paths, string label, Action<string, ObjectData> edit)
         {
-            var changes = new List<EditChange>();
-            foreach (string id in ids)
+            var objects = new Dictionary<string, (JObject Before, ObjectData Data)>();
+            foreach (string path in paths)
             {
-                ObjectData data = Read(id);
-                // Not as the file has it: that can be written differently and mean the same.
-                JObject before = _resolver.Reduce(data);
+                RuleEdits.SplitPath(path, out string id, out string part);
+                if (!objects.TryGetValue(id, out (JObject Before, ObjectData Data) whole))
+                {
+                    whole.Data = Read(id);
+                    // Not as the file has it: that can be written differently and mean the same.
+                    whole.Before = _resolver.Reduce(whole.Data);
+                    objects.Add(id, whole);
+                }
+                ObjectData data = whole.Data.FindPart(part);
                 Vector3 position = data.position;
                 Vector3 rotation = data.rotation;
-                edit(id, data);
+                edit(path, data);
                 if (!data.position.Equals(position))
                     data.position = RoundPosition(data.position);
                 if (!data.rotation.Equals(rotation))
                     data.rotation = RoundRotation(data.rotation);
-                changes.Add(new EditChange(EditTarget.Object, id, before, _resolver.Reduce(data)));
             }
+            var changes = new List<EditChange>();
+            foreach (KeyValuePair<string, (JObject Before, ObjectData Data)> entry in objects)
+                changes.Add(new EditChange(EditTarget.Object, entry.Key, entry.Value.Before, _resolver.Reduce(entry.Value.Data)));
             Commit(label, changes);
         }
 
@@ -447,7 +619,7 @@ namespace VrBaseline.Experiences
             FreeKey(wish, id => Data.objects.ContainsKey(id) || pending != null && Contains(pending, EditTarget.Object, id));
 
         // "ball", "ball-2", "ball-3"; a copy of "ball-2" is a ball as well.
-        static string FreeKey(string wish, Predicate<string> taken)
+        internal static string FreeKey(string wish, Predicate<string> taken)
         {
             if (!taken(wish))
                 return wish;

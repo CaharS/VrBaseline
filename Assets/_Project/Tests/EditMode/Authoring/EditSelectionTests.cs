@@ -94,7 +94,7 @@ namespace VrBaseline.Tests.Authoring
                 Object.DestroyImmediate(old.gameObject);
             }
 
-            Assert.IsTrue(_selection.Refresh(_objects));
+            Assert.IsTrue(_selection.Refresh(id => _objects.TryGetValue(id, out ExperienceObject found) ? found : null));
 
             AreClose(new Vector3(3f, 1f, 1f), _selection.Bounds.size);
             _selection.Straighten();
@@ -108,7 +108,7 @@ namespace VrBaseline.Tests.Authoring
             Object.DestroyImmediate(_objects["a"].gameObject);
             _objects.Remove("a");
 
-            _selection.Refresh(_objects);
+            _selection.Refresh(id => _objects.TryGetValue(id, out ExperienceObject found) ? found : null);
 
             CollectionAssert.AreEqual(new[] { "b" }, _selection.Ids);
             AreClose(new Vector3(3f, 0.5f, 0f), _selection.Pose.position);
