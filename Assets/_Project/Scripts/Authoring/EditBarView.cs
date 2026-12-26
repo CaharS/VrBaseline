@@ -35,7 +35,6 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _size;
         readonly TextMeshProUGUI _hint;
         readonly TextMeshProUGUI _snapLabel;
-        readonly TextMeshProUGUI _physicsLabel;
         readonly Button[] _modes = new Button[s_ModeNames.Length];
         readonly Button _snap;
         readonly Button _physics;
@@ -43,6 +42,7 @@ namespace VrBaseline.Authoring
         readonly Button _deselect;
         readonly Button _add;
         readonly Button _properties;
+        readonly Button _rules;
         readonly TextMeshProUGUI _parts;
         readonly TextMeshProUGUI _moving;
         readonly TextMeshProUGUI _drawn;
@@ -55,7 +55,7 @@ namespace VrBaseline.Authoring
         Vector3Int _shownBudget = -Vector3Int.one;
 
         public EditBarView(Transform parent, float metersPerUnit, Camera eventCamera, EditNavigation navigation, EditTools tools,
-            ExperienceSaver saver, Action onAdd, Action onProperties, Action onPlay)
+            ExperienceSaver saver, Action onAdd, Action onProperties, Action onRules, Action onPlay)
         {
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, Height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
@@ -89,11 +89,11 @@ namespace VrBaseline.Authoring
             _delete = PanelUi.CreateButton(canvas, "Delete", "Delete", Cell(3, y), FontSize, tools.Delete);
 
             y += RowHeight + Gap;
-            _add = PanelUi.CreateButton(canvas, "Add", "Add", Cell(0, y), FontSize, () => onAdd());
-            _properties = PanelUi.CreateButton(canvas, "Properties", "Properties", Cell(1, y), FontSize, () => onProperties());
-            _several = PanelUi.CreateButton(canvas, "Multi select", "Multi select", Cell(2, y), SmallFontSize, tools.ToggleSeveral);
-            _physics = PanelUi.CreateButton(canvas, "Physics", "", Cell(3, y), FontSize, tools.TogglePhysics);
-            _physicsLabel = _physics.GetComponentInChildren<TextMeshProUGUI>();
+            _add = PanelUi.CreateButton(canvas, "Add", "Add", Cell(0, y, 5), SmallFontSize, () => onAdd());
+            _properties = PanelUi.CreateButton(canvas, "Properties", "Properties", Cell(1, y, 5), SmallFontSize, () => onProperties());
+            _rules = PanelUi.CreateButton(canvas, "Rules", "Rules", Cell(2, y, 5), SmallFontSize, () => onRules());
+            _several = PanelUi.CreateButton(canvas, "Multi select", "Multi", Cell(3, y, 5), SmallFontSize, tools.ToggleSeveral);
+            _physics = PanelUi.CreateButton(canvas, "Physics", "Physics", Cell(4, y, 5), SmallFontSize, tools.TogglePhysics);
 
             y += RowHeight + Gap;
             _save = PanelUi.CreateButton(canvas, "Save", "Save", Cell(0, y), FontSize, saver.Save);
@@ -138,17 +138,15 @@ namespace VrBaseline.Authoring
             PanelUi.SetColor(_snap, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
         }
 
-        public void ShowPhysics(bool on)
-        {
-            _physicsLabel.text = on ? "Physics on" : "Physics off";
-            PanelUi.SetColor(_physics, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
-        }
+        public void ShowPhysics(bool on) => PanelUi.SetColor(_physics, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
 
         public void ShowSeveral(bool on) => PanelUi.SetColor(_several, on ? PanelUi.AccentColor : PanelUi.ButtonColor);
 
         public void ShowShelf(bool open) => PanelUi.SetColor(_add, open ? PanelUi.AccentColor : PanelUi.ButtonColor);
 
         public void ShowProperties(bool open) => PanelUi.SetColor(_properties, open ? PanelUi.AccentColor : PanelUi.ButtonColor);
+
+        public void ShowRules(bool open) => PanelUi.SetColor(_rules, open ? PanelUi.AccentColor : PanelUi.ButtonColor);
 
         // Only a warning: green, yellow and red.
         public void ShowBudget(ExperienceBudget budget, int drawn)
@@ -198,9 +196,9 @@ namespace VrBaseline.Authoring
             _hint.text = hint;
         }
 
-        static Rect Cell(int column, float y)
+        static Rect Cell(int column, float y, int columns = 4)
         {
-            float width = (Width - Padding * 2f - Gap * 3f) / 4f;
+            float width = (Width - Padding * 2f - Gap * (columns - 1)) / columns;
             return new Rect(Padding + column * (width + Gap), y, width, RowHeight);
         }
     }

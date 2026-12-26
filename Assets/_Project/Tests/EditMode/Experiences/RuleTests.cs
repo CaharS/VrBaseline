@@ -290,7 +290,7 @@ namespace VrBaseline.Tests.Experiences
         [Test]
         public void AChainThatNeverEndsIsStopped()
         {
-            Rule(@"{ 'when': [{ 'kind': 'Value', 'value': 'score', 'comparison': 'Changes' }], 'do': [{ 'kind': 'Value', 'value': 'score' }] }");
+            Rule(@"{ 'when': [{ 'kind': 'Change', 'value': 'score' }], 'do': [{ 'kind': 'Value', 'value': 'score' }] }");
             Rule(@"{ 'when': [{ 'target': 'gate', 'port': 'pressable.pressed' }], 'do': [{ 'kind': 'Value', 'value': 'presses' }] }", "other");
             Begin();
             LogAssert.Expect(LogType.Warning, new Regex("sets itself off"));
@@ -307,8 +307,8 @@ namespace VrBaseline.Tests.Experiences
         public void AFloodInOneFrameIsStopped()
         {
             // Each one sets off two: short chains, but far too many.
-            Rule(@"{ 'when': [{ 'kind': 'Value', 'value': 'a', 'comparison': 'Changes' }], 'do': [{ 'kind': 'Value', 'value': 'b' }, { 'kind': 'Value', 'value': 'b' }] }", "a");
-            Rule(@"{ 'when': [{ 'kind': 'Value', 'value': 'b', 'comparison': 'Changes' }], 'do': [{ 'kind': 'Value', 'value': 'a' }, { 'kind': 'Value', 'value': 'a' }] }", "b");
+            Rule(@"{ 'when': [{ 'kind': 'Change', 'value': 'a' }], 'do': [{ 'kind': 'Value', 'value': 'b' }, { 'kind': 'Value', 'value': 'b' }] }", "a");
+            Rule(@"{ 'when': [{ 'kind': 'Change', 'value': 'b' }], 'do': [{ 'kind': 'Value', 'value': 'a' }, { 'kind': 'Value', 'value': 'a' }] }", "b");
             Begin();
             LogAssert.ignoreFailingMessages = true;
 
@@ -360,6 +360,23 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
+        public void EveryOtherNumberSetsItOff()
+        {
+            Build();
+            Rule("{ 'when': [{ 'kind': 'Change', 'value': 'score' }], 'do': [{ 'kind': 'Value', 'value': 'changes' }] }");
+            Begin();
+
+            GameValues.Get("score").Set(5f);
+            Advance(0.1f);
+            GameValues.Get("score").Set(5f);
+            Advance(0.1f);
+            GameValues.Get("score").Set(2f);
+            Advance(0.1f);
+
+            Assert.AreEqual(2f, GameValues.Get("changes").Value);
+        }
+
+        [Test]
         public void FilesOnlySayWhatIsNotUsual()
         {
             const string json = @"{ 'when': [{ 'target': 'goal', 'port': 'area.entered', 'tags': ['ball'] }], 'if': [{ 'value': 'score', 'comparison': 'Below', 'number': 5.0 }],
@@ -371,6 +388,7 @@ namespace VrBaseline.Tests.Experiences
             foreach (JProperty property in JObject.Parse(json).Properties())
                 Assert.IsTrue(JToken.DeepEquals(Sorted(property.Value), Sorted(written[property.Name])), $"{property.Name}: {written[property.Name]}");
             Assert.AreEqual(Color.green, ExperienceJson.To<RuleData>(written).actions[2].color);
+            Assert.IsNull(written["Steps"]);
         }
 
         static JToken Sorted(JToken token) =>

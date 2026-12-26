@@ -10,7 +10,7 @@ namespace VrBaseline.Experiences.Rules
         public ValueChange change;
         [Step(1f)] public float number = 1f;
         [Tooltip("Takes the number from another number of the game instead.")]
-        [InspectorName("Or from value")] [Word(WordKind.Value)] public string from = "";
+        [InspectorName("Or as much as")] [Word(WordKind.Value)] public string from = "";
         [Tooltip("In seconds.")]
         [Min(0f), Step(0.5f)] public float seconds = 1f;
         // The place an object is moved to.

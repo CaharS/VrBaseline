@@ -136,6 +136,9 @@ namespace VrBaseline.Experiences
         public void Build(ExperienceData data, bool editing = false)
         {
             Unload();
+            // Those of the last game are for whoever edits it.
+            if (!editing || data != _data)
+                _ruleProblems.Clear();
             _data = data;
             Editing = editing;
             _resolver = ResolverFor(data);
@@ -146,7 +149,6 @@ namespace VrBaseline.Experiences
                 GameValues.Get(value.Key).Set(value.Value.start);
             if (!editing)
             {
-                _ruleProblems.Clear();
                 Rules = _root.AddComponent<RuleRunner>();
                 Rules.Stopped += (address, problem) => _ruleProblems[address] = problem;
                 Builder.Runner = Rules;
@@ -287,6 +289,9 @@ namespace VrBaseline.Experiences
             GameValues.Clear();
             Editing = false;
         }
+
+        // The rule is another one now.
+        public void ForgetProblem(string address) => _ruleProblems.Remove(address);
 
         // Makes an object available everywhere as the player's own template.
         public void SaveTemplate(string id, ObjectData data)

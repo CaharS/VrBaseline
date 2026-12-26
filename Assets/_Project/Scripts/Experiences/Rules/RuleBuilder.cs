@@ -69,10 +69,11 @@ namespace VrBaseline.Experiences.Rules
                     return new StartTrigger();
                 case TriggerKind.Every:
                     return new EveryTrigger(data.seconds);
-                case TriggerKind.Value when data.value.Length > 0:
-                    return new ValueTrigger(GameValues.Get(data.value), null, data.comparison, data.number);
                 case TriggerKind.Value:
-                    return new ValueTrigger(null, FindPort(data, map => map.ValueOutputs), data.comparison, data.number);
+                case TriggerKind.Change:
+                    GameValue value = data.value.Length > 0 ? GameValues.Get(data.value) : null;
+                    return new ValueTrigger(value, value == null ? FindPort(data, map => map.ValueOutputs) : null,
+                        data.kind == TriggerKind.Change ? (Comparison?)null : data.comparison, data.number);
                 default:
                     return new EventTrigger(FindPort(data, map => map.EventOutputs), data.tags);
             }

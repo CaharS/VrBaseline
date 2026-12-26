@@ -72,11 +72,10 @@ namespace VrBaseline.Authoring
         // Added while pointing at it, so the hand is not there to take it out again.
         ExperienceObject _justAdded;
 
-        // The part chosen on a panel, found again whenever its object was rebuilt.
-        string _markedPath = "";
-        ExperienceObject _markedOwner;
-        ExperienceObject _marked;
-        Bounds _markedBounds;
+        // What a panel is about right now.
+        readonly EditMarks _marks = new EditMarks();
+        // Waits for the object the trigger is pressed on next, which is not selected then.
+        Action<string> _onPicked;
 
         ObjectDrag _drag;
         // By a cube or an arrow.
@@ -175,6 +174,7 @@ namespace VrBaseline.Authoring
             Release(_left);
             Release(_right);
             _sweeping = null;
+            _onPicked = null;
             _left.ClearTarget();
             _right.ClearTarget();
             _selection.Clear();
@@ -228,12 +228,12 @@ namespace VrBaseline.Authoring
                 for (int i = 0; _selection.Count > 1 && i < _selection.Count && i < MostBoxes; i++)
                     _overlay.AddBox(_selection.ObjectAt(i).transform.localToWorldMatrix, _selection.BoundsAt(i), s_MemberColor);
                 // The cubes on top: they can sit on an arrow.
-                if (_drag == null)
+                if (_drag == null && _onPicked == null)
                     AddArrows(eye, scale);
-                if (_drag == null && _pull == null)
+                if (_drag == null && _pull == null && _onPicked == null)
                     AddHandles(eye);
             }
-            AddMarked();
+            _marks.Draw(_overlay, _loader.Objects, s_PartColor);
             AddRemoved(_left);
             AddRemoved(_right);
             _overlay.End();
@@ -262,7 +262,7 @@ namespace VrBaseline.Authoring
                 found = hit.collider;
                 hand.Distance = hit.distance;
             }
-            hand.Handle = _selection.Count > 0 && _drag == null && _pull == null ? FindHandle(hand, scale) : -1;
+            hand.Handle = _selection.Count > 0 && _drag == null && _pull == null && _onPicked == null ? FindHandle(hand, scale) : -1;
 
             if (found == hand.TargetCollider && (found == null || hand.Target != null))
                 return;
@@ -427,6 +427,8 @@ namespace VrBaseline.Authoring
             trigger &= !grip;
             if (grip && other.HoldsSpace)
                 Hold(hand);
+            else if (trigger && _onPicked != null)
+                Pick(hand);
             else if (trigger && hand.Handle >= 0)
                 StartPull(hand);
             else if (trigger)
@@ -455,6 +457,24 @@ namespace VrBaseline.Authoring
             _backdrop = _sweepAdds && IsBackdrop(hand) ? hand.Target : null;
             if (hand.Target != null && _backdrop == null)
                 Include(hand.Target);
+        }
+
+        void Pick(EditHand hand)
+        {
+            if (hand.Target == null)
+                return;
+            hand.Buzz(0.3f);
+            Action<string> onPicked = _onPicked;
+            _onPicked = null;
+            onPicked(PathOf(hand.TargetCollider, hand.Target));
+        }
+
+        static string PathOf(Collider collider, ExperienceObject root)
+        {
+            string path = "";
+            for (var part = collider.GetComponentInParent<ExperienceObject>(); part != root; part = part.transform.parent.GetComponentInParent<ExperienceObject>())
+                path = "/" + part.Id + path;
+            return root.Id + path;
         }
 
         // Floors and walls behind the objects do not count, unless one is clicked.
@@ -817,30 +837,36 @@ namespace VrBaseline.Authoring
 
         // Changes the data of everything selected as one step. continues: it goes on with the last step, like a
         // number that is counted up press by press.
-        public void Edit(string label, Action<ObjectData> edit, bool continues)
+        public void Edit(string label, Action<ObjectData> edit, bool continues) => Change(label, () =>
+        {
+            if (_selection.Count > 0)
+                _document.Change(_selection.Ids, label, (_, data) => edit(data));
+        }, continues);
+
+        // Something in the document that is not about the selection, as one step. continues: see Edit.
+        public void Change(string label, Action edit, bool continues = false)
         {
             LetGo();
             int revision = _document.Revision;
             _physics.WriteDown();
-            if (_selection.Count == 0)
-                return;
-            if (!continues || _document.Revision != revision)
-            {
-                _document.Change(_selection.Ids, label, (_, data) => edit(data));
-                return;
-            }
-            using (_document.GroupWithLast(label))
-                _document.Change(_selection.Ids, label, (_, data) => edit(data));
+            using (continues && _document.Revision == revision ? _document.GroupWithLast(label) : _document.Group(label))
+                edit();
             // Only now the step is complete.
             Say("");
         }
 
-        // Shows which part of the selected object is meant. "" for none.
-        public void MarkPart(string path)
+        // Shows which objects or parts are meant, as "door" or "door/lock".
+        public void Mark(params string[] paths) => _marks.Set(paths);
+
+        // The next press on an object tells its path, or that of the part that was hit, and leaves the selection alone.
+        public void PickObject(Action<string> onPicked)
         {
-            _markedPath = path;
-            _markedOwner = null;
+            LetGo();
+            _sweeping = null;
+            _onPicked = onPicked;
         }
+
+        public void StopPicking() => _onPicked = null;
 
         // The copies appear to the right of the originals and are selected.
         public void Copy()
@@ -878,30 +904,14 @@ namespace VrBaseline.Authoring
 
         void AddTarget(EditHand hand)
         {
-            if (hand.Target != null && hand.Handle < 0 && !_selection.Contains(hand.Target))
+            if (hand.Target != null && hand.Handle < 0 && (_onPicked != null || !_selection.Contains(hand.Target)))
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, IsLarge(hand) ? s_LargeTargetColor : s_TargetColor);
-        }
-
-        void AddMarked()
-        {
-            ExperienceObject owner = _selection.Single;
-            if (owner == null || _markedPath.Length == 0)
-                return;
-            if (owner != _markedOwner)
-            {
-                _markedOwner = owner;
-                _marked = owner.FindPart(_markedPath);
-                if (_marked != null)
-                    ObjectBounds.TryMeasure(_marked.transform, out _markedBounds);
-            }
-            if (_marked != null)
-                _overlay.AddBox(_marked.transform.localToWorldMatrix, _markedBounds, s_PartColor);
         }
 
         // What the trigger would take out of the selection.
         void AddRemoved(EditHand hand)
         {
-            if (!SelectsSeveral || _drag != null || _pull != null || _sweeping != null && _sweepAdds)
+            if (!SelectsSeveral || _onPicked != null || _drag != null || _pull != null || _sweeping != null && _sweepAdds)
                 return;
             if (hand.Target != null && hand.Handle < 0 && hand.Target != _justAdded && _selection.Contains(hand.Target))
                 _overlay.AddBox(hand.Target.transform.localToWorldMatrix, hand.TargetBounds, s_RemoveColor);

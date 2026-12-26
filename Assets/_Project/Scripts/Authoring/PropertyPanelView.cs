@@ -8,8 +8,8 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // The property panel above the edit bar: a header, tabs or a line of text, and one of four bodies: settings,
-    // behaviours, a list to pick from, or colours. Below is a line about whatever is pointed at.
+    // A panel above the edit bar: a header, tabs or a line of text, and one of four bodies: settings, lines, a list to
+    // pick from, or colours. Below is a line about whatever is pointed at.
     public sealed class PropertyPanelView
     {
         // What the player pressed. Places count from the top left of the page.
@@ -29,13 +29,13 @@ namespace VrBaseline.Authoring
             public Action<int> Choose;
             public Action<Color> Color;
             public Action<int> Opacity;
-            // Over a setting, a behaviour or a choice, whichever is shown.
+            // Over a setting, a line or a choice, whichever is shown.
             public Action<int> Hover;
         }
 
         public const int RowsPerPage = 9;
-        // The last row adds one.
-        public const int BehavioursPerPage = RowsPerPage - 1;
+        // Of lines, when the last row adds one.
+        public const int LinesBesideAdd = RowsPerPage - 1;
         public const int ChoicesPerPage = RowsPerPage * ChoiceColumns;
         public const int MostTabs = 4;
         // Where the opacity is for whoever turns it; it has no place on the page.
@@ -53,11 +53,11 @@ namespace VrBaseline.Authoring
         const float ExtraWidth = 110f;
         const float StepWidth = 34f;
         const float ValueWidth = 124f;
-        const float SwitchWidth = 60f;
         const float Inner = Width - 2f * Padding;
         const float BodyTop = Padding + 2f * (HeaderHeight + Gap);
         const float FontSize = 15f;
         const float SmallFontSize = 12.5f;
+        const float ChoiceWidth = (Inner - Gap) / ChoiceColumns;
         const int ColorColumns = 9;
         const float ColorSize = (Inner - (ColorColumns - 1) * Gap) / ColorColumns;
         public const float Height = BodyTop + RowsPerPage * (RowHeight + RowGap) + Gap + FooterHeight + Padding;
@@ -85,13 +85,9 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _empty;
 
         readonly SettingRowView[] _rows = new SettingRowView[RowsPerPage];
-        readonly GameObject[] _behaviours = new GameObject[BehavioursPerPage];
-        readonly Button[] _names = new Button[BehavioursPerPage];
-        readonly TextMeshProUGUI[] _nameLabels = new TextMeshProUGUI[BehavioursPerPage];
-        readonly Button[] _switches = new Button[BehavioursPerPage];
-        readonly TextMeshProUGUI[] _switchLabels = new TextMeshProUGUI[BehavioursPerPage];
-        readonly GameObject[] _removes = new GameObject[BehavioursPerPage];
+        readonly LineView[] _lines = new LineView[RowsPerPage];
         readonly GameObject _add;
+        readonly TextMeshProUGUI _addLabel;
         readonly Button[] _choices = new Button[ChoicesPerPage];
         readonly TextMeshProUGUI[] _choiceLabels = new TextMeshProUGUI[ChoicesPerPage];
         readonly GameObject _colors;
@@ -131,17 +127,17 @@ namespace VrBaseline.Authoring
                 var area = new Rect(Padding, BodyTop + i * (RowHeight + RowGap), Inner, RowHeight);
                 _rows[i] = new SettingRowView(canvas, "Row " + i, area, StepWidth, ValueWidth, FontSize, true,
                     direction => actions.Step(index, direction), () => actions.Value(index), pointer, turner, index, () => actions.Clear(index), () => actions.Hover(index));
-                if (i < BehavioursPerPage)
-                    CreateBehaviour(canvas, i, area, actions);
-                else
-                    _add = PanelUi.CreateButton(canvas, "Add behaviour", "Add behaviour", area, FontSize, () => actions.Extra()).gameObject;
+                _lines[i] = new LineView(canvas, "Line " + i, area, FontSize, SmallFontSize, () => actions.Open(index), () => actions.Switch(index),
+                    () => actions.Remove(index), () => actions.Hover(index));
+                if (i == RowsPerPage - 1)
+                    _add = PanelUi.CreateButton(canvas, "Add", "", area, FontSize, () => actions.Extra()).gameObject;
             }
-            float choiceWidth = (Inner - Gap) / ChoiceColumns;
+            _addLabel = _add.GetComponentInChildren<TextMeshProUGUI>();
             for (int i = 0; i < ChoicesPerPage; i++)
             {
                 int index = i;
-                _choices[i] = PanelUi.CreateButton(canvas, "Choice " + i, "", new Rect(Padding + i % ChoiceColumns * (choiceWidth + Gap),
-                    BodyTop + i / ChoiceColumns * (RowHeight + RowGap), choiceWidth, RowHeight), FontSize, () => actions.Choose(index));
+                Vector2 place = ChoicePlace(i);
+                _choices[i] = PanelUi.CreateButton(canvas, "Choice " + i, "", new Rect(place.x, -place.y, ChoiceWidth, RowHeight), FontSize, () => actions.Choose(index));
                 _choiceLabels[i] = _choices[i].GetComponentInChildren<TextMeshProUGUI>();
                 _choiceLabels[i].overflowMode = TextOverflowModes.Ellipsis;
                 _choices[i].gameObject.AddComponent<PointerHover>().Entered += () => actions.Hover(index);
@@ -185,19 +181,6 @@ namespace VrBaseline.Authoring
             _description.color = PanelUi.DimTextColor;
         }
 
-        void CreateBehaviour(RectTransform canvas, int index, Rect area, Actions actions)
-        {
-            RectTransform row = PanelUi.CreateRect(canvas, "Behaviour " + index, area);
-            _behaviours[index] = row.gameObject;
-            float nameWidth = area.width - SwitchWidth - StepWidth - 2f * RowGap;
-            _names[index] = PanelUi.CreateButton(row, "Name", "", new Rect(0f, 0f, nameWidth, RowHeight), FontSize, () => actions.Open(index));
-            _nameLabels[index] = _names[index].GetComponentInChildren<TextMeshProUGUI>();
-            _names[index].gameObject.AddComponent<PointerHover>().Entered += () => actions.Hover(index);
-            _switches[index] = PanelUi.CreateButton(row, "Switch", "", new Rect(nameWidth + RowGap, 0f, SwitchWidth, RowHeight), FontSize, () => actions.Switch(index));
-            _switchLabels[index] = _switches[index].GetComponentInChildren<TextMeshProUGUI>();
-            _removes[index] = PanelUi.CreateButton(row, "Remove", "x", new Rect(area.width - StepWidth, 0f, StepWidth, RowHeight), FontSize, () => actions.Remove(index)).gameObject;
-        }
-
         public GameObject Root { get; }
 
         // Everything that is not shown again after this stays away.
@@ -213,8 +196,8 @@ namespace VrBaseline.Authoring
                 tab.gameObject.SetActive(false);
             foreach (SettingRowView row in _rows)
                 row.Hide();
-            foreach (GameObject behaviour in _behaviours)
-                behaviour.SetActive(false);
+            foreach (LineView line in _lines)
+                line.Hide();
             _add.SetActive(false);
             foreach (Button choice in _choices)
                 choice.gameObject.SetActive(false);
@@ -257,7 +240,28 @@ namespace VrBaseline.Authoring
             _extraLabel.text = extra;
         }
 
-        public void ShowAdd() => _add.SetActive(true);
+        // In the last row.
+        public void ShowAdd(string label)
+        {
+            _add.SetActive(true);
+            _addLabel.text = label;
+        }
+
+        // One long line in each row, or several short ones beside each other.
+        public void ArrangeChoices(bool wide)
+        {
+            float width = wide ? Inner : ChoiceWidth;
+            for (int i = 0; i < RowsPerPage; i++)
+            {
+                var rect = (RectTransform)_choices[i].transform;
+                rect.anchoredPosition = wide ? new Vector2(Padding, -BodyTop - i * (RowHeight + RowGap)) : ChoicePlace(i);
+                rect.sizeDelta = new Vector2(width, RowHeight);
+                _choiceLabels[i].rectTransform.sizeDelta = rect.sizeDelta;
+            }
+        }
+
+        static Vector2 ChoicePlace(int index) =>
+            new Vector2(Padding + index % ChoiceColumns * (ChoiceWidth + Gap), -BodyTop - index / ChoiceColumns * (RowHeight + RowGap));
 
         public void ShowEmpty(string text) => _empty.text = text;
 
@@ -273,15 +277,7 @@ namespace VrBaseline.Authoring
 
         public void RefreshRow(int index, SettingField field, object settings) => _rows[index].Refresh(field, settings);
 
-        public void ShowBehaviour(int index, string name, bool canOpen, bool on, bool canRemove)
-        {
-            _behaviours[index].SetActive(true);
-            _nameLabels[index].text = name;
-            _names[index].interactable = canOpen;
-            _switchLabels[index].text = on ? "On" : "Off";
-            PanelUi.SetColor(_switches[index], on ? PanelUi.AccentColor : PanelUi.ButtonColor);
-            _removes[index].SetActive(canRemove);
-        }
+        public void ShowLine(int index, in LineView.Content content) => _lines[index].Show(content);
 
         public void ShowChoice(int index, string label, bool chosen, bool possible)
         {

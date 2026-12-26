@@ -14,5 +14,8 @@ namespace VrBaseline.Experiences.Rules
 
         // A number gets to where the comparison is true.
         Value,
+
+        // A number is another one than before.
+        Change,
     }
 }

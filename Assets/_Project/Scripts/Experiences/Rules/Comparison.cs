@@ -9,8 +9,5 @@ namespace VrBaseline.Experiences.Rules
         Below,
         Is,
         IsNot,
-
-        // For triggers: whenever it is another number than before.
-        Changes,
     }
 }

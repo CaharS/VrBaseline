@@ -89,16 +89,17 @@ namespace VrBaseline.Experiences.Rules
         }
     }
 
-    // A number of the game or of an object. Fires when the comparison becomes true and not while it stays true.
+    // A number of the game or of an object. Fires when the comparison becomes true and not while it stays true, or
+    // without one every time it is another number.
     sealed class ValueTrigger : LiveTrigger
     {
         readonly GameValue _value;
         readonly ValuePort _port;
-        readonly Comparison _comparison;
+        readonly Comparison? _comparison;
         readonly float _number;
         bool _held;
 
-        public ValueTrigger(GameValue value, ValuePort port, Comparison comparison, float number)
+        public ValueTrigger(GameValue value, ValuePort port, Comparison? comparison, float number)
         {
             _value = value;
             _port = port;
@@ -108,7 +109,7 @@ namespace VrBaseline.Experiences.Rules
 
         public override void Connect(float time)
         {
-            _held = Compare.Holds(_comparison, _value != null ? _value.Value : _port.Value, _number);
+            _held = Holds(_value != null ? _value.Value : _port.Value);
             if (_value != null)
                 _value.Changed += OnChanged;
             else
@@ -123,11 +124,13 @@ namespace VrBaseline.Experiences.Rules
                 _port.Changed -= OnChanged;
         }
 
+        bool Holds(float value) => _comparison.HasValue && Compare.Holds(_comparison.Value, value, _number);
+
         void OnChanged(float value)
         {
             bool held = _held;
-            _held = _comparison != Comparison.Changes && Compare.Holds(_comparison, value, _number);
-            if (_held && !held || _comparison == Comparison.Changes)
+            _held = Holds(value);
+            if (_held && !held || !_comparison.HasValue)
                 Fire(default);
         }
     }

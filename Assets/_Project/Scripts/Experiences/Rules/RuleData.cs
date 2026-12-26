@@ -21,7 +21,7 @@ namespace VrBaseline.Experiences.Rules
         [JsonProperty("do")] public ActionData[] actions = Array.Empty<ActionData>();
 
         // Everything in it that names an object.
-        public IEnumerable<RuleStep> Steps
+        [JsonIgnore] public IEnumerable<RuleStep> Steps
         {
             get
             {

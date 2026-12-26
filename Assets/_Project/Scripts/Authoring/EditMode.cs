@@ -33,6 +33,7 @@ namespace VrBaseline.Authoring
         // The panels above the bar, one at a time.
         ShelfPanel _shelf;
         PropertyPanel _properties;
+        RulePanel _rules;
         readonly ExperienceBudget _budget = new ExperienceBudget();
         ExperienceDocument _measured;
         int _measuredRevision;
@@ -120,6 +121,15 @@ namespace VrBaseline.Authoring
             RefreshBar();
         }
 
+        void ToggleRules()
+        {
+            bool open = !_rules.IsOpen;
+            ClosePanels();
+            if (open)
+                _rules.Open(_session.Document);
+            RefreshBar();
+        }
+
         // The shelf takes the place of the properties until something is picked.
         void ChooseTemplate(string question, Action<string> onChosen)
         {
@@ -138,6 +148,7 @@ namespace VrBaseline.Authoring
         {
             _shelf.Close();
             _properties.Close();
+            _rules.Close();
         }
 
         void OnSessionChanged()
@@ -155,7 +166,10 @@ namespace VrBaseline.Authoring
                 if (!editing)
                     ClosePanels();
                 if (_document != _session.Document)
+                {
+                    ClosePanels();
                     _shelf.Restart();
+                }
                 _document = _session.Document;
             }
             _pointer.SetInUse(this, editing);
@@ -166,9 +180,10 @@ namespace VrBaseline.Authoring
         {
             _barAnchor = new GameObject("Edit Bar") { layer = LayerMask.NameToLayer("UI") }.transform;
             PlaceBar();
-            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, Switch);
+            _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, ToggleRules, Switch);
             _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools);
             _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ChooseTemplate);
+            _rules = new RulePanel(PlaceAbove("Rules", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
         }
 
         Transform PlaceAbove(string name, float height)
@@ -200,12 +215,14 @@ namespace VrBaseline.Authoring
             _bar.ShowSeveral(_tools.SelectsSeveral);
             _bar.ShowShelf(_shelf.IsOpen && !_shelf.IsChoosing);
             _bar.ShowProperties(_properties.IsOpen || _shelf.IsChoosing);
+            _bar.ShowRules(_rules.IsOpen);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
             _bar.ShowSelection(_tools.SelectedName);
             string hint = !string.IsNullOrEmpty(_tools.Hint) ? _tools.Hint
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;
             _bar.ShowSteps(document.UndoLabel != null, document.RedoLabel != null, hint);
             _properties.Refresh();
+            _rules.Refresh();
         }
     }
 }
