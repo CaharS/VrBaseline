@@ -18,6 +18,9 @@ namespace VrBaseline.Player
         public List<RealThing> things = new List<RealThing>();
         // Otherwise they can always be seen.
         public bool showsThingsOnlyNear;
+        // How much is seen of them; at 0 nothing at all.
+        public float opacity = 1f;
+        public RealThingsContact contact;
 
         internal bool IsEmpty => seat == null && table == null && things.Count == 0;
 

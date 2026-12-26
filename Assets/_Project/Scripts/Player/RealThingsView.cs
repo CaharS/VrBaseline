@@ -21,10 +21,12 @@ namespace VrBaseline.Player
         const float Longer = 0.2f;
 
         const int PoleSides = 16;
-        const float Leg = 0.04f;
-        const float TopThickness = 0.04f;
-        const float ChairBack = 0.45f;
+        internal const float Leg = 0.04f;
+        internal const float TopThickness = 0.04f;
+        internal const float ChairBack = 0.45f;
         const float Bar = 0.015f;
+
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] RealFurniture _furniture;
         [SerializeField] FurnitureMeasuring _measuring;
@@ -33,6 +35,8 @@ namespace VrBaseline.Player
         [SerializeField] PlayerRig _rig;
         [SerializeField] Transform _head;
         [SerializeField] Transform[] _hands;
+        [Tooltip("Shows what is behind them.")]
+        [SerializeField] Material _faint;
 
         readonly List<Look> _looks = new List<Look>();
         readonly List<Vector3> _points = new List<Vector3>();
@@ -40,12 +44,17 @@ namespace VrBaseline.Player
         readonly List<int> _triangles = new List<int>();
         MeshRenderer _renderer;
         Mesh _mesh;
+        Material _solid;
+        MaterialPropertyBlock _block;
+        float _opacity = 1f;
         bool _isStale = true;
 
         void Awake()
         {
             _renderer = GetComponent<MeshRenderer>();
             _renderer.enabled = false;
+            _solid = _renderer.sharedMaterial;
+            _block = new MaterialPropertyBlock();
             _mesh = new Mesh { name = "Real Things", hideFlags = HideFlags.DontSave };
             GetComponent<MeshFilter>().sharedMesh = _mesh;
         }
@@ -82,7 +91,12 @@ namespace VrBaseline.Player
             bool always = wanted == RealThingsLook.PlayersChoice ? !room.showsThingsOnlyNear : wanted == RealThingsLook.Always;
             // Whoever builds has to see what they build.
             bool all = _measuring.ShowsLines || always && !_rig.IsEditing;
-            bool none = wanted == RealThingsLook.Hidden && only == null && !_measuring.ShowsLines;
+            // Whoever measures them has to see them.
+            bool chosen = only == null && !_measuring.ShowsLines;
+            float opacity = chosen ? room.opacity : 1f;
+            bool none = chosen && (wanted == RealThingsLook.Hidden || opacity <= 0f);
+            if (opacity != _opacity && !none)
+                Fade(opacity);
             for (int i = 0; i < things.Count; i++)
             {
                 Look look = none ? Look.Hidden : LookOf(things[i], _looks[i], only, all);
@@ -93,6 +107,17 @@ namespace VrBaseline.Player
             }
             if (_isStale)
                 Build(things);
+        }
+
+        void Fade(float opacity)
+        {
+            _opacity = opacity;
+            bool faint = opacity < 1f;
+            _renderer.sharedMaterial = faint ? _faint : _solid;
+            Color color = _faint.color;
+            color.a = opacity;
+            _block.SetColor(BaseColorId, color);
+            _renderer.SetPropertyBlock(faint ? _block : null);
         }
 
         Look LookOf(RealThing thing, Look before, RealThing only, bool all)

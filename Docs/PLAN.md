@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): üç adımı da yapıldı, gözlük testini bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; basamak, Room lamp ve son istekler (bilek menüsü, görünürlük, etkileşim) test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** Sonra Faz 4 kurallar.
 > Son güncelleme: 2026-12-25
 
 ## 1. Amaç
@@ -517,7 +517,7 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 - **Gerçek merdiven tehlikelidir.** Gözlükle bir iki basamak denenir; yüksek merdiven önerilmez.
 - **Yer hatası** 1–2 cm beklenir; gözlük yeniden ortalanınca hepsi birlikte kayar, iki dokunuş hepsini düzeltir.
 
-**1. adımda verilen kararlar (gözlük testi bekliyor, 2. adımla birlikte denenecek):**
+**1. adımda verilen kararlar (gözlükte kabul edildi):**
 - **Panel** (`RealThingsPanel`) Hub'da koltuk ve masa panelinin yanındadır: ekleme, listeden silme, "Do they match?" ve görünürlük. Ölçüm aynı `FurnitureMeasuring` içindedir, sonuç `profile.json` içinde `room.things` olarak saklanır.
 - **Üç dokunuş:**
 
@@ -533,16 +533,16 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 - **Hepsini düzeltmek** için koltuğun önündeki masa, yoksa bir kutu ya da masa, yoksa duvar, en son sandalye kullanılır; hangisine dokunulacağı tek başına gösterilir. Yalnız direk varsa iki dokunuş yetmez, yeniden ölçülür.
 - **Maliyet:** hepsi tek mesh, 1 çizim. Yalnız görünenler değişince yeniden kurulur.
 
-**2. adımda verilen kararlar (gözlük testi bekliyor):**
+**2. adımda verilen kararlar (masa gözlükte kabul edildi, basamak ve "Room lamp" test bekliyor):**
 - **Üstlerine eşya konur** (`RealTops`): elden bırakılan nesne masanın, sandalyenin ya da kutunun üstünde durur. Yürüyünce, dönünce ve ışınlanınca onunla birlikte gelir. Üstünde bir şey olan eşya hep görünür.
-- **Dünyadaki başka hiçbir şey onlara çarpmaz.** Yalnız oyuncunun elinden bırakılan nesne çarpar. Bunun için "Real Things" adlı, hiçbir katmanla çarpışmayan yeni bir fizik katmanı var.
+- **Dünyadaki başka hiçbir şey onlara çarpmaz** (hazır değer; bilek menüsünden değişir, aşağıda). Yalnız oyuncunun elinden bırakılan nesne çarpar. Bunun için "Real Things" adlı, hiçbir katmanla çarpışmayan yeni bir fizik katmanı var.
 - **Basamağa çıkılır:** en çok 45 cm yüksek kutu basamaktır. Gözler yükselince gövde de yükselir, ayaklar üstüne basar; oyuncunun boyu uzamış sayılmaz. Üstüne eğilmek çıkmak sayılmaz. Ölçülünce yavaş çıkma uyarısı verilir, daha yüksek kutuda çıkmama uyarısı.
 - **Dokunma ve tutunma sensörü** (`real-thing`): `touched`, `held`, `released` olayları, `touching` ve `holding` değerleri. Hangi tür eşya olduğu seçilir ya da hepsi sayılır. Müzedeki "Room lamp" örneğidir.
 - **Deneyim ayarı** (`realThings`): oyuncunun seçimi (hazır değer), gizli, yaklaşınca, her zaman. Gizliyken üstlerinde bir şey de durmaz.
 - **Sanal ele karşı sertlik yapılmadı:** gerçek eli zaten gerçek eşya durdurur.
 - **Araçta** (drone, araba) dokunma ve basamak sayılmaz, orada beden yoktur.
 
-**3. adımda verilen kararlar, eşleştirme (gözlük testi bekliyor):**
+**3. adımda verilen kararlar, eşleştirme (gözlükte kabul edildi):**
 - **Oyundaki nesne değil oyuncu yerleşir** (`RealMatching`): deneyimin direği olduğu yerde kalır, oyuncu kendi direği tam oraya gelecek biçimde konur. Direk oynasaydı vagonun ortasında yürürdü.
 - **`real-place` davranışı** (`RealPlace`) "burada gerçek olanı var" der. Ayarları: ne olduğu (direk, duvar, kutu, masa, sandalye) ve oyuncunun en çok kaç metre kaydırılabileceği (1,5 m). Hazır "Pole" nesnesinde açıktır.
 - **Ne zaman olur:** deneyim başlarken yakınsa kendiliğinden. Sonradan oyuncu gerçek direğini tutup grip'e basınca oyundaki direk eline gelir. Çubukla yürüyünce ya da dönünce eşleşme biter, tutunca yeniden olur; ayrı bir düğmesi yoktur.
@@ -553,6 +553,15 @@ Oyuncunun isteği, kendi sözleriyle: "oyuncunun kendilerine gerçek dünyadaki 
 - **Hareketli zemin ayakta duranı da taşır** (`PlayerRide`). Önceden yalnız koltuk taşıyordu, asansör ya da dönen platform oyuncunun altından kayıyordu. Kendi kendine hareket eden her `mover` için geçerlidir. Zemine bırakılan gevşek nesneler hâlâ taşınmaz.
 - **`mover` gidip gelebilir** (`returns`, `wait`): ucunda bekleyip döner. Tramvay, asansör, gezen platform kural yazmadan kurulur.
 - **"Harbour Tram" deneyimi:** 180 m'lik hatta iki durak arasında gidip gelen açık bir tramvay. Üç direk, dört koltuk, acil fren. Gerçek direği tutunca tavandaki lamba yanar. Gerçek direği olmayan da sarı direğe tutunabilir. En çok 99 çizim (Mac ölçümü).
+
+**Gözlük testi (2026-12-26) ve ardından yapılanlar:**
+- **Kabul edilenler:** sarı direk gerçek direğin yerinde, tutunca el ile direk ayrılmıyor, mide bulanmıyor, bırakıp yeniden tutmak rahatsız etmiyor. Yer doğruluğu "fikir verecek kadar yakın". Masaya bırakılan nesne kalıyor, iki dokunuş her şeyi düzeltiyor.
+- **Kontrolcü eldeyken gerçek eşya kavranamıyor.** Oyunda "tutunmak" bu yüzden dokunup grip'e basmaktır. Hiçbir deneyim oyuncunun gerçek bir şeye ağırlığını vererek tutunmasını istemez.
+- **Bilek menüsüne iki satır eklendi** (`RealThingsRows`), her sayfada ve her deneyimde görünür. Oyuncunun kendi tercihidir, `profile.json` içinde `room.opacity` ve `room.contact` olarak saklanır:
+  - **Görünürlük:** "Fainter" her basışta %25 azaltır (en az %25), "Hide" görünmez yapar, "Solid" tam görünür yapar. Ölçerken ve çizgiler sorulurken hep tam görünürler. Hub'daki "always / when near" ayrı bir seçimdir ve durur.
+  - **Etkileşim,** tek düğmeyle sırayla: "What I put down stays on them" (hazır değer), "Everything bumps into them", "Nothing touches them".
+- **"Everything"** (`RealObstacles`): atılan top gerçek duvardan ve direkten seker, düşen şey masada kalır ve masayla birlikte gelir. **Yalnız oyuncu bir yerde dururken** geçerlidir; çubukla yürürken, ışınlanırken ya da araçta giderken duvar odadaki her şeyi süpürürdü. İçinde bir nesne duran eşya, o nesne çıkana kadar sertleşmez, yoksa nesne fırlardı. Oyuncunun elleri ve gövdesi hiçbir zaman çarpmaz.
+- **Görünmez ile etkisiz ayrı şeylerdir:** gizlenen masa hâlâ eşya taşıyabilir. Deneyim bunları gizlediyse (`realThings: Hidden`) menüde "not here" yazar ve ikisi de çalışmaz. Dokunma sensörü ve eşleştirme bu düğmeden etkilenmez.
 
 ## 6. Etkileşim ve fizik kuralları
 
@@ -662,7 +671,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3 — Remix** | **İlk başarı.** Hazır bir deneyimi gözlükte değiştirip farklı kaydediyor ve kütüphanenden oynuyorsun | Gözlükte kabul edildi. Dağıtım adımı Faz 6'ya alındı |
 | **3b — Karakter** | Hub'da vücudunu seçiyorsun, aşağı bakınca kendini görüyorsun, sadak görünen kemerinde asılı. Drone ya da RC araba olup oynayabiliyorsun | Gözlükte kabul edildi |
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
-| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Yapıldı, gözlük testini bekliyor |
+| **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Ana kısmı gözlükte kabul edildi, son istekler test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
@@ -752,6 +761,7 @@ Eskiden 6. adım olan **dağıtım** Faz 6'ya alındı (2026-12-23): karakter on
 - **Edit'te nesneler** sadece görünüş ve collider taşır. Davranış, fizik ve bağlantı yoktur; yalnızca görünüşü belirleyenler (`IEditVisual`: yazı, lamba) kurulur. Katı olmayan şekillere, seçilebilsinler diye tetik collider eklenir. Durağan nesneler birleştirilmez.
 - **Geçiş:** edit de oynama da oyuncunun durduğu yerde başlar (Fly'dan ve Model'den gerçek boyda zemine inerek; altında zemin yoksa başlangıç noktasında). Hub'dan açmak, Restart ve sol Y'yi basılı tutmak başlangıç noktasına götürür. Koltuk kaybolursa oyuncu yanında ayağa kalkar (yoksa zeminin altına düşüyordu).
 - **Bilek paneli:** oynarken ayar değiştirmek denemedir, dosyaya geçmez. Edit'te geri alınabilir bir adımdır.
+- **Yeri** (2026-12-26 isteği): ön kolun iç yüzünde, bilekle dirsek arasında. Bileğin 1,5 cm gerisinde başlar, elin üstüne geçmez; kolu kısa ölçülen oyuncuda dirseği aşmasın diye küçülür. İki kolda da aynıdır.
 - **Silinen nesnenin** bağlantıları da silinir, geri alınca birlikte döner. Kopyalanan nesneler arasındaki bağlantılar da kopyalanır.
 - **Ölçüm:** müzede (158 nesne) tek değişiklik yaklaşık 1,4 ms, Mac'te.
 
@@ -876,9 +886,9 @@ Tasarım 5.13'te. Faz 3b'den sonra gelir, çünkü boy ve kol ölçüsünü onun
 
 Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-24). Her adım kendi başına denenir; ilk deneme beğenilmezse gerisi yapılmaz.
 
-1. **İlk deneme (yapıldı, gözlük testi bekliyor):** Hub'da "Your real things" paneli. Boru ya da direk, duvar, kutu ya da basamak, masa ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
-2. **İşe yarasınlar (yapıldı, gözlük testi bekliyor):** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca, her zaman görünür. Basamak ölçülürken güvenlik uyarısı.
-3. **Eşleştirme (yapıldı, gözlük testi bekliyor):** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
+1. **İlk deneme (gözlükte kabul edildi):** Hub'da "Your real things" paneli. Boru ya da direk, duvar, kutu ya da basamak, masa ve sandalye kontrolcüyle dokunarak eklenir, sınırsız sayıda. Kaydedilir, bütün deneyimlerde oyuncuyla birlikte gelir. İki dokunuşla hepsi birden düzeltilir.
+2. **İşe yarasınlar (masa kabul edildi, basamak ve lamba test bekliyor):** eşyalar oradaki nesnelere altlık olur, basamağa çıkınca vücut da çıkar, tutunca ve dokununca olay verir. Deneyim ayarı: gizli, yaklaşınca, her zaman görünür. Basamak ölçülürken güvenlik uyarısı.
+3. **Eşleştirme (gözlükte kabul edildi):** deneyim "buradaki direk gerçek direktir" diyebilir (`real-table` gibi). Küçük bir kabul deneyimi: tutunma direği olan, hareket eden bir vagon.
 
 **Bitti:** odandaki bir direk ve bir duvar bir kez ölçülüyor; uçan platformda, vinçte ve yürürken elini uzatınca oradalar; gözlüğü yeniden ortalayınca iki dokunuşla düzeliyorlar.
 **Gözlük testinin asıl odağı:** sanal yüzey gerçeğine kaç cm yakın, sana bağlı gelen eşya sanal dünyanın içinde garip duruyor mu, kontrolcü eldeyken neye tutunulabiliyor.

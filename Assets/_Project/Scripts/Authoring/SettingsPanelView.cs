@@ -8,11 +8,11 @@ using VrBaseline.Player;
 namespace VrBaseline.Authoring
 {
     // World-space uGUI built once in code: a header with page buttons, a fixed pool of rows and a footer for
-    // leaving, restarting or editing an experience, for choosing the hand that carries the panels and for measuring
-    // the player. Rows are rebound only when the page or a value changes.
+    // the player's real things, for leaving, restarting or editing an experience, for choosing the hand that carries the
+    // panels and for measuring the player. Rows are rebound only when the page or a value changes.
     public sealed class SettingsPanelView
     {
-        const float Width = 420f;
+        public const float Width = 420f;
         const float Padding = 8f;
         const float HeaderHeight = 36f;
         const float RowHeight = 32f;
@@ -36,9 +36,9 @@ namespace VrBaseline.Authoring
         readonly TextMeshProUGUI _handLabel;
 
         public SettingsPanelView(Transform parent, float metersPerUnit, int rowCount, Camera eventCamera,
-            PanelPointer pointer, IValueTurner turner, Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand, Action onMeasure)
+            PanelPointer pointer, IValueTurner turner, RealFurniture furniture, Action<int, int> onRowChange, Action<int> onPageChange, Action onLeave, Action onRestart, Action onEdit, Action onSwitchHand, Action onMeasure)
         {
-            float height = Padding * 4f + HeaderHeight * 3f + (rowCount + 1) * RowGap + rowCount * RowHeight;
+            float height = Padding * 6f + HeaderHeight * 5f + (rowCount + 1) * RowGap + rowCount * RowHeight;
             RectTransform canvas = PanelUi.CreateCanvas(parent, new Vector2(Width, height), metersPerUnit, eventCamera);
             Root = canvas.gameObject;
 
@@ -60,6 +60,8 @@ namespace VrBaseline.Authoring
             }
 
             y += Padding;
+            RealThings = new RealThingsRows(canvas, new Rect(Padding, y, Width - 2f * Padding, HeaderHeight), Padding, RowFontSize, furniture);
+            y += 2f * (HeaderHeight + Padding);
             _leave = PanelUi.CreateButton(canvas, "Leave", "Hub", new Rect(Padding, y, FooterButtonWidth, HeaderHeight),
                 RowFontSize, () => onLeave()).gameObject;
             _restart = PanelUi.CreateButton(canvas, "Restart", "Restart", new Rect(Padding * 2f + FooterButtonWidth, y, FooterButtonWidth, HeaderHeight),
@@ -80,6 +82,8 @@ namespace VrBaseline.Authoring
         }
 
         public GameObject Root { get; }
+
+        public RealThingsRows RealThings { get; }
 
         public void SetTitle(string title) => _title.text = title;
 

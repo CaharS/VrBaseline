@@ -112,6 +112,7 @@ MonoBehaviour:
   _hands:
   - {fileID: 7866607053170514283}
   - {fileID: 9204326524622691304}
+  _faint: {fileID: 2100000, guid: 1e0f1c1729dd2454995eb7871aecffc4, type: 2}
 --- !u!1 &394884292367763179
 GameObject:
   m_ObjectHideFlags: 0
@@ -5884,6 +5885,7 @@ Transform:
   - {fileID: 4657260216945763017}
   - {fileID: 41654415582017212}
   - {fileID: 7508763458910086523}
+  - {fileID: 8380087472003796582}
   m_Father: {fileID: 536899907165825335}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &5086528944540552822
@@ -6311,11 +6313,13 @@ MonoBehaviour:
   _pointer: {fileID: 4160990780790224353}
   _body: {fileID: 1826143654059473950}
   _measuring: {fileID: 7106298135374115035}
+  _furniture: {fileID: 8027279008535632542}
   _openOnWristLook: 1
   _showAngle: 35
   _hideAngle: 50
   _maxEyeDistance: 0.7
-  _metersPerUnit: 0.0006
+  _metersPerUnit: 0.00056
+  _fromArm: 0.045
   _toggleAction:
     m_Name: Settings Panel
     m_Type: 1
@@ -7291,6 +7295,53 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &9180328055306930658
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8380087472003796582}
+  - component: {fileID: 4342007087068997187}
+  m_Layer: 9
+  m_Name: Real Obstacles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8380087472003796582
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9180328055306930658}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6079491077694465777}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4342007087068997187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9180328055306930658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbeadff11dc904ef9834626c441233bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VrBaseline.Runtime::VrBaseline.Player.RealObstacles
+  _furniture: {fileID: 8027279008535632542}
+  _rig: {fileID: 7427237011477908017}
+  _tops: {fileID: 1429200318653225506}
 --- !u!1001 &5171477688972821186
 PrefabInstance:
   m_ObjectHideFlags: 0

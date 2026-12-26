@@ -41,6 +41,21 @@ namespace VrBaseline.Tests.Player
             Assert.Less(other.position.y, -3f, "falls through");
         }
 
+        // And this one, for a player who wants everything to bump into their things.
+        [Test]
+        public void AnObstacleMeetsTheWorldButNotThePlayer()
+        {
+            Cube(Vector3.zero, PlayerRig.RealThingsLayer).GetComponent<Collider>().includeLayers = ~PlayerRig.LayerMask;
+            var loose = Cube(new Vector3(-0.3f, 1.2f, 0f), 0).AddComponent<Rigidbody>();
+            var hand = Cube(new Vector3(0.3f, 3f, 0f), PlayerRig.Layer).AddComponent<Rigidbody>();
+
+            for (int i = 0; i < 144; i++)
+                _scene.GetPhysicsScene().Simulate(1f / 72f);
+
+            Assert.AreEqual(1f, loose.position.y, 0.05f, "lies on it");
+            Assert.Less(hand.position.y, -3f, "falls through");
+        }
+
         [Test]
         public void TheWorldNeverAsksForThem() =>
             Assert.AreEqual(1 << PlayerRig.Layer | 1 << PlayerRig.RealThingsLayer, PlayerRig.LayerMask);

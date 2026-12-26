@@ -7,23 +7,28 @@ using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
-    // Experience settings panel on the wrist that carries the panels. Placed on the left one in the prefab. Shows while the wrist is turned toward the eyes,
-    // or when toggled with the button. Controls are generated from ExperienceSettings, and after them come the
+    // Experience settings panel on the inside of the forearm that carries the panels, between the wrist and the elbow.
+    // Shows while it is turned toward the eyes, or when toggled with the button. Controls are generated from ExperienceSettings, and after them come the
     // player's own measures, which belong to no experience.
     public class WristSettingsPanel : MonoBehaviour, IValueTurner
     {
         const int RowsPerPage = 8;
         const float FrameRateInterval = 0.5f;
+        // From the wrist to the panel, so that it never reaches over the hand.
+        const float FromWrist = 0.015f;
 
         [SerializeField] Transform _head;
         [SerializeField] PanelPointer _pointer;
         [SerializeField] PlayerBody _body;
         [SerializeField] BodyMeasuring _measuring;
+        [SerializeField] RealFurniture _furniture;
         [SerializeField] bool _openOnWristLook = true;
         [SerializeField] float _showAngle = 35f;
         [SerializeField] float _hideAngle = 50f;
         [SerializeField] float _maxEyeDistance = 0.7f;
-        [SerializeField] float _metersPerUnit = 0.0006f;
+        [SerializeField] float _metersPerUnit = 0.00056f;
+        [Tooltip("From the middle of the forearm to the panel.")]
+        [SerializeField] float _fromArm = 0.045f;
         [SerializeField] InputAction _toggleAction = new InputAction("Settings Panel", InputActionType.Button,
             "<XRController>{LeftHand}/{PrimaryButton}");
 
@@ -37,8 +42,6 @@ namespace VrBaseline.Authoring
         List<SettingSection> _sections;
         int _bodySection;
         SettingsPanelView _view;
-        Vector3 _leftPosition;
-        Quaternion _leftRotation;
         float _showCos;
         float _hideCos;
         int _page;
@@ -56,8 +59,6 @@ namespace VrBaseline.Authoring
         void Awake()
         {
             _transform = transform;
-            _leftPosition = _transform.localPosition;
-            _leftRotation = _transform.localRotation;
             if (_head == null && Camera.main != null)
                 _head = Camera.main.transform;
             _showCos = Mathf.Cos(_showAngle * Mathf.Deg2Rad);
@@ -112,14 +113,18 @@ namespace VrBaseline.Authoring
                 CountFrame();
         }
 
-        // Mirrored, both wrists show it on the inside.
+        // Along the forearm of whoever holds the controller straight. Both arms show it on the inside.
         void Place()
         {
             bool right = _pointer.PanelsOnRight;
+            // On a short arm it is smaller, or it would reach beyond the elbow.
+            float size = Mathf.Min(1f, _body.Estimate.ArmLength / ArmPose.UsualLength);
+            Vector3 toElbow = ArmPose.HandToElbow.normalized;
+            Vector3 inside = right ? Vector3.left : Vector3.right;
+            Vector3 middle = ArmPose.HandToWrist + toElbow * (FromWrist + SettingsPanelView.Width * _metersPerUnit * size * 0.5f);
             _transform.SetParent(_pointer.PanelHand, false);
-            _transform.SetLocalPositionAndRotation(
-                right ? new Vector3(-_leftPosition.x, _leftPosition.y, _leftPosition.z) : _leftPosition,
-                right ? new Quaternion(_leftRotation.x, -_leftRotation.y, -_leftRotation.z, _leftRotation.w) : _leftRotation);
+            _transform.SetLocalPositionAndRotation(middle + inside * _fromArm, Quaternion.LookRotation(-inside, Vector3.ProjectOnPlane(Vector3.up, toElbow)));
+            _transform.localScale = Vector3.one * size;
             if (_view != null)
                 _view.ShowPanelHand(right);
         }
@@ -165,6 +170,8 @@ namespace VrBaseline.Authoring
             }
 
             _visible = visible;
+            if (visible)
+                Place();
             if (_view != null)
                 _view.Root.SetActive(visible);
             if (_pointer != null)
@@ -178,6 +185,7 @@ namespace VrBaseline.Authoring
                 _source.SettingsApplied -= OnSettingsApplied;
                 _source.SettingsApplied += OnSettingsApplied;
                 _view.ShowExperienceButtons(_session != null && !_session.InHub, _session != null && _session.Editing);
+                _view.RealThings.Show(_source.Settings.player.realThings);
                 ShowPage(_page);
             }
             else if (_source != null)
@@ -207,7 +215,7 @@ namespace VrBaseline.Authoring
             }
 
             Camera eventCamera = _head != null ? _head.GetComponent<Camera>() : null;
-            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, _pointer, this, OnRowChange, OnPageChange,
+            _view = new SettingsPanelView(_transform, _metersPerUnit, RowsPerPage, eventCamera, _pointer, this, _furniture, OnRowChange, OnPageChange,
                 () => OnSessionButton(_saver.Leave), () => OnSessionButton(_session.Restart),
                 () => OnSessionButton(() => _session.SetEditing(!_session.Editing)),
                 () => _pointer.SetPanelsOnRight(!_pointer.PanelsOnRight), () => OnSessionButton(_measuring.Begin));
@@ -316,7 +324,11 @@ namespace VrBaseline.Authoring
             action();
         }
 
-        void OnSettingsApplied() => RefreshValues();
+        void OnSettingsApplied()
+        {
+            RefreshValues();
+            _view.RealThings.Show(_source.Settings.player.realThings);
+        }
 
         void RefreshValues()
         {

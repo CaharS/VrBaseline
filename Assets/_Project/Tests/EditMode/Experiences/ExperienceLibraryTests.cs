@@ -268,6 +268,8 @@ namespace VrBaseline.Tests.Experiences
             profile.room.table = new RealTable { front = new Vector3(0.1f, 0.74f, 0.5f), turn = 30f, width = 1.2f, depth = 0.6f };
             profile.room.things.Add(new RealThing { kind = RealThingKind.Wall, position = new Vector3(0f, 1f, 2f), rotation = new Vector3(0f, 40f, 0f), size = new Vector3(3f, 2f, 0.1f) });
             profile.room.showsThingsOnlyNear = true;
+            profile.room.opacity = 0.5f;
+            profile.room.contact = RealThingsContact.Everything;
             profile.Save();
 
             RealRoom loaded = PlayerProfile.Load(_root).room;
@@ -279,6 +281,8 @@ namespace VrBaseline.Tests.Experiences
             Assert.AreEqual(profile.room.things[0].rotation, loaded.things[0].rotation);
             Assert.AreEqual(profile.room.things[0].size, loaded.things[0].size);
             Assert.IsTrue(loaded.showsThingsOnlyNear);
+            Assert.AreEqual(0.5f, loaded.opacity);
+            Assert.AreEqual(RealThingsContact.Everything, loaded.contact);
         }
 
         [Test]
@@ -290,6 +294,8 @@ namespace VrBaseline.Tests.Experiences
             RealRoom loaded = PlayerProfile.Load(_root).room;
             Assert.AreEqual(1.2f, loaded.table.width);
             Assert.IsEmpty(loaded.things);
+            Assert.AreEqual(1f, loaded.opacity);
+            Assert.AreEqual(RealThingsContact.WhatIPutDown, loaded.contact);
         }
 
         [Test]

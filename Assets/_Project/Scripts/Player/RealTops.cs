@@ -23,6 +23,7 @@ namespace VrBaseline.Player
         sealed class Rider
         {
             public Rigidbody Body;
+            // Null for something that cannot be taken in the hand.
             public IXRSelectInteractable Interactable;
             public readonly List<Collider> Colliders = new List<Collider>();
             // Null until it is over one of them.
@@ -79,8 +80,13 @@ namespace VrBaseline.Player
         void OnPutDown(SelectExitEventArgs args)
         {
             IXRSelectInteractable interactable = args.interactableObject;
-            if (interactable.isSelected || !interactable.transform.TryGetComponent(out Rigidbody body))
-                return;
+            if (!interactable.isSelected && interactable.transform.TryGetComponent(out Rigidbody body))
+                Accept(body);
+        }
+
+        // It may come to lie on one of them.
+        public void Accept(Rigidbody body)
+        {
             for (int i = 0; i < _riders.Count; i++)
             {
                 if (_riders[i].Body != body)
@@ -88,6 +94,7 @@ namespace VrBaseline.Player
                 _riders[i].Until = Time.time + Flight;
                 return;
             }
+            body.TryGetComponent(out IXRSelectInteractable interactable);
             var rider = new Rider { Body = body, Interactable = interactable, Until = Time.time + Flight };
             foreach (Collider collider in body.GetComponentsInChildren<Collider>())
             {
@@ -134,11 +141,11 @@ namespace VrBaseline.Player
                 return;
             if (_built != _furniture.Room)
                 Build();
-            bool gone = _rig.IsEditing || _rig.Settings.realThings == RealThingsLook.Hidden;
+            bool gone = _rig.IsEditing || _rig.Settings.realThings == RealThingsLook.Hidden || _furniture.Room.contact == RealThingsContact.Nothing;
             for (int i = _riders.Count - 1; i >= 0; i--)
             {
                 Rider rider = _riders[i];
-                bool taken = gone || rider.Body == null || rider.Interactable.isSelected;
+                bool taken = gone || rider.Body == null || rider.Interactable is { isSelected: true };
                 RealThing below = taken || rider.Body.isKinematic ? null : Under(rider);
                 if (below == null && (taken || rider.On != null || Time.time > rider.Until))
                 {
