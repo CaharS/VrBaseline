@@ -67,9 +67,10 @@ namespace VrBaseline.Tests.Authoring
             IReadOnlyList<SettingSection> sections = SettingsSchema.Build(typeof(ExperienceSettings));
 
             Assert.AreEqual("Player", sections[0].Title);
-            Assert.AreEqual("Experience Settings", sections[1].Title);
-            Assert.AreEqual(typeof(PlayerSettings).GetFields().Length, sections[0].Fields.Count);
-            Assert.AreEqual(typeof(ExperienceSettings).GetFields().Length - 1, sections[1].Fields.Count);
+            Assert.AreEqual("View", sections[1].Title);
+            Assert.AreEqual("Experience Settings", sections[2].Title);
+            Assert.AreEqual(typeof(PlayerSettings).GetFields().Length - 1, sections[0].Fields.Count);
+            Assert.AreEqual(typeof(ExperienceSettings).GetFields().Length - 1, sections[2].Fields.Count);
             Assert.AreEqual(SettingKind.Choice, Find(sections, "handMode").Kind);
             Assert.AreEqual("One Hand Lift Kg", Find(sections, "oneHandLiftKg").Label);
         }

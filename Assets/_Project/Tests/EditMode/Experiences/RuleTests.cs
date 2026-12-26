@@ -11,6 +11,7 @@ using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 using VrBaseline.Experiences;
 using VrBaseline.Experiences.Rules;
+using VrBaseline.Player;
 
 namespace VrBaseline.Tests.Experiences
 {
@@ -23,6 +24,8 @@ namespace VrBaseline.Tests.Experiences
             public void Bring(Vector3 position, Vector3 forward) => Calls.Add("bring");
             public void PutBack() => Calls.Add("back");
             public void Remember() => Calls.Add("remember");
+            public void SetEdges(ViewEdges edges, float strength, float seconds) => Calls.Add($"edges {edges} {strength} {seconds}");
+            public void SetFilter(ViewFilter filter, float strength, float seconds) => Calls.Add($"filter {filter} {strength} {seconds}");
             public void Vibrate(float strength, float seconds) => Calls.Add("vibrate");
             public void Finish(string words) => Calls.Add("finish " + words);
         }
@@ -281,10 +284,11 @@ namespace VrBaseline.Tests.Experiences
         public void WhatHappensToThePlayerIsLeftToThePlayer()
         {
             Rule(@"{ 'when': [{ 'kind': 'Start' }], 'do': [{ 'kind': 'Move', 'target': '@player', 'to': 'lamp' }, { 'kind': 'PutBack', 'target': '@player' },
-                { 'kind': 'Checkpoint', 'target': '@player' }, { 'kind': 'Vibrate' }] }");
+                { 'kind': 'Checkpoint', 'target': '@player' }, { 'kind': 'Vibrate' },
+                { 'kind': 'Edges', 'target': '@player', 'edges': 'Toxic', 'strength': 1, 'lasts': 0 }, { 'kind': 'Filter', 'target': '@player', 'filter': 'XRay', 'strength': 1 }] }");
             Begin();
 
-            CollectionAssert.AreEqual(new[] { "bring", "back", "remember", "vibrate" }, _player.Calls);
+            CollectionAssert.AreEqual(new[] { "bring", "back", "remember", "vibrate", "edges Toxic 1 0", "filter XRay 1 3" }, _player.Calls);
         }
 
         [Test]

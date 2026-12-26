@@ -327,14 +327,19 @@ namespace VrBaseline.Behaviours.Objects
             _takeOutAhead <= 0f || hand.IsSelecting(seated)
             || transform.InverseTransformPoint(hand.GetAttachTransform(seated).position).z >= _takeOutAhead;
 
+        protected virtual bool Fits(Transform candidate)
+        {
+            candidate.TryGetComponent(out ObjectTags tags);
+            return TagFilter.Matches(_acceptTags, tags);
+        }
+
         bool Accepts(IXRInteractable interactable)
         {
             if (!_accepts.TryGetValue(interactable, out bool accepted))
             {
                 Transform candidate = interactable.transform;
-                candidate.TryGetComponent(out ObjectTags tags);
                 // A socket never takes the device it is part of.
-                accepted = TagFilter.Matches(_acceptTags, tags) && !transform.IsChildOf(candidate)
+                accepted = Fits(candidate) && !transform.IsChildOf(candidate)
                     && (_maxKg <= 0f || !candidate.TryGetComponent(out Rigidbody body) || body.mass <= _maxKg);
                 _accepts.Add(interactable, accepted);
             }

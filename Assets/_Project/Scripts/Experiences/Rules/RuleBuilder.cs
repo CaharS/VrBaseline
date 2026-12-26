@@ -139,6 +139,10 @@ namespace VrBaseline.Experiences.Rules
                     return ChangeFor(data);
                 case ActionKind.Vibrate:
                     return _ => _player?.Vibrate(data.strength, data.seconds);
+                case ActionKind.Edges:
+                    return _ => _player?.SetEdges(data.edges, data.strength, data.lasts);
+                case ActionKind.Filter:
+                    return _ => _player?.SetFilter(data.filter, data.strength, data.lasts);
                 case ActionKind.Finish:
                     return _ => _player?.Finish(data.text);
                 case ActionKind.Checkpoint:

@@ -15,15 +15,16 @@ namespace VrBaseline.Experiences.Rules
         [SerializeField] Transform _head;
         [SerializeField] Respawner _respawner;
         [SerializeField] PromptPanel _prompt;
+        [SerializeField] ViewEffects _view;
 
         HapticImpulsePlayer[] _haptics;
         bool _asks;
 
         void Awake() => _haptics = _rig.GetComponentsInChildren<HapticImpulsePlayer>(true);
 
-        void OnEnable() => _session.Changing += CloseQuestion;
+        void OnEnable() => _session.Changing += Forget;
 
-        void OnDisable() => _session.Changing -= CloseQuestion;
+        void OnDisable() => _session.Changing -= Forget;
 
         public void Bring(Vector3 position, Vector3 forward)
         {
@@ -39,6 +40,10 @@ namespace VrBaseline.Experiences.Rules
             _respawner.SpawnPoint.SetPositionAndRotation(new Vector3(head.x, _rig.transform.position.y, head.z), Quaternion.Euler(0f, _head.eulerAngles.y, 0f));
         }
 
+        public void SetEdges(ViewEdges edges, float strength, float seconds) => _view.SetEdges(edges, strength, seconds);
+
+        public void SetFilter(ViewFilter filter, float strength, float seconds) => _view.SetFilter(filter, strength, seconds);
+
         public void Vibrate(float strength, float seconds)
         {
             for (int i = 0; i < _haptics.Length; i++)
@@ -53,8 +58,9 @@ namespace VrBaseline.Experiences.Rules
             _prompt.Ask(string.IsNullOrEmpty(words) ? DefaultEnding : words, ("Again", _session.Restart), ("Hub", _session.ReturnToHub), ("Stay", null));
         }
 
-        void CloseQuestion()
+        void Forget()
         {
+            _view.Forget();
             if (_asks)
                 _prompt.Close();
             _asks = false;

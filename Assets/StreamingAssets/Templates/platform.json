@@ -1671,6 +1671,59 @@
         "chain": { "name": "Caught in an explosion", "when": [{ "port": "hit.blasted" }], "do": [{ "kind": "Wait", "seconds": 0.15 }, { "port": "explosion.play" }] }
       }
     },
+    "night-goggles": {
+      "template": "grabbable",
+      "name": "Night goggles",
+      "description": "Hold them to your eyes to see in the dark, or let go of them there to wear them.",
+      "shape": "Cube",
+      "size": [0.16, 0.07, 0.05],
+      "color": "#2F3B2C",
+      "tags": ["goggles"],
+      "physics": { "mass": 0.5 },
+      "behaviours": {
+        "eyepiece": { "settings": { "filter": "NightVision" } }
+      },
+      "children": {
+        "left": { "shape": "Cylinder", "size": [0.055, 0.04, 0.055], "position": [-0.037, 0, 0.055], "rotation": [90, 0, 0], "color": "#1E231C", "solid": false },
+        "right": { "shape": "Cylinder", "size": [0.055, 0.04, 0.055], "position": [0.037, 0, 0.055], "rotation": [90, 0, 0], "color": "#1E231C", "solid": false },
+        "glass-left": { "shape": "Cylinder", "size": [0.044, 0.004, 0.044], "position": [-0.037, 0, 0.076], "rotation": [90, 0, 0], "color": "#4BE36A", "solid": false },
+        "glass-right": { "shape": "Cylinder", "size": [0.044, 0.004, 0.044], "position": [0.037, 0, 0.076], "rotation": [90, 0, 0], "color": "#4BE36A", "solid": false }
+      }
+    },
+    "xray-goggles": {
+      "template": "night-goggles",
+      "name": "X-ray goggles",
+      "description": "Show objects with a tag behind walls. Which tags is a setting of the experience.",
+      "color": "#3A4A5C",
+      "behaviours": {
+        "eyepiece": { "settings": { "filter": "XRay" } }
+      },
+      "children": {
+        "left": { "color": "#222B36" },
+        "right": { "color": "#222B36" },
+        "glass-left": { "color": "#40D9FF" },
+        "glass-right": { "color": "#40D9FF" }
+      }
+    },
+    "binoculars": {
+      "template": "grabbable",
+      "name": "Binoculars",
+      "description": "Hold them to your eyes to see far away.",
+      "shape": "Cube",
+      "size": [0.06, 0.03, 0.08],
+      "color": "#26282C",
+      "tags": ["binoculars"],
+      "physics": { "mass": 0.7 },
+      "behaviours": {
+        "eyepiece": { "settings": { "zoom": 4, "wearable": false } }
+      },
+      "children": {
+        "left": { "shape": "Cylinder", "size": [0.055, 0.14, 0.055], "position": [-0.037, 0, 0.02], "rotation": [90, 0, 0], "color": "#33373D" },
+        "right": { "shape": "Cylinder", "size": [0.055, 0.14, 0.055], "position": [0.037, 0, 0.02], "rotation": [90, 0, 0], "color": "#33373D" },
+        "glass-left": { "shape": "Cylinder", "size": [0.046, 0.004, 0.046], "position": [-0.037, 0, 0.09], "rotation": [90, 0, 0], "color": "#7FA8D9", "solid": false },
+        "glass-right": { "shape": "Cylinder", "size": [0.046, 0.004, 0.046], "position": [0.037, 0, 0.09], "rotation": [90, 0, 0], "color": "#7FA8D9", "solid": false }
+      }
+    },
     "holster": {
       "template": "socket",
       "name": "Holster",

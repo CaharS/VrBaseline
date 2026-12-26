@@ -31,5 +31,9 @@ namespace VrBaseline.Experiences.Rules
         Checkpoint,
         Vibrate,
         Finish,
+
+        // What creeps in from the edges of the view, and a filter over all of it.
+        Edges,
+        Filter,
     }
 }

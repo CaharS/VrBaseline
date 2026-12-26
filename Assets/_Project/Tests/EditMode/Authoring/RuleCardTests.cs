@@ -57,6 +57,9 @@ namespace VrBaseline.Tests.Authoring
         [TestCase("{ 'kind': 'Hide', 'target': '@trigger' }", "what set it off disappears")]
         [TestCase("{ 'kind': 'Move', 'target': '@player', 'to': 'wall' }", "the player goes to Wall")]
         [TestCase("{ 'kind': 'Wait' }", "wait 1 second")]
+        [TestCase("{ 'kind': 'Edges', 'target': '@player', 'lasts': 2 }", "the player sees blood at the edges for 2 seconds")]
+        [TestCase("{ 'kind': 'Edges', 'target': '@player', 'edges': 'None' }", "the edges of the view get clear")]
+        [TestCase("{ 'kind': 'Filter', 'target': '@player', 'lasts': 0 }", "the player sees with night vision")]
         [TestCase("{ 'kind': 'Finish', 'text': 'You win' }", "the game ends: \"You win\"")]
         public void ActionsReadLikeASentence(string json, string words) => Assert.AreEqual(words, _text.Say(":rule", Step<ActionData>(json)));
 

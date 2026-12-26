@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;
 using VrBaseline.Experiences;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Editor
 {
@@ -20,6 +21,7 @@ namespace VrBaseline.Editor
         const float PedestalHeight = 0.85f;
         const float TallItem = 1.6f;
         const float LabelWidth = 0.95f;
+        const float BackWall = -3f;
         const float YardDepth = 40f;
         const float YardWidth = 36f;
 
@@ -113,6 +115,7 @@ namespace VrBaseline.Editor
             float end = Mathf.Max(left.End, right.End) + 1f;
             AddYard(museum, resolver, end);
             AddRoom(museum, end);
+            AddRules(museum);
             return museum;
         }
 
@@ -293,16 +296,62 @@ namespace VrBaseline.Editor
 
         static void AddRoom(ExperienceData museum, float end)
         {
-            const float Back = -3f;
-            float depth = end - Back;
-            float middle = (end + Back) * 0.5f;
-            museum.objects["floor"] = Block(new Vector3(0f, -0.1f, (Back + end + YardDepth) * 0.5f), new Vector3(YardWidth, 0.2f, depth + YardDepth), FloorColor);
+            float depth = end - BackWall;
+            float middle = (end + BackWall) * 0.5f;
+            museum.objects["floor"] = Block(new Vector3(0f, -0.1f, (BackWall + end + YardDepth) * 0.5f), new Vector3(YardWidth, 0.2f, depth + YardDepth), FloorColor);
             museum.objects["wall-left"] = Block(new Vector3(-WallX - 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
             museum.objects["wall-right"] = Block(new Vector3(WallX + 0.1f, WallHeight * 0.5f, middle), new Vector3(0.2f, WallHeight, depth), WallColor);
-            museum.objects["wall-back"] = Block(new Vector3(0f, WallHeight * 0.5f, Back - 0.1f), new Vector3(WallX * 2f + 0.4f, WallHeight, 0.2f), WallColor);
+            museum.objects["wall-back"] = Block(new Vector3(0f, WallHeight * 0.5f, BackWall - 0.1f), new Vector3(WallX * 2f + 0.4f, WallHeight, 0.2f), WallColor);
             museum.objects["welcome"] = Board(new Vector3(0f, 2.75f, 4.5f), 180f, new Vector2(3f, 0.8f), "Museum",
                 "Every base object and what can be made from it. Pick things up, press them, climb them. Nothing here can break.", 0.2f, 0.07f);
         }
+
+        // Behind the visitor: what templates cannot show, because rules belong to the experience.
+        static void AddRules(ExperienceData museum)
+        {
+            museum.objects["board-rules"] = Board(new Vector3(0f, 2.65f, BackWall + 0.12f), 0f, new Vector2(3.4f, 0.62f), "Rules",
+                "When something happens, do something. Hold B to edit, then open Rules to see how these work.", 0.13f, 0.075f);
+
+            museum.values["presses"] = new GameValueData();
+            AddRuleStand(museum, "count", -1.5f, "Count", "Every press counts. The third one is worth a party.");
+            museum.objects["count"] = Placed("button", new Vector3(-1.5f, PedestalHeight + 0.015f, BackWall + 0.4f));
+            museum.objects["count-board"] = Board(new Vector3(-1.5f, 1.2f, BackWall + 0.06f), 0f, new Vector2(0.6f, 0.22f), "", "", 0.1f, 0.05f);
+            museum.objects["count-board"]["children"] = Words("words", "Presses #", 0.09f, 0.54f, true);
+            museum.objects["count-board"]["children"]["words"]["behaviours"]["text"]["settings"]["value"] = "presses";
+            museum.objects["count-party"] = new JObject { ["position"] = Vector(new Vector3(-1.5f, 1.4f, BackWall + 0.4f)), ["behaviours"] = new JObject { ["confetti"] = new JObject() } };
+            AddRule(museum, "count", "{ 'name': 'Count the presses', 'when': [{ 'target': 'count', 'port': 'pressable.pressed' }], 'do': [{ 'kind': 'Value', 'value': 'presses' }] }");
+            AddRule(museum, "party", @"{ 'name': 'Every third press', 'when': [{ 'kind': 'Value', 'value': 'presses', 'number': 3 }],
+                'do': [{ 'target': 'count-party', 'port': 'confetti.play' }, { 'kind': 'Wait' }, { 'kind': 'Value', 'value': 'presses', 'change': 'SetTo', 'number': 0 }] }");
+
+            AddRuleStand(museum, "view", 0f, "Look around", "Changes how you see, for a few seconds. Never the same twice in a row.");
+            museum.objects["view"] = Placed("button", new Vector3(0f, PedestalHeight + 0.015f, BackWall + 0.4f));
+            AddRule(museum, "view", @"{ 'name': 'Another view', 'when': [{ 'target': 'view', 'port': 'pressable.pressed' }], 'random': true, 'do': [
+                { 'kind': 'Edges', 'target': '@player', 'edges': 'Blood', 'strength': 0.7, 'lasts': 4 }, { 'kind': 'Edges', 'target': '@player', 'edges': 'Dark', 'strength': 0.7, 'lasts': 4 },
+                { 'kind': 'Edges', 'target': '@player', 'edges': 'Toxic', 'strength': 0.7, 'lasts': 4 }, { 'kind': 'Edges', 'target': '@player', 'edges': 'Radiation', 'strength': 0.7, 'lasts': 4 },
+                { 'kind': 'Filter', 'target': '@player', 'filter': 'NightVision', 'strength': 1, 'lasts': 5 }, { 'kind': 'Filter', 'target': '@player', 'filter': 'Pixels', 'strength': 1, 'lasts': 5 },
+                { 'kind': 'Filter', 'target': '@player', 'filter': 'BlackAndWhite', 'strength': 1, 'lasts': 5 }, { 'kind': 'Filter', 'target': '@player', 'filter': 'HueShift', 'strength': 1, 'lasts': 5 },
+                { 'kind': 'Filter', 'target': '@player', 'filter': 'HueCycle', 'strength': 1, 'lasts': 5 }, { 'kind': 'Filter', 'target': '@player', 'filter': 'Fisheye', 'strength': 1, 'lasts': 5 },
+                { 'kind': 'Filter', 'target': '@player', 'filter': 'XRay', 'strength': 1, 'lasts': 5 }] }");
+
+            AddRuleStand(museum, "shy", 1.5f, "Shy", "Turns red while you look at it.");
+            museum.objects["shy"] = new JObject
+            {
+                ["name"] = "Shy ball", ["shape"] = "Sphere", ["size"] = Vector(new Vector3(0.24f, 0.24f, 0.24f)), ["color"] = "#4C7DB8",
+                ["position"] = Vector(new Vector3(1.5f, PedestalHeight + 0.12f, BackWall + 0.4f)), ["behaviours"] = new JObject { ["gaze"] = new JObject() },
+            };
+            AddRule(museum, "shy", "{ 'name': 'Seen', 'when': [{ 'target': 'shy', 'port': 'gaze.seen' }], 'do': [{ 'kind': 'Paint', 'target': 'shy', 'color': '#D8453A' }] }");
+            AddRule(museum, "shy-again", "{ 'name': 'Alone again', 'when': [{ 'target': 'shy', 'port': 'gaze.lost' }], 'do': [{ 'kind': 'Paint', 'target': 'shy', 'color': '#4C7DB8' }] }");
+        }
+
+        static void AddRuleStand(ExperienceData museum, string id, float x, string title, string text)
+        {
+            museum.objects["pedestal-" + id] = Block(new Vector3(x, PedestalHeight * 0.5f, BackWall + 0.4f), new Vector3(0.5f, PedestalHeight, 0.5f), PedestalColor);
+            museum.objects["label-" + id] = Board(new Vector3(x, 1.7f, BackWall + 0.06f), 0f, new Vector2(LabelWidth, 0.4f), title, text, 0.06f, 0.04f);
+        }
+
+        static JObject Placed(string template, Vector3 position) => new JObject { ["template"] = template, ["position"] = Vector(position) };
+
+        static void AddRule(ExperienceData museum, string id, string json) => museum.rules[id] = ExperienceJson.To<RuleData>(JObject.Parse(json));
 
         static JObject Block(Vector3 position, Vector3 size, string color) => new JObject
         {

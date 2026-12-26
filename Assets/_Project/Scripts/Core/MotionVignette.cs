@@ -40,7 +40,7 @@ namespace VrBaseline.Core
         {
             _transform = transform;
             _renderer = GetComponent<MeshRenderer>();
-            _mesh = CreateRing();
+            _mesh = CreateRing("Motion Vignette", InnerRadius, FeatherRadius, OuterRadius);
             GetComponent<MeshFilter>().sharedMesh = _mesh;
             _renderer.enabled = false;
         }
@@ -66,9 +66,9 @@ namespace VrBaseline.Core
             _transform.localScale = new Vector3(scale, scale, 1f);
         }
 
-        static Mesh CreateRing()
+        // Black, and clear at the first radius.
+        internal static Mesh CreateRing(string name, params float[] radii)
         {
-            float[] radii = { InnerRadius, FeatherRadius, OuterRadius };
             var vertices = new Vector3[Segments * radii.Length];
             var colors = new Color32[vertices.Length];
             for (int r = 0; r < radii.Length; r++)
@@ -101,8 +101,8 @@ namespace VrBaseline.Core
                 }
             }
 
-            var mesh = new Mesh { name = "Motion Vignette", vertices = vertices, colors32 = colors, triangles = triangles };
-            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * OuterRadius * 2f);
+            var mesh = new Mesh { name = name, vertices = vertices, colors32 = colors, triangles = triangles };
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * radii[radii.Length - 1] * 2f);
             mesh.UploadMeshData(true);
             return mesh;
         }

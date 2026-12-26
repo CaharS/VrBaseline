@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using VrBaseline.Experiences.Rules;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -63,6 +64,12 @@ namespace VrBaseline.Authoring
                 case ActionKind.Write:
                 case ActionKind.Finish:
                     return new[] { nameof(ActionData.text) };
+                case ActionKind.Edges:
+                    return action.edges == ViewEdges.None ? new[] { nameof(ActionData.edges) }
+                        : new[] { nameof(ActionData.edges), nameof(ActionData.strength), nameof(ActionData.lasts) };
+                case ActionKind.Filter:
+                    return action.filter == ViewFilter.None ? new[] { nameof(ActionData.filter) }
+                        : new[] { nameof(ActionData.filter), nameof(ActionData.strength), nameof(ActionData.lasts) };
                 case ActionKind.Vibrate:
                     return new[] { nameof(ActionData.strength), nameof(ActionData.seconds) };
                 default:

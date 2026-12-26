@@ -13,6 +13,8 @@ namespace VrBaseline.Player
         const float WidestAtPanel = 0.7f;
         const float ClosestAtPanel = 1.5f;
         const float ChangeTime = 0.2f;
+        const float Widest = 0.3f;
+        const float Closest = 8f;
 
         [SerializeField] PlayerRig _rig;
         [SerializeField] PanelPointer _pointer;
@@ -23,8 +25,26 @@ namespace VrBaseline.Player
         float _from = 1f;
         float _to = 1f;
         float _progress = 1f;
+        float _bend = 1f;
 
         public float Zoom { get; private set; } = 1f;
+
+        // What the player holds to their eyes, on top of the setting.
+        public float Through { get; set; } = 1f;
+
+        // How much of that is really drawn: less for a filter that needs more of the world to squeeze into the edges.
+        public float Drawn => Zoom * _bend;
+
+        public float Bend
+        {
+            set
+            {
+                if (value == _bend)
+                    return;
+                _bend = value;
+                Show(Zoom);
+            }
+        }
 
         void Awake() => _fieldOfView = _camera.fieldOfView;
 
@@ -36,7 +56,7 @@ namespace VrBaseline.Player
 
         void LateUpdate()
         {
-            float wanted = Wanted(_rig.Settings.zoom, _pointer.PanelAtWrist, _rig.IsEditing);
+            float wanted = Wanted(Mathf.Clamp(_rig.Settings.zoom * Through, Widest, Closest), _pointer.PanelAtWrist, _rig.IsEditing);
             if (wanted != _to)
             {
                 _from = Zoom;
@@ -56,6 +76,7 @@ namespace VrBaseline.Player
         void Show(float zoom)
         {
             Zoom = zoom;
+            zoom = Drawn;
             if (_vignette != null)
                 _vignette.Zoom = zoom;
             HeadsetLens.SetZoom(zoom);

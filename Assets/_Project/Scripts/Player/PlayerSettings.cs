@@ -44,5 +44,6 @@ namespace VrBaseline.Player
         [Range(0.5f, 5f)] public float moveSpeed = 2f;
         [Range(15f, 90f)] public float snapTurnAngle = 45f;
         [Range(30f, 360f)] public float smoothTurnSpeed = 90f;
+        public ViewSettings view = new ViewSettings();
     }
 }

@@ -6,6 +6,7 @@ using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Experiences;
 using VrBaseline.Experiences.Rules;
+using VrBaseline.Player;
 
 namespace VrBaseline.Authoring
 {
@@ -111,6 +112,10 @@ namespace VrBaseline.Authoring
                     return $"{name} says \"{action.text}\"";
                 case ActionKind.Vibrate:
                     return "the hands feel it";
+                case ActionKind.Edges:
+                    return action.edges == ViewEdges.None ? "the edges of the view get clear" : $"the player sees {NameOf(action.edges)} at the edges{For(action.lasts)}";
+                case ActionKind.Filter:
+                    return action.filter == ViewFilter.None ? "the player sees as usual" : $"the player sees {NameOf(action.filter)}{For(action.lasts)}";
                 case ActionKind.Finish:
                     return action.text.Length > 0 ? $"the game ends: \"{action.text}\"" : "the game ends";
                 default:
@@ -182,8 +187,48 @@ namespace VrBaseline.Authoring
                     return "comes back here from now on";
                 case ActionKind.Vibrate:
                     return "feels it in the hands";
+                case ActionKind.Edges:
+                    return "sees something at the edges";
+                case ActionKind.Filter:
+                    return "sees through a filter";
                 default:
                     return kind.ToString();
+            }
+        }
+
+        static string For(float seconds) => seconds > 0f ? " for " + Seconds(seconds) : "";
+
+        static string NameOf(ViewEdges edges)
+        {
+            switch (edges)
+            {
+                case ViewEdges.Dark:
+                    return "darkness";
+                case ViewEdges.Toxic:
+                    return "poison";
+                default:
+                    return edges.ToString().ToLowerInvariant();
+            }
+        }
+
+        static string NameOf(ViewFilter filter)
+        {
+            switch (filter)
+            {
+                case ViewFilter.NightVision:
+                    return "with night vision";
+                case ViewFilter.BlackAndWhite:
+                    return "in black and white";
+                case ViewFilter.HueShift:
+                    return "in other colours";
+                case ViewFilter.HueCycle:
+                    return "in changing colours";
+                case ViewFilter.Fisheye:
+                    return "through a fisheye";
+                case ViewFilter.XRay:
+                    return "with X-ray";
+                default:
+                    return "in " + filter.ToString().ToLowerInvariant();
             }
         }
 

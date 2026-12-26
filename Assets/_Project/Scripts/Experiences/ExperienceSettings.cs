@@ -20,6 +20,7 @@ namespace VrBaseline.Experiences
         {
             var settings = ExperienceJson.Parse<ExperienceSettings>(json);
             settings.player ??= new PlayerSettings();
+            settings.player.view ??= new ViewSettings();
             return settings;
         }
 

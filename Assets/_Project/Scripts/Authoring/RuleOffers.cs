@@ -123,6 +123,9 @@ namespace VrBaseline.Authoring
                 Add(ActionKind.PutBack, "To where the game starts, or the last place that was remembered");
                 Add(ActionKind.Checkpoint, "Whoever falls from now on comes back to where they are at that moment");
                 Add(ActionKind.Vibrate, "Both controllers buzz");
+                Add(ActionKind.Edges, "Blood, darkness, poison or radiation creeps into the view");
+                Add(ActionKind.Filter, "Night vision, X-ray, pixels, other colours");
+                ((ActionData)offers[offers.Count - 1].Step).strength = 1f;
                 return offers;
             }
             if (target == RuleTargets.Trigger)

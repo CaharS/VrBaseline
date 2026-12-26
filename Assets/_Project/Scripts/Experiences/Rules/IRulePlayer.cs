@@ -1,4 +1,5 @@
 using UnityEngine;
+using VrBaseline.Player;
 
 namespace VrBaseline.Experiences.Rules
 {
@@ -12,6 +13,11 @@ namespace VrBaseline.Experiences.Rules
 
         // Where the player is now is where they come back to.
         void Remember();
+
+        // Without seconds they stay.
+        void SetEdges(ViewEdges edges, float strength, float seconds);
+
+        void SetFilter(ViewFilter filter, float strength, float seconds);
 
         void Vibrate(float strength, float seconds);
 
