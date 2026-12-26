@@ -1649,6 +1649,28 @@
       "size": [0.45, 0.45, 0.45],
       "physics": { "mass": 8, "friction": 0.7 }
     },
+    "barrel": {
+      "template": "physical",
+      "name": "Barrel",
+      "description": "Explodes when it is hit hard, or when another explosion reaches it.",
+      "shape": "Cylinder",
+      "size": [0.5, 0.75, 0.5],
+      "color": "#C8372D",
+      "tags": ["barrel"],
+      "physics": { "mass": 12, "friction": 0.7 },
+      "behaviours": {
+        "hit": { "settings": { "speed": 5 } },
+        "explosion": {}
+      },
+      "children": {
+        "band": { "shape": "Cylinder", "size": [0.51, 0.06, 0.51], "position": [0, 0.18, 0], "color": "#F2C230", "solid": false },
+        "band-2": { "shape": "Cylinder", "size": [0.51, 0.06, 0.51], "position": [0, -0.18, 0], "color": "#F2C230", "solid": false }
+      },
+      "rules": {
+        "hit": { "name": "Hit hard", "when": [{ "port": "hit.hit" }], "do": [{ "port": "explosion.play" }] },
+        "chain": { "name": "Caught in an explosion", "when": [{ "port": "hit.blasted" }], "do": [{ "kind": "Wait", "seconds": 0.15 }, { "port": "explosion.play" }] }
+      }
+    },
     "holster": {
       "template": "socket",
       "name": "Holster",
@@ -1717,6 +1739,14 @@
       "color": "#24292F",
       "children": {
         "words": { "position": [0, 0, 0.012], "behaviours": { "text": {} } }
+      }
+    },
+    "score-board": {
+      "template": "sign",
+      "name": "Score board",
+      "description": "Shows a number of the game, such as the score.",
+      "children": {
+        "words": { "behaviours": { "text": { "settings": { "text": "Score #", "value": "score", "size": 0.16, "width": 0.95, "bold": true } } } }
       }
     },
     "mirror": {

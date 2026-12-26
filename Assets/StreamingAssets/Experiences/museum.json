@@ -260,14 +260,60 @@
         }
       }
     },
+    "pedestal-barrel": {
+      "template": "static",
+      "position": [3.345, 0.425, 4.655],
+      "size": [0.61, 0.85, 0.61],
+      "color": "#33373D"
+    },
+    "item-barrel": {
+      "template": "barrel",
+      "position": [3.345, 1.23, 4.655],
+      "rotation": [0.0, 90.0, 0.0]
+    },
+    "label-barrel": {
+      "template": "sign",
+      "position": [3.94, 1.95, 4.655],
+      "rotation": [0.0, 270.0, 0.0],
+      "size": [0.75, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Barrel",
+                "size": 0.06,
+                "width": 0.69,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Explodes when it is hit hard, or when another explosion reaches it.",
+                "size": 0.04,
+                "width": 0.69,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "item-load": {
       "template": "load",
-      "position": [2.9, 0.505, 5.1],
+      "position": [2.9, 0.505, 5.91],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-load": {
       "template": "sign",
-      "position": [3.94, 1.55, 5.1],
+      "position": [3.94, 1.55, 5.91],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
@@ -302,7 +348,7 @@
     },
     "board-physical": {
       "template": "sign",
-      "position": [3.88, 2.65, 3.975],
+      "position": [3.88, 2.65, 4.38],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.6, 0.62, 0.02],
       "solid": false,
@@ -832,18 +878,18 @@
     },
     "pedestal-usable": {
       "template": "static",
-      "position": [3.425, 0.425, 7.525],
+      "position": [3.425, 0.425, 8.335],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-usable": {
       "template": "usable",
-      "position": [3.425, 0.905, 7.525],
+      "position": [3.425, 0.905, 8.335],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-usable": {
       "template": "sign",
-      "position": [3.94, 1.55, 7.525],
+      "position": [3.94, 1.55, 8.335],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -878,18 +924,18 @@
     },
     "pedestal-flashlight": {
       "template": "static",
-      "position": [3.425, 0.425, 8.275],
+      "position": [3.425, 0.425, 9.085],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-flashlight": {
       "template": "flashlight",
-      "position": [3.402, 0.888, 8.275],
+      "position": [3.402, 0.888, 9.085],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-flashlight": {
       "template": "sign",
-      "position": [3.94, 1.55, 8.275],
+      "position": [3.94, 1.55, 9.085],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -924,22 +970,22 @@
     },
     "pedestal-blaster": {
       "template": "static",
-      "position": [3.375, 0.425, 9.025],
+      "position": [3.375, 0.425, 9.835],
       "size": [0.55, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-blaster": {
       "template": "blaster",
-      "position": [3.21, 0.955, 8.942],
+      "position": [3.21, 0.955, 9.752],
       "rotation": [0.0, 90.0, 0.0]
     },
     "extra-blaster-1": {
       "template": "magazine",
-      "position": [3.375, 0.925, 9.105]
+      "position": [3.375, 0.925, 9.915]
     },
     "label-blaster": {
       "template": "sign",
-      "position": [3.94, 1.55, 9.025],
+      "position": [3.94, 1.55, 9.835],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -974,7 +1020,7 @@
     },
     "board-usable": {
       "template": "sign",
-      "position": [3.88, 2.65, 8.275],
+      "position": [3.88, 2.65, 9.085],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.25, 0.62, 0.02],
       "solid": false,
@@ -1009,18 +1055,18 @@
     },
     "pedestal-resource": {
       "template": "static",
-      "position": [3.425, 0.425, 10.975],
+      "position": [3.425, 0.425, 11.785],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-resource": {
       "template": "resource",
-      "position": [3.425, 0.905, 10.975],
+      "position": [3.425, 0.905, 11.785],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-resource": {
       "template": "sign",
-      "position": [3.94, 1.55, 10.975],
+      "position": [3.94, 1.55, 11.785],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1055,18 +1101,18 @@
     },
     "pedestal-battery": {
       "template": "static",
-      "position": [3.425, 0.425, 11.725],
+      "position": [3.425, 0.425, 12.535],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-battery": {
       "template": "battery",
-      "position": [3.425, 0.895, 11.725],
+      "position": [3.425, 0.895, 12.535],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-battery": {
       "template": "sign",
-      "position": [3.94, 1.55, 11.725],
+      "position": [3.94, 1.55, 12.535],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1101,18 +1147,18 @@
     },
     "pedestal-magazine": {
       "template": "static",
-      "position": [3.425, 0.425, 12.475],
+      "position": [3.425, 0.425, 13.285],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-magazine": {
       "template": "magazine",
-      "position": [3.425, 0.915, 12.475],
+      "position": [3.425, 0.915, 13.285],
       "rotation": [0.0, 90.0, 0.0]
     },
     "label-magazine": {
       "template": "sign",
-      "position": [3.94, 1.55, 12.475],
+      "position": [3.94, 1.55, 13.285],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1147,7 +1193,7 @@
     },
     "board-resource": {
       "template": "sign",
-      "position": [3.88, 2.65, 11.725],
+      "position": [3.88, 2.65, 12.535],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.25, 0.62, 0.02],
       "solid": false,
@@ -1182,22 +1228,22 @@
     },
     "pedestal-mechanism": {
       "template": "static",
-      "position": [3.425, 0.425, 14.425],
+      "position": [3.425, 0.425, 15.235],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-mechanism": {
       "template": "mechanism",
-      "position": [3.425, 1.005, 14.425],
+      "position": [3.425, 1.005, 15.235],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-mechanism": {
       "template": "lamp",
-      "position": [3.8, 1.305, 14.725]
+      "position": [3.8, 1.305, 15.535]
     },
     "label-mechanism": {
       "template": "sign",
-      "position": [3.94, 1.655, 14.425],
+      "position": [3.94, 1.655, 15.235],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1232,22 +1278,22 @@
     },
     "pedestal-lever": {
       "template": "static",
-      "position": [3.425, 0.425, 15.175],
+      "position": [3.425, 0.425, 15.985],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-lever": {
       "template": "lever",
-      "position": [3.425, 0.855, 15.175],
+      "position": [3.425, 0.855, 15.985],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-lever": {
       "template": "lamp",
-      "position": [3.8, 1.285, 15.475]
+      "position": [3.8, 1.285, 16.285]
     },
     "label-lever": {
       "template": "sign",
-      "position": [3.94, 1.635, 15.175],
+      "position": [3.94, 1.635, 15.985],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1282,16 +1328,16 @@
     },
     "item-door": {
       "template": "door",
-      "position": [3.425, 0.005, 16.6],
+      "position": [3.425, 0.005, 17.41],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-door": {
       "template": "lamp",
-      "position": [3.8, 2.1, 16.45]
+      "position": [3.8, 2.1, 17.26]
     },
     "label-door": {
       "template": "sign",
-      "position": [3.94, 1.55, 17.225],
+      "position": [3.94, 1.55, 18.035],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
@@ -1326,22 +1372,22 @@
     },
     "pedestal-drawer": {
       "template": "static",
-      "position": [3.395, 0.425, 18.075],
+      "position": [3.395, 0.425, 18.885],
       "size": [0.51, 0.85, 0.52],
       "color": "#33373D"
     },
     "item-drawer": {
       "template": "drawer",
-      "position": [3.42, 0.865, 18.075],
+      "position": [3.42, 0.865, 18.885],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-drawer": {
       "template": "lamp",
-      "position": [3.8, 1.25, 18.375]
+      "position": [3.8, 1.25, 19.185]
     },
     "label-drawer": {
       "template": "sign",
-      "position": [3.94, 1.55, 18.075],
+      "position": [3.94, 1.55, 18.885],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1376,22 +1422,22 @@
     },
     "pedestal-wheel": {
       "template": "static",
-      "position": [3.42, 0.425, 18.825],
+      "position": [3.42, 0.425, 19.635],
       "size": [0.46, 0.85, 0.46],
       "color": "#33373D"
     },
     "item-wheel": {
       "template": "wheel",
-      "position": [3.42, 0.873, 18.825],
+      "position": [3.42, 0.873, 19.635],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-wheel": {
       "template": "lamp",
-      "position": [3.8, 1.25, 19.125]
+      "position": [3.8, 1.25, 19.935]
     },
     "label-wheel": {
       "template": "sign",
-      "position": [3.94, 1.55, 18.825],
+      "position": [3.94, 1.55, 19.635],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1426,22 +1472,22 @@
     },
     "pedestal-steering-wheel": {
       "template": "static",
-      "position": [3.42, 0.425, 19.575],
+      "position": [3.42, 0.425, 20.385],
       "size": [0.46, 0.85, 0.46],
       "color": "#33373D"
     },
     "item-steering-wheel": {
       "template": "steering-wheel",
-      "position": [3.42, 0.873, 19.575],
+      "position": [3.42, 0.873, 20.385],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-steering-wheel": {
       "template": "lamp",
-      "position": [3.8, 1.25, 19.875]
+      "position": [3.8, 1.25, 20.685]
     },
     "label-steering-wheel": {
       "template": "sign",
-      "position": [3.94, 1.55, 19.575],
+      "position": [3.94, 1.55, 20.385],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1476,7 +1522,7 @@
     },
     "board-mechanism": {
       "template": "sign",
-      "position": [3.88, 2.65, 17.0],
+      "position": [3.88, 2.65, 17.81],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.6, 0.62, 0.02],
       "solid": false,
@@ -1764,22 +1810,22 @@
     },
     "pedestal-pressable": {
       "template": "static",
-      "position": [3.425, 0.425, 21.525],
+      "position": [3.425, 0.425, 22.335],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-pressable": {
       "template": "pressable",
-      "position": [3.425, 0.885, 21.525],
+      "position": [3.425, 0.885, 22.335],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-pressable": {
       "template": "lamp",
-      "position": [3.8, 1.25, 21.825]
+      "position": [3.8, 1.25, 22.635]
     },
     "label-pressable": {
       "template": "sign",
-      "position": [3.94, 1.55, 21.525],
+      "position": [3.94, 1.55, 22.335],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1814,22 +1860,22 @@
     },
     "pedestal-button": {
       "template": "static",
-      "position": [3.425, 0.425, 22.275],
+      "position": [3.425, 0.425, 23.085],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-button": {
       "template": "button",
-      "position": [3.425, 0.885, 22.275],
+      "position": [3.425, 0.885, 23.085],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-button": {
       "template": "lamp",
-      "position": [3.8, 1.25, 22.575]
+      "position": [3.8, 1.25, 23.385]
     },
     "label-button": {
       "template": "sign",
-      "position": [3.94, 1.55, 22.275],
+      "position": [3.94, 1.55, 23.085],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1864,22 +1910,22 @@
     },
     "pedestal-switch": {
       "template": "static",
-      "position": [3.425, 0.425, 23.025],
+      "position": [3.425, 0.425, 23.835],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-switch": {
       "template": "switch",
-      "position": [3.425, 0.885, 23.025],
+      "position": [3.425, 0.885, 23.835],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-switch": {
       "template": "lamp",
-      "position": [3.8, 1.25, 23.325]
+      "position": [3.8, 1.25, 24.135]
     },
     "label-switch": {
       "template": "sign",
-      "position": [3.94, 1.55, 23.025],
+      "position": [3.94, 1.55, 23.835],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
@@ -1914,20 +1960,20 @@
     },
     "item-pressure-plate": {
       "template": "pressure-plate",
-      "position": [3.25, 0.025, 23.9],
+      "position": [3.25, 0.025, 24.71],
       "rotation": [0.0, 90.0, 0.0]
     },
     "lamp-pressure-plate": {
       "template": "lamp",
-      "position": [3.8, 1.25, 24.485]
+      "position": [3.8, 1.25, 25.295]
     },
     "extra-pressure-plate-1": {
       "template": "crate",
-      "position": [2.75, 0.24, 24.595]
+      "position": [2.75, 0.24, 25.405]
     },
     "label-pressure-plate": {
       "template": "sign",
-      "position": [3.94, 1.55, 24.185],
+      "position": [3.94, 1.55, 24.995],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
@@ -1962,7 +2008,7 @@
     },
     "board-pressable": {
       "template": "sign",
-      "position": [3.88, 2.65, 23.06],
+      "position": [3.88, 2.65, 23.87],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.6, 0.62, 0.02],
       "solid": false,
@@ -2320,20 +2366,20 @@
     },
     "item-goal": {
       "template": "goal",
-      "position": [3.235, 0.505, 27.1],
+      "position": [3.235, 0.505, 27.91],
       "rotation": [0.0, 270.0, 0.0]
     },
     "extra-goal-1": {
       "template": "ball",
-      "position": [2.902, 0.115, 28.1]
+      "position": [2.902, 0.115, 28.91]
     },
     "extra-goal-2": {
       "template": "ball",
-      "position": [2.902, 0.115, 28.42]
+      "position": [2.902, 0.115, 29.23]
     },
     "label-goal": {
       "template": "sign",
-      "position": [3.94, 1.55, 27.42],
+      "position": [3.94, 1.55, 28.23],
       "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
@@ -2368,7 +2414,7 @@
     },
     "board-area": {
       "template": "sign",
-      "position": [3.88, 2.65, 27.42],
+      "position": [3.88, 2.65, 28.23],
       "rotation": [0.0, 270.0, 0.0],
       "size": [2.5, 0.62, 0.02],
       "solid": false,
@@ -2403,19 +2449,19 @@
     },
     "pedestal-ball-launcher": {
       "template": "static",
-      "position": [3.395, 0.425, 30.245],
+      "position": [-3.395, 0.425, 30.715],
       "size": [0.51, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-ball-launcher": {
       "template": "ball-launcher",
-      "position": [3.15, 1.005, 30.245],
-      "rotation": [0.0, 270.0, 0.0]
+      "position": [-3.15, 1.005, 30.715],
+      "rotation": [0.0, 90.0, 0.0]
     },
     "label-ball-launcher": {
       "template": "sign",
-      "position": [3.94, 1.705, 30.245],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.705, 30.715],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2449,8 +2495,8 @@
     },
     "board-spawner": {
       "template": "sign",
-      "position": [3.88, 2.65, 30.67],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.88, 2.65, 31.14],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2484,13 +2530,13 @@
     },
     "item-seat": {
       "template": "seat",
-      "position": [-3.27, 0.005, 30.715],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [3.27, 0.005, 31.055],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-seat": {
       "template": "sign",
-      "position": [-3.94, 1.55, 30.715],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 31.055],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2524,13 +2570,13 @@
     },
     "item-chair": {
       "template": "chair",
-      "position": [-3.27, 0.005, 31.515],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [3.27, 0.005, 31.855],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-chair": {
       "template": "sign",
-      "position": [-3.94, 1.55, 31.515],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 31.855],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.79, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2564,8 +2610,8 @@
     },
     "board-seat": {
       "template": "sign",
-      "position": [-3.88, 2.65, 31.14],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.88, 2.65, 31.48],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2599,23 +2645,23 @@
     },
     "pedestal-drone": {
       "template": "static",
-      "position": [3.39, 0.425, 33.182],
+      "position": [-3.39, 0.425, 33.652],
       "size": [0.52, 0.85, 0.824],
       "color": "#33373D"
     },
     "item-drone": {
       "template": "drone",
-      "position": [3.39, 0.855, 33.03],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [-3.39, 0.855, 33.5],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "extra-drone-1": {
       "template": "drone-remote",
-      "position": [3.39, 0.88, 33.39]
+      "position": [-3.39, 0.88, 33.86]
     },
     "label-drone": {
       "template": "sign",
-      "position": [3.94, 1.55, 33.182],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.55, 33.652],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2649,23 +2695,23 @@
     },
     "pedestal-camera-drone": {
       "template": "static",
-      "position": [3.39, 0.425, 34.206],
+      "position": [-3.39, 0.425, 34.676],
       "size": [0.52, 0.85, 0.824],
       "color": "#33373D"
     },
     "item-camera-drone": {
       "template": "camera-drone",
-      "position": [3.39, 0.855, 34.054],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [-3.39, 0.855, 34.524],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "extra-camera-drone-1": {
       "template": "drone-remote",
-      "position": [3.39, 0.88, 34.414]
+      "position": [-3.39, 0.88, 34.884]
     },
     "label-camera-drone": {
       "template": "sign",
-      "position": [3.94, 1.559, 34.206],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.559, 34.676],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2699,8 +2745,8 @@
     },
     "board-vehicle": {
       "template": "sign",
-      "position": [3.88, 2.65, 33.694],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.88, 2.65, 34.164],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [2.048, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2734,19 +2780,19 @@
     },
     "pedestal-bow": {
       "template": "static",
-      "position": [-3.425, 0.425, 33.833],
+      "position": [3.425, 0.425, 34.173],
       "size": [0.45, 0.85, 1.187],
       "color": "#33373D"
     },
     "item-bow": {
       "template": "bow",
-      "position": [-3.494, 0.873, 33.833],
-      "rotation": [0.0, 270.0, 90.0]
+      "position": [3.494, 0.873, 34.173],
+      "rotation": [0.0, 90.0, 90.0]
     },
     "label-bow": {
       "template": "sign",
-      "position": [-3.94, 1.55, 33.833],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 34.173],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2780,23 +2826,23 @@
     },
     "pedestal-hunting-bow": {
       "template": "static",
-      "position": [-3.425, 0.425, 35.563],
+      "position": [3.425, 0.425, 35.903],
       "size": [0.45, 0.85, 1.872],
       "color": "#33373D"
     },
     "item-hunting-bow": {
       "template": "hunting-bow",
-      "position": [-3.494, 0.873, 35.22],
-      "rotation": [0.0, 270.0, 90.0]
+      "position": [3.494, 0.873, 35.56],
+      "rotation": [0.0, 90.0, 90.0]
     },
     "extra-hunting-bow-1": {
       "template": "quiver",
-      "position": [-3.425, 0.921, 36.209]
+      "position": [3.425, 0.921, 36.549]
     },
     "label-hunting-bow": {
       "template": "sign",
-      "position": [-3.94, 1.55, 35.563],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 35.903],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2830,8 +2876,8 @@
     },
     "board-bow": {
       "template": "sign",
-      "position": [-3.88, 2.65, 34.869],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.88, 2.65, 35.209],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [2.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2865,19 +2911,19 @@
     },
     "pedestal-lamp": {
       "template": "static",
-      "position": [3.425, 0.425, 36.293],
+      "position": [-3.425, 0.425, 36.763],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-lamp": {
       "template": "lamp",
-      "position": [3.425, 0.885, 36.293],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [-3.425, 0.885, 36.763],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-lamp": {
       "template": "sign",
-      "position": [3.94, 1.55, 36.293],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.55, 36.763],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2911,19 +2957,19 @@
     },
     "pedestal-room-lamp": {
       "template": "static",
-      "position": [3.425, 0.425, 37.043],
+      "position": [-3.425, 0.425, 37.513],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-room-lamp": {
       "template": "room-lamp",
-      "position": [3.425, 0.925, 37.043],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [-3.425, 0.925, 37.513],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-room-lamp": {
       "template": "sign",
-      "position": [3.94, 1.555, 37.043],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.555, 37.513],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -2957,8 +3003,8 @@
     },
     "board-lamp": {
       "template": "sign",
-      "position": [3.88, 2.65, 36.718],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.88, 2.65, 37.188],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -2992,23 +3038,23 @@
     },
     "item-rc-car": {
       "template": "rc-car",
-      "position": [-3.421, 0.005, 38.046],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [3.421, 0.005, 38.386],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "pedestal-rc-car-1": {
       "template": "static",
-      "position": [-3.85, 0.425, 38.286],
+      "position": [3.85, 0.425, 38.626],
       "size": [0.24, 0.85, 0.24],
       "color": "#33373D"
     },
     "extra-rc-car-1": {
       "template": "car-remote",
-      "position": [-3.856, 0.987, 38.259]
+      "position": [3.843, 0.987, 38.599]
     },
     "label-rc-car": {
       "template": "sign",
-      "position": [-3.94, 1.55, 38.174],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 38.514],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -3042,8 +3088,8 @@
     },
     "board-rc-car": {
       "template": "sign",
-      "position": [-3.88, 2.65, 38.599],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.88, 2.65, 38.939],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -3077,14 +3123,14 @@
     },
     "pedestal-sign": {
       "template": "static",
-      "position": [3.425, 0.425, 39.368],
+      "position": [-3.425, 0.425, 39.838],
       "size": [0.45, 0.85, 1.1],
       "color": "#33373D"
     },
     "item-sign": {
       "template": "sign",
-      "position": [3.425, 1.105, 39.368],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.425, 1.105, 39.838],
+      "rotation": [0.0, 90.0, 0.0],
       "children": {
         "words": {
           "position": [0.0, 0.0, 0.012],
@@ -3103,8 +3149,8 @@
     },
     "label-sign": {
       "template": "sign",
-      "position": [3.94, 1.855, 39.368],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.855, 39.838],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -3136,11 +3182,57 @@
         }
       }
     },
+    "pedestal-score-board": {
+      "template": "static",
+      "position": [-3.425, 0.425, 41.138],
+      "size": [0.45, 0.85, 1.1],
+      "color": "#33373D"
+    },
+    "item-score-board": {
+      "template": "score-board",
+      "position": [-3.425, 1.105, 41.138],
+      "rotation": [0.0, 270.0, 0.0]
+    },
+    "label-score-board": {
+      "template": "sign",
+      "position": [-3.94, 1.855, 41.138],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [0.95, 0.4, 0.02],
+      "solid": false,
+      "children": {
+        "words": {
+          "position": [0.0, 0.143, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Score board",
+                "size": 0.06,
+                "width": 0.89,
+                "bold": true
+              }
+            }
+          }
+        },
+        "text": {
+          "position": [0.0, -0.046, 0.012],
+          "behaviours": {
+            "text": {
+              "settings": {
+                "text": "Shows a number of the game, such as the score.",
+                "size": 0.04,
+                "width": 0.89,
+                "bold": false
+              }
+            }
+          }
+        }
+      }
+    },
     "board-sign": {
       "template": "sign",
-      "position": [3.88, 2.65, 39.518],
-      "rotation": [0.0, 270.0, 0.0],
-      "size": [1.6, 0.62, 0.02],
+      "position": [-3.88, 2.65, 40.488],
+      "rotation": [0.0, 90.0, 0.0],
+      "size": [2.6, 0.62, 0.02],
       "solid": false,
       "children": {
         "words": {
@@ -3150,7 +3242,7 @@
               "settings": {
                 "text": "Sign",
                 "size": 0.13,
-                "width": 1.54,
+                "width": 2.54,
                 "bold": true
               }
             }
@@ -3163,7 +3255,7 @@
               "settings": {
                 "text": "Text on a board. Every label in this museum is one.",
                 "size": 0.075,
-                "width": 1.54,
+                "width": 2.54,
                 "bold": false
               }
             }
@@ -3173,13 +3265,13 @@
     },
     "item-mirror": {
       "template": "mirror",
-      "position": [-3.435, 1.055, 41.399],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [3.435, 1.055, 41.739],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "label-mirror": {
       "template": "sign",
-      "position": [-3.94, 1.55, 42.674],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.94, 1.55, 43.014],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [0.95, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -3213,8 +3305,8 @@
     },
     "board-mirror": {
       "template": "sign",
-      "position": [-3.88, 2.65, 41.874],
-      "rotation": [0.0, 90.0, 0.0],
+      "position": [3.88, 2.65, 42.214],
+      "rotation": [0.0, 270.0, 0.0],
       "size": [2.55, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -3248,23 +3340,23 @@
     },
     "pedestal-joystick": {
       "template": "static",
-      "position": [3.425, 0.425, 41.893],
+      "position": [-3.425, 0.425, 43.363],
       "size": [0.45, 0.85, 0.45],
       "color": "#33373D"
     },
     "item-joystick": {
       "template": "joystick",
-      "position": [3.425, 0.855, 41.893],
-      "rotation": [0.0, 90.0, 0.0]
+      "position": [-3.425, 0.855, 43.363],
+      "rotation": [0.0, 270.0, 0.0]
     },
     "lamp-joystick": {
       "template": "lamp",
-      "position": [3.8, 1.25, 42.193]
+      "position": [-3.8, 1.25, 43.663]
     },
     "label-joystick": {
       "template": "sign",
-      "position": [3.94, 1.55, 41.893],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.94, 1.55, 43.363],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [0.69, 0.4, 0.02],
       "solid": false,
       "children": {
@@ -3298,8 +3390,8 @@
     },
     "board-joystick": {
       "template": "sign",
-      "position": [3.88, 2.65, 42.318],
-      "rotation": [0.0, 270.0, 0.0],
+      "position": [-3.88, 2.65, 43.788],
+      "rotation": [0.0, 90.0, 0.0],
       "size": [1.6, 0.62, 0.02],
       "solid": false,
       "children": {
@@ -3333,11 +3425,11 @@
     },
     "item-hover-platform": {
       "template": "hover-platform",
-      "position": [0.0, 0.05, 51.349]
+      "position": [0.0, 0.05, 52.788]
     },
     "label-hover-platform": {
       "template": "sign",
-      "position": [-2.2, 1.4, 51.349],
+      "position": [-2.2, 1.4, 52.788],
       "rotation": [0.0, 180.0, 0.0],
       "size": [1.4, 0.6, 0.02],
       "solid": false,
@@ -3372,11 +3464,11 @@
     },
     "item-crane": {
       "template": "crane",
-      "position": [0.0, 0.0, 65.349]
+      "position": [0.0, 0.0, 66.788]
     },
     "label-crane": {
       "template": "sign",
-      "position": [-2.6, 1.4, 61.849],
+      "position": [-2.6, 1.4, 63.288],
       "rotation": [0.0, 180.0, 0.0],
       "size": [1.4, 0.6, 0.02],
       "solid": false,
@@ -3411,30 +3503,30 @@
     },
     "extra-crane-1": {
       "template": "load",
-      "position": [-3.0, 0.505, 73.349],
+      "position": [-3.0, 0.505, 74.788],
       "color": "#C8372D"
     },
     "extra-crane-2": {
       "template": "load",
-      "position": [2.5, 0.505, 75.349],
+      "position": [2.5, 0.505, 76.788],
       "color": "#4C7DB8"
     },
     "floor": {
       "template": "static",
-      "position": [0.0, -0.1, 41.174],
-      "size": [36.0, 0.2, 88.349],
+      "position": [0.0, -0.1, 41.894],
+      "size": [36.0, 0.2, 89.788],
       "color": "#A9B1BA"
     },
     "wall-left": {
       "template": "static",
-      "position": [-4.1, 1.6, 21.174],
-      "size": [0.2, 3.2, 48.349],
+      "position": [-4.1, 1.6, 21.894],
+      "size": [0.2, 3.2, 49.788],
       "color": "#E1E5E9"
     },
     "wall-right": {
       "template": "static",
-      "position": [4.1, 1.6, 21.174],
-      "size": [0.2, 3.2, 48.349],
+      "position": [4.1, 1.6, 21.894],
+      "size": [0.2, 3.2, 49.788],
       "color": "#E1E5E9"
     },
     "wall-back": {
@@ -3557,5 +3649,7 @@
       "scale": 1.0,
       "offset": 0.0
     }
-  }
+  },
+  "rules": {},
+  "values": {}
 }
