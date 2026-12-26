@@ -46,11 +46,11 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("side", _side);
-            ports.Output("forward", _forward);
-            ports.Output("trigger", _trigger);
-            ports.Output("grabbed", _grabbed);
-            ports.Output("released", _released);
+            ports.Output("side", _side, "how far it is to the side");
+            ports.Output("forward", _forward, "how far it is forward");
+            ports.Output("trigger", _trigger, "has its trigger pulled");
+            ports.Output("grabbed", _grabbed, "is grabbed");
+            ports.Output("released", _released, "is let go");
         }
 
         protected override void Awake()

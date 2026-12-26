@@ -6,6 +6,8 @@ namespace VrBaseline.Behaviours.Catalog
 {
     public sealed class BehaviourDefinition
     {
+        IReadOnlyList<PortInfo> _ports;
+
         internal BehaviourDefinition(CatalogBehaviourAttribute attribute, Type componentType)
         {
             Id = attribute.Id;
@@ -27,6 +29,24 @@ namespace VrBaseline.Behaviours.Catalog
         public int Version { get; }
         public Type SettingsType { get; }
         public Type ComponentType { get; }
+
+        // Asked of a component that never wakes up: while editing, objects have none.
+        public IReadOnlyList<PortInfo> Ports
+        {
+            get
+            {
+                if (_ports != null)
+                    return _ports;
+                var probe = new GameObject("Ports") { hideFlags = HideFlags.HideAndDontSave };
+                probe.SetActive(false);
+                _ports = PortMap.Of(AddTo(probe, Activator.CreateInstance(SettingsType))).All;
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(probe);
+                else
+                    UnityEngine.Object.DestroyImmediate(probe);
+                return _ports;
+            }
+        }
 
         public Component AddTo(GameObject target, object settings)
         {

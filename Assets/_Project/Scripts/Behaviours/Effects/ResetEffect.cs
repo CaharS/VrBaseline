@@ -1,6 +1,6 @@
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
 
 namespace VrBaseline.Behaviours.Effects
@@ -21,6 +21,8 @@ namespace VrBaseline.Behaviours.Effects
             _startRotation = transform.localRotation;
         }
 
+        protected override string PlayLabel => "is put back";
+
         public override void Play(EventSignal signal)
         {
             if (_settings.target == ResetTarget.Player)
@@ -31,14 +33,9 @@ namespace VrBaseline.Behaviours.Effects
                 return;
             }
 
-            if (TryGetComponent(out XRBaseInteractable interactable) && interactable.isSelected)
-                interactable.interactionManager.CancelInteractableSelection((IXRSelectInteractable)interactable);
+            ObjectPlacing.LetGo(gameObject);
             transform.SetLocalPositionAndRotation(_startPosition, _startRotation);
-            if (TryGetComponent(out Rigidbody body) && !body.isKinematic)
-            {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
+            ObjectPlacing.Stop(gameObject);
         }
     }
 }

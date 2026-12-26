@@ -25,11 +25,11 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("use", Use);
-            ports.Input("run", Run);
-            ports.Output("used", _used);
-            ports.Output("failed", _failed);
-            ports.Output("running", _running);
+            ports.Input("use", Use, "uses some up");
+            ports.Input("run", Run, "keeps using up", true);
+            ports.Output("used", _used, "has used some up");
+            ports.Output("failed", _failed, "has too little left");
+            ports.Output("running", _running, "is running", true);
         }
 
         public void Use(EventSignal signal)

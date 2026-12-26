@@ -27,6 +27,8 @@ namespace VrBaseline.Behaviours.Effects
                 ApplySettings();
         }
 
+        protected override string PlayLabel => "throws confetti";
+
         public override void Play(EventSignal signal)
         {
             if (_settings.moveToTrigger)

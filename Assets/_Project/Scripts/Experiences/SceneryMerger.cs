@@ -16,14 +16,17 @@ namespace VrBaseline.Experiences
         const float CellPerSize = 4f;
 
         readonly List<Mesh> _meshes = new List<Mesh>();
+        IReadOnlyDictionary<ExperienceObject, bool> _changed;
 
-        public void Merge(IEnumerable<ExperienceObject> objects, Transform parent)
+        // changed: what rules move, hide or paint. True when that only ever happens to the whole of it.
+        public void Merge(IEnumerable<ExperienceObject> objects, Transform parent, IReadOnlyDictionary<ExperienceObject, bool> changed = null)
         {
+            _changed = changed;
             var groups = new Dictionary<(Material, float, int, int), List<MeshRenderer>>();
             var moving = new Dictionary<(Material, Transform), List<MeshRenderer>>();
             foreach (ExperienceObject node in objects)
             {
-                if (IsScenery(node.Data))
+                if (IsScenery(node.Data) && !IsChanged(node))
                     Collect(node, groups);
                 else
                     CollectMoving(node, null, moving);
@@ -38,6 +41,20 @@ namespace VrBaseline.Experiences
                 if (group.Value.Count > 1)
                     MergeGroup(group.Key.Item1, group.Value, group.Key.Item2);
             }
+        }
+
+        bool IsChanged(ExperienceObject node)
+        {
+            if (_changed == null || _changed.Count == 0)
+                return false;
+            if (_changed.ContainsKey(node))
+                return true;
+            foreach (ExperienceObject part in node.Parts.Values)
+            {
+                if (IsChanged(part))
+                    return true;
+            }
+            return false;
         }
 
         public void Release()
@@ -94,10 +111,14 @@ namespace VrBaseline.Experiences
             renderer.name == ObjectBuilder.ShapeName && renderer.sharedMaterial.renderQueue < (int)RenderQueue.Transparent;
 
         // Carrier: what all of this moves with. Null when its parts may move or change by themselves.
-        static void CollectMoving(ExperienceObject node, Transform carrier, Dictionary<(Material, Transform), List<MeshRenderer>> groups)
+        void CollectMoving(ExperienceObject node, Transform carrier, Dictionary<(Material, Transform), List<MeshRenderer>> groups)
         {
-            if (Has(node.Data, out bool whole))
-                carrier = whole ? node.transform : null;
+            bool byRule = false;
+            bool wholeByRule = true;
+            if (_changed != null)
+                byRule = _changed.TryGetValue(node, out wholeByRule);
+            if (Has(node.Data, out bool whole) || byRule)
+                carrier = whole && (!byRule || wholeByRule) ? node.transform : null;
             Transform shape = carrier != null ? node.transform.Find(ObjectBuilder.ShapeName) : null;
             if (shape != null && shape.TryGetComponent(out MeshRenderer renderer) && CanMerge(renderer))
                 AddTo(groups, (renderer.sharedMaterial, carrier), renderer);

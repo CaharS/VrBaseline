@@ -34,9 +34,9 @@ namespace VrBaseline.Behaviours.Objects
         public void CollectPorts(PortMap ports)
         {
             ports.Input("insert", Insert);
-            ports.Input("start", (EventSignal signal) => _waiting++);
-            ports.Output("done", _done);
-            ports.Output("running", _running);
+            ports.Input("start", (EventSignal signal) => _waiting++, "makes one");
+            ports.Output("done", _done, "has made something", true);
+            ports.Output("running", _running, "is at work", true);
         }
 
         public void Insert(EventSignal signal)

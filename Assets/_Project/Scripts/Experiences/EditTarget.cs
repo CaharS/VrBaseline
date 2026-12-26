@@ -8,5 +8,7 @@ namespace VrBaseline.Experiences
         Settings,
         Spawn,
         Environment,
+        Rule,
+        Value,
     }
 }

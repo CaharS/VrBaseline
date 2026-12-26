@@ -9,7 +9,7 @@ namespace VrBaseline.Behaviours.Sensors
     {
         [Tooltip("In metres.")]
         public Vector3 size = Vector3.one;
-        [Tooltip("The objects it notices.")]
+        [Tooltip("What it notices: objects with these tags. \"player\" is a hand or the body.")]
         public string[] tags = { Filters.TagFilter.AnyTag };
         [Tooltip("Seconds until it can notice something again.")]
         [Range(0f, 10f)] public float cooldown = 1f;

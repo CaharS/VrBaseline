@@ -39,6 +39,8 @@ namespace VrBaseline.Behaviours.Effects
         }
 
         // An event switches the lamp on and off.
+        protected override string PlayLabel => "goes on or off";
+
         public override void Play(EventSignal signal) => SetIntensity(_intensity > 0f ? 0f : 1f);
 
         public void SetIntensity(float intensity)
@@ -51,7 +53,7 @@ namespace VrBaseline.Behaviours.Effects
         public override void CollectPorts(PortMap ports)
         {
             base.CollectPorts(ports);
-            ports.Input("intensity", SetIntensity);
+            ports.Input("intensity", SetIntensity, "how bright it is, 0 to 1");
         }
 
         void Apply()

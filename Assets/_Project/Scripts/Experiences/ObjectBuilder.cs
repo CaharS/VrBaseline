@@ -6,6 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -27,6 +28,8 @@ namespace VrBaseline.Experiences
         readonly ObjectPalette _palette;
         readonly Transform _root;
         readonly bool _editing;
+        // Rules of the objects built so far that nobody has taken yet.
+        readonly List<(ExperienceObject Owner, string Key, RuleData Rule)> _rules = new List<(ExperienceObject, string, RuleData)>();
         readonly Dictionary<string, ObjectData> _spawnCache = new Dictionary<string, ObjectData>();
 
         // While editing, objects only have their looks and colliders: no physics, no behaviours and no links.
@@ -37,6 +40,11 @@ namespace VrBaseline.Experiences
             _root = root;
             _editing = editing;
         }
+
+        // Runs the rules that objects bring along. Without one they have none.
+        internal RuleRunner Runner { get; set; }
+
+        internal IRulePlayer RulePlayer { get; set; }
 
         // Returns an inactive object; activate it once everything linked to it exists.
         public ExperienceObject Build(string id, ObjectData data)
@@ -92,8 +100,44 @@ namespace VrBaseline.Experiences
 
             ExperienceObject built = Build(templateId, data);
             built.transform.SetPositionAndRotation(position, rotation);
+            built.Home = new Pose(built.transform.localPosition, built.transform.localRotation);
+            built.IsSpawned = true;
             built.gameObject.SetActive(true);
+            StartRules(null);
             return built.gameObject;
+        }
+
+        // changed: objects that these rules move, hide or paint are added to it, when there is one.
+        internal void StartRules(IDictionary<ExperienceObject, bool> changed)
+        {
+            foreach ((ExperienceObject owner, string key, RuleData rule) in _rules)
+                AddRule(AddressOf(owner) + ":" + key, owner.gameObject, rule, owner.FindPart, changed);
+            _rules.Clear();
+        }
+
+        internal void AddRule(string address, GameObject owner, RuleData rule, Func<string, ExperienceObject> find, IDictionary<ExperienceObject, bool> changed)
+        {
+            if (!rule.enabled || Runner == null)
+                return;
+            try
+            {
+                Runner.Add(new RuleBuilder(find, RulePlayer).Build(address, owner, rule));
+                if (changed != null)
+                    RuleBuilder.CollectChanged(rule, find, changed);
+            }
+            catch (InvalidOperationException exception)
+            {
+                Runner.Report(address, "Does nothing: " + exception.Message);
+            }
+        }
+
+        // The path of a part, starting with the id of its object.
+        static string AddressOf(ExperienceObject node)
+        {
+            string path = node.Id;
+            for (Transform parent = node.transform.parent; parent != null && parent.TryGetComponent(out ExperienceObject above); parent = parent.parent)
+                path = above.Id + "/" + path;
+            return path;
         }
 
         ExperienceObject BuildNode(string id, ObjectData data, Transform parent, bool isRoot)
@@ -121,7 +165,11 @@ namespace VrBaseline.Experiences
                     node.AddPart(child.Key, BuildNode(child.Key, child.Value, target.transform, false));
             }
             if (!_editing)
+            {
                 Link(target, node, data.links);
+                foreach (KeyValuePair<string, RuleData> rule in data.rules)
+                    _rules.Add((node, rule.Key, rule.Value));
+            }
             return node;
         }
 

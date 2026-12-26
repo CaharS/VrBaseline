@@ -126,15 +126,15 @@ namespace VrBaseline.Behaviours.Objects
         public void CollectPorts(PortMap ports)
         {
             ports.Input("hoist", value => _hoist = Mathf.Clamp(value, -1f, 1f));
-            ports.Input("power", value => _powered = value > 0.5f);
+            ports.Input("power", value => _powered = value > 0.5f, "has power", true);
             ports.Input("hook", (EventSignal signal) => UseHook());
-            ports.Input("pick", (EventSignal signal) => Pick());
-            ports.Input("letGo", (EventSignal signal) => LetGo());
-            ports.Output("picked", _picked);
-            ports.Output("dropped", _dropped);
-            ports.Output("carrying", _carrying);
+            ports.Input("pick", (EventSignal signal) => Pick(), "picks up");
+            ports.Input("letGo", (EventSignal signal) => LetGo(), "lets go");
+            ports.Output("picked", _picked, "picks something up", true);
+            ports.Output("dropped", _dropped, "lets something go", true);
+            ports.Output("carrying", _carrying, "carries something", true);
             ports.Output("ready", _ready);
-            ports.Output("weight", _weight);
+            ports.Output("weight", _weight, "the weight on it");
             ports.Output("moving", _moving);
         }
 

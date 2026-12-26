@@ -11,6 +11,10 @@ namespace VrBaseline.Experiences
 
         public string Id { get; private set; }
         public ObjectData Data { get; private set; }
+        // Where it was put when it was built, seen from what it belongs to.
+        internal Pose Home { get; set; }
+        // Made while playing. The others are placed in the experience.
+        internal bool IsSpawned { get; set; }
         public IReadOnlyDictionary<string, Component> Behaviours => _behaviours;
         public IReadOnlyDictionary<string, ExperienceObject> Parts => _parts;
 
@@ -18,6 +22,7 @@ namespace VrBaseline.Experiences
         {
             Id = id;
             Data = data;
+            Home = new Pose(transform.localPosition, transform.localRotation);
         }
 
         internal void AddBehaviour(string key, Component behaviour) => _behaviours.Add(key, behaviour);

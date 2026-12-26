@@ -24,9 +24,9 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("grabbed", _grabbed);
-            ports.Output("released", _released);
-            ports.Output("held", _held);
+            ports.Output("grabbed", _grabbed, "is grabbed");
+            ports.Output("released", _released, "is let go");
+            ports.Output("held", _held, "is held", true);
         }
 
         protected override void Awake()

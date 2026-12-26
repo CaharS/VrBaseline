@@ -23,9 +23,9 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("entered", _entered);
-            ports.Output("left", _left);
-            ports.Output("occupied", _occupied);
+            ports.Output("entered", _entered, "is sat on");
+            ports.Output("left", _left, "is left");
+            ports.Output("occupied", _occupied, "is taken", true);
         }
 
         public void SetOccupied(bool occupied)

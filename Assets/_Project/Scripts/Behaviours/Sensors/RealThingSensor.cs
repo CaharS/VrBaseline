@@ -24,11 +24,11 @@ namespace VrBaseline.Behaviours.Sensors
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("touched", _touched);
-            ports.Output("held", _held);
-            ports.Output("released", _released);
-            ports.Output("touching", _touching);
-            ports.Output("holding", _holding);
+            ports.Output("touched", _touched, "is touched in your room");
+            ports.Output("held", _held, "is held in your room");
+            ports.Output("released", _released, "is let go in your room");
+            ports.Output("touching", _touching, "is touched in your room", true);
+            ports.Output("holding", _holding, "is held in your room", true);
         }
 
         void Update()

@@ -44,9 +44,9 @@ namespace VrBaseline.Behaviours.Sensors
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("pressed", _pressed);
-            ports.Output("released", _released);
-            ports.Output("value", _value);
+            ports.Output("pressed", _pressed, "is pressed", true);
+            ports.Output("released", _released, "is let go");
+            ports.Output("value", _value, "is pressed", true);
         }
 
         void Awake()

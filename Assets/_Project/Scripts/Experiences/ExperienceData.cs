@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -16,5 +17,8 @@ namespace VrBaseline.Experiences
         public Dictionary<string, JObject> objects = new Dictionary<string, JObject>();
         // Between placed objects; paths start with the object's id.
         public Dictionary<string, LinkData> links = new Dictionary<string, LinkData>();
+        // About placed objects as well; those of a template are kept in it.
+        public Dictionary<string, RuleData> rules = new Dictionary<string, RuleData>();
+        public Dictionary<string, GameValueData> values = new Dictionary<string, GameValueData>();
     }
 }

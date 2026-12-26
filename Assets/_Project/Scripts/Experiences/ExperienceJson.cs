@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -49,6 +50,7 @@ namespace VrBaseline.Experiences
             serializer.Converters.Add(new StringEnumConverter());
             serializer.Converters.Add(new VectorConverter());
             serializer.Converters.Add(new ColorConverter());
+            serializer.Converters.Add(new RuleStepConverter());
             return serializer;
         }
 

@@ -4,6 +4,8 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -15,8 +17,11 @@ namespace VrBaseline.Experiences
         [SerializeField] ObjectPalette _palette;
         [Tooltip("Built-in experience to load at the start, for test scenes. Empty when something else decides.")]
         [SerializeField] string _experience;
+        [Tooltip("What rules do to the player and the game. Empty in test scenes.")]
+        [SerializeField] RulePlayer _rulePlayer;
 
         readonly Dictionary<string, ExperienceObject> _objects = new Dictionary<string, ExperienceObject>();
+        readonly Dictionary<string, string> _ruleProblems = new Dictionary<string, string>();
         readonly SceneryMerger _scenery = new SceneryMerger();
         TemplateLibrary _platform = new TemplateLibrary();
         TemplateLibrary _personal = new TemplateLibrary();
@@ -30,6 +35,11 @@ namespace VrBaseline.Experiences
         public event Action Loaded;
 
         public IReadOnlyDictionary<string, ExperienceObject> Objects => _objects;
+        // What was wrong with rules the last time the experience was played, by their address: "door/lock:open" is the
+        // rule "open" of a part, ":goal" one of the experience itself.
+        public IReadOnlyDictionary<string, string> RuleProblems => _ruleProblems;
+        // Null while editing.
+        public RuleRunner Rules { get; private set; }
         public ObjectBuilder Builder { get; private set; }
         public bool IsLoaded => _root != null;
         public bool Editing { get; private set; }
@@ -132,6 +142,16 @@ namespace VrBaseline.Experiences
             _root = new GameObject("Experience " + data.name);
             _root.transform.SetParent(transform, false);
             Builder = new ObjectBuilder(_resolver, _palette, _root.transform, editing);
+            foreach (KeyValuePair<string, GameValueData> value in data.values)
+                GameValues.Get(value.Key).Set(value.Value.start);
+            if (!editing)
+            {
+                _ruleProblems.Clear();
+                Rules = _root.AddComponent<RuleRunner>();
+                Rules.Stopped += (address, problem) => _ruleProblems[address] = problem;
+                Builder.Runner = Rules;
+                Builder.RulePlayer = _rulePlayer;
+            }
 
             foreach (string id in data.objects.Keys)
             {
@@ -139,14 +159,20 @@ namespace VrBaseline.Experiences
                 if (!BuildObject(id) && _full)
                     break;
             }
+            var changed = new Dictionary<ExperienceObject, bool>();
             if (!editing)
+            {
                 ObjectBuilder.Link(_root, path => FindObject(_objects, path), data.links);
+                Builder.StartRules(changed);
+                foreach (KeyValuePair<string, RuleData> rule in data.rules)
+                    Builder.AddRule(":" + rule.Key, null, rule.Value, path => FindObject(_objects, path), changed);
+            }
             ApplySettings(data.settings);
             foreach (ExperienceObject built in _objects.Values)
                 Show(built);
             // Objects being edited have to be moved one by one.
             if (!editing)
-                _scenery.Merge(_objects.Values, _root.transform);
+                _scenery.Merge(_objects.Values, _root.transform, changed);
             _surfaces = new TeleportSurfaces(_root.transform);
             Loaded?.Invoke();
         }
@@ -254,6 +280,11 @@ namespace VrBaseline.Experiences
             _root = null;
             _surfaces = null;
             Builder = null;
+            // It takes until the end of the frame to go.
+            if (Rules != null)
+                Rules.IsOver = true;
+            Rules = null;
+            GameValues.Clear();
             Editing = false;
         }
 

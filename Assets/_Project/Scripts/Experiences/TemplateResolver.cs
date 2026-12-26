@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -13,6 +14,7 @@ namespace VrBaseline.Experiences
         const string ChildrenField = "children";
         const string BehavioursField = "behaviours";
         const string LinksField = "links";
+        const string RulesField = "rules";
         const int MaxDepth = 16;
         // A few templates nested in each other can multiply into millions of parts.
         internal const int MaxParts = 2000;
@@ -82,6 +84,7 @@ namespace VrBaseline.Experiences
             {
                 ShortenNew(changes, full, parent, BehavioursField, DefaultBehaviour);
                 ShortenNew(changes, full, parent, LinksField, (key, link) => ExperienceJson.From(new LinkData()));
+                ShortenNew(changes, full, parent, RulesField, (key, rule) => ExperienceJson.From(new RuleData()));
             }
 
             var childChanges = new JObject();

@@ -29,9 +29,9 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("fire", Fire);
+            ports.Input("fire", Fire, "shoots");
             ports.Input("power", value => _power = Mathf.Clamp01(value));
-            ports.Output("fired", _fired);
+            ports.Output("fired", _fired, "has shot", true);
         }
 
         void Awake()

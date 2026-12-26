@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -34,6 +35,8 @@ namespace VrBaseline.Experiences
                 templates = templates,
                 objects = new Dictionary<string, JObject>(experience.objects),
                 links = new Dictionary<string, LinkData>(experience.links),
+                rules = new Dictionary<string, RuleData>(experience.rules),
+                values = new Dictionary<string, GameValueData>(experience.values),
             };
         }
 

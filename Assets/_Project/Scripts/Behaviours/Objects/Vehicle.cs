@@ -54,10 +54,10 @@ namespace VrBaseline.Behaviours.Objects
             ports.Input("strafe", value => _strafe = PastDeadZone(value));
             ports.Input("lift", value => _lift = PastDeadZone(value));
             ports.Input("turn", value => _turn = PastDeadZone(value));
-            ports.Input("brake", value => _brake = value > 0.5f);
-            ports.Input("power", value => _powered = value > 0.5f);
-            ports.Output("speed", _speed);
-            ports.Output("bumped", _bumped);
+            ports.Input("brake", value => _brake = value > 0.5f, "brakes", true);
+            ports.Input("power", value => _powered = value > 0.5f, "has power", true);
+            ports.Output("speed", _speed, "its speed");
+            ports.Output("bumped", _bumped, "bumps into something");
         }
 
         // Like the sticks of a drone: one pushes it along, the other turns it and takes it up and down.

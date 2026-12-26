@@ -44,12 +44,12 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("speed", value => _wanted = Mathf.Clamp(value, -1f, 1f));
-            ports.Input("power", value => _powered = value > 0.5f);
-            ports.Output("value", _value);
-            ports.Output("moving", _moving);
-            ports.Output("reachedMax", _reachedMax);
-            ports.Output("reachedMin", _reachedMin);
+            ports.Input("speed", value => _wanted = Mathf.Clamp(value, -1f, 1f), "moves: 1 forward, -1 back, 0 stops");
+            ports.Input("power", value => _powered = value > 0.5f, "has power", true);
+            ports.Output("value", _value, "how far it is, 0 to 1");
+            ports.Output("moving", _moving, "is moving", true);
+            ports.Output("reachedMax", _reachedMax, "gets to its end");
+            ports.Output("reachedMin", _reachedMin, "is back at its start");
         }
 
         void Awake()

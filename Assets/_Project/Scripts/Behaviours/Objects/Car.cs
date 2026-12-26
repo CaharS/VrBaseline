@@ -98,13 +98,13 @@ namespace VrBaseline.Behaviours.Objects
         {
             ports.Input("throttle", value => _throttle = PastDeadZone(value));
             ports.Input("steer", value => _steer = PastDeadZone(value));
-            ports.Input("brake", value => _brake = value > 0.5f);
-            ports.Input("power", value => _powered = value > 0.5f);
-            ports.Input("remember", (EventSignal _) => _remembered = Here());
-            ports.Input("goBack", (EventSignal _) => GoBack());
-            ports.Output("speed", _speed);
-            ports.Output("bumped", _bumped);
-            ports.Output("returned", _returned);
+            ports.Input("brake", value => _brake = value > 0.5f, "brakes", true);
+            ports.Input("power", value => _powered = value > 0.5f, "has power", true);
+            ports.Input("remember", (EventSignal _) => _remembered = Here(), "remembers this place");
+            ports.Input("goBack", (EventSignal _) => GoBack(), "goes back to that place");
+            ports.Output("speed", _speed, "its speed");
+            ports.Output("bumped", _bumped, "bumps into something");
+            ports.Output("returned", _returned, "is put back");
         }
 
         // Either stick steers.

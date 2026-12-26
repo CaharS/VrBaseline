@@ -31,10 +31,10 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("spawn", Spawn);
+            ports.Input("spawn", Spawn, "makes one");
             ports.Input("load", Load);
-            ports.Input("power", value => _power = Mathf.Clamp01(value));
-            ports.Output("spawned", _spawned);
+            ports.Input("power", value => _power = Mathf.Clamp01(value), "its force, 0 to 1");
+            ports.Output("spawned", _spawned, "makes something", true);
         }
 
         public void Spawn(EventSignal signal)

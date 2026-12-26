@@ -36,6 +36,8 @@ namespace VrBaseline.Behaviours.Effects
                 Destroy(_clip);
         }
 
+        protected override string PlayLabel => "makes its sound";
+
         public override void Play(EventSignal signal) => _source.PlayOneShot(_clip, _settings.volume);
 
         void Apply()

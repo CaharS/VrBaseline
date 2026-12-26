@@ -22,7 +22,7 @@ namespace VrBaseline.Behaviours.Effects
                 Apply(true);
         }
 
-        public void CollectPorts(PortMap ports) => ports.Input("amount", SetAmount);
+        public void CollectPorts(PortMap ports) => ports.Input("amount", SetAmount, "its color, 0 to 1");
 
         void Awake()
         {

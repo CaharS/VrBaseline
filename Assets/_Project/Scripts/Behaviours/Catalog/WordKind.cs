@@ -8,5 +8,8 @@ namespace VrBaseline.Behaviours.Catalog
         Resource,
         // A material of the palette.
         Material,
+
+        // One of the experience's own numbers, such as the score.
+        Value,
     }
 }

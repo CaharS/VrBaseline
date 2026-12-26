@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Core;
 using VrBaseline.Player;
+using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -238,6 +240,10 @@ namespace VrBaseline.Experiences
                         break;
                     case EditTarget.Spawn:
                         SetSpawn(Document.Data.spawn);
+                        break;
+                    case EditTarget.Value:
+                        // Words that show it follow.
+                        GameValues.Get(change.Key).Set(Document.Data.values.TryGetValue(change.Key, out GameValueData value) ? value.start : 0f);
                         break;
                     case EditTarget.Environment:
                         _environment.Apply(Document.Data.environment);

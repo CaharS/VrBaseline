@@ -29,7 +29,7 @@ namespace VrBaseline.Behaviours.Effects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("running", value => _running = value > 0.5f);
+            ports.Input("running", value => _running = value > 0.5f, "hums", true);
             ports.Input("speed", value => _speed = Mathf.Clamp01(value));
         }
 

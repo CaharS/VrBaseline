@@ -10,6 +10,10 @@ namespace VrBaseline.Behaviours.Catalog
         readonly Dictionary<string, ValuePort> _valueOutputs = new Dictionary<string, ValuePort>();
         readonly Dictionary<string, Action<EventSignal>> _eventInputs = new Dictionary<string, Action<EventSignal>>();
         readonly Dictionary<string, Action<float>> _valueInputs = new Dictionary<string, Action<float>>();
+        readonly List<PortInfo> _all = new List<PortInfo>();
+
+        // In the order the behaviour names them.
+        public IReadOnlyList<PortInfo> All => _all;
 
         public IReadOnlyDictionary<string, EventPort> EventOutputs => _eventOutputs;
         public IReadOnlyDictionary<string, ValuePort> ValueOutputs => _valueOutputs;
@@ -24,9 +28,29 @@ namespace VrBaseline.Behaviours.Catalog
             return map;
         }
 
-        public void Output(string name, EventPort port) => _eventOutputs.Add(name, port);
-        public void Output(string name, ValuePort port) => _valueOutputs.Add(name, port);
-        public void Input(string name, Action<EventSignal> handler) => _eventInputs.Add(name, handler);
-        public void Input(string name, Action<float> handler) => _valueInputs.Add(name, handler);
+        // The labels are for rule cards; see PortInfo.
+        public void Output(string name, EventPort port, string label = null, bool brings = false)
+        {
+            _eventOutputs.Add(name, port);
+            _all.Add(new PortInfo(name, label, false, true, brings));
+        }
+
+        public void Output(string name, ValuePort port, string label = null, bool isSwitch = false)
+        {
+            _valueOutputs.Add(name, port);
+            _all.Add(new PortInfo(name, label, false, false, false, isSwitch));
+        }
+
+        public void Input(string name, Action<EventSignal> handler, string label = null)
+        {
+            _eventInputs.Add(name, handler);
+            _all.Add(new PortInfo(name, label, true, true, false));
+        }
+
+        public void Input(string name, Action<float> handler, string label = null, bool isSwitch = false)
+        {
+            _valueInputs.Add(name, handler);
+            _all.Add(new PortInfo(name, label, true, false, false, isSwitch));
+        }
     }
 }

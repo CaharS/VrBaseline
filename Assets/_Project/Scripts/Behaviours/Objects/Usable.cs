@@ -21,9 +21,9 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("used", _used);
-            ports.Output("stopped", _stopped);
-            ports.Output("on", _on);
+            ports.Output("used", _used, "is used");
+            ports.Output("stopped", _stopped, "is not used any more");
+            ports.Output("on", _on, "is on", true);
         }
 
         void Awake()

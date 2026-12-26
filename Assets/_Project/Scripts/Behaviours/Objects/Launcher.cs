@@ -85,8 +85,8 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("fire", (EventSignal signal) => Fire());
-            ports.Input("autoFire", value => _autoFire = value > 0.5f);
+            ports.Input("fire", (EventSignal signal) => Fire(), "shoots");
+            ports.Input("autoFire", value => _autoFire = value > 0.5f, "keeps shooting", true);
             ports.Input("showTrajectory", value => ShowTrajectory = value > 0.5f);
         }
 

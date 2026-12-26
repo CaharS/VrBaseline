@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Core;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -40,6 +41,7 @@ namespace VrBaseline.Experiences
         public Dictionary<string, BehaviourData> behaviours = new Dictionary<string, BehaviourData>();
         public Dictionary<string, ObjectData> children = new Dictionary<string, ObjectData>();
         public Dictionary<string, LinkData> links = new Dictionary<string, LinkData>();
+        public Dictionary<string, RuleData> rules = new Dictionary<string, RuleData>();
 
         // Many angles mean the same rotation, so they are only written anew when it is a different one.
         public void Turn(Quaternion to)

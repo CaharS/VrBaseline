@@ -67,12 +67,12 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("value", _value);
-            ports.Output("grabbed", _grabbed);
-            ports.Output("released", _released);
-            ports.Output("reachedMax", _reachedMax);
-            ports.Output("reachedMin", _reachedMin);
-            ports.Input("target", Drive);
+            ports.Output("value", _value, "how far it is, 0 to 1");
+            ports.Output("grabbed", _grabbed, "is grabbed");
+            ports.Output("released", _released, "is let go");
+            ports.Output("reachedMax", _reachedMax, "gets to its end");
+            ports.Output("reachedMin", _reachedMin, "is back at its start");
+            ports.Input("target", Drive, "goes to: 0 start, 1 end");
         }
 
         protected override void Awake()

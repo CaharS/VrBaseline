@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using VrBaseline.Experiences.Rules;
 
 namespace VrBaseline.Experiences
 {
@@ -150,6 +151,8 @@ namespace VrBaseline.Experiences
                 copy["to"] = to + link.to.Substring(ObjectOf(link.to).Length);
                 changes.Add(new EditChange(EditTarget.Link, FreeKey(entry.Key, key => Data.links.ContainsKey(key) || Contains(changes, EditTarget.Link, key)), null, copy));
             }
+            foreach (KeyValuePair<string, RuleData> entry in Data.rules)
+                AddCopies(entry.Key, entry.Value, copies, changes);
             Commit("Duplicate " + Describe(ids), changes);
             return added;
         }
@@ -166,8 +169,83 @@ namespace VrBaseline.Experiences
                 if (deleted.Contains(ObjectOf(entry.Value.from)) || deleted.Contains(ObjectOf(entry.Value.to)))
                     changes.Add(new EditChange(EditTarget.Link, entry.Key, ExperienceJson.From(entry.Value), null));
             }
+            foreach (KeyValuePair<string, RuleData> entry in Data.rules)
+            {
+                if (!RuleEdits.IsAbout(entry.Value, deleted))
+                    continue;
+                RuleData rest = RuleEdits.Without(entry.Value, deleted);
+                changes.Add(new EditChange(EditTarget.Rule, entry.Key, ExperienceJson.From(entry.Value), rest != null ? ExperienceJson.From(rest) : null));
+            }
             Commit("Delete " + Describe(deleted), changes);
         }
+
+        // A copy of something that sets a rule off does the same. A rule that is only about others stays as it is.
+        void AddCopies(string key, RuleData rule, IReadOnlyDictionary<string, string> copies, List<EditChange> changes)
+        {
+            RuleData copy = RuleEdits.ForCopies(rule, copies, out bool isNew);
+            if (copy == null)
+                return;
+            if (isNew)
+                changes.Add(new EditChange(EditTarget.Rule, FreeRuleKey(key, changes), null, ExperienceJson.From(copy)));
+            else
+                changes.Add(new EditChange(EditTarget.Rule, key, ExperienceJson.From(rule), ExperienceJson.From(copy)));
+        }
+
+        // ---- Rules. Their address says what keeps them: ":goal" is one of the experience itself, "door/lock:open" the one
+        // called "open" of a part.
+        public RuleData ReadRule(string address)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            Dictionary<string, RuleData> rules = id.Length == 0 ? Data.rules
+                : Data.objects.ContainsKey(id) ? Read(id).FindPart(part)?.rules : null;
+            return rules != null && rules.TryGetValue(key, out RuleData rule) ? ExperienceJson.To<RuleData>(ExperienceJson.From(rule)) : null;
+        }
+
+        // Returns its address.
+        public string AddRule(RuleData rule)
+        {
+            string key = FreeRuleKey("rule", null);
+            Commit("Add rule", new List<EditChange> { new EditChange(EditTarget.Rule, key, null, ExperienceJson.From(rule)) });
+            return ":" + key;
+        }
+
+        public void ChangeRule(string address, string label, Action<RuleData> edit)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            if (id.Length > 0)
+            {
+                Change(id, label, data => edit(data.FindPart(part).rules[key]));
+                return;
+            }
+            RuleData rule = ReadRule(address);
+            JObject before = ExperienceJson.From(rule);
+            edit(rule);
+            Commit(label, new List<EditChange> { new EditChange(EditTarget.Rule, key, before, ExperienceJson.From(rule)) });
+        }
+
+        // One that a template brings along can only be switched off.
+        public void RemoveRule(string address)
+        {
+            string key = RuleEdits.Split(address, out string id, out string part);
+            if (id.Length > 0)
+                Change(id, "Remove rule", data => data.FindPart(part).rules.Remove(key));
+            else
+                Commit("Remove rule", new List<EditChange> { new EditChange(EditTarget.Rule, key, ExperienceJson.From(Data.rules[key]), null) });
+        }
+
+        // The numbers of the game. A new one, or another beginning for one that is there.
+        public void SetValue(string name, float start) =>
+            Commit(Data.values.ContainsKey(name) ? "Change " + name : "Add " + name, new List<EditChange>
+            {
+                new EditChange(EditTarget.Value, name, Data.values.TryGetValue(name, out GameValueData value) ? ExperienceJson.From(value) : null,
+                    ExperienceJson.From(new GameValueData { start = start })),
+            });
+
+        public void RemoveValue(string name) =>
+            Commit("Remove " + name, new List<EditChange> { new EditChange(EditTarget.Value, name, ExperienceJson.From(Data.values[name]), null) });
+
+        string FreeRuleKey(string wish, List<EditChange> pending) =>
+            FreeKey(wish, key => Data.rules.ContainsKey(key) || pending != null && Contains(pending, EditTarget.Rule, key));
 
         public void Change(string id, string label, Action<ObjectData> edit) =>
             Change(new[] { id }, label, (_, data) => edit(data));
@@ -334,6 +412,18 @@ namespace VrBaseline.Experiences
                     case EditTarget.Link:
                         Data.links[change.Key] = ExperienceJson.To<LinkData>(value);
                         break;
+                    case EditTarget.Rule when value == null:
+                        Data.rules.Remove(change.Key);
+                        break;
+                    case EditTarget.Rule:
+                        Data.rules[change.Key] = ExperienceJson.To<RuleData>(value);
+                        break;
+                    case EditTarget.Value when value == null:
+                        Data.values.Remove(change.Key);
+                        break;
+                    case EditTarget.Value:
+                        Data.values[change.Key] = ExperienceJson.To<GameValueData>(value);
+                        break;
                     case EditTarget.Settings:
                         Data.settings = ExperienceJson.To<ExperienceSettings>(value);
                         break;
@@ -414,7 +504,7 @@ namespace VrBaseline.Experiences
         }
 
         // "car/wheel:mechanism.value" belongs to "car".
-        static string ObjectOf(string end)
+        internal static string ObjectOf(string end)
         {
             int stop = end.IndexOfAny(new[] { '/', ':' });
             return stop < 0 ? end : end.Substring(0, stop);

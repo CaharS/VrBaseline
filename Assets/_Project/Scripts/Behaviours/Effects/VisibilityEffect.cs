@@ -23,6 +23,8 @@ namespace VrBaseline.Behaviours.Effects
                 gameObject.SetActive(false);
         }
 
+        protected override string PlayLabel => null;
+
         public override void Play(EventSignal signal) => Show(!gameObject.activeSelf);
 
         public override void CollectPorts(PortMap ports)
@@ -40,7 +42,7 @@ namespace VrBaseline.Behaviours.Effects
                 Show(value > 0.5f);
         }
 
-        void Show(bool visible)
+        public void Show(bool visible)
         {
             _started = true;
             gameObject.SetActive(visible);

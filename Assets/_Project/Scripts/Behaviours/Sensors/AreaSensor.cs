@@ -6,27 +6,42 @@ using VrBaseline.Behaviours.Catalog;
 using VrBaseline.Behaviours.Filters;
 using VrBaseline.Behaviours.Objects;
 using VrBaseline.Core;
+using VrBaseline.Player;
 
 namespace VrBaseline.Behaviours.Sensors
 {
-    // Trigger volume: an object passing the filter raises the event. Cooldown keeps a bouncing ball to one hit.
+    // Trigger volume: something passing the filter comes in, is inside and leaves again. An object counts once,
+    // however many colliders it has, and so does the player. Cooldown keeps a bouncing ball to one hit.
     [CatalogBehaviour("area", typeof(AreaSettings), Description = "An invisible space that notices what comes into it.")]
     public class AreaSensor : MonoBehaviour, ICatalogBehaviour, IPortProvider, IStillBehaviour
     {
+        // What is taken away or hidden inside never leaves by itself.
+        const float LookInterval = 0.2f;
+
         readonly TagFilter _filter = new TagFilter();
         readonly EventPort _entered = new EventPort();
-
+        readonly EventPort _left = new EventPort();
+        readonly ValuePort _count = new ValuePort();
+        readonly ValuePort _occupied = new ValuePort();
         // Colliders of held objects inside the area, waiting to be let go.
         readonly List<Held> _held = new List<Held>();
-
+        readonly List<Inside> _inside = new List<Inside>();
         float _cooldown;
         float _readyTime;
+        float _nextLook;
         bool _ignoreHeld;
 
         struct Held
         {
             public Collider Collider;
             public Rigidbody Body;
+        }
+
+        struct Inside
+        {
+            public Collider Collider;
+            public GameObject Owner;
+            public bool IsPlayer;
         }
 
         public event Action<Collider> Triggered;
@@ -51,10 +66,19 @@ namespace VrBaseline.Behaviours.Sensors
             box.size = area.size;
         }
 
-        public void CollectPorts(PortMap ports) => ports.Output("entered", _entered);
+        public void CollectPorts(PortMap ports)
+        {
+            ports.Output("entered", _entered, "gets something in it", true);
+            ports.Output("left", _left, "has something leave", true);
+            ports.Output("count", _count, "how many are in it");
+            ports.Output("occupied", _occupied, "has something in it", true);
+        }
 
         void OnTriggerEnter(Collider other)
         {
+            // Those stand around the player and not in the experience.
+            if (other.gameObject.layer == PlayerRig.RealThingsLayer)
+                return;
             Rigidbody holder = other.attachedRigidbody;
             if (_ignoreHeld && IsHeld(holder))
                 _held.Add(new Held { Collider = other, Body = holder });
@@ -69,9 +93,19 @@ namespace VrBaseline.Behaviours.Sensors
                 if (_held[i].Collider == other)
                     _held.RemoveAt(i);
             }
+            for (int i = _inside.Count - 1; i >= 0; i--)
+            {
+                if (_inside[i].Collider == other)
+                    Leave(i);
+            }
         }
 
-        void OnDisable() => _held.Clear();
+        void OnDisable()
+        {
+            _held.Clear();
+            _inside.Clear();
+            Count();
+        }
 
         void Update()
         {
@@ -82,10 +116,20 @@ namespace VrBaseline.Behaviours.Sensors
                     continue;
                 _held.RemoveAt(i);
                 // Gone or taken away from here by whoever noticed it first.
-                if (held.Collider != null && held.Collider.enabled && held.Collider.gameObject.activeInHierarchy)
+                if (IsThere(held.Collider))
                     Enter(held.Collider);
             }
+            if (_inside.Count == 0 || Time.time < _nextLook)
+                return;
+            _nextLook = Time.time + LookInterval;
+            for (int i = _inside.Count - 1; i >= 0; i--)
+            {
+                if (i < _inside.Count && !IsThere(_inside[i].Collider))
+                    Leave(i);
+            }
         }
+
+        static bool IsThere(Collider collider) => collider != null && collider.enabled && collider.gameObject.activeInHierarchy;
 
         // In a hand or on the hook of a crane.
         static bool IsHeld(Rigidbody body) => body != null
@@ -93,19 +137,64 @@ namespace VrBaseline.Behaviours.Sensors
 
         void Enter(Collider other)
         {
-            if (Time.time < _readyTime)
-                return;
-
             Rigidbody body = other.attachedRigidbody;
             GameObject owner = body != null ? body.gameObject : other.gameObject;
-            owner.TryGetComponent(out ObjectTags tags);
-            if (!_filter.Matches(tags))
+            bool isPlayer = other.gameObject.layer == PlayerRig.Layer;
+            if (!Matches(owner, isPlayer))
                 return;
-
+            bool isNew = !IsInside(owner, isPlayer);
+            _inside.Add(new Inside { Collider = other, Owner = owner, IsPlayer = isPlayer });
+            if (!isNew)
+                return;
+            Count();
+            if (Time.time < _readyTime)
+                return;
             _readyTime = Time.time + _cooldown;
-            var signal = new EventSignal(owner, body != null ? body.position : other.bounds.center);
-            _entered.Raise(signal);
+            _entered.Raise(new EventSignal(owner, body != null ? body.position : other.bounds.center));
             Triggered?.Invoke(other);
+        }
+
+        bool Matches(GameObject owner, bool isPlayer)
+        {
+            if (isPlayer)
+                return TagFilter.Accepts(_filter.tags, Pressable.PlayerTag);
+            owner.TryGetComponent(out ObjectTags tags);
+            return _filter.Matches(tags);
+        }
+
+        void Leave(int index)
+        {
+            Inside gone = _inside[index];
+            _inside.RemoveAt(index);
+            if (IsInside(gone.Owner, gone.IsPlayer))
+                return;
+            Count();
+            _left.Raise(new EventSignal(gone.Owner, gone.Owner != null ? gone.Owner.transform.position : transform.position));
+        }
+
+        bool IsInside(GameObject owner, bool isPlayer)
+        {
+            for (int i = 0; i < _inside.Count; i++)
+            {
+                if (isPlayer ? _inside[i].IsPlayer : _inside[i].Owner == owner)
+                    return true;
+            }
+            return false;
+        }
+
+        void Count()
+        {
+            int count = 0;
+            for (int i = 0; i < _inside.Count; i++)
+            {
+                bool isFirst = true;
+                for (int j = 0; j < i && isFirst; j++)
+                    isFirst = _inside[i].IsPlayer ? !_inside[j].IsPlayer : _inside[j].Owner != _inside[i].Owner;
+                if (isFirst)
+                    count++;
+            }
+            _count.Set(count);
+            _occupied.Set(count > 0);
         }
     }
 }

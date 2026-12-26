@@ -81,7 +81,14 @@ namespace VrBaseline.Core
         public void Respawn()
         {
             if (_routine == null)
-                _routine = StartCoroutine(RespawnRoutine());
+                _routine = StartCoroutine(RespawnRoutine(null, default));
+        }
+
+        // Somewhere else than where the experience starts, with the same short darkness.
+        public void Bring(Vector3 position, Vector3 forward)
+        {
+            if (_routine == null)
+                _routine = StartCoroutine(RespawnRoutine(position, forward));
         }
 
         // At once and without a fade, for whoever already has the screen dark.
@@ -97,7 +104,7 @@ namespace VrBaseline.Core
             Respawn();
         }
 
-        IEnumerator RespawnRoutine()
+        IEnumerator RespawnRoutine(Vector3? position, Vector3 forward)
         {
             if (_fader != null)
             {
@@ -105,7 +112,15 @@ namespace VrBaseline.Core
                 yield return _fadeOutWait;
             }
 
-            PlaceAtSpawn();
+            if (position.HasValue)
+            {
+                MoveTo(position.Value, forward);
+                Respawned?.Invoke();
+            }
+            else
+            {
+                PlaceAtSpawn();
+            }
 
             if (_fader != null)
                 _fader.FadeTo(0f, _fadeInTime);
@@ -116,7 +131,11 @@ namespace VrBaseline.Core
         {
             Vector3 position = _spawnPoint != null ? _spawnPoint.position : _startPosition;
             Vector3 forward = _spawnPoint != null ? _spawnPoint.forward : _startForward;
+            MoveTo(position, forward);
+        }
 
+        void MoveTo(Vector3 position, Vector3 forward)
+        {
             // An editor looking down on the experience as a giant starts at life size again.
             _originTransform.localScale = Vector3.one;
             _origin.MatchOriginUpCameraForward(Vector3.up, forward);

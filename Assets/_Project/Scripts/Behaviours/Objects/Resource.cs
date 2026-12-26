@@ -31,12 +31,12 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Output("amount", _amount);
-            ports.Output("fraction", _fraction);
-            ports.Output("emptied", _emptied);
-            ports.Output("filled", _filled);
-            ports.Input("refill", (EventSignal signal) => Change(Room));
-            ports.Input("empty", (EventSignal signal) => Change(-Available));
+            ports.Output("amount", _amount, "what is in it");
+            ports.Output("fraction", _fraction, "how full it is, 0 to 1");
+            ports.Output("emptied", _emptied, "runs out");
+            ports.Output("filled", _filled, "is full");
+            ports.Input("refill", (EventSignal signal) => Change(Room), "is filled up");
+            ports.Input("empty", (EventSignal signal) => Change(-Available), "is emptied");
         }
 
         public bool IsKind(string kind) => string.Equals(_settings.kind, kind, StringComparison.OrdinalIgnoreCase);

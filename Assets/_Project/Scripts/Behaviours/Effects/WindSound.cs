@@ -28,7 +28,7 @@ namespace VrBaseline.Behaviours.Effects
             SetVolume(wind.volume);
         }
 
-        public void CollectPorts(PortMap ports) => ports.Input("volume", SetVolume);
+        public void CollectPorts(PortMap ports) => ports.Input("volume", SetVolume, "how loud it is, 0 to 1");
 
         void SetVolume(float volume)
         {

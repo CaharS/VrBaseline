@@ -95,13 +95,13 @@ namespace VrBaseline.Behaviours.Objects
 
         public void CollectPorts(PortMap ports)
         {
-            ports.Input("locked", value => _locked = value > 0.5f);
-            ports.Output("inserted", _inserted);
-            ports.Output("removed", _removed);
-            ports.Output("filled", _filled);
+            ports.Input("locked", value => _locked = value > 0.5f, "is locked", true);
+            ports.Output("inserted", _inserted, "gets something put in", true);
+            ports.Output("removed", _removed, "has something taken out", true);
+            ports.Output("filled", _filled, "has something in it", true);
             // How full the resource inside is, 0..1; 0 without one.
-            ports.Output("charge", _charge);
-            ports.Output("amount", _amount);
+            ports.Output("charge", _charge, "how full what is in it is");
+            ports.Output("amount", _amount, "what is in it");
         }
 
         bool IXRSelectFilter.canProcess => isActiveAndEnabled;

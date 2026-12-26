@@ -9,6 +9,10 @@ namespace VrBaseline.Behaviours.Effects
     {
         [Tooltip("A # stands for the number it is told to show.")]
         public string text = "Text";
+        [Tooltip("A number of the game to show, such as the score. It takes the place of the #.")]
+        [Word(WordKind.Value)] public string value = "";
+        [Tooltip("How the number is written. A time is minutes and seconds.")]
+        public NumberStyle number = NumberStyle.Whole;
         [Tooltip("Height of a line, in metres.")]
         [Range(0.01f, 2f)] public float size = 0.06f;
         [Tooltip("Longer lines are broken, in metres.")]
