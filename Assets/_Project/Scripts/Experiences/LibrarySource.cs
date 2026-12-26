@@ -5,5 +5,7 @@ namespace VrBaseline.Experiences
         BuiltIn,
         Mine,
         Imported,
+        // Nearly empty, for building something new.
+        Start,
     }
 }

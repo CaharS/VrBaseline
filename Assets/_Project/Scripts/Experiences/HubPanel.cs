@@ -28,8 +28,10 @@ namespace VrBaseline.Experiences
         int _page;
         bool _confirmDelete;
         bool _working;
+        // Shows what a new experience can start with instead of the library.
+        bool _starting;
 
-        IReadOnlyList<LibraryEntry> Entries => _session.Library.Entries;
+        IReadOnlyList<LibraryEntry> Entries => _starting ? _session.Library.Starts : _session.Library.Entries;
         int PageCount => Mathf.Max(1, (Entries.Count + HubPanelView.CardsPerPage - 1) / HubPanelView.CardsPerPage);
 
         void OnEnable()
@@ -40,6 +42,7 @@ namespace VrBaseline.Experiences
             _view.ShowVolume(Loudness.Volume);
             _notice = null;
             _confirmDelete = false;
+            _starting = false;
             _selected = _session.LastLocation ?? _selected;
             // The session may not have woken up yet; its first Changed fills the wall.
             if (_session.Library != null)
@@ -93,6 +96,17 @@ namespace VrBaseline.Experiences
             Show();
         }
 
+        // Between the library and the beginnings of a new experience.
+        public void ToggleStarts()
+        {
+            _starting = !_starting;
+            _page = 0;
+            _selected = _starting ? null : _session.LastLocation;
+            _notice = null;
+            _confirmDelete = false;
+            Show();
+        }
+
         public void TurnPage(int direction)
         {
             _page = (_page + direction + PageCount) % PageCount;
@@ -115,6 +129,11 @@ namespace VrBaseline.Experiences
 
         public void PlaySelected()
         {
+            if (_starting)
+            {
+                EditSelected();
+                return;
+            }
             LibraryEntry entry = Selected();
             if (entry != null && !_working)
                 _session.Play(entry);
@@ -230,7 +249,7 @@ namespace VrBaseline.Experiences
                 _selected = Entries.Count > 0 ? Entries[_page * HubPanelView.CardsPerPage].Location : null;
             }
 
-            _view.ShowPage(_page, PageCount, Entries.Count == 0 ? "Loading..." : "");
+            _view.ShowPage(_page, PageCount, Entries.Count == 0 ? "Loading..." : "", _starting);
             Texture selectedCover = null;
             for (int i = 0; i < HubPanelView.CardsPerPage; i++)
             {

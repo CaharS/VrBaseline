@@ -83,7 +83,7 @@ namespace VrBaseline.Authoring
 
         protected override int LinesAbove => _subjects.Count;
 
-        RuleStep Step => LinesOf(_rule, _section)[_index];
+        RuleStep OpenStep => LinesOf(_rule, _section)[_index];
 
         // The path of the object that brings the open rule along; "" when the experience keeps it.
         string Owner => _address == null ? "" : _address.Substring(0, _address.LastIndexOf(':'));
@@ -135,7 +135,7 @@ namespace VrBaseline.Authoring
                 {
                     RememberShown();
                     if (Body == Page.Fields)
-                        View.ShowHeading(_text.Say(_address, Step), null);
+                        View.ShowHeading(_text.Say(_address, OpenStep), null);
                     ShowValues();
                     return;
                 }
@@ -340,7 +340,7 @@ namespace VrBaseline.Authoring
 
         void ShowLine()
         {
-            RuleStep step = Step;
+            RuleStep step = OpenStep;
             View.ShowTitle(NameOf(_section), true, null);
             View.ShowHeading(_text.Say(_address, step), null);
             CollectSubjects(step);
@@ -356,7 +356,7 @@ namespace VrBaseline.Authoring
 
         bool HasSameFields()
         {
-            List<SettingField> fields = FieldsOf(Step);
+            List<SettingField> fields = FieldsOf(OpenStep);
             if (fields.Count != Fields.Count)
                 return false;
             for (int i = 0; i < fields.Count; i++)
@@ -404,7 +404,7 @@ namespace VrBaseline.Authoring
             }
         }
 
-        protected override object SourceOf(SettingField field) => Step;
+        protected override object SourceOf(SettingField field) => OpenStep;
 
         protected override void HoverLine(int place)
         {
@@ -723,7 +723,7 @@ namespace VrBaseline.Authoring
             var choices = new List<Choice>();
             foreach (RuleOffers.Offer offer in offers)
             {
-                RuleStep current = HasSource ? Step : null;
+                RuleStep current = HasSource ? OpenStep : null;
                 choices.Add(new Choice
                 {
                     Label = offer.Label,
@@ -826,7 +826,7 @@ namespace VrBaseline.Authoring
             string label = _address == null ? "Add rule" : "Change rule";
             int index = _index;
             if (HasSource)
-                Keep(Step, step);
+                Keep(OpenStep, step);
             Edit(label, () =>
             {
                 first?.Invoke();

@@ -23,7 +23,7 @@ namespace VrBaseline.Tests.Experiences
             ExperienceJson.ParseFile<TemplateLibrary>(Read(ContentFiles.PlatformTemplates)).templates;
 
         static IEnumerable<string> IndexedFiles() =>
-            ExperienceLibrary.ReadIndex(Read(ContentFiles.BuiltInIndex)).Select(entry => entry.Location);
+            ExperienceLibrary.ReadIndex(Read(ContentFiles.BuiltInIndex)).Concat(ExperienceLibrary.ReadStarts(Read(ContentFiles.BuiltInIndex))).Select(entry => entry.Location);
 
         [SetUp]
         public void SetUp()
@@ -38,9 +38,13 @@ namespace VrBaseline.Tests.Experiences
         [Test]
         public void IndexEntriesAreComplete()
         {
-            List<LibraryEntry> entries = ExperienceLibrary.ReadIndex(Read(ContentFiles.BuiltInIndex));
-
+            string index = Read(ContentFiles.BuiltInIndex);
+            List<LibraryEntry> starts = ExperienceLibrary.ReadStarts(index);
+            Assert.AreEqual(3, starts.Count);
+            List<LibraryEntry> entries = ExperienceLibrary.ReadIndex(index);
             Assert.IsNotEmpty(entries);
+            entries.AddRange(starts);
+
             CollectionAssert.AllItemsAreUnique(entries.Select(entry => entry.Manifest.id));
             foreach (LibraryEntry entry in entries)
             {

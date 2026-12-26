@@ -41,7 +41,7 @@ namespace VrBaseline.Authoring
             if (!_session.HasUnsavedChanges)
                 _session.ReturnToHub();
             else
-                _prompt.Ask($"Save your changes to {_session.Current.Manifest.name}?",
+                _prompt.Ask(_session.Current.Source == LibrarySource.Start ? "Save what you have built?" : $"Save your changes to {_session.Current.Manifest.name}?",
                     ("Save", () => Save(_session.ReturnToHub)), ("Don't save", _session.ReturnToHub), ("Cancel", null));
         }
 
@@ -58,7 +58,8 @@ namespace VrBaseline.Authoring
         void AskForName(Action then)
         {
             string name = _session.Current.Manifest.name;
-            _prompt.AskForText("Name of your copy", _session.OwnsCurrent ? name + " 2" : "My " + name, VrbFile.MaxNameLength, "Save",
+            bool isNew = _session.Current.Source == LibrarySource.Start;
+            _prompt.AskForText(isNew ? "What is it called?" : "Name of your copy", _session.OwnsCurrent ? name + " 2" : "My " + name, VrbFile.MaxNameLength, "Save",
                 text => Write(text, then));
         }
 

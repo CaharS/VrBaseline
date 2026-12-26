@@ -207,5 +207,29 @@
         "description": "Lift, stack, throw and shoot things, and see how weight feels."
       }
     }
+  ],
+  "starts": [
+    {
+      "file": "start-room",
+      "manifest": {
+        "id": "builtin-start-room",
+        "name": "Room",
+        "author": "VrBaseline",
+        "description": "A floor and four walls, six by six metres, open at the top. Every wall can be moved, painted or deleted."
+      }
+    },
+    {
+      "file": "start-field",
+      "manifest": {
+        "id": "builtin-start-field",
+        "name": "Open field",
+        "author": "VrBaseline",
+        "description": "Flat ground as far as you can see. For sports, races and everything that needs space."
+      }
+    },
+    {
+      "file": "start-void",
+      "manifest": { "id": "builtin-start-void", "name": "Void", "author": "VrBaseline", "description": "One platform in the dark and nothing below it. For space, heights and dreams." }
+    }
   ]
 }

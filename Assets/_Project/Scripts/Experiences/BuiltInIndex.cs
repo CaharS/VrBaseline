@@ -14,5 +14,7 @@ namespace VrBaseline.Experiences
         }
 
         public List<Entry> experiences = new List<Entry>();
+        // What a new experience can start with.
+        public List<Entry> starts = new List<Entry>();
     }
 }

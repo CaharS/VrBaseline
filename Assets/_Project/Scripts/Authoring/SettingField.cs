@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using UnityEngine;
 using VrBaseline.Behaviours.Catalog;
+using VrBaseline.Core;
 
 namespace VrBaseline.Authoring
 {
@@ -32,7 +33,7 @@ namespace VrBaseline.Authoring
             Axis = axis;
             Label = _field.GetCustomAttribute<InspectorNameAttribute>()?.displayName ?? SettingsSchema.Nicify(_field.Name);
             if (axis >= 0)
-                Label += " " + "XYZ"[axis];
+                Label = _field.GetCustomAttribute<AxisNamesAttribute>()?[axis] ?? Label + " " + "XYZ"[axis];
             Description = _field.GetCustomAttribute<TooltipAttribute>()?.tooltip ?? "";
             Kind = kind;
             Words = _field.GetCustomAttribute<WordAttribute>()?.Kind ?? default;

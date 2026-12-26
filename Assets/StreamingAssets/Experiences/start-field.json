@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "name": "Open field",
+  "spawn": { "position": [0, 0, 0], "facing": 0, "resetHeight": -20 },
+  "environment": { "skyColor": "#C6CDD2", "sunColor": "#FFF5E0", "sunIntensity": 1.1, "fog": true, "fogStart": 60, "fogEnd": 400 },
+  "objects": { "ground": { "template": "static", "name": "Ground", "position": [0, -0.1, 0], "size": [1000, 0.2, 1000], "color": "#6D8F4E" } }
+}

@@ -1,6 +1,6 @@
 # VrBaseline — Proje Planı
 
-> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** Sonra Faz 5 sıfırdan inşa.
+> Durum: Faz 0, 1, 1b, 2, 3 ve 3b gözlükte kabul edildi. Dağıtım (Windows build'i ve `.vrb` çift tıklama) Faz 3'ten Faz 6'ya alındı, istenirse daha önce yapılır. **Şimdi: Faz 3c gerçek eşya kalibrasyonu (5.13) gözlükte kabul edildi; vinçte istenen düzeltmeler (halat, merdiven, zemin) yapıldı, gözlük testini bekliyor. Faz 3d gerçek nesneler (5.15): eklemek, masaya bir şey koymak, yeniden ortalamak ve tramvayda eşleştirme gözlükte kabul edildi; bilek menüsünün yeri, görünürlük ve etkileşim de kabul edildi; basamak ve Room lamp test bekliyor. On beş yeni deneyim (7.4, 7.5, 7.6) yapıldı, gözlük testini bekliyor.** **Faz 4 kurallar (5.5, 5.10, 5.14) yazıldı, gözlük testini bekliyor.** **Sıra (2026-12-26 kararı): Faz 5 sıfırdan inşa, sonra Faz 8 monitör editörü, en son Faz 6 ve 7.** Gözlük testleri ertelendi: her fazın listesi birikir, fazlar onları beklemeden ilerler. Faz 5 bitince Faz 8'e kullanıcı söyleyince geçilir.
 > Son güncelleme: 2026-12-26
 
 ## 1. Amaç
@@ -24,7 +24,7 @@ VR oyuncuları için tek kişilik bir **deneyim hub'ı**. Oyuncu hazır deneyiml
 |---|---|
 | Birincil test yolu | Windows'ta Unity, SteamVR, Steam Link ve Quest 2 |
 | İlk sürüm | Windows + SteamVR |
-| Sonraki hedef | Quest 2'de doğrudan çalışan APK, PC sürümünün hemen ardından (Faz 7) |
+| Sonraki hedef | Quest 2'de doğrudan çalışan APK, PC sürümünün hemen ardından (Faz 7); ikisi de monitör editöründen (Faz 8) sonra |
 | Geliştirme makinesi | Mac (Apple M1). Kod burada yazılır ve GitHub'a push edilir |
 | Test makinesi | Windows, RTX 3070 |
 | Performans hedefi | GTX 1050 seviyesinde de çalışmalı. Bütçe olarak Quest 2 native baz alınır (72 Hz, kare başına kabaca 100–200 çizim çağrısı) |
@@ -669,7 +669,7 @@ Bütün fikirler, gruplar ve öncelik sırası `EXPERIENCES.md` içinde.
 
 ## 9. Aşamalar
 
-Her faz oyuncunun yapabildiği yeni bir şeyle biter.
+Her faz oyuncunun yapabildiği yeni bir şeyle biter. Numaralar ad olarak kaldı; yapım sırası 5 → 8 → 6 → 7 (2026-12-26 kararı), tablo da bu sırada.
 
 | Faz | Bitince ne yapabiliyorsun | Durum |
 |---|---|---|
@@ -682,9 +682,9 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter.
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
 | **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Low-poly set var | |
+| **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
-| **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
 | **Belki sonra** | Çevrimiçi deneyim listesi, skor sıralaması, kendi modelini yükleme | Kapsam dışı |
 
 ### Teslim düzeni
@@ -920,6 +920,10 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 **Bitti:** üç kabul deneyimi (7.1–7.3) gözlüğün içinde baştan kuruluyor.
 **Gözlük testinin asıl odağı:** basit bir deneyimi ne kadar sürede ve nerede takılarak kurduğun.
 
+### Faz 8 — Monitör editörü (Faz 5'ten hemen sonra)
+
+5.8'deki editör. **Bitti:** Faz 3'ün remix döngüsü klavye ve fareyle baştan sona yapılabiliyor.
+
 ### Faz 6 — PC sürümü 1.0
 
 1. **Dağıtım:** `.vrb` çift tıklama kaydı (yönetici izni istemeden, kullanıcı düzeyinde).
@@ -931,10 +935,9 @@ Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ay
 
 **Bitti:** gözlükte değiştirilmiş bir deneyimin dosyası ikinci bir PC'de çift tıklamayla açılıp oynanıyor; projeyi bilmeyen biri kurup oynuyor ve yardım almadan ilk remix'ini kaydediyor.
 
-### Faz 7 — Quest APK ve Faz 8 — Monitör editörü
+### Faz 7 — Quest APK
 
-- **Faz 7:** Android modülü kurulumu, APK, performans ayarı, dosyayı gözlüğe alma yolu. **Bitti:** PC'de yapılan `.vrb` Quest 2'de 72 Hz'de oynanıyor.
-- **Faz 8:** 5.8'deki editör. **Bitti:** Faz 3'ün remix döngüsü klavye ve fareyle baştan sona yapılabiliyor.
+Android modülü kurulumu, APK, performans ayarı, dosyayı gözlüğe alma yolu. **Bitti:** PC'de yapılan `.vrb` Quest 2'de 72 Hz'de oynanıyor.
 
 ### Riskler
 

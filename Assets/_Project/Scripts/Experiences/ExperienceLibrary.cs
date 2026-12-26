@@ -17,6 +17,7 @@ namespace VrBaseline.Experiences
 
         readonly PlayerProfile _profile;
         readonly List<LibraryEntry> _entries = new List<LibraryEntry>();
+        readonly List<LibraryEntry> _starts = new List<LibraryEntry>();
 
         public ExperienceLibrary(string folder, PlayerProfile profile)
         {
@@ -27,13 +28,18 @@ namespace VrBaseline.Experiences
         public string Folder { get; }
         public PlayerProfile Profile => _profile;
         public IReadOnlyList<LibraryEntry> Entries => _entries;
+        // To begin a new experience with. They are not part of the library.
+        public IReadOnlyList<LibraryEntry> Starts => _starts;
 
         public async Awaitable Refresh()
         {
             string index = await ContentFiles.ReadBuiltIn(ContentFiles.BuiltInIndex);
             List<LibraryEntry> entries = ReadIndex(index);
+            List<LibraryEntry> starts = ReadStarts(index);
             foreach (LibraryEntry entry in entries)
                 entry.Cover = await ContentFiles.ReadBuiltInBytes(ContentFiles.CoverFile(entry.Location));
+            foreach (LibraryEntry start in starts)
+                start.Cover = await ContentFiles.ReadBuiltInBytes(ContentFiles.CoverFile(start.Location));
 
             await Awaitable.BackgroundThreadAsync();
             try
@@ -49,6 +55,8 @@ namespace VrBaseline.Experiences
                 entry.NeedsNewerPlatform = UsesUnknownBehaviours(entry.Manifest);
             _entries.Clear();
             _entries.AddRange(entries);
+            _starts.Clear();
+            _starts.AddRange(starts);
         }
 
         public async Awaitable<ExperiencePackage> Open(LibraryEntry entry)
@@ -92,13 +100,25 @@ namespace VrBaseline.Experiences
         // Writes a new file of the player's own, which remembers where it came from.
         public async Awaitable<LibraryEntry> SaveAs(LibraryEntry original, ExperiencePackage package, string name)
         {
+            package = MakeOwn(original, package, name);
+            string path = null;
+            await InBackground(() => path = SaveNew(package));
+            return new LibraryEntry(LibrarySource.Mine, path, package.manifest) { Cover = package.cover };
+        }
+
+        internal ExperiencePackage MakeOwn(LibraryEntry original, ExperiencePackage package, string name)
+        {
             Dictionary<string, int> behaviours = package.manifest.behaviours;
             package.manifest = original.Manifest;
             package = MakeCopy(package, name);
             package.manifest.behaviours = behaviours;
-            string path = null;
-            await InBackground(() => path = SaveNew(package));
-            return new LibraryEntry(LibrarySource.Mine, path, package.manifest) { Cover = package.cover };
+            if (original.Source == LibrarySource.Start)
+            {
+                // All of it is the player's own.
+                package.manifest.remixOf = null;
+                package.manifest.description = "";
+            }
+            return package;
         }
 
         // Returns where the file is now: it is called like the experience, so it can be found in the folder.
@@ -241,13 +261,11 @@ namespace VrBaseline.Experiences
             }
         }
 
-        internal static List<LibraryEntry> ReadIndex(string json)
-        {
-            var entries = new List<LibraryEntry>();
-            foreach (BuiltInIndex.Entry entry in ExperienceJson.Parse<BuiltInIndex>(json).experiences)
-                entries.Add(new LibraryEntry(LibrarySource.BuiltIn, entry.file, entry.manifest));
-            return entries;
-        }
+        internal static List<LibraryEntry> ReadIndex(string json) =>
+            ExperienceJson.Parse<BuiltInIndex>(json).experiences.ConvertAll(entry => new LibraryEntry(LibrarySource.BuiltIn, entry.file, entry.manifest));
+
+        internal static List<LibraryEntry> ReadStarts(string json) =>
+            ExperienceJson.Parse<BuiltInIndex>(json).starts.ConvertAll(entry => new LibraryEntry(LibrarySource.Start, entry.file, entry.manifest));
 
         internal static bool UsesUnknownBehaviours(ExperienceManifest manifest)
         {

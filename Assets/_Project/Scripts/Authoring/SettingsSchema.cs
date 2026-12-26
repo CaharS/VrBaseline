@@ -120,7 +120,14 @@ namespace VrBaseline.Authoring
             if (type == typeof(Vector3))
             {
                 Vector3 vector = initial != null ? (Vector3)initial : Vector3.zero;
-                return new[] { CreateNumber(field, path, vector.x, 0), CreateNumber(field, path, vector.y, 1), CreateNumber(field, path, vector.z, 2) };
+                var names = field.GetCustomAttribute<AxisNamesAttribute>();
+                var numbers = new List<SettingField>();
+                for (int axis = 0; axis < 3; axis++)
+                {
+                    if (names == null || names[axis] != null)
+                        numbers.Add(CreateNumber(field, path, vector[axis], axis));
+                }
+                return numbers;
             }
             if (type == typeof(float) || type == typeof(int))
                 return new[] { CreateNumber(field, path, initial != null ? Convert.ToSingle(initial, CultureInfo.InvariantCulture) : 0f, -1) };

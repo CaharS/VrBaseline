@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "name": "Void",
+  "spawn": { "position": [0, 0, 0], "facing": 0, "resetHeight": -20 },
+  "environment": { "sky": "Color", "skyColor": "#020308", "ambientColor": "#4A4F5C", "sunIntensity": 1.4, "sunRotation": [35, 330, 0] },
+  "objects": { "platform": { "template": "static", "name": "Platform", "position": [0, -0.1, 0], "size": [8, 0.2, 8], "color": "#5C6370" } }
+}

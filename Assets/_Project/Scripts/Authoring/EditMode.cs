@@ -33,6 +33,8 @@ namespace VrBaseline.Authoring
         // The panels above the bar, one at a time.
         ShelfPanel _shelf;
         PropertyPanel _properties;
+        // Instead of the properties while nothing is selected.
+        WorldPanel _world;
         RulePanel _rules;
         readonly ExperienceBudget _budget = new ExperienceBudget();
         ExperienceDocument _measured;
@@ -114,11 +116,19 @@ namespace VrBaseline.Authoring
 
         void ToggleProperties()
         {
-            bool open = !_properties.IsOpen;
+            bool open = !_properties.IsOpen && !_world.IsOpen;
             ClosePanels();
             if (open)
-                _properties.Open(_session.Document);
+                OpenProperties();
             RefreshBar();
+        }
+
+        void OpenProperties()
+        {
+            if (_tools.HasSelection)
+                _properties.Open(_session.Document);
+            else
+                _world.Open(_session.Document);
         }
 
         void ToggleRules()
@@ -148,6 +158,7 @@ namespace VrBaseline.Authoring
         {
             _shelf.Close();
             _properties.Close();
+            _world.Close();
             _rules.Close();
         }
 
@@ -183,6 +194,7 @@ namespace VrBaseline.Authoring
             _bar = new EditBarView(_barAnchor, _metersPerUnit, _camera, _navigation, _tools, _saver, ToggleShelf, ToggleProperties, ToggleRules, Switch);
             _shelf = new ShelfPanel(PlaceAbove("Shelf", ShelfPanelView.Height), _metersPerUnit, _camera, _loader, _tools);
             _properties = new PropertyPanel(PlaceAbove("Properties", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer, ChooseTemplate);
+            _world = new WorldPanel(PlaceAbove("World", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
             _rules = new RulePanel(PlaceAbove("Rules", PropertyPanelView.Height), _metersPerUnit, _camera, _loader, _tools, _prompt, _pointer);
         }
 
@@ -214,7 +226,12 @@ namespace VrBaseline.Authoring
             _bar.ShowPhysics(_tools.HasPhysics);
             _bar.ShowSeveral(_tools.SelectsSeveral);
             _bar.ShowShelf(_shelf.IsOpen && !_shelf.IsChoosing);
-            _bar.ShowProperties(_properties.IsOpen || _shelf.IsChoosing);
+            if (_properties.IsOpen && !_tools.HasSelection || _world.IsOpen && _tools.HasSelection)
+            {
+                ClosePanels();
+                OpenProperties();
+            }
+            _bar.ShowProperties(_properties.IsOpen || _world.IsOpen || _shelf.IsChoosing);
             _bar.ShowRules(_rules.IsOpen);
             _bar.ShowUnsaved(document.HasUnsavedChanges);
             _bar.ShowSelection(_tools.SelectedName);
@@ -222,6 +239,7 @@ namespace VrBaseline.Authoring
                 : document.UndoLabel != null ? "Last: " + document.UndoLabel : StartHint;
             _bar.ShowSteps(document.UndoLabel != null, document.RedoLabel != null, hint);
             _properties.Refresh();
+            _world.Refresh();
             _rules.Refresh();
         }
     }

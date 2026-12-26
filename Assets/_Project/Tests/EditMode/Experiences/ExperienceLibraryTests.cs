@@ -119,6 +119,24 @@ namespace VrBaseline.Tests.Experiences
         }
 
         [Test]
+        public void WhatWasBuiltFromAStartIsNoRemix()
+        {
+            ExperienceManifest given = Package("Room", "").manifest;
+            given.description = "Four walls";
+            var package = new ExperiencePackage { manifest = new ExperienceManifest { behaviours = { ["spin"] = 1 } }, data = new ExperienceData() };
+
+            ExperienceManifest own = _library.MakeOwn(new LibraryEntry(LibrarySource.Start, "start-room", given), package, "Castle").manifest;
+
+            Assert.AreEqual("Castle", own.name);
+            Assert.AreEqual("me", own.authorId);
+            Assert.AreNotEqual(given.id, own.id);
+            Assert.IsNull(own.remixOf);
+            Assert.IsEmpty(own.description);
+            Assert.AreEqual(1, own.behaviours["spin"]);
+            Assert.AreEqual("Four walls", given.description);
+        }
+
+        [Test]
         public void SavingAgainStaysInTheSameFile()
         {
             string path = _library.SaveNew(Package("Roof", "me"));

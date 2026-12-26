@@ -23,6 +23,7 @@ namespace VrBaseline.Experiences
         // Uses behaviours this version does not have: it opens, but they do nothing.
         public bool NeedsNewerPlatform { get; internal set; }
 
-        public bool IsBuiltIn => Source == LibrarySource.BuiltIn;
+        // Shipped with the app and never written to.
+        public bool IsBuiltIn => Source == LibrarySource.BuiltIn || Source == LibrarySource.Start;
     }
 }

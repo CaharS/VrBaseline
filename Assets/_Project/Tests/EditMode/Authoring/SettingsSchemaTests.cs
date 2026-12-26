@@ -44,6 +44,25 @@ namespace VrBaseline.Tests.Authoring
             public bool IgnoredPrivate => _ignoredPrivate;
         }
 
+        [Serializable]
+        public class Turned
+        {
+            [AxisNames("Height", "Way")] public Vector3 turn = new Vector3(50f, 330f, 0f);
+        }
+
+        [Test]
+        public void NumbersOfAVectorCanHaveNames()
+        {
+            IReadOnlyList<SettingField> fields = SettingsSchema.Pick(typeof(Turned), nameof(Turned.turn));
+
+            Assert.AreEqual(2, fields.Count, "one without a name is not offered");
+            Assert.AreEqual("Height", fields[0].Label);
+            Assert.AreEqual("Way", fields[1].Label);
+            var turned = new Turned();
+            fields[1].SetValue(turned, 45f);
+            Assert.AreEqual(new Vector3(50f, 45f, 0f), turned.turn);
+        }
+
         static SettingField Find(IReadOnlyList<SettingSection> sections, string name)
         {
             foreach (SettingSection section in sections)
