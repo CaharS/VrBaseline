@@ -594,6 +594,7 @@ namespace VrBaseline.Experiences
             changes.RemoveAll(change => change.ChangesNothing);
             if (changes.Count == 0)
                 return;
+            ReachDown(changes);
             Apply(changes);
             if (_group != null)
             {
@@ -605,6 +606,23 @@ namespace VrBaseline.Experiences
                 Push(new Step { Label = label, Changes = changes });
             }
             Changed?.Invoke(changes);
+        }
+
+        // What is built far below the start can be fallen onto.
+        void ReachDown(List<EditChange> changes)
+        {
+            float lowest = float.MaxValue;
+            foreach (EditChange change in changes)
+            {
+                if (change.Target == EditTarget.Object && change.After?["position"] is JArray position)
+                    lowest = Mathf.Min(lowest, (float)position[1]);
+            }
+            if (Data.spawn.ReachesDownTo(lowest))
+                return;
+            JObject before = ExperienceJson.From(Data.spawn);
+            SpawnData spawn = ExperienceJson.To<SpawnData>(before);
+            spawn.ReachDownTo(lowest);
+            changes.Add(new EditChange(EditTarget.Spawn, "", before, ExperienceJson.From(spawn)));
         }
 
         void AddToGroup(EditChange change)

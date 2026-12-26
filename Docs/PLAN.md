@@ -683,7 +683,7 @@ Her faz oyuncunun yapabildiği yeni bir şeyle biter. Numaralar ad olarak kaldı
 | **3c — Gerçek eşya** | Koltuğunu ve masanı bir kez ölçüyorsun. Vinç operatörü kabininde otururken konsol gerçek masanın yerinde duruyor | Kabul edildi. Vinçteki düzeltmeler gözlük testini bekliyor |
 | **3d — Gerçek nesneler** | Odandaki duvar, direk, boru, basamak ve sandalyeler oyunda da yanında; nereye gidersen git sana göre yerleri değişmiyor. Tramvayda tuttuğun direk gerçek direğin | Gözlükte kabul edildi; basamak ve "Room lamp" test bekliyor |
 | **4 — Kurallar** | "Bir şey olunca bir şey olsun"u kartla ve kabloyla kuruyorsun. Patlama var. Atış poligonu ve kaçış odasının mantığı kural kartlarıyla kurulmuş | Yazıldı, gözlük testini bekliyor |
-| **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Temel şekillerden hazır eşyalar var | |
+| **5 — Sıfırdan inşa** | Boş alanda, gözlükten çıkmadan yeni bir deneyim kuruyorsun. Temel şekillerden hazır eşyalar var | Yazıldı, gözlük testini bekliyor |
 | **8 — Monitör editörü** | VR editöründe yapılan her şey klavye ve fareyle de yapılıyor | |
 | **6 — PC sürümü 1.0** | `.vrb`'yi arkadaşına veriyorsun, o da kendi PC'sinde çift tıklayıp oynuyor. Yabancı biri yardım almadan kurup oynuyor ve ilk remix'ini yapıyor | |
 | **7 — Quest APK** | Aynı oyun ve aynı `.vrb` dosyaları Quest 2'de bilgisayarsız çalışıyor | |
@@ -920,7 +920,15 @@ Tasarım 5.15'te. Kullanıcının isteğiyle Faz 4'ten önceye eklendi (2026-12-
 Boş deneyim başlangıçları (oda, açık alan, boşluk), gökyüzü ve sis ayarı, şekilleri tek nesnede birleştirme, parça düzenleme, kişisel kütüphaneye kaydetme, değer bağlantılarını panelden kurma, temel şekillerden hazır eşyalar.
 
 **Bitti:** üç kabul deneyimi (7.1–7.3) gözlüğün içinde baştan kuruluyor.
+**Durum (2026-12-26):** hepsi yazıldı. Mac'te, benzetilen iki kumandayla kalas, eşya odası ve kafa topu boş başlangıçtan yalnızca gözlük içindeki araçlarla kuruldu ve oynatıldı. Gözlükte denenmedi.
 **Gözlük testinin asıl odağı:** basit bir deneyimi ne kadar sürede ve nerede takılarak kurduğun.
+
+**Kararlar:**
+- Hub'daki "New" üç başlangıç sunar: oda, açık alan, boşluk. Gökyüzü, ışık ve sis hiçbir şey seçili değilken açılan "World" panelindedir.
+- Birleştirilen şekillerin ilki bütün olur, ötekiler parçası. Parçalar "Parts" ile içine girilerek düzenlenir; iç içe en çok 16 kat olabilir.
+- Oyuncunun kendi nesneleri bütün deneyimlerin rafında "Mine" sekmesindedir ve kullanıldığı deneyimin dosyasına da yazılır; silinse bile o deneyimler bozulmaz.
+- Değer bağlantıları kural panelinin "Links" sekmesindedir ve yeşil kablo olarak görünür.
+- Başlangıcın çok altına kurulan zemine düşülebilir: düşme sınırı en alttaki nesneyle birlikte iner.
 
 ### Faz 8 — Monitör editörü (Faz 5'ten hemen sonra)
 

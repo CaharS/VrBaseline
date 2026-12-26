@@ -63,6 +63,7 @@ namespace VrBaseline.Tests.Experiences
             yield return Case("Join", d => d.Join(new[] { "ball", "post" }));
             yield return Case("Split", d => d.Split("post"));
             yield return Case("Settings", d => d.ChangeSettings("Fly", s => s.player.fly = !s.player.fly));
+            yield return Case("AddFarBelow", d => d.AddFromTemplate("ball", new Vector3(0f, -60f, 0f), Vector3.zero));
             yield return Case("Spawn", d => d.ChangeSpawn("Start", s => s.facing = 45f));
             yield return Case("MoveStart", d => d.ChangeSpawn("Start", s => s.MoveTo(new Vector3(1f, 2f, 3f), 90f)));
             yield return Case("Place", d => d.Place("Fall", new Dictionary<string, Pose>
@@ -267,6 +268,23 @@ namespace VrBaseline.Tests.Experiences
             _document.ChangeSpawn("Start", s => s.MoveTo(new Vector3(0f, -30f, 0f), 0f));
 
             Assert.Less(_document.Data.spawn.resetHeight, -31f);
+        }
+
+        [Test]
+        public void WhatIsBuiltFarBelowCanBeFallenOnto()
+        {
+            float before = _document.Data.spawn.resetHeight;
+            _document.AddFromTemplate("ball", new Vector3(0f, -3f, 0f), Vector3.zero);
+            Assert.AreEqual(before, _document.Data.spawn.resetHeight);
+
+            string street = _document.AddFromTemplate("ball", new Vector3(0f, -60f, 0f), Vector3.zero);
+            Assert.Less(_document.Data.spawn.resetHeight, -60f);
+            _document.Change(street, "Move", o => o.position.y = -90f);
+            Assert.Less(_document.Data.spawn.resetHeight, -90f);
+
+            _document.Undo();
+            _document.Undo();
+            Assert.AreEqual(before, _document.Data.spawn.resetHeight);
         }
 
         [Test]

@@ -11,7 +11,7 @@ namespace VrBaseline.Behaviours.Objects
         [TemplateId] public string projectile = "ball";
         [Tooltip("How many there are at most. The oldest one is thrown again.")]
         [Range(1, 8)] public int poolSize = 3;
-        [Tooltip("Where they land, seen from here, in metres.")]
+        [Tooltip("Where they come down, seen from the player's head, in metres.")]
         public Vector3 targetOffset;
         [Tooltip("How far beside the target they may land, in metres.")]
         [Range(0f, 5f)] public float landingRadius = 0.7f;

@@ -20,8 +20,13 @@ namespace VrBaseline.Experiences
         {
             position = new Vector3(Round(place.x), Round(place.y), Round(place.z));
             facing = degrees;
-            resetHeight = Mathf.Min(resetHeight, position.y - LeastDepth);
+            ReachDownTo(position.y);
         }
+
+        // Whoever falls to this height is not brought back before they are there.
+        public void ReachDownTo(float height) => resetHeight = Mathf.Min(resetHeight, Round(height - LeastDepth));
+
+        public bool ReachesDownTo(float height) => resetHeight <= Round(height - LeastDepth);
 
         static float Round(float metres) => Mathf.Round(metres * 1000f) / 1000f;
     }
